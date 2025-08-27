@@ -8,10 +8,15 @@ fun sumOfLastNDays(
     dailyWorkload: List<Double>,
     n: Int,
 ): Double {
-    if (n <= 0) return 0.0
-    if (dailyWorkload.isEmpty()) return 0.0
-    val takeCount = n.coerceAtMost(dailyWorkload.size)
-    val tail = dailyWorkload.takeLast(takeCount)
-    if (tail.any { it.isNaN() || it < 0.0 }) return 0.0
+    val isInvalidN = n <= 0
+    val isEmptyInput = dailyWorkload.isEmpty()
+
+    val takeCount = if (!isInvalidN && !isEmptyInput) n.coerceAtMost(dailyWorkload.size) else 0
+    val tail = if (takeCount > 0) dailyWorkload.takeLast(takeCount) else emptyList()
+
+    val hasInvalidValues = tail.any { it.isNaN() || it < 0.0 }
+
+    if (isInvalidN || isEmptyInput || hasInvalidValues) return 0.0
+
     return tail.sum()
 }
