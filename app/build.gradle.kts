@@ -3,6 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("de.mannodermaus.android-junit5")
     id("jacoco")
+    id("org.jlleitschuh.gradle.ktlint")
+    id("io.gitlab.arturbosch.detekt")
 }
 
 android {
@@ -118,7 +120,19 @@ tasks.register<org.gradle.testing.jacoco.tasks.JacocoCoverageVerification>("jaco
 }
 
 tasks.named("check") {
-    dependsOn("jacocoTestCoverageVerification")
+    dependsOn("jacocoTestCoverageVerification", "ktlintCheck", "detekt")
+}
+
+ktlint {
+    version.set("1.2.1")
+    android.set(true)
+    outputColorName.set("RED")
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    allRules = false
+    config.setFrom(files(rootProject.file("detekt.yml")))
 }
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.09.01")

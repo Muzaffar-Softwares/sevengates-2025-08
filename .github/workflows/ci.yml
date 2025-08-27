@@ -23,6 +23,8 @@ jobs:
         run: |
           if [ ! -f ./gradlew ]; then gradle wrapper --gradle-version 8.9; fi
           chmod +x gradlew
+      - name: Lint & static analysis
+        run: ./gradlew ktlintCheck detekt --no-daemon --stacktrace
       - name: Run unit tests and coverage check
         run: ./gradlew testDebugUnitTest jacocoTestReport jacocoTestCoverageVerification --no-daemon --stacktrace
       - name: Upload Jacoco HTML report
