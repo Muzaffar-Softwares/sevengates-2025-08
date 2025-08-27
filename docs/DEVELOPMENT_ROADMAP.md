@@ -1,0 +1,102 @@
+# SevenGates — Development Roadmap Checklist (Chronological)
+
+Master checklist to complete SevenGates from scaffold to 0.1 release. Each item follows TDD: write failing tests first, then implement until green. Keep PRs atomic (<300 LOC).
+
+## Milestone 0 — Foundation & CI
+- [ ] Initialize git repo; set default branch `main`
+- [ ] Configure hooks path and pre-commit
+  - [ ] `git config core.hooksPath .githooks`
+- [ ] TASK-OPS-000: Repo scaffold + minimal Compose app
+  - [ ] Failing `SanityTest` first → implement
+  - [ ] Build `assembleDebug`
+- [ ] TASK-OPS-001: CI pipeline (GH Actions) for tests + linters
+  - [ ] Add `.github/workflows/ci.yml`
+  - [ ] Ensure `./gradlew test ktlintCheck detekt` runs
+- [ ] TASK-OPS-002: Pre-commit checks
+  - [ ] Hook runs `ktlint` + unit tests + coverage gate locally
+- [ ] TASK-CI-001: Code coverage (Jacoco) ≥ 70% for domain
+  - [ ] Gate wired into `check`
+- [ ] TASK-CI-002: Integration test flow
+  - [ ] Add Robolectric job (or emulator `connectedAndroidTest`)
+
+## Milestone 1 — Test fixtures & helpers
+- [ ] TASK-TEST-001: Add fixtures and `SeedLoader`
+  - [ ] Place all JSON fixtures under `app/tests/fixtures/**`
+  - [ ] Implement fast loader for in-memory Room
+
+## Milestone 2 — Database foundation (local-first)
+- [ ] TASK-DB-001: Room entities + TypeConverters
+  - [ ] Failing `RoomSchemaTest` first using in-memory DB
+  - [ ] Insert/retrieve round-trip per entity
+- [ ] TASK-DB-002: DAOs & basic queries
+  - [ ] Tests for `getByDate`, `getLastNDays`, aggregates, upserts
+- [ ] TASK-DB-003: AppDatabase + migrations
+  - [ ] Migration test v1 → v2 placeholder, no data loss
+
+## Milestone 3 — Gate Engine (domain logic, pure Kotlin)
+- [ ] TASK-GATE-001: GateEngine skeleton & models
+  - [ ] API shape tests ensure compile and return list
+- [ ] TASK-GATE-004: Utilities (weekly sums, longest Z2, ACWR)
+  - [ ] Deterministic unit tests for utils
+- [ ] TASK-GATE-002: VO₂ unlock logic
+  - [ ] Fixture-driven tests: `vo2_unlock.json`, `vo2_block_shortfall.json`
+- [ ] TASK-GATE-003: Plyo block + soft/hard rest gates
+  - [ ] Fixture-driven tests: `rest_hard_block.json`, `plyo_block.json`
+
+## Milestone 4 — Movement Snack flow (notifications + WorkManager)
+- [ ] TASK-SNACK-001: MovementSnack DAO extensions
+  - [ ] Tests for insert/count/marking
+- [ ] TASK-SNACK-002: Notification manager skeleton
+  - [ ] Test PendingIntent extras include `snackId`
+- [ ] TASK-SNACK-003: Scheduler + follow-up workers
+  - [ ] WorkManager TestDriver tests: schedule, follow-up → MISSED
+- [ ] TASK-SNACK-004: BroadcastReceiver actions (DONE/SNOOZE)
+  - [ ] Tests for DONE cancel + double snooze → MISSED
+
+## Milestone 5 — Core UI (Compose)
+- [ ] TASK-UI-001: TodayScreen + components
+  - [ ] Compose tests assert widget and Start Session
+- [ ] TASK-UI-002: LogSessionScreen + StrengthSets editor
+  - [ ] Tests persist session & sets
+- [ ] TASK-UI-003: WeekScorecard + gate tiles
+  - [ ] Tests assert tile colors, reasons, modal details
+
+## Milestone 6 — Recommendation service (deterministic)
+- [ ] TASK-REC-001: Templates + RecommendationService skeleton
+  - [ ] Fixture-driven tests (VO2 locked → Hypertrophy)
+- [ ] TASK-REC-002: Equipment-aware mapping
+  - [ ] Tests ensure bodyweight alternatives when equipment missing
+
+## Milestone 7 — Health data & BLE stubs
+- [ ] TASK-HEALTH-001: HealthConnectAdapter + stub
+  - [ ] Tests assert stubbed RHR & sleep
+- [ ] TASK-HEALTH-002: BLE HR stub
+  - [ ] Tests for stream averaging
+
+## Milestone 8 — Cloud sync & auth (dev mock)
+- [ ] TASK-SYNC-001: Mock sync server (Ktor or Express)
+  - [ ] API contract tests (signup 200)
+- [ ] TASK-SYNC-002: Android SyncManager + AuthManager skeleton
+  - [ ] MockWebServer tests for 200/500; marks items synced on 200
+
+## Milestone 9 — Docs, policies, and project hygiene
+- [ ] TASK-DOCS-001: Docs skeleton + CONTRIBUTING + PR template
+  - [ ] Link from README
+- [ ] TASK-DOCS-002: CHANGELOG + release process
+  - [ ] Maintain Unreleased; add release checklist
+- [ ] Update module READMEs (`db`, `gates`, `sync`, `health`)
+- [ ] Document data retention & deletion path
+
+## Milestone 10 — 0.1.0 readiness
+- [ ] All unit tests green; coverage ≥ 70% domain
+- [ ] ktlint & detekt clean
+- [ ] Basic smoke on device/emulator (launch, TodayScreen, schedule snack)
+- [ ] Update `versionCode`/`versionName` to 0.1.0
+- [ ] Tag release and attach artifacts
+
+---
+
+Tips:
+- Keep tasks atomic; if a PR touches multiple modules, split into follow-ups.
+- Prefer fixture-driven tests for gates and recommendations to stay deterministic.
+- Enforce green CI before review; attach test logs/screenshots in PRs.
