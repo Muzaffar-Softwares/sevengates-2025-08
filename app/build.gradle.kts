@@ -1,3 +1,5 @@
+import java.math.BigDecimal
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -114,7 +116,7 @@ tasks.register<org.gradle.testing.jacoco.tasks.JacocoCoverageVerification>("jaco
             limit {
                 counter = "LINE"
                 value = "COVEREDRATIO"
-                minimum = java.math.BigDecimal("0.70")
+                minimum = BigDecimal("0.70")
             }
         }
     }
