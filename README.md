@@ -15,6 +15,11 @@ Evidence-first training app (Kotlin, Jetpack Compose). Local-first architecture 
 
 2. Accept SDK licenses and ensure a 34 platform is installed (in Android Studio or with `sdkmanager`).
 
+3. Enable local git hooks (pre-commit runs ktlint + tests + coverage gate):
+   ```bash
+   git config core.hooksPath .githooks
+   ```
+
 ## Build
 ```bash
 ./gradlew assembleDebug
@@ -26,6 +31,10 @@ Evidence-first training app (Kotlin, Jetpack Compose). Local-first architecture 
 ./gradlew test
 ```
 - Add failing tests first, then implement until green.
+
+## Getting started
+- See the chronological roadmap: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md)
+- Use the day-to-day checklist: [docs/DEVELOPMENT_CHECKLIST.md](docs/DEVELOPMENT_CHECKLIST.md)
 
 ## Tech stack
 - Kotlin + Jetpack Compose
