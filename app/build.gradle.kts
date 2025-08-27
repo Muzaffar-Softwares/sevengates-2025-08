@@ -3,6 +3,7 @@ import java.math.BigDecimal
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
     id("de.mannodermaus.android-junit5")
     id("jacoco")
     id("org.jlleitschuh.gradle.ktlint")
@@ -50,7 +51,6 @@ android {
         compose = true
     }
     composeOptions {
-        // Compose compiler version compatible with Kotlin 2.0.20
         kotlinCompilerExtensionVersion = "1.7.1"
     }
 
