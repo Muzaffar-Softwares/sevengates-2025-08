@@ -1,0 +1,91 @@
+# Development Checklist
+
+Use this checklist for every task/PR. Keep PRs atomic (<300 LOC) and TDD-first.
+
+## 0) One-time setup
+- [ ] JDK 17 installed
+- [ ] Android SDK Platform 34 installed
+- [ ] Generate Gradle wrapper (if missing):
+```bash
+gradle wrapper --gradle-version 8.9
+```
+- [ ] Enable local git hooks:
+```bash
+git config core.hooksPath .githooks
+```
+
+## 1) Before you start a task
+- [ ] Create feature branch: `feature/<TASK-ID>-short-desc`
+- [ ] Re-read task acceptance criteria and fixtures
+- [ ] Decide test type(s): unit, Robolectric, androidTest, migration
+- [ ] Write failing tests first (place under `app/src/test` or `app/src/androidTest`)
+- [ ] If schema changes: add migration test scaffold
+- [ ] Add/verify fixtures under `app/tests/fixtures/**`
+
+## 2) While implementing
+- [ ] Implement minimal code to make tests pass (TDD)
+- [ ] Keep single responsibility; split if touching many modules
+- [ ] Follow coding conventions (see `docs/CODING_CONVENTIONS.md`)
+- [ ] Use Hilt/DI patterns where appropriate
+- [ ] Use `Result` types for domain errors
+- [ ] Use Timber only in debug builds
+
+## 3) Local quality gates (must be green)
+- [ ] Lint:
+```bash
+./gradlew ktlintCheck
+```
+- [ ] Static analysis:
+```bash
+./gradlew detekt
+```
+- [ ] Unit tests (incl. Robolectric):
+```bash
+./gradlew testDebugUnitTest
+```
+- [ ] Code coverage (>= 70% for domain):
+```bash
+./gradlew jacocoTestCoverageVerification
+```
+- [ ] Optional instrumentation tests:
+```bash
+./gradlew connectedAndroidTest
+```
+- [ ] Build app:
+```bash
+./gradlew assembleDebug
+```
+
+## 4) Commit
+- [ ] Conventional Commit with task id, e.g.: `feat(db): add DayLog entity -- TASK-DB-001`
+- [ ] Pre-commit hook passes (runs ktlint + tests + coverage gate)
+
+## 5) Pull Request
+- [ ] Fill `.github/PULL_REQUEST_TEMPLATE.md` sections:
+  - [ ] Task ID, Summary, Test steps, Migration notes
+  - [ ] Checklist: Unit tests added, CI passes, Changelog updated, Docs updated
+- [ ] Update `CHANGELOG.md` (Unreleased)
+- [ ] Update/ensure module README if applicable
+- [ ] Attach test logs or screenshots where relevant
+- [ ] Request review; CI must be green
+
+## 6) After merge
+- [ ] Close linked issues
+- [ ] Move notes to docs if lessons learned
+
+## 7) Release (high-level)
+- [ ] Bump `versionCode`/`versionName` in `app/build.gradle.kts`
+- [ ] Update `CHANGELOG.md` with release section
+- [ ] Tag release
+- [ ] Build signed artifact
+- [ ] Verify DB migrations
+
+## 8) CI expectations
+- [ ] CI runs: ktlint, detekt, unit tests, coverage gate (70% domain)
+- [ ] Optional Robolectric/Emulator job
+
+## 9) Security & privacy
+- [ ] Default local-only; document data retention & deletion path
+- [ ] Ensure sync (if enabled) uses encrypted transport
+
+References: `docs/CONTRIBUTING.md`, `docs/CODING_CONVENTIONS.md`, `.github/PULL_REQUEST_TEMPLATE.md`.
