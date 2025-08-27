@@ -10,5 +10,5 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "day_logs")
 data class DayLog(
     @PrimaryKey val dateEpochDay: Long,
-    val workload: Double
+    val workload: Double,
 )

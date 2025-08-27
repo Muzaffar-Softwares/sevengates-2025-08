@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface {
-                    Greeting(name = "SevenGates")
+                    greeting(name = "SevenGates")
                 }
             }
         }
@@ -22,6 +22,6 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Greeting(name: String) {
+fun greeting(name: String) {
     Text(text = "Hello, $name")
 }
