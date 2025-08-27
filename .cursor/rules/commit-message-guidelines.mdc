@@ -1,0 +1,109 @@
+---
+description: Commit Message Generation Guidelines
+globs:
+alwaysApply: false
+---
+# Commit Message Generation Guidelines
+
+This document outlines the rules for generating commit messages for the SevenGates project. All generated commit messages must adhere to the **Conventional Commits 1.0.0 specification**.
+
+## Structure
+
+The commit message should be structured as follows:
+
+```
+<type>[optional scope]: <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+### 1. Type
+
+The type must be one of the following:
+
+- **feat**: A new feature for the user (this correlates with `MINOR` in semantic versioning).
+- **fix**: A bug fix for the user (this correlates with `PATCH` in semantic versioning).
+- **docs**: Documentation only changes.
+- **style**: Changes that do not affect the meaning of the code (white-space, formatting, missing semi-colons, etc).
+- **refactor**: A code change that neither fixes a bug nor adds a feature.
+- **perf**: A code change that improves performance.
+- **test**: Adding missing tests or correcting existing tests.
+- **build**: Changes that affect the build system or external dependencies (example scopes: gulp, broccoli, npm).
+- **ci**: Changes to our CI configuration files and scripts (example scopes: Travis, Circle, BrowserStack, SauceLabs).
+- **chore**: Other changes that don't modify `src` or `test` files.
+- **revert**: Reverts a previous commit.
+
+### 2. Scope (Optional)
+
+The scope provides additional contextual information and is contained within parentheses, e.g., `feat(parser): add ability to parse arrays`. It can be anything specifying the place of the commit change.
+
+For SevenGates, common scopes might include:
+- `api`
+- `ui`
+- `auth`
+- `db`
+- `content-gen`
+- `student-view`
+- `teacher-dashboard`
+- `skill-tree`
+
+### 3. Description
+
+A short, imperative-mood summary of the code change.
+
+- Use the present, imperative tense: "add" not "added" nor "adds".
+- Don't capitalize the first letter.
+- No dot (`.`) at the end.
+
+**Good:** `feat: allow overriding of webpack config`
+**Bad:** `Feat: Allows overriding of webpack config.`
+
+### 4. Body (Optional)
+
+A longer, more descriptive body may be provided after the description, providing additional context. The body must begin one blank line after the description line.
+
+It should explain the "why" of the change, not the "how".
+
+### 5. Footer (Optional)
+
+Footers can be used to reference issue tracking IDs (e.g., `Fixes #123`) or to denote breaking changes.
+
+**Breaking Change**: A footer that starts with `BREAKING CHANGE:` (with a space after the colon) introduces a breaking API change (correlating with `MAJOR` in semantic versioning). A BREAKING CHANGE can be part of any type commit.
+
+---
+
+## Examples
+
+### Commit with `feat` and `BREAKING CHANGE`
+```
+feat(api): send emails based on new templates
+
+BREAKING CHANGE: The `send-email` endpoint now requires a `templateId` instead of a `templateName`.
+The API for sending emails has been completely redesigned to be more flexible.
+```
+
+### Commit with `fix` and scope
+```
+fix(auth): prevent password reset link from expiring too early
+
+The password reset token was incorrectly configured with a 15-minute lifespan,
+which was too short for users in different timezones. This commit extends the
+lifespan to 2 hours.
+
+Fixes: #42
+```
+
+### Commit with `docs`
+```
+docs(readme): update setup instructions for new contributors
+```
+
+### Commit with `chore`
+```
+chore: bump version to 1.2.3
+```
+
+By following these guidelines, we ensure a clean, readable, and automated git history.
+
