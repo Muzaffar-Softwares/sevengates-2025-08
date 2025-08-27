@@ -31,7 +31,7 @@ android {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
         debug {
@@ -80,14 +80,16 @@ tasks.register<org.gradle.testing.jacoco.tasks.JacocoReport>("jacocoTestReport")
         csv.required.set(false)
     }
 
-    val kotlinDebugTree = fileTree("${buildDir}/tmp/kotlin-classes/debug") {
-        include("com/sevengates/domain/**")
-        exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
-    }
-    val javaDebugTree = fileTree("${buildDir}/intermediates/javac/debug/classes") {
-        include("com/sevengates/domain/**")
-        exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
-    }
+    val kotlinDebugTree =
+        fileTree("$buildDir/tmp/kotlin-classes/debug") {
+            include("com/sevengates/domain/**")
+            exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
+        }
+    val javaDebugTree =
+        fileTree("$buildDir/intermediates/javac/debug/classes") {
+            include("com/sevengates/domain/**")
+            exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
+        }
 
     classDirectories.setFrom(files(kotlinDebugTree, javaDebugTree))
     sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
@@ -98,14 +100,16 @@ tasks.register<org.gradle.testing.jacoco.tasks.JacocoReport>("jacocoTestReport")
 tasks.register<org.gradle.testing.jacoco.tasks.JacocoCoverageVerification>("jacocoTestCoverageVerification") {
     dependsOn("testDebugUnitTest")
 
-    val kotlinDebugTree = fileTree("${buildDir}/tmp/kotlin-classes/debug") {
-        include("com/sevengates/domain/**")
-        exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
-    }
-    val javaDebugTree = fileTree("${buildDir}/intermediates/javac/debug/classes") {
-        include("com/sevengates/domain/**")
-        exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
-    }
+    val kotlinDebugTree =
+        fileTree("$buildDir/tmp/kotlin-classes/debug") {
+            include("com/sevengates/domain/**")
+            exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
+        }
+    val javaDebugTree =
+        fileTree("$buildDir/intermediates/javac/debug/classes") {
+            include("com/sevengates/domain/**")
+            exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
+        }
     classDirectories.setFrom(files(kotlinDebugTree, javaDebugTree))
     sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
     executionData.setFrom(fileTree(buildDir) { include("**/*.exec", "**/*.ec") })
