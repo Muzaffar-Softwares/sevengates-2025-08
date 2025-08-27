@@ -17,9 +17,10 @@ class RoomSchemaTest {
     @BeforeEach
     fun setUp() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
-            .allowMainThreadQueries()
-            .build()
+        db =
+            Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
+                .allowMainThreadQueries()
+                .build()
         dao = db.dayLogDao()
     }
 
@@ -43,10 +44,11 @@ class RoomSchemaTest {
     fun `getLastNDays returns most recent first`() {
         val base = LocalDate.of(2024, 10, 1)
         repeat(10) { i ->
-            val log = DayLog(
-                dateEpochDay = base.minusDays((9 - i).toLong()).toEpochDay(),
-                workload = i.toDouble(),
-            )
+            val log =
+                DayLog(
+                    dateEpochDay = base.minusDays((9 - i).toLong()).toEpochDay(),
+                    workload = i.toDouble(),
+                )
             dao.upsert(log)
         }
         val last3 = dao.getLastNDays(3)
