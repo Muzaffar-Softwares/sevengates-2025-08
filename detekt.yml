@@ -22,8 +22,7 @@ style:
     maxLineLength: 120
   WildcardImport:
     active: false
-  MagicNumber:
-    active: false
+
 
 naming:
   TopLevelPropertyNaming:
