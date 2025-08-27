@@ -1,6 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Running ktlint and unit tests before commit..."
-./gradlew -q ktlintCheck
-./gradlew -q testDebugUnitTest jacocoTestCoverageVerification
+# Run ktlint
+if ./gradlew -v >/dev/null 2>&1; then
+  echo "Running ktlint..."
+  ./gradlew -q ktlintCheck
+else
+  echo "Gradle wrapper missing; generating..."
+  gradle wrapper --gradle-version 8.9
+  chmod +x gradlew
+  ./gradlew -q ktlintCheck
+fi
+
+# Run unit tests quickly
+echo "Running unit tests..."
+./gradlew -q testDebugUnitTest
+
+# Enforce coverage gate for domain
+echo "Checking coverage gate..."
+./gradlew -q jacocoTestCoverageVerification
+
