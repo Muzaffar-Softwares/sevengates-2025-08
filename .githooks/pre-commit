@@ -1,22 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Run ktlint
-if ./gradlew -v >/dev/null 2>&1; then
+run_with_gradle() {
+  local gradle_cmd
+  if [ -x "./gradlew" ]; then
+    gradle_cmd="./gradlew"
+  elif command -v gradle >/dev/null 2>&1; then
+    gradle_cmd="gradle"
+  else
+    echo "[pre-commit] Gradle not found and wrapper missing; skipping checks."
+    exit 0
+  fi
+
   echo "Running ktlint..."
-  ./gradlew -q ktlintCheck
-else
-  echo "Gradle wrapper missing; generating..."
-  gradle wrapper --gradle-version 8.9
-  chmod +x gradlew
-  ./gradlew -q ktlintCheck
-fi
+  ${gradle_cmd} -q ktlintCheck || return 1
 
-# Run unit tests quickly
-echo "Running unit tests..."
-./gradlew -q testDebugUnitTest
+  echo "Running unit tests..."
+  ${gradle_cmd} -q testDebugUnitTest || return 1
 
-# Enforce coverage gate for domain
-echo "Checking coverage gate..."
-./gradlew -q jacocoTestCoverageVerification
+  echo "Checking coverage gate..."
+  ${gradle_cmd} -q jacocoTestCoverageVerification || return 1
+}
+
+run_with_gradle
 
