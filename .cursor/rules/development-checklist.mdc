@@ -1,7 +1,6 @@
 ---
 description: Development Workflow Checklist
-globs:
-alwaysApply: true
+alwaysApply: false
 ---
 # Development Checklist
 
