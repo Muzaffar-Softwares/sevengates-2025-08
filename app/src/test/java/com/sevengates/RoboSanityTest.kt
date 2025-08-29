@@ -2,14 +2,14 @@ package com.sevengates
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.Assert.assertNotNull
+import org.junit.Test
+import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import org.robolectric.RobolectricExtension
+import org.robolectric.RobolectricTestRunner
 
 @Config(sdk = [33])
-@ExtendWith(RobolectricExtension::class)
+@RunWith(RobolectricTestRunner::class)
 class RoboSanityTest {
     @Test
     fun `application context is available`() {

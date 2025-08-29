@@ -3,6 +3,9 @@
 **/build/
 !gradle/wrapper/gradle-wrapper.jar
 local.properties
+.android-sdk/
+gradle-8.9/
+gradle-8.9-bin.zip
 
 # IntelliJ/Android Studio
 .idea/
