@@ -1,0 +1,49 @@
+description: Development Methodology — Enforce Test-Driven Development (TDD)
+globs:
+  - "**/*.kt"
+  - "**/*.kts"
+  - "app/src/test/**/*.kt"
+  - "app/src/androidTest/**/*.kt"
+alwaysApply: true
+---
+# Test-Driven Development (TDD) Rule
+
+This rule focuses on enforcing TDD during implementation. For full lifecycle steps (setup, quality gates, PR/release), see `development-checklist.mdc`.
+## What this rule enforces
+- Tests are written first, before production code.
+- Implement the minimum code to make tests pass.
+- Refactor only with green tests.
+- Keep PRs small and atomic (≤300 LOC changed).
+
+## Required workflow for every change
+1. Create a feature branch (see Development Checklist for naming).
+2. Write failing tests that define the behavior:
+   - Unit tests: place under `app/src/test/java/...`.
+   - Android/Robolectric or device-dependent tests: place under `app/src/androidTest/java/...`.
+   - Database schema changes: add a migration test.
+3. Run tests to confirm they fail for the right reason (see Development Checklist for exact commands).
+4. Implement the smallest change in production code to pass the failing test(s).
+5. Iterate the red → green loop until the feature behavior is covered and green.
+6. Run local quality gates and keep them green (see Development Checklist for tasks and thresholds).
+7. Refactor for clarity and maintainability with tests still green.
+8. Commit and open a PR (see `commit-message-guidelines.mdc`, `changelog-guidelines.mdc`, and the Development Checklist).
+
+## Assistant prompts and enforcement
+When requesting or performing production code changes, the assistant should:
+- Ask for or create failing tests first. If none exist, pause implementation and prompt to add tests (except for trivial, no-behavior refactors).
+- Propose and run non-interactive commands to execute tests and quality gates.
+- Block marking work as done until tests and quality checks are green.
+- Generate Conventional Commit messages and prompt to update the CHANGELOG.
+
+## Project specifics
+- Language: Kotlin; UI: Jetpack Compose; Tests: JUnit 5
+- Primary test task: `testDebugUnitTest`
+- Minimum SDK 24, Target 34
+- Follow `docs/CODING_CONVENTIONS.md` and `docs/DEVELOPMENT_CHECKLIST.md`
+
+## Quick checklist
+- [ ] Failing test exists and fails for the right reason
+- [ ] Minimal code added to pass the test
+- [ ] All checks green (see Development Checklist for gates and coverage)
+- [ ] Refactor with tests green
+- [ ] Conventional Commit + CHANGELOG updated

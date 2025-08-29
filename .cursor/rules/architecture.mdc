@@ -1,0 +1,27 @@
+---
+description: Architecture & Layering Rules
+globs:
+  - "**/*.kt"
+alwaysApply: false
+---
+# Architecture & Layering
+
+## Layers
+- Domain: pure Kotlin; no Android framework dependencies.
+- Data: Room, repositories, networking; maps to/from domain models.
+- UI: Compose; ViewModels expose UI state and intents.
+
+## Error handling
+- Use `Result` in domain; map to sealed UI states in presentation.
+
+## Boundaries
+- Keep ACWR and workload math in domain (`com.sevengates.domain`).
+- DAOs and entities remain in `com.sevengates.db`.
+- UI depends on domain via interfaces/use cases; no back-deps.
+
+## Testing focus
+- Domain has highest coverage (≥70% gate per README).
+- Regressions must be caught by unit tests first.
+
+References: `README.md`, `docs/CODING_CONVENTIONS.md`.
+

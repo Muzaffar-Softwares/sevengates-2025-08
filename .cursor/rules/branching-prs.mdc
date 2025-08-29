@@ -1,0 +1,24 @@
+---
+description: Branching & Pull Requests Rules
+globs:
+  - "**/*"
+alwaysApply: false
+---
+# Branching & Pull Requests
+
+## Branches
+- Name: `feature/<TASK-ID>-short-description`.
+- Keep changes small and focused; ≤300 LOC changed per PR where possible.
+
+## Commits
+- Use Conventional Commits. No `WIP` commits.
+
+## PRs
+- Fill template: Task ID, Summary, Test plan, Migration notes.
+- Attach relevant screenshots or logs.
+- Update `CHANGELOG.md` (Unreleased) and docs as needed.
+- All checks green: lint, detekt, tests, coverage.
+- Request review; no self-merge unless policy allows.
+
+References: `README.md` section 3; `commit-message-guidelines.mdc`; `changelog-guidelines.mdc`.
+
