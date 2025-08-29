@@ -93,7 +93,8 @@ tasks.register<org.gradle.testing.jacoco.tasks.JacocoReport>("jacocoTestReport")
 
     classDirectories.setFrom(files(kotlinDebugTree, javaDebugTree))
     sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
-    executionData.setFrom(fileTree(buildDir) { include("**/*.exec", "**/*.ec") })
+    // Limit to the specific unit test execution data to avoid implicit dependencies
+    executionData.setFrom(files("$buildDir/jacoco/testDebugUnitTest.exec"))
 }
 
 // Enforce minimum coverage for domain classes
@@ -112,7 +113,8 @@ tasks.register<org.gradle.testing.jacoco.tasks.JacocoCoverageVerification>("jaco
         }
     classDirectories.setFrom(files(kotlinDebugTree, javaDebugTree))
     sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
-    executionData.setFrom(fileTree(buildDir) { include("**/*.exec", "**/*.ec") })
+    // Limit to the specific unit test execution data to avoid implicit dependencies
+    executionData.setFrom(files("$buildDir/jacoco/testDebugUnitTest.exec"))
 
     violationRules {
         rule {
