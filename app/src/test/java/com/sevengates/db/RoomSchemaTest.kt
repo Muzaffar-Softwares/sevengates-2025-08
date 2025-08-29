@@ -8,8 +8,11 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.RobolectricExtension
 import java.time.LocalDate
 
+@ExtendWith(RobolectricExtension::class)
 class RoomSchemaTest {
     private lateinit var db: AppDatabase
     private lateinit var dao: DayLogDao
