@@ -207,6 +207,23 @@ Contributions are welcome! We follow a structured development process.
 -   **Checklist:** For day-to-day tasks, please follow the [docs/DEVELOPMENT_CHECKLIST.md](docs/DEVELOPMENT_CHECKLIST.md).
 -   **Conventions:** All code must adhere to the [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md).
 
+### Cursor Rules
+
+The repository includes enforceable Cursor rules to keep quality gates and conventions consistent:
+
+-   **TDD:** [`.cursor/rules/tdd.mdc`](.cursor/rules/tdd.mdc)
+-   **Commit Messages:** [`.cursor/rules/commit-message-guidelines.mdc`](.cursor/rules/commit-message-guidelines.mdc)
+-   **Changelog:** [`.cursor/rules/changelog-guidelines.mdc`](.cursor/rules/changelog-guidelines.mdc)
+-   **Kotlin/Android:** [`.cursor/rules/kotlin-android.mdc`](.cursor/rules/kotlin-android.mdc)
+-   **Testing:** [`.cursor/rules/testing.mdc`](.cursor/rules/testing.mdc)
+-   **Room:** [`.cursor/rules/room.mdc`](.cursor/rules/room.mdc)
+-   **Compose:** [`.cursor/rules/compose.mdc`](.cursor/rules/compose.mdc)
+-   **Architecture:** [`.cursor/rules/architecture.mdc`](.cursor/rules/architecture.mdc)
+-   **CI & Quality Gates:** [`.cursor/rules/ci-quality-gates.mdc`](.cursor/rules/ci-quality-gates.mdc)
+-   **Branching & PRs:** [`.cursor/rules/branching-prs.mdc`](.cursor/rules/branching-prs.mdc)
+-   **Security & Secrets:** [`.cursor/rules/security-secrets.mdc`](.cursor/rules/security-secrets.mdc)
+-   **Cursor Agent Ops:** [`.cursor/rules/cursor-ops.mdc`](.cursor/rules/cursor-ops.mdc)
+
 ## 💻 Tech Stack
 
 -   **Language:** Kotlin
