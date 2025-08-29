@@ -1,0 +1,21 @@
+name: PR Validate Task ID
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure PR title/body includes a TASK-XXX-### token
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = context.payload.pull_request.title || ''
+            const body = context.payload.pull_request.body || ''
+            const re = /\bTASK-[A-Z]+-\d+\b/
+            if (!re.test(title) && !re.test(body)) {
+              core.setFailed('PR must include a task ID like TASK-OPS-001 in title or body')
+            }
+

@@ -1,0 +1,49 @@
+name: Roadmap Sync
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1' # Every Monday at 06:00 UTC
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+jobs:
+  sync:
+    if: github.event_name != 'pull_request' || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Run roadmap sync script
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          node scripts/sync-roadmap.mjs
+
+      - name: Create PR with roadmap updates
+        if: ${{ always() }}
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: 'docs(roadmap): auto-check completed tasks'
+          title: 'docs(roadmap): auto-check completed tasks'
+          body: 'Automated sync of `docs/DEVELOPMENT_ROADMAP.md` based on merged PRs/issues referencing task IDs.'
+          branch: bot/roadmap-sync
+          delete-branch: true
+

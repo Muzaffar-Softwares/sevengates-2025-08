@@ -3,26 +3,26 @@
 Master checklist to complete SevenGates from scaffold to 0.1 release. Each item follows TDD: write failing tests first, then implement until green. Keep PRs atomic (<300 LOC).
 
 ## Milestone 0 — Foundation & CI
-- [ ] Initialize git repo; set default branch `main`
-- [ ] Configure hooks path and pre-commit
-  - [ ] `git config core.hooksPath .githooks`
-- [ ] TASK-OPS-000: Repo scaffold + minimal Compose app
-  - [ ] Failing `SanityTest` first → implement
-  - [ ] Build `assembleDebug`
-- [ ] TASK-OPS-001: CI pipeline (GH Actions) for tests + linters
-  - [ ] Add `.github/workflows/ci.yml`
-  - [ ] Ensure `./gradlew test ktlintCheck detekt` runs
-- [ ] TASK-OPS-002: Pre-commit checks
-  - [ ] Hook runs `ktlint` + unit tests + coverage gate locally
-- [ ] TASK-CI-001: Code coverage (Jacoco) ≥ 70% for domain
-  - [ ] Gate wired into `check`
-- [ ] TASK-CI-002: Integration test flow
-  - [ ] Add Robolectric job (or emulator `connectedAndroidTest`)
+- [x] Initialize git repo; set default branch `main`
+- [x] Configure hooks path and pre-commit
+  - [x] `git config core.hooksPath .githooks`
+- [x] TASK-OPS-000: Repo scaffold + minimal Compose app
+  - [x] Failing `SanityTest` first → implement
+  - [x] Build `assembleDebug`
+- [x] TASK-OPS-001: CI pipeline (GH Actions) for tests + linters
+  - [x] Add `.github/workflows/ci.yml`
+  - [x] Ensure `./gradlew test ktlintCheck detekt` runs
+- [x] TASK-OPS-002: Pre-commit checks
+  - [x] Hook runs `ktlint` + unit tests + coverage gate locally
+- [x] TASK-CI-001: Code coverage (Jacoco) ≥ 70% for domain
+  - [x] Gate wired into `check`
+- [x] TASK-CI-002: Integration test flow
+  - [x] Add Robolectric job (or emulator `connectedAndroidTest`)
 
 ## Milestone 1 — Test fixtures & helpers
-- [ ] TASK-TEST-001: Add fixtures and `SeedLoader`
-  - [ ] Place all JSON fixtures under `app/tests/fixtures/**`
-  - [ ] Implement fast loader for in-memory Room
+- [x] TASK-TEST-001: Add fixtures and `SeedLoader`
+  - [x] Place all JSON fixtures under `app/tests/fixtures/**`
+  - [x] Implement fast loader for in-memory Room
 
 ## Milestone 2 — Database foundation (local-first)
 - [ ] TASK-DB-001: Room entities + TypeConverters
