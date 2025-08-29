@@ -1,0 +1,29 @@
+---
+description: Cursor Agent Operations Rules
+globs:
+  - "**/*"
+alwaysApply: true
+---
+# Cursor Agent Operations Rules
+
+## Exploration & context
+- Prefer semantic code search first; add targeted exact searches when needed.
+- Batch read-only lookups in parallel to reduce latency.
+
+## Status updates
+- Provide brief progress notes before tool batches and before ending a turn.
+
+## Commands & tooling
+- Use non-interactive flags; avoid blocking commands.
+- Pipe pager output (e.g., `| cat`) when necessary.
+
+## Edits
+- Keep edits minimal and readable; avoid reformatting unrelated code.
+- Cite code correctly when showing snippets; prefer relative or https links.
+
+## Tests & quality gates
+- Never skip tests/quality gates; block completion until green.
+
+## Links
+- Use standard `https://` or relative links (no custom schemes).
+

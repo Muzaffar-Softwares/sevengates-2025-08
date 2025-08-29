@@ -1,0 +1,62 @@
+---
+description: Kotlin/Android Coding Rules
+globs:
+  - "**/*.kt"
+  - "**/*.kts"
+alwaysApply: false
+---
+# Kotlin/Android Coding Rules
+
+These rules complement `docs/CODING_CONVENTIONS.md` with enforceable checks and Kotlin/Android specifics.
+
+## Naming & API surface
+- Use meaningful, descriptive names; avoid 1–2 character identifiers.
+- Public APIs must have explicit type annotations.
+- Prefer full words over abbreviations.
+
+## Control flow & errors
+- Use guard clauses and early returns.
+- Handle error/edge cases first; avoid deep nesting (>2–3 levels).
+- Propagate errors in the domain layer via `Result` types.
+- Do not catch exceptions without meaningful handling.
+
+## Comments & formatting
+- Comment “why”, not “how”. Keep comments concise and above the code they describe.
+- Avoid inline end-of-line comments.
+- Prefer multi-line over dense one-liners.
+- Match existing formatting; do not reformat unrelated code.
+
+## Coroutines
+- Use structured concurrency; clearly own/limit `CoroutineScope`.
+- Avoid leaking scopes; prefer lifecycle-aware scopes in UI.
+- Use `suspend` functions for I/O and Room operations.
+
+## Compose
+- Create small, single-responsibility composables.
+- Hoist state; keep composables as pure as possible.
+- Collect Flows with `collectAsStateWithLifecycle`.
+- Use `remember` wisely; avoid heavy work during composition.
+- Provide previews; add semantics for accessibility.
+
+## Logging
+- Use Timber only in debug builds; no verbose logs in release.
+
+## Domain purity
+- Keep the domain layer free of Android framework dependencies.
+- Keep computations (e.g., ACWR) deterministic and side-effect free.
+
+## Time & numbers
+- Represent calendar days for logs as `epochDay` (UTC) to avoid TZ drift.
+- For numerical inputs (e.g., workload), forbid `NaN`/negative values at boundaries.
+
+## Room integration
+- Prefer `suspend` DAO methods and `Flow` streams for observation.
+- No destructive migrations in production; require explicit migrations.
+- Export schema for versioned review; bump `version` on any schema change.
+
+## Testability
+- Design for testability; inject time/random providers.
+- Write tests first; keep PRs ≤300 LOC of changes.
+
+References: `docs/CODING_CONVENTIONS.md`, `README.md` sections 3–6.
+

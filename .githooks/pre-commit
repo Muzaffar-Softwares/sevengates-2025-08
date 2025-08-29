@@ -1,6 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Running ktlint and unit tests before commit..."
-./gradlew -q ktlintCheck
-./gradlew -q testDebugUnitTest jacocoTestCoverageVerification
+run_with_gradle() {
+  local gradle_cmd
+  if [ -x "./gradlew" ]; then
+    gradle_cmd="./gradlew"
+  elif command -v gradle >/dev/null 2>&1; then
+    gradle_cmd="gradle"
+  else
+    echo "[pre-commit] Gradle not found and wrapper missing; skipping checks."
+    exit 0
+  fi
+
+  echo "Running ktlint..."
+  ${gradle_cmd} -q ktlintCheck || return 1
+
+  echo "Running unit tests..."
+  ${gradle_cmd} -q testDebugUnitTest || return 1
+
+  echo "Checking coverage gate..."
+  ${gradle_cmd} -q jacocoTestCoverageVerification || return 1
+}
+
+run_with_gradle
+

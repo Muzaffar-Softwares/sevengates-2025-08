@@ -1,7 +1,6 @@
 ---
 description: Development Workflow Checklist
-globs:
-alwaysApply: true
+alwaysApply: false
 ---
 # Development Checklist
 
@@ -80,7 +79,7 @@ git config core.hooksPath .githooks
 
 ## 7) Release (high-level)
 - [ ] Bump `versionCode`/`versionName` in `app/build.gradle.kts`
-- [ ] Update `CHANGELOG.md` with release section
+- [ ] Update `CHANGELOG.md` with release section.
 - [ ] Tag release
 - [ ] Build signed artifact
 - [ ] Verify DB migrations

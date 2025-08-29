@@ -88,4 +88,4 @@ git config core.hooksPath .githooks
 - [ ] Default local-only; document data retention & deletion path
 - [ ] Ensure sync (if enabled) uses encrypted transport
 
-References: `docs/CONTRIBUTING.md`, `docs/CODING_CONVENTIONS.md`, `.github/PULL_REQUEST_TEMPLATE.md`.
+References: `docs/CONTRIBUTING.md`, `docs/CODING_CONVENTIONS.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.cursor/rules/`.

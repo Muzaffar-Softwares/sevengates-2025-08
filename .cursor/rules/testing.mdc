@@ -1,0 +1,46 @@
+---
+description: Testing Guidelines (JUnit 5, Robolectric, Instrumented)
+globs:
+  - "app/src/test/**/*.kt"
+  - "app/src/androidTest/**/*.kt"
+alwaysApply: false
+---
+# Testing Guidelines
+
+## Principles
+- Write tests first (TDD). Keep PRs ≤300 LOC of changes.
+- Make tests deterministic; avoid real time, randomness, and network.
+- Prefer pure unit tests in `app/src/test` for domain logic.
+
+## Test types
+- Unit (JVM): fast tests for domain and pure Kotlin.
+- Robolectric (JVM+Android): for Android components without a device.
+- Instrumented (`androidTest`): only when device APIs are strictly required.
+- Database migration tests: whenever Room schema changes.
+
+## Tools & patterns
+- JUnit 5.
+- Coroutines: use `kotlinx.coroutines.test.runTest` and TestDispatcher.
+- Flow testing: collect with Turbine or manual collectors; assert emissions order and completion.
+- Time: inject a clock/time provider; avoid `System.currentTimeMillis()` directly.
+- Randomness: inject a random provider; seed in tests.
+
+## Room testing
+- Prefer in-memory DB for unit tests; use `allowMainThreadQueries()` only in tests.
+- Validate DAO contracts (ordering, limits). See `RoomSchemaTest` for examples.
+- Migration tests: create from-old-to-new with `Room.databaseBuilder(...).addMigrations(...)`.
+- Forbid `NaN`/negative workloads at boundaries.
+
+## Structure
+- Name tests behavior-first: ``fun `compute ACWR returns 0 for invalid size`()``.
+- Arrange/Act/Assert or Given/When/Then structure.
+- One logical behavior per test; parameterize when valuable.
+
+## Commands
+```bash
+./gradlew testDebugUnitTest
+./gradlew connectedAndroidTest # when needed
+```
+
+References: `README.md` sections 3–6.
+

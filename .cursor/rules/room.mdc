@@ -1,0 +1,32 @@
+---
+description: Room Database Conventions
+globs:
+  - "app/src/main/java/**/*.kt"
+  - "app/src/androidTest/**/*.kt"
+  - "app/src/test/**/*.kt"
+alwaysApply: false
+---
+# Room Database Conventions
+
+## Entities
+- Use explicit table names (e.g., `@Entity(tableName = "day_logs")`).
+- Use stable primary keys; dates stored as `epochDay` (UTC) for logs.
+- Validate numeric fields: disallow `NaN`/negative workloads at insert.
+
+## DAOs
+- Prefer `@Insert(onConflict = REPLACE)` for idempotent upserts.
+- DAO methods should be `suspend` where I/O occurs; streams as `Flow<T>` for observation.
+- Specify ordering and limits explicitly (e.g., `ORDER BY ... DESC LIMIT :n`).
+
+## Database
+- No destructive migrations in production builds.
+- Bump `version` on schema change; add explicit `Migration` objects.
+- Enable schema export for review.
+
+## Testing
+- In-memory DB for fast tests; allow main thread only in tests.
+- Add migration tests whenever version increments.
+- Verify DAO contract behaviors (e.g., `getLastNDays` returns most recent first).
+
+References: `app/src/main/java/com/sevengates/db/*`, `RoomSchemaTest`.
+

@@ -1,0 +1,77 @@
+---
+description: Changelog Guidelines
+globs: 
+alwaysApply: false
+---
+# Changelog Guidelines
+
+## Purpose
+
+To maintain a clear, comprehensive, and human-readable log of changes for each version of the SevenGates app. This helps both developers and stakeholders understand what has changed between releases.
+
+## Guiding Principles
+
+We follow the principles outlined at [Keep a Changelog](https://keepachangelog.com/en/1.1.0).
+
+## Location
+
+The changelog is maintained in a single file at the root of the project: `CHANGELOG.md`. If this file doesn't exist, it should be created.
+
+## Format
+
+The changelog is grouped by version and release date. Each version section contains a list of changes, categorized using the following headings:
+
+- `Added` for new features.
+- `Changed` for changes in existing functionality.
+- `Deprecated` for soon-to-be-removed features.
+- `Removed` for now-removed features.
+- `Fixed` for any bug fixes.
+- `Security` in case of vulnerabilities.
+
+### `[Unreleased]` Section
+
+All new changes intended for the next release must be added to an `[Unreleased]` section at the top of the `CHANGELOG.md`.
+
+When a new version is released, the `[Unreleased]` section should be renamed to the new version number and release date (e.g., `[1.2.0] - 2025-07-01`), and a new empty `[Unreleased]` section must be created above it.
+
+## Example `CHANGELOG.md` Structure
+
+```markdown
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Link to the `CHANGELOG.md` from the project's main `README.md`.
+
+## [0.1.0] - 2025-06-28
+
+### Added
+- Initial setup of the project.
+- Core classroom monitoring features.
+- Student practice zone MVP.
+
+```
+
+## When to Add an Entry
+
+A changelog entry is required for any change that is significant enough to be communicated to stakeholders. This includes:
+
+- Any user-facing change (new features, UI/UX changes, bug fixes).
+- Changes to the API (deprecations, new endpoints, breaking changes).
+- Security-related fixes.
+- Major performance improvements that affect user experience.
+
+Trivial changes like typo fixes or non-functional code refactoring should not be included in the changelog. Documentation updates should be included when user-visible (e.g., new guides, significant reorganization, or links that improve navigation).
+
+## Relation to Developer Journal
+
+- The **Developer Journal** (if used) is a granular, real-time log for developers. It captures the *why* and *how* of development decisions, providing detailed context for the development team.
+- The **Changelog** (`CHANGELOG.md`) is a curated, higher-level summary of notable changes for each release. It captures the *what* from a user or stakeholder perspective.
+
+While developer journal entries can inform changelog entries, the changelog should be much more concise and focused on the impact of the changes.

@@ -7,12 +7,13 @@ package com.sevengates.domain
  */
 object AcwrCalculator {
     fun compute(dailyWorkloadLast28: List<Double>): Double {
-        if (dailyWorkloadLast28.size != 28) return 0.0
-        if (dailyWorkloadLast28.any { it < 0.0 || it.isNaN() }) return 0.0
+        val hasInvalidSize = dailyWorkloadLast28.size != 28
+        val hasInvalidValues = dailyWorkloadLast28.any { it < 0.0 || it.isNaN() }
+        val chronic = if (!hasInvalidSize && !hasInvalidValues) dailyWorkloadLast28.average() else 0.0
+
+        if (hasInvalidSize || hasInvalidValues || chronic == 0.0) return 0.0
 
         val acute = dailyWorkloadLast28.takeLast(7).average()
-        val chronic = dailyWorkloadLast28.average()
-        if (chronic == 0.0) return 0.0
         return acute / chronic
     }
 }

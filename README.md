@@ -1,45 +1,232 @@
 # SevenGates
 
-Evidence-first training app (Kotlin, Jetpack Compose). Local-first architecture with GateEngine logic and deterministic recommendations.
+SevenGates is a longevity-first training app that plans, gates, and tracks seven core fitness qualities—so you can be strong, fast, and sharp at 100.
 
-## Prereqs
-- JDK 17
-- Android SDK (compileSdk 34)
 
-## First-time setup
-1. Generate Gradle wrapper (if not present):
-   ```bash
-   gradle wrapper --gradle-version 8.9
-   ```
-   Then use `./gradlew` for all commands.
+## 1. Project Overview & Roadmap
 
-2. Accept SDK licenses and ensure a 34 platform is installed (in Android Studio or with `sdkmanager`).
+### What is SevenGates?
 
-3. Enable local git hooks (pre-commit runs ktlint + tests + coverage gate):
-   ```bash
-   git config core.hooksPath .githooks
-   ```
+SevenGates is a longevity-first training app that plans, gates, and tracks seven core fitness qualities—so you can be strong, fast, and sharp at 100.
 
-## Build
-```bash
-./gradlew assembleDebug
+Most fitness apps chase short-term gains. SevenGates optimizes for healthspan and lifespan. It models your last 24 weeks, runs a readiness “gate” before every session, and prescribes the right mix of Strength, Hypertrophy, Power, Zone 2 (aerobic base), Zone 5 (VO₂max), Max Speed, and Speed Endurance—plus movement-snack prompts.
+
+It’s grounded in the science of longevity and modern athlete programming and plyometric progressions. The result: you build mitochondrial health, VO₂max, muscle and power, and resilience—without burning out.
+
+### Who It’s For
+
+-   Adults from beginner to advanced who want performance and longevity.
+-   Home or gym users (the app generates equipment-aware plans).
+-   Builders who value data, TDD-style feedback loops, and sober risk management.
+
+### The Seven Gates
+
+1.  **Strength:** Heavy, low-rep work to protect Type II fibers and preserve function with age.
+2.  **Hypertrophy:** Muscle mass for the “exoskeleton,” fall resistance, and metabolic reserve.
+3.  **Power:** Speed × force (incl. plyo progressions) to slow the fastest-declining quality.
+4.  **Zone 2:** Long, steady aerobic base for mitochondrial health and cognition.
+5.  **Zone 5 (VO₂max):** Hard intervals to raise peak aerobic capacity, which is tightly linked to survival.
+6.  **Max Speed:** Very short, full-recovery sprints for nervous-system and tendon robustness.
+7.  **Speed Endurance:** Longer, incomplete-recovery sprints to tolerate fatigue and maintain form.
+
+### Core Features
+
+-   **Movement Snacks:** 30-minute prompts and logging to encourage regular, non-exercise activity.
+-   **Readiness Gate:** A pre-session check (sleep, soreness, HRV, prior load) that can modify or stop a session to prevent overuse and injury.
+
+### How It Works
+
+-   **Undulating Week Design:** A proven template for athletes, balancing one Power, one Strength, and one Hypertrophy session when training 3x/week, with conditioning layered around them.
+-   **Zone Balance:** The app nudges for a ~4:1 ratio of Zone 2 to Zone 5 time, building a large aerobic base while still pushing VO₂max.
+-   **Plyometric Progression:** Five levels from low-intensity (pogo/rope) to max-effort hops, with volume spread across the week to reduce injury risk.
+-   **Test & Iterate:** Periodic, equipment-aware re-tests and clear KPIs (e.g., Zone 2 pace at a fixed HR, VO₂max proxy, 5RM strength).
+
+### What the App Does
+
+-   **Plan:** Provides a 24-week view with weekly targets for each Gate.
+-   **Gate:** Uses a pre-session readiness check to hard-stop or auto-de-load sessions.
+-   **Prescribe:** Generates an exercise list, reps/sets, tempo, and rest periods, auto-scaled to user gear and history.
+-   **Track:** Logs sets/reps/loads, RPE, intervals, heart-rate targets, and movement snacks.
+-   **Coach Nudges:** Offers timely advice, like “You’re short on Zone 2 this week; add 30 min today.”
+-   **Safety:** Implements volume caps, plyo contact counters, and tendon-friendly isometric add-ons.
+-   **Education:** Includes tooltips that explain the "why" behind a prescribed session, with references.
+
+### Development Milestones
+
+-   **M0: Foundation & CI:** Set up the repository, CI pipeline, and pre-commit hooks.
+-   **M1: Test Fixtures:** Create helpers for loading test data.
+-   **M2: Database:** Implement the local Room database.
+-   **M3: Gate Engine:** Build the core domain logic.
+-   **M4: Movement Snacks:** Implement notifications and background jobs.
+-   **M5: Core UI:** Develop the main screens using Jetpack Compose.
+-   **M6: Recommendations:** Create a deterministic recommendation service.
+-   **M7: Health Data:** Integrate with health data sources.
+-   **M8: Cloud Sync:** Add mock cloud synchronization functionality.
+-   **M9: Documentation:** Finalize project documentation.
+-   **M10: Release 0.1.0:** Prepare for the initial release.
+---
+
+### ✨ Features
+
+-   **Longevity-First Training:** Optimizes for healthspan and lifespan, not just short-term gains.
+-   **Readiness Gate:** A pre-session check (sleep, soreness, HRV) that modifies or stops a session to prevent overuse and injury.
+-   **The Seven Gates:** Prescribes a balanced mix of Strength, Hypertrophy, Power, Zone 2, Zone 5 (VO₂max), Max Speed, and Speed Endurance.
+-   **Undulating Periodization:** Uses a proven, evidence-based template for structuring weekly training.
+-   **Plyometric Progressions:** Safely builds power with a five-level progression system.
+-   **Equipment-Aware:** Generates plans that adapt to the user's available equipment.
+-   **Movement Snacks:** Encourages regular, non-exercise activity with prompts and logging.
+
+## 2. Getting Started: One-Time Setup
+
+### Prerequisites
+
+-   JDK 17
+-   Android SDK (Platform 34)
+
+### First-Time Setup
+
+1.  **Generate Gradle Wrapper** (if it's not already present):
+    ```bash
+    gradle wrapper --gradle-version 8.9
+    ```
+
+2.  **Enable Git Hooks:**
+    The pre-commit hook runs important quality checks (linting, tests, code coverage). This is a required step.
+    ```bash
+    git config core.hooksPath .githooks
+    ```
+
+## 3. Development Workflow
+
+We follow a Test-Driven Development (TDD) approach. Keep pull requests small and atomic (under 300 lines of code).
+
+1.  **Create a Feature Branch:**
+    Name your branch using the format: `feature/<TASK-ID>-short-description`.
+
+2.  **Write Failing Tests First:**
+    -   Based on the task's acceptance criteria, decide on the type of test needed (Unit, Robolectric, Instrumented).
+    -   Add your test files under `app/src/test` or `app/src/androidTest`.
+    -   For database schema changes, create a migration test.
+
+3.  **Implement the Feature:**
+    -   Write the minimum amount of code required to make your tests pass.
+    -   Adhere to the Single Responsibility Principle.
+    -   Follow the established coding conventions.
+
+4.  **Run Local Quality Checks:**
+    Before committing, ensure all local checks are green. The pre-commit hook will run some of these automatically.
+    -   **Lint:** `./gradlew ktlintCheck`
+    -   **Static Analysis:** `./gradlew detekt`
+    -   **Unit Tests:** `./gradlew testDebugUnitTest`
+    -   **Code Coverage:** `./gradlew jacocoTestCoverageVerification` (must be >= 70% for the domain layer)
+    -   **Build:** `./gradlew assembleDebug`
+
+5.  **Commit Your Changes:**
+    -   Use the Conventional Commits format (see section 5).
+    -   Example: `feat(db): add DayLog entity -- TASK-DB-001`
+
+6.  **Create a Pull Request (PR):**
+    -   Fill out the PR template in `.github/PULL_REQUEST_TEMPLATE.md`.
+    -   Update the `CHANGELOG.md` under the "Unreleased" section.
+    -   Ensure the CI pipeline passes.
+    -   Request a review.
+
+
+## 4. Coding Conventions
+
+-   **Kotlin:** Follow the official Kotlin style guide. `ktlint` is used for enforcement.
+-   **Compose:** Create small, reusable, single-responsibility composables.
+-   **Coroutines:** Use structured concurrency and ensure clear ownership of CoroutineScopes.
+-   **Error Handling:** Use the `Result` class in the domain layer for error propagation.
+-   **Logging:** Use the `Timber` library for logging, but only in debug builds.
+
+---
+
+## 5. Commit Message Guidelines
+
+All commit messages must follow the **Conventional Commits 1.0.0** specification.
+
+### Structure
+
+```
+<type>[optional scope]: <description>
+
+[optional body]
+
+[optional footer(s)]
 ```
 
-## Test (TDD)
-- Start with the provided unit test:
-```bash
-./gradlew test
+-   **Type:** Must be one of `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+-   **Scope (Optional):** Provides context (e.g., `db`, `ui`, `auth`).
+-   **Description:** Short summary in present, imperative tense (e.g., "add feature" not "added feature"). No capitalization, no period at the end.
+-   **Body (Optional):** Explains the "why" of the change.
+-   **Footer (Optional):** References issue IDs (e.g., `Fixes: #123`) or indicates breaking changes (`BREAKING CHANGE:`).
+
+### Example
+
 ```
-- Add failing tests first, then implement until green.
+fix(auth): prevent password reset link from expiring too early
 
-## Getting started
-- See the chronological roadmap: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md)
-- Use the day-to-day checklist: [docs/DEVELOPMENT_CHECKLIST.md](docs/DEVELOPMENT_CHECKLIST.md)
+The password reset token was incorrectly configured with a 15-minute
+lifespan. This commit extends the lifespan to 2 hours.
 
-## Tech stack
-- Kotlin + Jetpack Compose
-- JUnit 5 (android-junit5 plugin)
+Fixes: #42
+```
 
-## Notes
-- Compose compiler: 1.7.1 (compatible with Kotlin 2.0.20)
-- Min SDK: 24, Target SDK: 34
+---
+
+## 6. Quality Gates
+
+The project enforces quality through both local and remote checks.
+
+-   **Local (Pre-commit Hook):**
+    -   `ktlintCheck`
+    -   `testDebugUnitTest`
+    -   Jacoco code coverage verification (>= 70% for domain)
+
+-   **CI (GitHub Actions):**
+    -   Runs `ktlint`, `detekt`, and all unit tests.
+    -   Verifies code coverage.
+    -   An optional job runs Robolectric/Emulator tests.
+
+---
+
+## 7. Release Process
+
+1.  Update `versionCode` and `versionName` in `app/build.gradle.kts`.
+2.  Move "Unreleased" items in `CHANGELOG.md` to a new release section.
+3.  Create a Git tag for the release.
+4.  Build the signed release artifact.
+5.  Verify database migrations.
+
+## 🤝 Contributing
+
+Contributions are welcome! We follow a structured development process.
+
+-   **Roadmap:** See the chronological development plan in [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
+-   **Checklist:** For day-to-day tasks, please follow the [docs/DEVELOPMENT_CHECKLIST.md](docs/DEVELOPMENT_CHECKLIST.md).
+-   **Conventions:** All code must adhere to the [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md).
+
+### Cursor Rules
+
+The repository includes enforceable Cursor rules to keep quality gates and conventions consistent:
+
+-   **TDD:** [`.cursor/rules/tdd.mdc`](.cursor/rules/tdd.mdc)
+-   **Commit Messages:** [`.cursor/rules/commit-message-guidelines.mdc`](.cursor/rules/commit-message-guidelines.mdc)
+-   **Changelog:** [`.cursor/rules/changelog-guidelines.mdc`](.cursor/rules/changelog-guidelines.mdc)
+-   **Kotlin/Android:** [`.cursor/rules/kotlin-android.mdc`](.cursor/rules/kotlin-android.mdc)
+-   **Testing:** [`.cursor/rules/testing.mdc`](.cursor/rules/testing.mdc)
+-   **Room:** [`.cursor/rules/room.mdc`](.cursor/rules/room.mdc)
+-   **Compose:** [`.cursor/rules/compose.mdc`](.cursor/rules/compose.mdc)
+-   **Architecture:** [`.cursor/rules/architecture.mdc`](.cursor/rules/architecture.mdc)
+-   **CI & Quality Gates:** [`.cursor/rules/ci-quality-gates.mdc`](.cursor/rules/ci-quality-gates.mdc)
+-   **Branching & PRs:** [`.cursor/rules/branching-prs.mdc`](.cursor/rules/branching-prs.mdc)
+-   **Security & Secrets:** [`.cursor/rules/security-secrets.mdc`](.cursor/rules/security-secrets.mdc)
+-   **Cursor Agent Ops:** [`.cursor/rules/cursor-ops.mdc`](.cursor/rules/cursor-ops.mdc)
+
+## 💻 Tech Stack
+
+-   **Language:** Kotlin
+-   **UI:** Jetpack Compose
+-   **Testing:** JUnit 5
+-   **SDK:** Min 24, Target 34

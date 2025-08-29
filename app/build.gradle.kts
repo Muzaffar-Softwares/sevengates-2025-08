@@ -1,10 +1,14 @@
+import java.math.BigDecimal
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
     id("de.mannodermaus.android-junit5")
     id("jacoco")
     id("org.jlleitschuh.gradle.ktlint")
     id("io.gitlab.arturbosch.detekt")
+    id("com.google.devtools.ksp")
 }
 
 android {
@@ -27,7 +31,7 @@ android {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
         debug {
@@ -47,7 +51,6 @@ android {
         compose = true
     }
     composeOptions {
-        // Compose compiler version compatible with Kotlin 2.0.20
         kotlinCompilerExtensionVersion = "1.7.1"
     }
 
@@ -77,35 +80,41 @@ tasks.register<org.gradle.testing.jacoco.tasks.JacocoReport>("jacocoTestReport")
         csv.required.set(false)
     }
 
-    val kotlinDebugTree = fileTree("${buildDir}/tmp/kotlin-classes/debug") {
-        include("com/sevengates/domain/**")
-        exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
-    }
-    val javaDebugTree = fileTree("${buildDir}/intermediates/javac/debug/classes") {
-        include("com/sevengates/domain/**")
-        exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
-    }
+    val kotlinDebugTree =
+        fileTree("$buildDir/tmp/kotlin-classes/debug") {
+            include("com/sevengates/domain/**")
+            exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
+        }
+    val javaDebugTree =
+        fileTree("$buildDir/intermediates/javac/debug/classes") {
+            include("com/sevengates/domain/**")
+            exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
+        }
 
     classDirectories.setFrom(files(kotlinDebugTree, javaDebugTree))
     sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
-    executionData.setFrom(fileTree(buildDir) { include("**/*.exec", "**/*.ec") })
+    // Limit to the specific unit test execution data to avoid implicit dependencies
+    executionData.setFrom(files("$buildDir/jacoco/testDebugUnitTest.exec"))
 }
 
 // Enforce minimum coverage for domain classes
 tasks.register<org.gradle.testing.jacoco.tasks.JacocoCoverageVerification>("jacocoTestCoverageVerification") {
     dependsOn("testDebugUnitTest")
 
-    val kotlinDebugTree = fileTree("${buildDir}/tmp/kotlin-classes/debug") {
-        include("com/sevengates/domain/**")
-        exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
-    }
-    val javaDebugTree = fileTree("${buildDir}/intermediates/javac/debug/classes") {
-        include("com/sevengates/domain/**")
-        exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
-    }
+    val kotlinDebugTree =
+        fileTree("$buildDir/tmp/kotlin-classes/debug") {
+            include("com/sevengates/domain/**")
+            exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
+        }
+    val javaDebugTree =
+        fileTree("$buildDir/intermediates/javac/debug/classes") {
+            include("com/sevengates/domain/**")
+            exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")
+        }
     classDirectories.setFrom(files(kotlinDebugTree, javaDebugTree))
     sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
-    executionData.setFrom(fileTree(buildDir) { include("**/*.exec", "**/*.ec") })
+    // Limit to the specific unit test execution data to avoid implicit dependencies
+    executionData.setFrom(files("$buildDir/jacoco/testDebugUnitTest.exec"))
 
     violationRules {
         rule {
@@ -113,7 +122,7 @@ tasks.register<org.gradle.testing.jacoco.tasks.JacocoCoverageVerification>("jaco
             limit {
                 counter = "LINE"
                 value = "COVEREDRATIO"
-                minimum = java.math.BigDecimal("0.70")
+                minimum = BigDecimal("0.70")
             }
         }
     }
@@ -152,6 +161,12 @@ dependencies {
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.3")
     testImplementation("org.robolectric:robolectric:4.12.2")
     testImplementation("androidx.test:core:1.6.1")
+
+    // Room (database)
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
+    testImplementation("androidx.room:room-testing:2.6.1")
 
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")

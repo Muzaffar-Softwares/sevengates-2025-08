@@ -1,0 +1,28 @@
+---
+description: Jetpack Compose Rules
+globs:
+  - "app/src/main/java/**/*.kt"
+alwaysApply: false
+---
+# Jetpack Compose Rules
+
+## Composables
+- Small, single-responsibility; prefer composition over parameters explosion.
+- Hoist state; keep composables pure and side-effect free.
+- Stability: avoid capturing changing objects in keys; prefer immutable models.
+
+## State & lifecycle
+- Collect Flows with `collectAsStateWithLifecycle`.
+- Use `remember` to cache stable calculated values.
+- Avoid heavy computation in composition; move to ViewModel/use cases.
+
+## Previews & accessibility
+- Provide previews for key UI components.
+- Add semantics for accessibility; ensure content descriptions.
+
+## Performance
+- Avoid recomposition churn; key lists appropriately.
+- Use lazy lists for large collections; measure with `Layout Inspector` when needed.
+
+References: `docs/CODING_CONVENTIONS.md`.
+

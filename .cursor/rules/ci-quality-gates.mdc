@@ -1,0 +1,31 @@
+---
+description: CI & Local Quality Gates
+globs:
+  - "**/*.kt"
+  - "**/*.kts"
+alwaysApply: false
+---
+# CI & Local Quality Gates
+
+## Local must-pass tasks
+```bash
+./gradlew ktlintCheck
+./gradlew detekt
+./gradlew testDebugUnitTest
+./gradlew jacocoTestCoverageVerification
+./gradlew assembleDebug
+```
+
+## Thresholds
+- Domain layer coverage ≥ 70% (enforced by Jacoco verification task).
+
+## CI expectations
+- CI runs ktlint, detekt, all unit tests, and coverage verification.
+- Optional lane for Robolectric/Emulator tests.
+- Fail fast on violations; no merging on red.
+
+## Caching & artifacts
+- Enable Gradle build cache in CI; publish test reports and coverage reports as artifacts.
+
+References: `README.md` sections 3, 6; `detekt.yml`.
+
