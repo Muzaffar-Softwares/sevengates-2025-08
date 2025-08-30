@@ -19,8 +19,12 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [x] TASK-CI-002: Integration test flow
   - [x] Add Robolectric job (or emulator `connectedAndroidTest`)
 
+- [x] TASK-OPS-003: Roadmap sync + PR task-id validation
+  - [x] Scheduled workflow updates roadmap checkboxes based on merged PRs/issues with task IDs
+  - [x] PR validator enforces presence of TASK-XXX-### in title/body
+
 ## Milestone 1 — Test fixtures & helpers
-- [x] TASK-TEST-001: Add fixtures and `SeedLoader`
+- [x] TASK-TEST-001: Add fixtures and `FixtureLoader`
   - [x] Place all JSON fixtures under `app/tests/fixtures/**`
   - [x] Implement fast loader for in-memory Room
 
