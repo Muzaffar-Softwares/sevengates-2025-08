@@ -34,7 +34,7 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [ ] Insert/retrieve round-trip per entity
 - [x] TASK-DB-002: DAOs & basic queries
   - [ ] Tests for `getByDate`, `getLastNDays`, aggregates, upserts
-- [ ] TASK-DB-003: AppDatabase + migrations
+- [x] TASK-DB-003: AppDatabase + migrations
   - [ ] Migration test v1 → v2 placeholder, no data loss
 
 ## Milestone 3 — Gate Engine (domain logic, pure Kotlin)
