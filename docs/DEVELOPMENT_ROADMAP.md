@@ -38,7 +38,7 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [ ] Migration test v1 → v2 placeholder, no data loss
 
 ## Milestone 3 — Gate Engine (domain logic, pure Kotlin)
-- [ ] TASK-GATE-001: GateEngine skeleton & models
+- [x] TASK-GATE-001: GateEngine skeleton & models
   - [ ] API shape tests ensure compile and return list
 - [ ] TASK-GATE-004: Utilities (weekly sums, longest Z2, ACWR)
   - [ ] Deterministic unit tests for utils
