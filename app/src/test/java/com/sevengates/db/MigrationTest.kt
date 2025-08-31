@@ -5,7 +5,6 @@ import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Rule
@@ -18,10 +17,11 @@ class MigrationTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     @get:Rule
-    val helper = MigrationTestHelper(
-        InstrumentationRegistry.getInstrumentation(),
-        AppDatabase::class.java,
-    )
+    val helper =
+        MigrationTestHelper(
+            InstrumentationRegistry.getInstrumentation(),
+            AppDatabase::class.java,
+        )
 
     @Test
     fun migrate1to2_keepsDataInDayLogs() {
@@ -33,9 +33,10 @@ class MigrationTest {
 
         helper.runMigrationsAndValidate(dbName, 2, true, MIGRATION_1_2)
 
-        val db = Room.databaseBuilder(context, AppDatabase::class.java, dbName)
-            .addMigrations(MIGRATION_1_2)
-            .build()
+        val db =
+            Room.databaseBuilder(context, AppDatabase::class.java, dbName)
+                .addMigrations(MIGRATION_1_2)
+                .build()
         val loaded = db.dayLogDao().getByDate(12345)
         assertNotNull(loaded)
         assertEquals(321.0, loaded!!.workload, 0.0)
