@@ -66,6 +66,18 @@ android {
             it.useJUnitPlatform()
         }
     }
+
+    sourceSets {
+        getByName("test") {
+            assets.srcDir(file("schemas"))
+        }
+    }
+}
+
+// Configure KSP to export Room schema JSON for migration tests
+ksp {
+    arg("room.schemaLocation", file("schemas").path)
+    arg("room.incremental", "true")
 }
 
 jacoco {
