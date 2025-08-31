@@ -3,6 +3,7 @@ package com.sevengates.notifications
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import androidx.work.WorkManager
 import com.sevengates.db.DatabaseProvider
 import com.sevengates.snacks.MovementSnackScheduler
 
@@ -17,7 +18,12 @@ class MovementSnackActionsReceiver : BroadcastReceiver() {
         val dao = DatabaseProvider.get(context).movementSnackDao()
         val now = System.currentTimeMillis()
         when (intent.action) {
-            ACTION_DONE -> dao.markDone(snackId, now)
+            ACTION_DONE -> {
+                dao.markDone(snackId, now)
+                // Cancel any scheduled follow-up
+                WorkManager.getInstance(context)
+                    .cancelUniqueWork(MovementSnackScheduler.uniqueWorkNameFor(snackId))
+            }
             ACTION_SNOOZE -> {
                 val current = dao.getById(snackId) ?: return
                 if (current.doneAtEpochMillis != null || current.missedAtEpochMillis != null) return

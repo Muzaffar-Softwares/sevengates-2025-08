@@ -18,6 +18,8 @@ import java.util.concurrent.TimeUnit
 object MovementSnackScheduler {
     const val KEY_SNACK_ID = "snack_id"
 
+    fun uniqueWorkNameFor(snackId: Long): String = "movement-snack-$snackId"
+
     fun enqueueSnack(
         context: Context,
         snackId: Long,
@@ -41,7 +43,7 @@ object MovementSnackScheduler {
                 .build()
 
         WorkManager.getInstance(context)
-            .beginUniqueWork("movement-snack-$snackId", existingPolicy, showRequest)
+            .beginUniqueWork(uniqueWorkNameFor(snackId), existingPolicy, showRequest)
             .then(followUpRequest)
             .enqueue()
 
