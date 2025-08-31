@@ -3,6 +3,9 @@ name: PR Validate Task ID
 on:
   pull_request:
     types: [opened, edited, synchronize]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
 
 jobs:
   validate:
