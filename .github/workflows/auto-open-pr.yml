@@ -11,39 +11,87 @@ permissions:
 
 jobs:
   open-pr:
+    # Skip if branch indicates WIP
+    if: startsWith(github.ref, 'refs/heads/feature/')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up GitHub CLI
-        uses: cli/cli-action@v2
-
-      - name: Determine base repo/branch
-        id: meta
+      - name: Skip for WIP branches
+        id: wip
         run: |
-          echo "branch=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
-          echo "repo=${GITHUB_REPOSITORY}" >> "$GITHUB_OUTPUT"
+          BRANCH="${GITHUB_REF_NAME}"
+          if echo "$BRANCH" | grep -qiE '(^|[\-/_.])wip([\-/_.]|$)'; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Skipping PR creation for WIP branch: $BRANCH" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
 
-      - name: Create or update PR
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Derive PR metadata
+        id: meta
+        if: steps.wip.outputs.skip != 'true'
         run: |
           set -euo pipefail
-          TITLE_PREFIX="auto:"
-          DEFAULT_TITLE="${TITLE_PREFIX} ${GITHUB_REF_NAME}"
+          BRANCH="${GITHUB_REF_NAME}"
+          TASK_ID=""
+          if [[ "$BRANCH" =~ (TASK-[A-Z]+-[0-9]+) ]]; then
+            TASK_ID="${BASH_REMATCH[1]}"
+          fi
 
-          # Try to find existing PR for this branch
-          if gh pr view --head "$GITHUB_REPOSITORY:${GITHUB_REF_NAME}" --json number &>/dev/null; then
-            echo "PR already exists for ${GITHUB_REF_NAME}; updating title/body"
-            gh pr edit --head "$GITHUB_REPOSITORY:${GITHUB_REF_NAME}" \
-              --title "$DEFAULT_TITLE" \
-              --body "Automated PR created/updated for branch ${GITHUB_REF_NAME}."
+          TITLE="chore(auto-pr): ${BRANCH}"
+          if [[ -n "$TASK_ID" ]]; then
+            TITLE+=" -- ${TASK_ID}"
+          fi
+
+          BODY="Automated PR for branch ${BRANCH}."
+          LABELS="auto-pr,needs-review"
+
+          echo "title=${TITLE}" >> "$GITHUB_OUTPUT"
+          echo "body=${BODY}" >> "$GITHUB_OUTPUT"
+          echo "labels=${LABELS}" >> "$GITHUB_OUTPUT"
+          echo "task_id=${TASK_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update PR
+        if: steps.wip.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEFAULT_REVIEWERS: ${{ vars.DEFAULT_REVIEWERS }} # comma-separated usernames/team slugs
+        run: |
+          set -euo pipefail
+          BRANCH="${GITHUB_REF_NAME}"
+          TITLE="${{ steps.meta.outputs.title }}"
+          BODY="${{ steps.meta.outputs.body }}"
+          LABELS_CSV="${{ steps.meta.outputs.labels }}"
+
+          # Normalize labels to multiple --label args
+          LABEL_ARGS=()
+          IFS=',' read -ra LARR <<< "$LABELS_CSV"
+          for l in "${LARR[@]}"; do
+            l_trimmed="$(echo "$l" | xargs)"
+            [[ -n "$l_trimmed" ]] && LABEL_ARGS+=(--label "$l_trimmed")
+          done
+
+          # Detect existing PR
+          if gh pr view --head "$BRANCH" --json number &>/dev/null; then
+            echo "PR exists; updating"
+            gh pr edit --head "$BRANCH" --title "$TITLE" --body "$BODY" --add-label "${LARR[0]}"
+            # Add other labels if any
+            for ((i=1; i<${#LARR[@]}; i++)); do
+              lbl="$(echo "${LARR[$i]}" | xargs)"
+              [[ -n "$lbl" ]] && gh pr edit --head "$BRANCH" --add-label "$lbl"
+            done
+            if [[ -n "${DEFAULT_REVIEWERS:-}" ]]; then
+              gh pr edit --head "$BRANCH" --add-reviewer "$DEFAULT_REVIEWERS" || true
+            fi
           else
-            echo "Creating PR for ${GITHUB_REF_NAME}"
-            gh pr create \
-              --head "$GITHUB_REF_NAME" \
-              --base "main" \
-              --title "$DEFAULT_TITLE" \
-              --body "Automated PR for branch ${GITHUB_REF_NAME}."
+            echo "Creating PR for $BRANCH"
+            CREATE_CMD=(gh pr create --head "$BRANCH" --base main --title "$TITLE" --body "$BODY")
+            if [[ ${#LABEL_ARGS[@]} -gt 0 ]]; then
+              CREATE_CMD+=("${LABEL_ARGS[@]}")
+            fi
+            if [[ -n "${DEFAULT_REVIEWERS:-}" ]]; then
+              CREATE_CMD+=(--reviewer "$DEFAULT_REVIEWERS")
+            fi
+            "${CREATE_CMD[@]}"
           fi
