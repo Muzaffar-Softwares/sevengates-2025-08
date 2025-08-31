@@ -39,13 +39,13 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 
 ## Milestone 3 — Gate Engine (domain logic, pure Kotlin)
 - [x] TASK-GATE-001: GateEngine skeleton & models
-  - [ ] API shape tests ensure compile and return list
-- [ ] TASK-GATE-004: Utilities (weekly sums, longest Z2, ACWR)
-  - [ ] Deterministic unit tests for utils
-- [ ] TASK-GATE-002: VO₂ unlock logic
-  - [ ] Fixture-driven tests: `vo2_unlock.json`, `vo2_block_shortfall.json`
-- [ ] TASK-GATE-003: Plyo block + soft/hard rest gates
-  - [ ] Fixture-driven tests: `rest_hard_block.json`, `plyo_block.json`
+  - [x] API shape tests ensure compile and return list
+- [x] TASK-GATE-004: Utilities (weekly sums, longest Z2, ACWR)
+  - [x] Deterministic unit tests for utils
+- [x] TASK-GATE-002: VO₂ unlock logic
+  - [x] Fixture-driven tests: `vo2_unlock.json`, `vo2_block_shortfall.json`
+- [x] TASK-GATE-003: Plyo block + soft/hard rest gates
+  - [x] Fixture-driven tests: `rest_hard_block.json`, `plyo_block.json`
 
 ## Milestone 4 — Movement Snack flow (notifications + WorkManager)
 - [ ] TASK-SNACK-001: MovementSnack DAO extensions
