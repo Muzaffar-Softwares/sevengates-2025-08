@@ -32,7 +32,7 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [x] TASK-DB-001: Room entities + TypeConverters
   - [ ] Failing `RoomSchemaTest` first using in-memory DB
   - [ ] Insert/retrieve round-trip per entity
-- [ ] TASK-DB-002: DAOs & basic queries
+- [x] TASK-DB-002: DAOs & basic queries
   - [ ] Tests for `getByDate`, `getLastNDays`, aggregates, upserts
 - [ ] TASK-DB-003: AppDatabase + migrations
   - [ ] Migration test v1 → v2 placeholder, no data loss
