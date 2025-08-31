@@ -53,7 +53,7 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [x] TASK-SNACK-002: Notification manager skeleton
   - [x] Test PendingIntent extras include `snackId`
 - [ ] TASK-SNACK-003: Scheduler + follow-up workers
-  - [ ] WorkManager TestDriver tests: schedule, follow-up → MISSED
+  - [x] WorkManager TestDriver tests: schedule, follow-up → MISSED
 - [ ] TASK-SNACK-004: BroadcastReceiver actions (DONE/SNOOZE)
   - [ ] Tests for DONE cancel + double snooze → MISSED
 
