@@ -11,8 +11,9 @@ class GateEngine {
         val ratio = AcwrCalculator.compute(acwrWindow28)
         val unlocked = mutableListOf<String>()
         val averageWorkload = if (acwrWindow28.isNotEmpty()) acwrWindow28.average() else 0.0
-        // Very simple rule: if ACWR <= 1.5, VO2 gate is unlocked
-        if (ratio > 0.0 && ratio <= 1.5) {
+        // Unlock VO2 only when ratio is moderate AND absolute workload is adequate
+        val isWorkloadAdequate = averageWorkload >= 60.0
+        if (ratio > 0.0 && ratio <= 1.5 && isWorkloadAdequate) {
             unlocked.add("VO2")
         }
         // If ACWR < 0.8 OR absolute workload is low, recommend Hypertrophy
