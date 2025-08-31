@@ -7,13 +7,15 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'docs/DEVELOPMENT_ROADMAP.md'
   pull_request:
     types: [closed]
     branches: [main]
 
 jobs:
   sync:
-    if: github.event_name != 'pull_request' || github.event.pull_request.merged == true
+    if: github.event_name != 'pull_request' || (github.event.pull_request.merged == true && github.event.pull_request.head.ref != 'bot/roadmap-sync')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -36,6 +38,15 @@ jobs:
         run: |
           node scripts/sync-roadmap.mjs
 
+      - name: Check if roadmap changed
+        id: diff
+        run: |
+          if git diff --quiet --exit-code docs/DEVELOPMENT_ROADMAP.md; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Select token for PR (PAT fallback)
         id: select-token
         run: |
@@ -46,7 +57,7 @@ jobs:
           fi
 
       - name: Create PR with roadmap updates
-        if: ${{ always() }}
+        if: steps.diff.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v6
         with:
           token: ${{ steps.select-token.outputs.token }}
