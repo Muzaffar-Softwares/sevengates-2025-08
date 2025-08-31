@@ -29,7 +29,7 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Implement fast loader for in-memory Room
 
 ## Milestone 2 — Database foundation (local-first)
-- [ ] TASK-DB-001: Room entities + TypeConverters
+- [x] TASK-DB-001: Room entities + TypeConverters
   - [ ] Failing `RoomSchemaTest` first using in-memory DB
   - [ ] Insert/retrieve round-trip per entity
 - [ ] TASK-DB-002: DAOs & basic queries
