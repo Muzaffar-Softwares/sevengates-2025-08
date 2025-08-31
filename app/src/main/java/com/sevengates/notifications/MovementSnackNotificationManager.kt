@@ -28,11 +28,39 @@ object MovementSnackNotificationManager {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
 
+        val doneIntent =
+            Intent(context, MovementSnackActionsReceiver::class.java).apply {
+                action = MovementSnackActionsReceiver.ACTION_DONE
+                putExtra(EXTRA_SNACK_ID, snackId)
+            }
+        val donePending =
+            PendingIntent.getBroadcast(
+                context,
+                (snackId shl 1).toInt(),
+                doneIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+
+        val snoozeIntent =
+            Intent(context, MovementSnackActionsReceiver::class.java).apply {
+                action = MovementSnackActionsReceiver.ACTION_SNOOZE
+                putExtra(EXTRA_SNACK_ID, snackId)
+            }
+        val snoozePending =
+            PendingIntent.getBroadcast(
+                context,
+                (snackId shl 1 or 1).toInt(),
+                snoozeIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+
         return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("Time to move")
             .setContentText("Quick movement snack ready")
             .setContentIntent(pending)
+            .addAction(0, "Done", donePending)
+            .addAction(0, "Snooze", snoozePending)
             .setAutoCancel(true)
             .build()
     }
