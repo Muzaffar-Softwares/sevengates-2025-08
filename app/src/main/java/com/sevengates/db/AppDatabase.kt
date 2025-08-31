@@ -6,12 +6,16 @@ import androidx.room.TypeConverters
 
 @Database(
     entities = [DayLog::class, Session::class],
-    version = 1,
-    exportSchema = false,
+    version = 2,
+    exportSchema = true,
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dayLogDao(): DayLogDao
 
     abstract fun sessionDao(): SessionDao
+
+    companion object {
+        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2)
+    }
 }
