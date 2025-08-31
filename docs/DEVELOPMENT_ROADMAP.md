@@ -30,12 +30,12 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 
 ## Milestone 2 — Database foundation (local-first)
 - [x] TASK-DB-001: Room entities + TypeConverters
-  - [ ] Failing `RoomSchemaTest` first using in-memory DB
-  - [ ] Insert/retrieve round-trip per entity
+  - [x] Failing `RoomSchemaTest` first using in-memory DB
+  - [x] Insert/retrieve round-trip per entity
 - [x] TASK-DB-002: DAOs & basic queries
-  - [ ] Tests for `getByDate`, `getLastNDays`, aggregates, upserts
+  - [x] Tests for `getByDate`, `getLastNDays`, aggregates, upserts
 - [x] TASK-DB-003: AppDatabase + migrations
-  - [ ] Migration test v1 → v2 placeholder, no data loss
+  - [x] Migration test v1 → v2 placeholder, no data loss
 
 ## Milestone 3 — Gate Engine (domain logic, pure Kotlin)
 - [x] TASK-GATE-001: GateEngine skeleton & models
