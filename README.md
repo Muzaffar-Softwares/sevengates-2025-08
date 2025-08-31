@@ -17,7 +17,6 @@ It’s grounded in the science of longevity and modern athlete programming and p
 
 -   Adults from beginner to advanced who want performance and longevity.
 -   Home or gym users (the app generates equipment-aware plans).
--   Builders who value data, TDD-style feedback loops, and sober risk management.
 
 ### The Seven Gates
 

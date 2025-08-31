@@ -57,4 +57,25 @@ class RoomSchemaTest {
         val last3 = dao.getLastNDays(3)
         assertEquals(listOf(9.0, 8.0, 7.0), last3.map { it.workload })
     }
+
+    @Test
+    fun `insert and fetch Session round-trip`() {
+        // This test will fail until Session entity, DAO, and converters are implemented
+        val baseDate = LocalDate.of(2024, 10, 2)
+        val session =
+            Session(
+                id = 0,
+                date = baseDate,
+                type = SessionType.STRENGTH,
+                durationMinutes = 45,
+                perceivedExertion = 7,
+            )
+        val sessionId = db.sessionDao().insert(session)
+        val loaded = db.sessionDao().getById(sessionId)
+        assertNotNull(loaded)
+        assertEquals(baseDate, loaded!!.date)
+        assertEquals(SessionType.STRENGTH, loaded.type)
+        assertEquals(45, loaded.durationMinutes)
+        assertEquals(7, loaded.perceivedExertion)
+    }
 }
