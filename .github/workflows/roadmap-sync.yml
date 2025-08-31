@@ -36,11 +36,20 @@ jobs:
         run: |
           node scripts/sync-roadmap.mjs
 
+      - name: Select token for PR (PAT fallback)
+        id: select-token
+        run: |
+          if [ -n "${{ secrets.GH_PAT }}" ]; then
+            echo "token=${{ secrets.GH_PAT }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "token=${{ secrets.GITHUB_TOKEN }}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Create PR with roadmap updates
         if: ${{ always() }}
         uses: peter-evans/create-pull-request@v6
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ steps.select-token.outputs.token }}
           commit-message: 'docs(roadmap): auto-check completed tasks'
           title: 'docs(roadmap): auto-check completed tasks'
           body: 'Automated sync of `docs/DEVELOPMENT_ROADMAP.md` based on merged PRs/issues referencing task IDs.'
