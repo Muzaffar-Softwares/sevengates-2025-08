@@ -15,4 +15,16 @@ interface DayLogDao {
 
     @Query("SELECT * FROM day_logs ORDER BY dateEpochDay DESC LIMIT :numDays")
     fun getLastNDays(numDays: Int): List<DayLog>
+
+    @Query(
+        """
+        SELECT COALESCE(SUM(workload), 0.0)
+        FROM day_logs
+        WHERE dateEpochDay BETWEEN :fromEpochDay AND :toEpochDay
+        """,
+    )
+    fun sumWorkloadBetween(
+        fromEpochDay: Long,
+        toEpochDay: Long,
+    ): Double
 }

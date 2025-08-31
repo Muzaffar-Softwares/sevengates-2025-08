@@ -59,6 +59,31 @@ class RoomSchemaTest {
     }
 
     @Test
+    fun `getByDate returns null for missing`() {
+        val missing = dao.getByDate(LocalDate.of(2024, 9, 30).toEpochDay())
+        assertEquals(null, missing)
+    }
+
+    @Test
+    fun `sum workload over range`() {
+        val base = LocalDate.of(2024, 10, 1)
+        // 10 days workloads: 0..9
+        repeat(10) { i ->
+            dao.upsert(
+                DayLog(
+                    dateEpochDay = base.minusDays((9 - i).toLong()).toEpochDay(),
+                    workload = i.toDouble(),
+                ),
+            )
+        }
+        // We want sum from day 3..7 (values 3+4+5+6+7 = 25)
+        val from = base.minusDays(7).toEpochDay()
+        val to = base.minusDays(3).toEpochDay()
+        val total = db.dayLogDao().sumWorkloadBetween(from, to)
+        assertEquals(25.0, total, 0.0)
+    }
+
+    @Test
     fun `insert and fetch Session round-trip`() {
         // This test will fail until Session entity, DAO, and converters are implemented
         val baseDate = LocalDate.of(2024, 10, 2)
