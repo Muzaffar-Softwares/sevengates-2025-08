@@ -18,8 +18,20 @@ val MIGRATION_2_3 =
                 CREATE TABLE IF NOT EXISTS movement_snacks (
                     id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                     scheduledAtEpochMillis INTEGER NOT NULL,
-                    doneAtEpochMillis INTEGER
+                    doneAtEpochMillis INTEGER,
+                    missedAtEpochMillis INTEGER
                 )
+                """.trimIndent(),
+            )
+        }
+    }
+
+val MIGRATION_3_4 =
+    object : Migration(3, 4) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL(
+                """
+                ALTER TABLE movement_snacks ADD COLUMN missedAtEpochMillis INTEGER
                 """.trimIndent(),
             )
         }

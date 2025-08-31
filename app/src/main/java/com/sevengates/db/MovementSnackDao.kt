@@ -30,4 +30,11 @@ interface MovementSnackDao {
         id: Long,
         newScheduledAtEpochMillis: Long,
     )
+
+    @Transaction
+    @Query("UPDATE movement_snacks SET missedAtEpochMillis = :missedAtEpochMillis WHERE id = :id")
+    fun markMissed(
+        id: Long,
+        missedAtEpochMillis: Long,
+    )
 }

@@ -8,4 +8,5 @@ data class MovementSnack(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val scheduledAtEpochMillis: Long,
     val doneAtEpochMillis: Long? = null,
+    val missedAtEpochMillis: Long? = null,
 )
