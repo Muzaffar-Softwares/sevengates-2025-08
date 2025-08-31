@@ -1,0 +1,49 @@
+name: Auto Open PR
+
+on:
+  push:
+    branches:
+      - 'feature/**'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  open-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up GitHub CLI
+        uses: cli/cli-action@v2
+
+      - name: Determine base repo/branch
+        id: meta
+        run: |
+          echo "branch=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          echo "repo=${GITHUB_REPOSITORY}" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TITLE_PREFIX="auto:"
+          DEFAULT_TITLE="${TITLE_PREFIX} ${GITHUB_REF_NAME}"
+
+          # Try to find existing PR for this branch
+          if gh pr view --head "$GITHUB_REPOSITORY:${GITHUB_REF_NAME}" --json number &>/dev/null; then
+            echo "PR already exists for ${GITHUB_REF_NAME}; updating title/body"
+            gh pr edit --head "$GITHUB_REPOSITORY:${GITHUB_REF_NAME}" \
+              --title "$DEFAULT_TITLE" \
+              --body "Automated PR created/updated for branch ${GITHUB_REF_NAME}."
+          else
+            echo "Creating PR for ${GITHUB_REF_NAME}"
+            gh pr create \
+              --head "$GITHUB_REF_NAME" \
+              --base "main" \
+              --title "$DEFAULT_TITLE" \
+              --body "Automated PR for branch ${GITHUB_REF_NAME}."
+          fi
