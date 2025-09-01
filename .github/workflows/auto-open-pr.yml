@@ -28,9 +28,25 @@ jobs:
             exit 0
           fi
 
+      - name: Skip when merging main into feature
+        id: merge
+        run: |
+          set -euo pipefail
+          BRANCH="${GITHUB_REF_NAME}"
+          # If this is a merge commit from main, skip
+          PARENTS=$(git show -s --format=%P HEAD || true)
+          if [ "$(echo "$PARENTS" | wc -w)" -ge 2 ]; then
+            MSG=$(git log -1 --pretty=%B)
+            if echo "$MSG" | grep -qiE "Merge (branch|remote-tracking branch) 'origin?/main'|Merge branch 'main'|from .*/main"; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "Skipping PR creation for merge-from-main commit on: $BRANCH" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+
       - name: Derive PR metadata
         id: meta
-        if: steps.wip.outputs.skip != 'true'
+        if: steps.wip.outputs.skip != 'true' && steps.merge.outputs.skip != 'true'
         run: |
           set -euo pipefail
           BRANCH="${GITHUB_REF_NAME}"
@@ -52,10 +68,20 @@ jobs:
           echo "labels=${LABELS}" >> "$GITHUB_OUTPUT"
           echo "task_id=${TASK_ID}" >> "$GITHUB_OUTPUT"
 
+      - name: Select token for PR (PAT fallback)
+        id: select-token
+        if: steps.wip.outputs.skip != 'true' && steps.merge.outputs.skip != 'true'
+        run: |
+          if [ -n "${{ secrets.GH_PAT }}" ]; then
+            echo "token=${{ secrets.GH_PAT }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "token=${{ secrets.GITHUB_TOKEN }}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Create or update PR
-        if: steps.wip.outputs.skip != 'true'
+        if: steps.wip.outputs.skip != 'true' && steps.merge.outputs.skip != 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.select-token.outputs.token }}
           DEFAULT_REVIEWERS: ${{ vars.DEFAULT_REVIEWERS }} # comma-separated usernames/team slugs
         run: |
           set -euo pipefail
