@@ -52,10 +52,20 @@ jobs:
           echo "labels=${LABELS}" >> "$GITHUB_OUTPUT"
           echo "task_id=${TASK_ID}" >> "$GITHUB_OUTPUT"
 
+      - name: Select token for PR (PAT fallback)
+        id: select-token
+        if: steps.wip.outputs.skip != 'true'
+        run: |
+          if [ -n "${{ secrets.GH_PAT }}" ]; then
+            echo "token=${{ secrets.GH_PAT }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "token=${{ secrets.GITHUB_TOKEN }}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Create or update PR
         if: steps.wip.outputs.skip != 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.select-token.outputs.token }}
           DEFAULT_REVIEWERS: ${{ vars.DEFAULT_REVIEWERS }} # comma-separated usernames/team slugs
         run: |
           set -euo pipefail
