@@ -23,16 +23,17 @@ object MovementSnackScheduler {
     fun enqueueSnack(
         context: Context,
         snackId: Long,
-        showAtEpochMillis: Long, // kept for API completeness; initial delay is minimal
+        showAtEpochMillis: Long, // used indirectly to align scheduling with UI display time
         followUpDelayMillis: Long,
         existingPolicy: ExistingWorkPolicy,
     ): Pair<UUID, UUID> {
         val input: Data = workDataOf(KEY_SNACK_ID to snackId)
 
+        val now = System.currentTimeMillis()
+        val initialDelay = (showAtEpochMillis - now).coerceAtLeast(1L)
         val showRequest: OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<ShowSnackWorker>()
-                // Keep a small non-zero delay so TestDriver can mark it as met
-                .setInitialDelay(1, TimeUnit.MILLISECONDS)
+                .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
                 .setInputData(input)
                 .build()
 
