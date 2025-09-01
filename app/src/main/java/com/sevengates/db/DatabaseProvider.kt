@@ -13,13 +13,20 @@ object DatabaseProvider {
         return synchronized(this) {
             val again = instance
             if (again != null) return@synchronized again
-            val created =
+            val builder =
                 Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "sevengates.db",
                 )
-                    .addMigrations(*AppDatabase.ALL_MIGRATIONS)
+
+            // Apply migrations without using spread operator to avoid detekt warning
+            for (migration in AppDatabase.ALL_MIGRATIONS) {
+                builder.addMigrations(migration)
+            }
+
+            val created =
+                builder
                     .allowMainThreadQueries()
                     .build()
             instance = created

@@ -23,7 +23,7 @@ object MovementSnackScheduler {
     fun enqueueSnack(
         context: Context,
         snackId: Long,
-        showAtEpochMillis: Long,
+        showAtEpochMillis: Long, // kept for API completeness; initial delay is minimal
         followUpDelayMillis: Long,
         existingPolicy: ExistingWorkPolicy,
     ): Pair<UUID, UUID> {
