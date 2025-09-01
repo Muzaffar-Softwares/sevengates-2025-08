@@ -50,8 +50,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 ## Milestone 4 — Movement Snack flow (notifications + WorkManager)
 - [ ] TASK-SNACK-001: MovementSnack DAO extensions
   - [ ] Tests for insert/count/marking
-- [ ] TASK-SNACK-002: Notification manager skeleton
-  - [ ] Test PendingIntent extras include `snackId`
+- [x] TASK-SNACK-002: Notification manager skeleton
+  - [x] Test PendingIntent extras include `snackId`
 - [ ] TASK-SNACK-003: Scheduler + follow-up workers
   - [ ] WorkManager TestDriver tests: schedule, follow-up → MISSED
 - [ ] TASK-SNACK-004: BroadcastReceiver actions (DONE/SNOOZE)
