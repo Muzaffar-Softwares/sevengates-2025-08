@@ -66,8 +66,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Tests assert tile colors, reasons, modal details
 
 ## Milestone 6 — Recommendation service (deterministic)
-- [ ] TASK-REC-001: Templates + RecommendationService skeleton
-  - [ ] Fixture-driven tests (VO2 locked → Hypertrophy)
+- [x] TASK-REC-001: Templates + RecommendationService skeleton
+  - [x] Fixture-driven tests (VO2 locked → Hypertrophy)
 - [ ] TASK-REC-002: Equipment-aware mapping
   - [ ] Tests ensure bodyweight alternatives when equipment missing
 
