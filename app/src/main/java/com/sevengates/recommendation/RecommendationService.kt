@@ -21,6 +21,22 @@ data class Recommendation(
     val exercises: List<String>,
 )
 
+/** Simple equipment configuration. */
+data class EquipmentConfig(
+    val hasBarbell: Boolean = true,
+    val hasDumbbells: Boolean = true,
+    val hasPulldownOrPullup: Boolean = true,
+) {
+    companion object {
+        fun noEquipment(): EquipmentConfig =
+            EquipmentConfig(
+                hasBarbell = false,
+                hasDumbbells = false,
+                hasPulldownOrPullup = false,
+            )
+    }
+}
+
 /**
  * Deterministic RecommendationService.
  * Uses GateEngine-only signals and fixed templates for reproducibility.
@@ -28,7 +44,10 @@ data class Recommendation(
 class RecommendationService(
     private val gateEngine: GateEngine = GateEngine(),
 ) {
-    fun suggest(context: RecommendationContext): Recommendation {
+    fun suggest(
+        context: RecommendationContext,
+        equipment: EquipmentConfig = EquipmentConfig(),
+    ): Recommendation {
         val unlocked = gateEngine.evaluate(context.acwrWindow28)
         val gates = buildGateFlags(unlocked, context)
 
@@ -42,15 +61,40 @@ class RecommendationService(
             Recommendation(
                 kind = RecSessionKind.HYPERTROPHY,
                 gates = gates + "VO2_LOCKED",
-                exercises = Templates.hypertrophyTemplate,
+                exercises = mapByEquipment(Templates.hypertrophyTemplate, equipment),
             )
         } else {
             Recommendation(
                 kind = RecSessionKind.STRENGTH,
                 gates = gates,
-                exercises = Templates.strengthTemplate,
+                exercises = mapByEquipment(Templates.strengthTemplate, equipment),
             )
         }
+    }
+
+    private fun mapByEquipment(
+        template: List<String>,
+        equipment: EquipmentConfig,
+    ): List<String> {
+        if (equipment.hasBarbell && equipment.hasDumbbells && equipment.hasPulldownOrPullup) return template
+        return template
+            .map { line ->
+                when {
+                    !equipment.hasBarbell && line.contains("Squat", ignoreCase = true) -> "Air Squat 4x20"
+                    !equipment.hasDumbbells && line.contains("Press", ignoreCase = true) -> "Push-up 4xAMRAP"
+                    !equipment.hasPulldownOrPullup && line.contains("Pulldown", ignoreCase = true) ->
+                        "Bodyweight Row 4x12"
+                    else -> line
+                }
+            }
+            .map { line ->
+                // Ensure at least one bodyweight core finisher exists without gear
+                if (!equipment.hasDumbbells && line.contains("Plank", ignoreCase = true)) {
+                    "Plank 3x60s"
+                } else {
+                    line
+                }
+            }
     }
 
     private fun buildGateFlags(
