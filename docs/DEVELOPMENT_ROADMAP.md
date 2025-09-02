@@ -48,8 +48,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Fixture-driven tests: `rest_hard_block.json`, `plyo_block.json`
 
 ## Milestone 4 — Movement Snack flow (notifications + WorkManager)
-- [ ] TASK-SNACK-001: MovementSnack DAO extensions
-  - [ ] Tests for insert/count/marking
+- [x] TASK-SNACK-001: MovementSnack DAO extensions
+  - [x] Tests for insert/count/marking
 - [x] TASK-SNACK-002: Notification manager skeleton
   - [x] Test PendingIntent extras include `snackId`
 - [x] TASK-SNACK-003: Scheduler + follow-up workers
