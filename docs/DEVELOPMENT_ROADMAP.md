@@ -52,10 +52,10 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [ ] Tests for insert/count/marking
 - [x] TASK-SNACK-002: Notification manager skeleton
   - [x] Test PendingIntent extras include `snackId`
-- [x] TASK-SNACK-003: Scheduler + follow-up workers
-  - [ ] WorkManager TestDriver tests: schedule, follow-up → MISSED
+- [ ] TASK-SNACK-003: Scheduler + follow-up workers
+  - [x] WorkManager TestDriver tests: schedule, follow-up → MISSED
 - [x] TASK-SNACK-004: BroadcastReceiver actions (DONE/SNOOZE)
-  - [ ] Tests for DONE cancel + double snooze → MISSED
+  - [x] Tests for DONE cancel + double snooze → MISSED
 
 ## Milestone 5 — Core UI (Compose)
 - [ ] TASK-UI-001: TodayScreen + components
