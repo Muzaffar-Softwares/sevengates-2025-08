@@ -62,8 +62,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Compose tests assert widget and Start Session
 - [x] TASK-UI-002: LogSessionScreen + StrengthSets editor
   - [x] Tests persist session & sets
-- [ ] TASK-UI-003: WeekScorecard + gate tiles
-  - [ ] Tests assert tile colors, reasons, modal details
+- [x] TASK-UI-003: WeekScorecard + gate tiles
+  - [x] Tests assert tile colors, reasons, modal details
 
 ## Milestone 6 — Recommendation service (deterministic)
 - [ ] TASK-REC-001: Templates + RecommendationService skeleton
