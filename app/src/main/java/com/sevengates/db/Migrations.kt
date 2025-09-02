@@ -36,3 +36,24 @@ val MIGRATION_3_4 =
             )
         }
     }
+
+val MIGRATION_4_5 =
+    object : Migration(4, 5) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS strength_sets (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    sessionId INTEGER NOT NULL,
+                    exercise TEXT NOT NULL,
+                    reps INTEGER NOT NULL,
+                    weightKg REAL NOT NULL,
+                    FOREIGN KEY(sessionId) REFERENCES sessions(id) ON DELETE CASCADE
+                )
+                """.trimIndent(),
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_strength_sets_sessionId ON strength_sets(sessionId)",
+            )
+        }
+    }
