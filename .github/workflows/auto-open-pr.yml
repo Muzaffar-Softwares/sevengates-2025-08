@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - 'feature/**'
+  create:
+  workflow_dispatch:
 
 permissions:
   contents: write
