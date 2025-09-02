@@ -60,8 +60,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 ## Milestone 5 — Core UI (Compose)
 - [x] TASK-UI-001: TodayScreen + components
   - [x] Compose tests assert widget and Start Session
-- [ ] TASK-UI-002: LogSessionScreen + StrengthSets editor
-  - [ ] Tests persist session & sets
+- [x] TASK-UI-002: LogSessionScreen + StrengthSets editor
+  - [x] Tests persist session & sets
 - [ ] TASK-UI-003: WeekScorecard + gate tiles
   - [ ] Tests assert tile colors, reasons, modal details
 
