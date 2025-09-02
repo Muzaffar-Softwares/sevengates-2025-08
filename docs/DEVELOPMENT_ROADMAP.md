@@ -58,8 +58,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Tests for DONE cancel + double snooze → MISSED
 
 ## Milestone 5 — Core UI (Compose)
-- [ ] TASK-UI-001: TodayScreen + components
-  - [ ] Compose tests assert widget and Start Session
+- [x] TASK-UI-001: TodayScreen + components
+  - [x] Compose tests assert widget and Start Session
 - [ ] TASK-UI-002: LogSessionScreen + StrengthSets editor
   - [ ] Tests persist session & sets
 - [ ] TASK-UI-003: WeekScorecard + gate tiles
