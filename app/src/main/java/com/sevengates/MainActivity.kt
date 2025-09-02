@@ -5,23 +5,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import com.sevengates.ui.TodayScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme {
-                Surface {
-                    greeting(name = "SevenGates")
-                }
+                Surface { TodayScreen(onStartSession = {}) }
             }
         }
     }
-}
-
-@Composable
-fun greeting(name: String) {
-    Text(text = "Hello, $name")
 }

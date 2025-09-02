@@ -191,4 +191,6 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    // Compose UI tests in local unit tests (Robolectric)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
 }
