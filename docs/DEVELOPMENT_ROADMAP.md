@@ -68,8 +68,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 ## Milestone 6 — Recommendation service (deterministic)
 - [x] TASK-REC-001: Templates + RecommendationService skeleton
   - [x] Fixture-driven tests (VO2 locked → Hypertrophy)
-- [ ] TASK-REC-002: Equipment-aware mapping
-  - [ ] Tests ensure bodyweight alternatives when equipment missing
+- [x] TASK-REC-002: Equipment-aware mapping
+  - [x] Tests ensure bodyweight alternatives when equipment missing
 
 ## Milestone 7 — Health data & BLE stubs
 - [ ] TASK-HEALTH-001: HealthConnectAdapter + stub
