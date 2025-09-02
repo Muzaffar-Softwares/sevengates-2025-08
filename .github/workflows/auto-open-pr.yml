@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   open-pr:
@@ -69,6 +70,23 @@ jobs:
           echo "body=${BODY}" >> "$GITHUB_OUTPUT"
           echo "labels=${LABELS}" >> "$GITHUB_OUTPUT"
           echo "task_id=${TASK_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Ensure labels exist
+        if: steps.wip.outputs.skip != 'true' && steps.merge.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ steps.select-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          REPO="${GITHUB_REPOSITORY}"
+          ensure_label() {
+            local name="$1"
+            local color="$2"
+            if ! gh api "repos/${REPO}/labels" --paginate -q '.[].name' | grep -Fxq "$name"; then
+              gh api -X POST "repos/${REPO}/labels" -f name="$name" -f color="$color" -f description="Managed by auto-open-pr" || true
+            fi
+          }
+          ensure_label "auto-pr" "0E8A16"
+          ensure_label "needs-review" "5319E7"
 
       - name: Select token for PR (PAT fallback)
         id: select-token
