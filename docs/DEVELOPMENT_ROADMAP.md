@@ -71,6 +71,10 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [x] TASK-REC-002: Equipment-aware mapping
   - [x] Tests ensure bodyweight alternatives when equipment missing
 
+- [ ] TASK-REC-003: Personalization engine
+  - [ ] Fixture-driven tests validate profile-driven recommendations
+  - [ ] Deterministic outputs for varied equipment/user profiles
+
 ## Milestone 7 — Health data & BLE stubs
 - [ ] TASK-HEALTH-001: HealthConnectAdapter + stub
   - [ ] Tests assert stubbed RHR & sleep
