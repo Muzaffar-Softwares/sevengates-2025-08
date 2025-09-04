@@ -24,21 +24,58 @@ class GateEngine {
     }
 
     /**
-     * Compute personalized weekly budgets and rule flags using base values,
-     * multiplicative factors, adaptive reductions, and safety caps.
+     * Compute personalized weekly budgets and rule flags.
+     * Splits the logic into helpers to keep complexity low and readable.
      */
     fun personalize(context: PersonalizationContext): PersonalizationResult {
-        val profile = context.profile
+        val flags = mutableSetOf<String>()
+        val raw = computeBaseBudgets()
 
-        // Base values (intermediate, 35–55, 70–90 kg)
-        var l2 = 200.0
-        var l3 = 80.0
-        var l4 = 40.0
-        var l5 = 25.0
-        var maxSpeed = 120.0 // meters
-        var vo2Min = 15.0 // minutes hard
+        val factor = computePersonalizationFactor(context.profile)
+        raw.scaleBy(factor)
 
-        // Multipliers
+        applyAdaptiveReductions(raw, context, flags)
+        applyProgressionCaps(raw, context.lastWeekBudgets)
+
+        val budgets = roundBudgets(raw)
+        flags.add("NO_STACK_L4_L5_MAXSPEED")
+        return PersonalizationResult(budgets = budgets, flags = flags)
+    }
+
+    private data class RawBudgets(
+        var l2: Double,
+        var l3: Double,
+        var l4: Double,
+        var l5: Double,
+        var maxSpeed: Double,
+        var vo2Min: Double,
+    ) {
+        fun scaleBy(factor: Double) {
+            l2 *= factor
+            l3 *= factor
+            l4 *= factor
+            l5 *= factor
+            maxSpeed *= factor
+            vo2Min *= factor
+        }
+    }
+
+    private fun computeBaseBudgets(): RawBudgets {
+        return RawBudgets(
+            l2 = 200.0,
+            l3 = 80.0,
+            l4 = 40.0,
+            l5 = 25.0,
+            maxSpeed = 120.0,
+            vo2Min = 15.0,
+        )
+    }
+
+    private fun hasAnyInjury(injuryFlags: InjuryFlags): Boolean {
+        return injuryFlags.knee || injuryFlags.achilles || injuryFlags.hamstring || injuryFlags.back
+    }
+
+    private fun computePersonalizationFactor(profile: UserProfile): Double {
         val trainingAgeFactor =
             when (profile.trainingAge) {
                 TrainingAge.NOVICE -> 0.7
@@ -57,89 +94,70 @@ class GateEngine {
                 BodyMassBand.KG_70_90 -> 1.0
                 BodyMassBand.OVER_90_KG -> 0.8
             }
+        val injuryFactor = if (hasAnyInjury(profile.injuryFlags)) 0.7 else 1.0
+        return trainingAgeFactor * ageFactor * massFactor * injuryFactor
+    }
 
-        val injuryFactor =
-            if (
-                profile.injuryFlags.knee ||
-                profile.injuryFlags.achilles ||
-                profile.injuryFlags.hamstring ||
-                profile.injuryFlags.back
-            ) {
-                0.7
-            } else {
-                1.0
-            }
-
-        val factor = trainingAgeFactor * ageFactor * massFactor * injuryFactor
-
-        l2 *= factor
-        l3 *= factor
-        l4 *= factor
-        l5 *= factor
-        maxSpeed *= factor
-        vo2Min *= factor
-
-        // Adaptive reductions
-        val flags = mutableSetOf<String>()
+    private fun applyAdaptiveReductions(
+        raw: RawBudgets,
+        context: PersonalizationContext,
+        flags: MutableSet<String>,
+    ) {
+        val profile = context.profile
         if (profile.injuryFlags.painNow > 3 || profile.injuryFlags.pain48h > 2) {
             flags.add("PLYO_STEP_DOWN")
-            l3 *= 0.7
-            l4 *= 0.7
-            l5 *= 0.7
+            raw.l3 *= 0.7
+            raw.l4 *= 0.7
+            raw.l5 *= 0.7
         }
         context.pogoQualityDropPercent?.let { drop ->
             if (drop > 10.0) {
-                l3 *= 0.7
-                l4 *= 0.7
-                l5 *= 0.7
+                raw.l3 *= 0.7
+                raw.l4 *= 0.7
+                raw.l5 *= 0.7
             }
         }
         if (context.targetDeload) {
-            l2 *= 0.7
-            l3 *= 0.7
-            l4 *= 0.7
-            l5 *= 0.7
-            vo2Min *= 0.7
+            raw.l2 *= 0.7
+            raw.l3 *= 0.7
+            raw.l4 *= 0.7
+            raw.l5 *= 0.7
+            raw.vo2Min *= 0.7
         }
+    }
 
-        // Weekly progression caps vs last week (+15%)
-        context.lastWeekBudgets?.let { last ->
-            l2 = minOf(l2, last.plyoL2ContactsPerLeg * 1.15)
-            l3 = minOf(l3, last.plyoL3ContactsPerLeg * 1.15)
-            l4 = minOf(l4, last.plyoL4ContactsPerLeg * 1.15)
-            l5 = minOf(l5, last.plyoL5ContactsPerLeg * 1.15)
-            maxSpeed = minOf(maxSpeed, last.maxSpeedMeters * 1.15)
-            vo2Min = minOf(vo2Min, last.vo2HardMinutes * 1.15)
+    private fun applyProgressionCaps(
+        raw: RawBudgets,
+        last: Budgets?,
+    ) {
+        last?.let { prev ->
+            raw.l2 = minOf(raw.l2, prev.plyoL2ContactsPerLeg * 1.15)
+            raw.l3 = minOf(raw.l3, prev.plyoL3ContactsPerLeg * 1.15)
+            raw.l4 = minOf(raw.l4, prev.plyoL4ContactsPerLeg * 1.15)
+            raw.l5 = minOf(raw.l5, prev.plyoL5ContactsPerLeg * 1.15)
+            raw.maxSpeed = minOf(raw.maxSpeed, prev.maxSpeedMeters * 1.15)
+            raw.vo2Min = minOf(raw.vo2Min, prev.vo2HardMinutes * 1.15)
         }
+    }
 
-        // Hard caps and rounding
-        val roundedL2 = PersonalizationMath.roundToNearest5(l2)
-        val roundedL3 = PersonalizationMath.roundToNearest5(l3)
-        val roundedL4 = PersonalizationMath.roundToNearest5(l4)
-        val roundedL5 = PersonalizationMath.roundToNearest5(l5)
+    private fun roundBudgets(raw: RawBudgets): Budgets {
+        val roundedL2 = PersonalizationMath.roundToNearest5(raw.l2)
+        val roundedL3 = PersonalizationMath.roundToNearest5(raw.l3)
+        val roundedL4 = PersonalizationMath.roundToNearest5(raw.l4)
+        val roundedL5 = PersonalizationMath.roundToNearest5(raw.l5)
         val roundedMaxSpeed =
-            PersonalizationMath.roundToNearest5(maxSpeed)
+            PersonalizationMath.roundToNearest5(raw.maxSpeed)
                 .coerceAtMost(180)
         val roundedVo2 =
-            PersonalizationMath.roundToNearest5(vo2Min)
+            PersonalizationMath.roundToNearest5(raw.vo2Min)
                 .coerceIn(10, 25)
-
-        // Always include safety rule flag about stacking
-        flags.add("NO_STACK_L4_L5_MAXSPEED")
-
-        val budgets =
-            Budgets(
-                plyoL2ContactsPerLeg = roundedL2,
-                plyoL3ContactsPerLeg = roundedL3,
-                plyoL4ContactsPerLeg = roundedL4,
-                plyoL5ContactsPerLeg = roundedL5,
-                maxSpeedMeters = roundedMaxSpeed,
-                vo2HardMinutes = roundedVo2,
-            )
-
-        return PersonalizationResult(
-            budgets = budgets,
-            flags = flags,
+        return Budgets(
+            plyoL2ContactsPerLeg = roundedL2,
+            plyoL3ContactsPerLeg = roundedL3,
+            plyoL4ContactsPerLeg = roundedL4,
+            plyoL5ContactsPerLeg = roundedL5,
+            maxSpeedMeters = roundedMaxSpeed,
+            vo2HardMinutes = roundedVo2,
         )
     }
 }

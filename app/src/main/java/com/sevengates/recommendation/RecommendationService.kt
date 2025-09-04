@@ -65,6 +65,9 @@ class RecommendationService(
                 bodyMassBand = BodyMassBand.KG_70_90,
                 injuryFlags = InjuryFlags(),
             )
+        // Keep reference for future use; suppress unused until integrated
+
+        @Suppress("UnusedPrivateProperty")
         val personalization =
             gateEngine.personalize(
                 PersonalizationContext(profile = defaultProfile),
