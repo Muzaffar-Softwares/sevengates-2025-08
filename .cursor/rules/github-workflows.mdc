@@ -1,0 +1,38 @@
+---
+description: GitHub Workflows — CI, PR validation, Auto‑PR, Roadmap
+globs:
+  - "**/*"
+alwaysApply: true
+---
+# GitHub Workflows Expectations
+
+## CI (pull_request to main)
+- Toolchain: JDK 17, Gradle 8.9, Android SDK Platform 34, Build Tools 34.0.0.
+- Local must-pass tasks before PR:
+```bash
+./gradlew ktlintCheck
+./gradlew detekt
+./gradlew testDebugUnitTest
+./gradlew jacocoTestCoverageVerification
+./gradlew assembleDebug
+```
+- CI ignores docs-only changes (`docs/**`, `**/*.md`).
+
+## PR validation (task ID)
+- PR title or body must include `TASK-[A-Z]+-[0-9]+` (e.g., `TASK-REC-002`).
+- Docs-only PRs are exempt from this validation.
+
+## Branching & Auto‑PRs
+- Prefer `feature/<TASK-ID>-short-description` branch names.
+- Avoid “wip” in branch names to allow auto PR creation.
+- Pushes to `feature/**` auto-create/update a PR against `main` with labels `auto-pr`, `needs-review`.
+- When creating PRs manually, use `gh pr create --base main` and include the task token.
+
+## Roadmap sync
+- Weekly (Mon 06:00 UTC), on non-docs pushes to `main`, and after merged PRs: run `scripts/sync-roadmap.mjs`.
+- If `docs/DEVELOPMENT_ROADMAP.md` changes, a PR is opened automatically.
+
+## Agent behavior guardrails
+- Enforce the CI task set locally before marking work done.
+- Ensure a `TASK-...` token is present in PR title or body (unless docs-only).
+- Keep PRs small and atomic; follow Conventional Commits and update `CHANGELOG.md` when needed.
