@@ -1,6 +1,12 @@
 package com.sevengates.recommendation
 
 import com.sevengates.gates.GateEngine
+import com.sevengates.gates.AgeBand
+import com.sevengates.gates.BodyMassBand
+import com.sevengates.gates.InjuryFlags
+import com.sevengates.gates.PersonalizationContext
+import com.sevengates.gates.TrainingAge
+import com.sevengates.gates.UserProfile
 
 /** Input context for a recommendation request. */
 data class RecommendationContext(
@@ -50,6 +56,17 @@ class RecommendationService(
     ): Recommendation {
         val unlocked = gateEngine.evaluate(context.acwrWindow28)
         val gates = buildGateFlags(unlocked, context)
+
+        // Default cold-start personalization (can be replaced by real profile input)
+        val defaultProfile = UserProfile(
+            ageBand = AgeBand.AGE_35_55,
+            trainingAge = TrainingAge.INTERMEDIATE,
+            bodyMassBand = BodyMassBand.KG_70_90,
+            injuryFlags = InjuryFlags(),
+        )
+        val personalization = gateEngine.personalize(
+            PersonalizationContext(profile = defaultProfile)
+        )
 
         return if ("VO2" in unlocked) {
             Recommendation(
