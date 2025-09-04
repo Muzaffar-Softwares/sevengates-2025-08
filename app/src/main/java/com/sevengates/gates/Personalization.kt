@@ -1,8 +1,11 @@
 package com.sevengates.gates
 
 /** Lightweight enums and data models for personalization rules. */
+
 enum class AgeBand { AGE_18_35, AGE_35_55, AGE_55_PLUS }
+
 enum class TrainingAge { NOVICE, INTERMEDIATE, ADVANCED }
+
 enum class BodyMassBand { UNDER_70_KG, KG_70_90, OVER_90_KG }
 
 data class InjuryFlags(
@@ -48,9 +51,11 @@ internal object PersonalizationMath {
         return (kotlin.math.round(value / 5.0) * 5.0).toInt()
     }
 
-    fun clampMinMax(value: Int, min: Int, max: Int): Int {
+    fun clampMinMax(
+        value: Int,
+        min: Int,
+        max: Int,
+    ): Int {
         return value.coerceAtLeast(min).coerceAtMost(max)
     }
 }
-
-

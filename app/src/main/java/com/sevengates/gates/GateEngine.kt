@@ -39,28 +39,36 @@ class GateEngine {
         var vo2Min = 15.0 // minutes hard
 
         // Multipliers
-        val trainingAgeFactor = when (profile.trainingAge) {
-            TrainingAge.NOVICE -> 0.7
-            TrainingAge.INTERMEDIATE -> 1.0
-            TrainingAge.ADVANCED -> 1.2
-        }
-        val ageFactor = when (profile.ageBand) {
-            AgeBand.AGE_18_35 -> 1.2
-            AgeBand.AGE_35_55 -> 1.0
-            AgeBand.AGE_55_PLUS -> 0.7
-        }
-        val massFactor = when (profile.bodyMassBand) {
-            BodyMassBand.UNDER_70_KG -> 1.1
-            BodyMassBand.KG_70_90 -> 1.0
-            BodyMassBand.OVER_90_KG -> 0.8
-        }
+        val trainingAgeFactor =
+            when (profile.trainingAge) {
+                TrainingAge.NOVICE -> 0.7
+                TrainingAge.INTERMEDIATE -> 1.0
+                TrainingAge.ADVANCED -> 1.2
+            }
+        val ageFactor =
+            when (profile.ageBand) {
+                AgeBand.AGE_18_35 -> 1.2
+                AgeBand.AGE_35_55 -> 1.0
+                AgeBand.AGE_55_PLUS -> 0.7
+            }
+        val massFactor =
+            when (profile.bodyMassBand) {
+                BodyMassBand.UNDER_70_KG -> 1.1
+                BodyMassBand.KG_70_90 -> 1.0
+                BodyMassBand.OVER_90_KG -> 0.8
+            }
 
-        val injuryFactor = if (
-            profile.injuryFlags.knee ||
-            profile.injuryFlags.achilles ||
-            profile.injuryFlags.hamstring ||
-            profile.injuryFlags.back
-        ) 0.7 else 1.0
+        val injuryFactor =
+            if (
+                profile.injuryFlags.knee ||
+                profile.injuryFlags.achilles ||
+                profile.injuryFlags.hamstring ||
+                profile.injuryFlags.back
+            ) {
+                0.7
+            } else {
+                1.0
+            }
 
         val factor = trainingAgeFactor * ageFactor * massFactor * injuryFactor
 
@@ -109,22 +117,25 @@ class GateEngine {
         val roundedL3 = PersonalizationMath.roundToNearest5(l3)
         val roundedL4 = PersonalizationMath.roundToNearest5(l4)
         val roundedL5 = PersonalizationMath.roundToNearest5(l5)
-        val roundedMaxSpeed = PersonalizationMath.roundToNearest5(maxSpeed)
-            .coerceAtMost(180)
-        val roundedVo2 = PersonalizationMath.roundToNearest5(vo2Min)
-            .coerceIn(10, 25)
+        val roundedMaxSpeed =
+            PersonalizationMath.roundToNearest5(maxSpeed)
+                .coerceAtMost(180)
+        val roundedVo2 =
+            PersonalizationMath.roundToNearest5(vo2Min)
+                .coerceIn(10, 25)
 
         // Always include safety rule flag about stacking
         flags.add("NO_STACK_L4_L5_MAXSPEED")
 
-        val budgets = Budgets(
-            plyoL2ContactsPerLeg = roundedL2,
-            plyoL3ContactsPerLeg = roundedL3,
-            plyoL4ContactsPerLeg = roundedL4,
-            plyoL5ContactsPerLeg = roundedL5,
-            maxSpeedMeters = roundedMaxSpeed,
-            vo2HardMinutes = roundedVo2,
-        )
+        val budgets =
+            Budgets(
+                plyoL2ContactsPerLeg = roundedL2,
+                plyoL3ContactsPerLeg = roundedL3,
+                plyoL4ContactsPerLeg = roundedL4,
+                plyoL5ContactsPerLeg = roundedL5,
+                maxSpeedMeters = roundedMaxSpeed,
+                vo2HardMinutes = roundedVo2,
+            )
 
         return PersonalizationResult(
             budgets = budgets,
