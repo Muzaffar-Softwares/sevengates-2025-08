@@ -74,7 +74,7 @@ jobs:
       - name: Ensure labels exist
         if: steps.wip.outputs.skip != 'true' && steps.merge.outputs.skip != 'true'
         env:
-          GH_TOKEN: ${{ steps.select-token.outputs.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           REPO="${GITHUB_REPOSITORY}"
