@@ -2,9 +2,10 @@ name: Auto Open PR
 
 on:
   push:
-    branches:
-      - 'feature/**'
+    branches-ignore:
+      - 'main'
   create:
+    types: [branch]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +16,7 @@ permissions:
 jobs:
   open-pr:
     # Skip if branch indicates WIP
-    if: startsWith(github.ref, 'refs/heads/feature/')
+    if: startsWith(github.ref, 'refs/heads/') && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -98,7 +99,7 @@ jobs:
             echo "token=${{ secrets.GITHUB_TOKEN }}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Create or update PR (REST to avoid GraphQL restriction)
+      - name: Create PR if missing (safe net)
         if: steps.wip.outputs.skip != 'true' && steps.merge.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ steps.select-token.outputs.token }}
@@ -117,21 +118,7 @@ jobs:
           # Detect existing PR via REST
           PR_NUMBER="$(gh api -X GET "repos/${REPO}/pulls" -f head="${OWNER}:${BRANCH}" -f state="open" -q '.[0].number' || true)"
           if [[ -n "${PR_NUMBER:-}" && "${PR_NUMBER}" != "null" ]]; then
-            echo "PR exists (#$PR_NUMBER); updating"
-            gh api -X PATCH "repos/${REPO}/pulls/${PR_NUMBER}" -f title="$TITLE" -f body="$BODY" >/dev/null
-            # Ensure labels
-            for l in "${LARR[@]}"; do
-              lbl="$(echo "$l" | xargs)"
-              [[ -n "$lbl" ]] && gh api -X POST "repos/${REPO}/issues/${PR_NUMBER}/labels" -f labels[]="$lbl" >/dev/null || true
-            done
-            # Optional reviewers
-            if [[ -n "${DEFAULT_REVIEWERS:-}" ]]; then
-              IFS=',' read -ra REV_ARR <<< "$DEFAULT_REVIEWERS"
-              for r in "${REV_ARR[@]}"; do
-                rv="$(echo "$r" | xargs)"
-                [[ -n "$rv" ]] && gh api -X POST "repos/${REPO}/pulls/${PR_NUMBER}/requested_reviewers" -f reviewers[]="$rv" >/dev/null || true
-              done
-            fi
+            echo "PR exists (#$PR_NUMBER); skipping create/update per safe-net policy"
           else
             echo "Creating PR for ${BRANCH} via REST"
             PR_JSON="$(gh api -X POST "repos/${REPO}/pulls" -f base="main" -f head="${BRANCH}" -f title="${TITLE}" -f body="${BODY}")"
