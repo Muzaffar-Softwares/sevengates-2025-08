@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -69,6 +70,26 @@ class WeekScorecardScreenTest {
         composeTestRule.onNodeWithText("Locked").assertIsDisplayed()
         composeTestRule.onNodeWithText("ACWR not in range").assertIsDisplayed()
         composeTestRule.onNodeWithTag("GateTile-VO2-Status-Red").assertIsDisplayed()
+    }
+
+    @Test
+    fun `shows Plyo Budget card with tally and tip text`() {
+        composeTestRule.setContent {
+            PlyoBudgetCard(used = 60, target = 120)
+        }
+        composeTestRule.onNodeWithText(Copy.Cards.PlyoBudget.title).assertIsDisplayed()
+        composeTestRule.onNodeWithText(Copy.Cards.PlyoBudget.subtitle).assertIsDisplayed()
+        composeTestRule.onNodeWithText(Copy.Cards.PlyoBudget.tallyText(60, 120)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(Copy.Cards.PlyoBudget.tip).assertIsDisplayed()
+    }
+
+    @Test
+    fun `shows safety no-stack message once when flag present`() {
+        composeTestRule.setContent {
+            WeekScorecard(states = emptyList(), safetyFlags = setOf("NO_STACK_L4_L5_MAXSPEED"))
+        }
+        composeTestRule.onNodeWithText(Copy.Cards.Safety.noStack).assertIsDisplayed()
+        composeTestRule.onAllNodesWithText(Copy.Cards.Safety.noStack).assertCountEquals(1)
     }
 
     private fun buildStatesFromUnlocked(unlocked: List<String>): List<GateTileState> {
