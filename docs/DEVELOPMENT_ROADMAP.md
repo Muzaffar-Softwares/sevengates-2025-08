@@ -65,6 +65,10 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [x] TASK-UI-003: WeekScorecard + gate tiles
   - [x] Tests assert tile colors, reasons, modal details
 
+- [x] TASK-UI-004: WeekScorecard safety guidance (no stack)
+  - [x] Show no‑stack message when safety flag present (no duplicates)
+  - [x] Compose tests assert single occurrence and visibility
+
 ## Milestone 6 — Recommendation service (deterministic)
 - [x] TASK-REC-001: Templates + RecommendationService skeleton
   - [x] Fixture-driven tests (VO2 locked → Hypertrophy)
@@ -74,6 +78,10 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [x] TASK-REC-003: Personalization engine
   - [x] Fixture-driven tests validate profile-driven recommendations
   - [x] Deterministic outputs for varied equipment/user profiles
+
+- [x] TASK-REC-004: UserProfileProvider integration
+  - [x] RecommendationService uses injected user profile to compute budgets
+  - [x] Unit test asserts budget scaling and safety flag presence
 
 ## Milestone 7 — Health data & BLE stubs
 - [ ] TASK-HEALTH-001: HealthConnectAdapter + stub
