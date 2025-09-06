@@ -98,46 +98,57 @@ jobs:
             echo "token=${{ secrets.GITHUB_TOKEN }}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Create or update PR
+      - name: Create or update PR (REST to avoid GraphQL restriction)
         if: steps.wip.outputs.skip != 'true' && steps.merge.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ steps.select-token.outputs.token }}
           DEFAULT_REVIEWERS: ${{ vars.DEFAULT_REVIEWERS }} # comma-separated usernames/team slugs
         run: |
           set -euo pipefail
+          REPO="${GITHUB_REPOSITORY}"
+          OWNER="${REPO%%/*}"
           BRANCH="${GITHUB_REF_NAME}"
           TITLE="${{ steps.meta.outputs.title }}"
           BODY="${{ steps.meta.outputs.body }}"
           LABELS_CSV="${{ steps.meta.outputs.labels }}"
 
-          # Normalize labels to multiple --label args
-          LABEL_ARGS=()
           IFS=',' read -ra LARR <<< "$LABELS_CSV"
-          for l in "${LARR[@]}"; do
-            l_trimmed="$(echo "$l" | xargs)"
-            [[ -n "$l_trimmed" ]] && LABEL_ARGS+=(--label "$l_trimmed")
-          done
 
-          # Detect existing PR
-          if gh pr view --head "$BRANCH" --json number &>/dev/null; then
-            echo "PR exists; updating"
-            gh pr edit --head "$BRANCH" --title "$TITLE" --body "$BODY" --add-label "${LARR[0]}"
-            # Add other labels if any
-            for ((i=1; i<${#LARR[@]}; i++)); do
-              lbl="$(echo "${LARR[$i]}" | xargs)"
-              [[ -n "$lbl" ]] && gh pr edit --head "$BRANCH" --add-label "$lbl"
+          # Detect existing PR via REST
+          PR_NUMBER="$(gh api -X GET "repos/${REPO}/pulls" -f head="${OWNER}:${BRANCH}" -f state="open" -q '.[0].number' || true)"
+          if [[ -n "${PR_NUMBER:-}" && "${PR_NUMBER}" != "null" ]]; then
+            echo "PR exists (#$PR_NUMBER); updating"
+            gh api -X PATCH "repos/${REPO}/pulls/${PR_NUMBER}" -f title="$TITLE" -f body="$BODY" >/dev/null
+            # Ensure labels
+            for l in "${LARR[@]}"; do
+              lbl="$(echo "$l" | xargs)"
+              [[ -n "$lbl" ]] && gh api -X POST "repos/${REPO}/issues/${PR_NUMBER}/labels" -f labels[]="$lbl" >/dev/null || true
             done
+            # Optional reviewers
             if [[ -n "${DEFAULT_REVIEWERS:-}" ]]; then
-              gh pr edit --head "$BRANCH" --add-reviewer "$DEFAULT_REVIEWERS" || true
+              IFS=',' read -ra REV_ARR <<< "$DEFAULT_REVIEWERS"
+              for r in "${REV_ARR[@]}"; do
+                rv="$(echo "$r" | xargs)"
+                [[ -n "$rv" ]] && gh api -X POST "repos/${REPO}/pulls/${PR_NUMBER}/requested_reviewers" -f reviewers[]="$rv" >/dev/null || true
+              done
             fi
           else
-            echo "Creating PR for $BRANCH"
-            CREATE_CMD=(gh pr create --head "$BRANCH" --base main --title "$TITLE" --body "$BODY")
-            if [[ ${#LABEL_ARGS[@]} -gt 0 ]]; then
-              CREATE_CMD+=("${LABEL_ARGS[@]}")
-            fi
+            echo "Creating PR for ${BRANCH} via REST"
+            PR_JSON="$(gh api -X POST "repos/${REPO}/pulls" -f base="main" -f head="${BRANCH}" -f title="${TITLE}" -f body="${BODY}")"
+            PR_NUMBER="$(echo "$PR_JSON" | jq -r '.number')"
+            PR_URL="$(echo "$PR_JSON" | jq -r '.html_url')"
+            # Apply labels
+            for l in "${LARR[@]}"; do
+              lbl="$(echo "$l" | xargs)"
+              [[ -n "$lbl" ]] && gh api -X POST "repos/${REPO}/issues/${PR_NUMBER}/labels" -f labels[]="$lbl" >/dev/null || true
+            done
+            # Optional reviewers
             if [[ -n "${DEFAULT_REVIEWERS:-}" ]]; then
-              CREATE_CMD+=(--reviewer "$DEFAULT_REVIEWERS")
+              IFS=',' read -ra REV_ARR <<< "$DEFAULT_REVIEWERS"
+              for r in "${REV_ARR[@]}"; do
+                rv="$(echo "$r" | xargs)"
+                [[ -n "$rv" ]] && gh api -X POST "repos/${REPO}/pulls/${PR_NUMBER}/requested_reviewers" -f reviewers[]="$rv" >/dev/null || true
+              done
             fi
-            "${CREATE_CMD[@]}"
+            echo "PR URL: ${PR_URL}" >> "$GITHUB_STEP_SUMMARY"
           fi
