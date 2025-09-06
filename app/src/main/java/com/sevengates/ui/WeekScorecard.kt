@@ -26,11 +26,16 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun WeekScorecard(
     states: List<GateTileState>,
+    safetyFlags: Set<String> = emptySet(),
     modifier: Modifier = Modifier,
 ) {
     val selected: MutableState<GateTileState?> = remember { mutableStateOf(null) }
 
     Column(modifier = modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PlyoBudgetCard(used = 0, target = 0) // Placeholder defaults until wired
+        if ("NO_STACK_L4_L5_MAXSPEED" in safetyFlags) {
+            Text(text = Copy.Cards.Safety.noStack)
+        }
         states.forEach { state ->
             GateTile(state = state, onClick = { selected.value = state })
         }
@@ -126,3 +131,32 @@ data class GateTileState(
     val recommendedSession: String,
     val unlockCriteria: String,
 )
+
+@Suppress("FunctionName")
+@Composable
+fun PlyoBudgetCard(
+    used: Int,
+    target: Int,
+) {
+    Card(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(4.dp),
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+        ) {
+            Text(text = Copy.Cards.PlyoBudget.title, style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(text = Copy.Cards.PlyoBudget.subtitle)
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(text = Copy.Cards.PlyoBudget.tallyText(used, target))
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(text = Copy.Cards.PlyoBudget.tip)
+        }
+    }
+}

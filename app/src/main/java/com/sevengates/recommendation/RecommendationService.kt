@@ -25,7 +25,14 @@ data class Recommendation(
     val kind: RecSessionKind,
     val gates: List<String>,
     val exercises: List<String>,
+    val budgets: com.sevengates.gates.Budgets? = null,
+    val safetyFlags: Set<String> = emptySet(),
 )
+
+/** Provider for current user profile used in personalization. */
+interface UserProfileProvider {
+    fun currentProfile(): UserProfile
+}
 
 /** Simple equipment configuration. */
 data class EquipmentConfig(
@@ -49,6 +56,7 @@ data class EquipmentConfig(
  */
 class RecommendationService(
     private val gateEngine: GateEngine = GateEngine(),
+    private val profileProvider: UserProfileProvider? = null,
 ) {
     fun suggest(
         context: RecommendationContext,
@@ -57,20 +65,19 @@ class RecommendationService(
         val unlocked = gateEngine.evaluate(context.acwrWindow28)
         val gates = buildGateFlags(unlocked, context)
 
-        // Default cold-start personalization (can be replaced by real profile input)
-        val defaultProfile =
-            UserProfile(
-                ageBand = AgeBand.AGE_35_55,
-                trainingAge = TrainingAge.INTERMEDIATE,
-                bodyMassBand = BodyMassBand.KG_70_90,
-                injuryFlags = InjuryFlags(),
-            )
-        // Keep reference for future use; suppress unused until integrated
+        // Obtain a profile via provider when available; otherwise fallback to cold-start defaults
+        val profile =
+            profileProvider?.currentProfile()
+                ?: UserProfile(
+                    ageBand = AgeBand.AGE_35_55,
+                    trainingAge = TrainingAge.INTERMEDIATE,
+                    bodyMassBand = BodyMassBand.KG_70_90,
+                    injuryFlags = InjuryFlags(),
+                )
 
-        @Suppress("UnusedPrivateProperty")
         val personalization =
             gateEngine.personalize(
-                PersonalizationContext(profile = defaultProfile),
+                PersonalizationContext(profile = profile),
             )
 
         return if ("VO2" in unlocked) {
@@ -78,18 +85,24 @@ class RecommendationService(
                 kind = RecSessionKind.VO2,
                 gates = gates,
                 exercises = Templates.vo2Template,
+                budgets = personalization.budgets,
+                safetyFlags = personalization.flags,
             )
         } else if ("Hypertrophy" in unlocked) {
             Recommendation(
                 kind = RecSessionKind.HYPERTROPHY,
                 gates = gates + "VO2_LOCKED",
                 exercises = mapByEquipment(Templates.hypertrophyTemplate, equipment),
+                budgets = personalization.budgets,
+                safetyFlags = personalization.flags,
             )
         } else {
             Recommendation(
                 kind = RecSessionKind.STRENGTH,
                 gates = gates,
                 exercises = mapByEquipment(Templates.strengthTemplate, equipment),
+                budgets = personalization.budgets,
+                safetyFlags = personalization.flags,
             )
         }
     }
