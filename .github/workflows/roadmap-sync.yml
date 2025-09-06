@@ -8,10 +8,8 @@ on:
     branches:
       - main
     paths-ignore:
-      - 'docs/DEVELOPMENT_ROADMAP.md'
-  pull_request:
-    types: [closed]
-    branches: [main]
+      - 'docs/**'
+      - '**/*.md'
 
 jobs:
   sync:
