@@ -121,7 +121,33 @@ jobs:
             echo "PR exists (#$PR_NUMBER); skipping create/update per safe-net policy"
           else
             echo "Creating PR for ${BRANCH} via REST"
-            PR_JSON="$(gh api -X POST "repos/${REPO}/pulls" -f base="main" -f head="${BRANCH}" -f title="${TITLE}" -f body="${BODY}")"
+            # Try create; fail-soft on policy 403 so the workflow stays green
+            set +e
+            PR_CREATE_OUT="$(gh api -X POST "repos/${REPO}/pulls" -f base="main" -f head="${BRANCH}" -f title="${TITLE}" -f body="${BODY}" 2>&1)"
+            STATUS=$?
+            set -e
+            if [ $STATUS -ne 0 ]; then
+              if echo "$PR_CREATE_OUT" | grep -qiE "not permitted to create or approve pull requests|HTTP 403"; then
+                COMPARE_URL="https://github.com/${REPO}/compare/main...${BRANCH}?quick_pull=1"
+                {
+                  echo "Auto PR creation blocked by repository policy (403)."
+                  echo ""
+                  echo "Open a PR manually:"
+                  echo "- Compare URL: ${COMPARE_URL}"
+                  echo "- Suggested title: ${TITLE}"
+                  echo "- Suggested body: ${BODY}"
+                  echo ""
+                  echo "Tip: add a fine-grained token as secret GH_PAT with repo scopes to enable automation."
+                } >> "$GITHUB_STEP_SUMMARY"
+                echo "Policy-blocked PR creation (403). Marking success to avoid red runs."
+                exit 0
+              else
+                echo "PR create failed unexpectedly:"
+                echo "$PR_CREATE_OUT"
+                exit $STATUS
+              fi
+            fi
+            PR_JSON="$PR_CREATE_OUT"
             PR_NUMBER="$(echo "$PR_JSON" | jq -r '.number')"
             PR_URL="$(echo "$PR_JSON" | jq -r '.html_url')"
             # Apply labels
