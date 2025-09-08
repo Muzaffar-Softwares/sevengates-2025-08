@@ -84,8 +84,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Unit test asserts budget scaling and safety flag presence
 
 ## Milestone 7 — Health data & BLE stubs
-- [ ] TASK-HEALTH-001: HealthConnectAdapter + stub
-  - [ ] Tests assert stubbed RHR & sleep
+- [x] TASK-HEALTH-001: HealthConnectAdapter + stub
+  - [x] Tests assert stubbed RHR & sleep
 - [ ] TASK-HEALTH-002: BLE HR stub
   - [ ] Tests for stream averaging
 
