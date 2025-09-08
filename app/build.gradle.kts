@@ -193,4 +193,7 @@ dependencies {
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     // Compose UI tests in local unit tests (Robolectric)
     testImplementation("androidx.compose.ui:ui-test-junit4")
+
+    // Coroutines for unit tests (runBlocking, etc.)
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
 }
