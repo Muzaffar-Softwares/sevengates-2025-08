@@ -45,7 +45,7 @@ jobs:
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace --console=plain --info
+        run: ./gradlew testDebugUnitTest --stacktrace --console=plain --info --build-cache -Dorg.gradle.caching.debug=true
 
       - name: Coverage verification
         run: ./gradlew jacocoTestReport jacocoTestCoverageVerification -x testDebugUnitTest --stacktrace
