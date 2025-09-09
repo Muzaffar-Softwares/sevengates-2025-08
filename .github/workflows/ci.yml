@@ -10,7 +10,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,7 +24,7 @@ jobs:
       - name: Set up Gradle (use project wrapper)
         uses: gradle/actions/setup-gradle@v3
         with:
-          cache-disabled: true
+          cache-disabled: false
          
       - name: Cache Android build tools
         uses: android-actions/setup-android@v3
@@ -38,6 +38,15 @@ jobs:
       - name: Ensure gradlew executable
         run: chmod +x ./gradlew
 
-      - name: Build and test
-        run: ./gradlew ktlintCheck detekt testDebugUnitTest jacocoTestCoverageVerification assembleDebug --stacktrace
+      - name: Lint and static analysis
+        run: ./gradlew ktlintCheck detekt --stacktrace
+
+      - name: Assemble debug
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --stacktrace --console=plain --info
+
+      - name: Coverage verification
+        run: ./gradlew jacocoTestReport jacocoTestCoverageVerification -x testDebugUnitTest --stacktrace
 
