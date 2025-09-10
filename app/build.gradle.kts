@@ -64,6 +64,8 @@ android {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
             it.useJUnitPlatform()
+            // Fail fast on runaway tests
+            it.systemProperty("junit.jupiter.execution.timeout.default", "30s")
         }
     }
 

@@ -23,6 +23,8 @@ interface BleHeartRateProvider {
 class FakeBleHeartRateProvider : BleHeartRateProvider {
     private val shared =
         MutableSharedFlow<HeartRateSample>(
+            // Replay recent samples so late subscribers (e.g., tests) don't miss early emits
+            replay = 64,
             extraBufferCapacity = 64,
         )
 
