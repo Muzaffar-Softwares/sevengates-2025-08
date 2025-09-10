@@ -1,6 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+repo_root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+
+# Refuse to run heavy Gradle tasks on Windows-mounted paths (/mnt/*) under WSL
+# due to known file locking issues that cause flaky builds and I/O errors.
+if [[ "${repo_root}" == /mnt/* ]]; then
+  echo "[pre-commit] Repository is on a Windows-mounted path (${repo_root})." 1>&2
+  echo "[pre-commit] Gradle builds are unreliable on /mnt due to file locking." 1>&2
+  echo "[pre-commit] Move the repo to the WSL ext4 filesystem (e.g., /home/${USER}/...) and set sdk.dir to <repo>/.android-sdk in local.properties." 1>&2
+  echo "[pre-commit] To bypass once, use: git commit --no-verify" 1>&2
+  exit 1
+fi
+
 run_with_gradle() {
   local gradle_cmd
   if [ -x "./gradlew" ]; then
@@ -12,14 +24,17 @@ run_with_gradle() {
     exit 0
   fi
 
+  local cache_dir="$HOME/.gradle/project-cache/$(basename "${repo_root}")"
+  local common_flags=(--no-daemon -Dorg.gradle.vfs.watch=false --console=plain --project-cache-dir "${cache_dir}")
+
   echo "Running ktlint..."
-  ${gradle_cmd} -q ktlintCheck || return 1
+  "${gradle_cmd}" "${common_flags[@]}" ktlintCheck || return 1
 
   echo "Running unit tests..."
-  ${gradle_cmd} -q testDebugUnitTest || return 1
+  "${gradle_cmd}" "${common_flags[@]}" testDebugUnitTest || return 1
 
   echo "Checking coverage gate..."
-  ${gradle_cmd} -q jacocoTestCoverageVerification || return 1
+  "${gradle_cmd}" "${common_flags[@]}" jacocoTestCoverageVerification || return 1
 }
 
 run_with_gradle

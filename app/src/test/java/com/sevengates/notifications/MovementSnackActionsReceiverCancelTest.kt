@@ -15,6 +15,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 class MovementSnackActionsReceiverCancelTest {
@@ -46,7 +47,11 @@ class MovementSnackActionsReceiverCancelTest {
         )
 
         val workManager = WorkManager.getInstance(context)
-        val infos = workManager.getWorkInfosForUniqueWork(MovementSnackScheduler.uniqueWorkNameFor(id)).get()
+        val workName = MovementSnackScheduler.uniqueWorkNameFor(id)
+        val infos =
+            workManager
+                .getWorkInfosForUniqueWork(workName)
+                .get(10, TimeUnit.SECONDS)
         assert(infos.isNotEmpty())
 
         val doneIntent =
@@ -56,7 +61,10 @@ class MovementSnackActionsReceiverCancelTest {
             }
         MovementSnackActionsReceiver().onReceive(context, doneIntent)
 
-        val after = workManager.getWorkInfosForUniqueWork(MovementSnackScheduler.uniqueWorkNameFor(id)).get()
+        val after =
+            workManager
+                .getWorkInfosForUniqueWork(workName)
+                .get(10, TimeUnit.SECONDS)
         // All cancelled or completed; no ENQUEUED work remains
         assert(after.all { it.state != WorkInfo.State.ENQUEUED })
     }

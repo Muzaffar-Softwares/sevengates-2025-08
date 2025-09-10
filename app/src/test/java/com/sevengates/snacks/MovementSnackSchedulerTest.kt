@@ -17,6 +17,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 class MovementSnackSchedulerTest {
@@ -66,12 +67,12 @@ class MovementSnackSchedulerTest {
 
         // Expedite the initial delay and let the Show work run
         testDriver.setInitialDelayMet(showId)
-        val showInfo = workManager.getWorkInfoById(showId).get()
+        val showInfo = workManager.getWorkInfoById(showId).get(10, TimeUnit.SECONDS)
         assertEquals(WorkInfo.State.SUCCEEDED, showInfo.state)
 
         // After show completes, trigger follow-up delay and await completion
         testDriver.setInitialDelayMet(followId)
-        val followInfo = workManager.getWorkInfoById(followId).get()
+        val followInfo = workManager.getWorkInfoById(followId).get(10, TimeUnit.SECONDS)
         assertEquals(WorkInfo.State.SUCCEEDED, followInfo.state)
 
         val reloaded = dao.getById(snackId)
