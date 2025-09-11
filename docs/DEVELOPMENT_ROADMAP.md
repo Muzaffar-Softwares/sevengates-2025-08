@@ -86,8 +86,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 ## Milestone 7 — Health data & BLE stubs
 - [x] TASK-HEALTH-001: HealthConnectAdapter + stub
   - [x] Tests assert stubbed RHR & sleep
-- [ ] TASK-HEALTH-002: BLE HR stub
-  - [ ] Tests for stream averaging
+- [x] TASK-HEALTH-002: BLE HR stub
+  - [x] Tests for stream averaging
 
 ## Milestone 8 — Cloud sync & auth (dev mock)
 - [ ] TASK-SYNC-001: Mock sync server (Ktor or Express)
