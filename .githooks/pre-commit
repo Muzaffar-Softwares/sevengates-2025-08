@@ -1,6 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+###############################################
+# If this hook runs under Windows Git, delegate
+# execution to WSL so Gradle/JaCoCo work reliably.
+###############################################
+os_name="$(uname -s 2>/dev/null || echo unknown)"
+if [[ "${os_name}" != "Linux" ]]; then
+  if command -v wsl.exe >/dev/null 2>&1; then
+    win_root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+    # Convert the Windows path to a Linux path inside WSL
+    linux_root="$(wsl.exe wslpath -u "${win_root}" | tr -d '\r')"
+    echo "[pre-commit] Delegating checks to WSL at ${linux_root}..." 1>&2
+    # Re-run this hook inside WSL and exit with its status
+    wsl.exe bash -lc "cd \"${linux_root}\" && .githooks/pre-commit --internal-wsl"
+    exit $?
+  fi
+  echo "[pre-commit] Non-Linux Git detected and WSL not available. Skipping checks." 1>&2
+  exit 0
+fi
+
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 
 # Refuse to run heavy Gradle tasks on Windows-mounted paths (/mnt/*) under WSL

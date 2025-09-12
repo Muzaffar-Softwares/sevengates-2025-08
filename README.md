@@ -28,7 +28,7 @@ It’s grounded in the science of longevity and modern athlete programming and p
 6.  **Max Speed:** Very short, full-recovery sprints for nervous-system and tendon robustness.
 7.  **Speed Endurance:** Longer, incomplete-recovery sprints to tolerate fatigue and maintain form.
 
-### Core Features
+### Helpers
 
 -   **Movement Snacks:** 30-minute prompts and logging to encourage regular, non-exercise activity.
 -   **Readiness Gate:** A pre-session check (sleep, soreness, HRV, prior load) that can modify or stop a session to prevent overuse and injury.
