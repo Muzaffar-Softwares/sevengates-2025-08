@@ -90,12 +90,12 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Tests for stream averaging
 
 ## Milestone 8 — Safety, Sharpness, No‑Gear, Readiness v2, Daily Log
-- [ ] TASK-SAFE-001: Tendon Health Program (caps and enforcement)
-  - [ ] Unit tests: forbid L4–L5 plyos stacked with near‑max sprints same day
-  - [ ] Unit tests: Sprint Bank weekly cap by profile; ACWR >15% → trim impacts/eccentrics next week
-  - [ ] Unit tests: Bone Dose and Plyo Contact Budget computed per level and split across ≥2 days
-- [ ] TASK-UI-005: Sharpness mini‑battery (balance 30s, reaction time 30–60s)
-  - [ ] Compose tests: capture values, show weekly trend, and persist to DB
+- [x] TASK-SAFE-001: Tendon Health Program (caps and enforcement)
+  - [x] Unit tests: forbid L4–L5 plyos stacked with near‑max sprints same day
+  - [x] Unit tests: Sprint Bank weekly cap by profile; ACWR >15% → trim impacts/eccentrics next week
+  - [x] Unit tests: Bone Dose and Plyo Contact Budget computed per level and split across ≥2 days
+- [x] TASK-UI-005: Sharpness mini‑battery (balance 30s, reaction time 30–60s)
+  - [x] Compose tests: capture values, show weekly trend, and persist to DB
 - [ ] TASK-TEST-002: Field test battery + monthly re‑tests
   - [ ] Tests: 3‑min pace (RPE‑seeded), 30s sit‑to‑stand, 10s pogo contacts/quality; schedule monthly retest
 - [ ] TASK-REC-005: No‑Gear Mode templates and mapping
