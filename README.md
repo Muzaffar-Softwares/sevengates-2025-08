@@ -31,14 +31,19 @@ It’s grounded in the science of longevity and modern athlete programming and p
 ### Helpers
 
 -   **Movement Snacks:** 30-minute prompts and logging to encourage regular, non-exercise activity.
--   **Readiness Gate:** A pre-session check (sleep, soreness, HRV, prior load) that can modify or stop a session to prevent overuse and injury.
+-   **Readiness Gate:** A pre-session check (sleep, soreness, HRV, prior load) that can modify or stop a session to prevent overuse and injury. v2 auto-infers signals and minimizes questions.
+-   **Tendon Health:** Live Plyo Contact Budget, Sprint Bank, and Bone Dose with hard safety caps and auto-deloads.
+-   **Sharpness:** Quick cognitive-motor tests (30s single-leg balance, 30–60s reaction time) tracked weekly.
+-   **Daily Log:** One-tap protein and creatine checkboxes plus sleep duration; feeds readiness and weekly insights.
 
 ### How It Works
 
 -   **Undulating Week Design:** A proven template for athletes, balancing one Power, one Strength, and one Hypertrophy session when training 3x/week, with conditioning layered around them.
 -   **Zone Balance:** The app nudges for a ~4:1 ratio of Zone 2 to Zone 5 time, building a large aerobic base while still pushing VO₂max.
 -   **Plyometric Progression:** Five levels from low-intensity (pogo/rope) to max-effort hops, with volume spread across the week to reduce injury risk.
+-   **No-Gear Mode:** Sensor-free defaults using talk test (Z2), RPE for VO₂, and bodyweight strength with tendon-friendly progressions.
 -   **Test & Iterate:** Periodic, equipment-aware re-tests and clear KPIs (e.g., Zone 2 pace at a fixed HR, VO₂max proxy, 5RM strength).
+-  **Sharpness Re-tests:** Monthly balance and reaction-time mini battery; regressions trigger safer progressions.
 
 ### What the App Does
 
@@ -49,6 +54,7 @@ It’s grounded in the science of longevity and modern athlete programming and p
 -   **Coach Nudges:** Offers timely advice, like “You’re short on Zone 2 this week; add 30 min today.”
 -   **Safety:** Implements volume caps, plyo contact counters, and tendon-friendly isometric add-ons.
 -   **Education:** Includes tooltips that explain the "why" behind a prescribed session, with references.
+-   **Green Week:** Weekly win report for safety-compliant consistency and visible progress.
 
 ### Development Milestones
 
