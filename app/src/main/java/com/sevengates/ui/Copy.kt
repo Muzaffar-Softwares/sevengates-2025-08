@@ -57,5 +57,13 @@ object Copy {
             const val noStack: String = "Don’t stack L4–L5 plyos with near‑max sprints on the same day."
             const val redFlags: String = "Stop for sharp pain, big asymmetry, or sloppy contacts."
         }
+
+        object FieldTests {
+            const val title: String = "Field Tests"
+            const val subtitle: String = "Quick monthly checks for pace, strength-endurance, and spring quality."
+            const val tip3MinPace: String = "3‑min submax pace: run at talk‑test effort; record avg pace."
+            const val tipSitToStand: String = "30s sit‑to‑stand: count controlled reps; stop for knee pain."
+            const val tipPogos: String = "10s ankle pogos: count light, quiet contacts; springy not heavy."
+        }
     }
 }
