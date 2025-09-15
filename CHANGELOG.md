@@ -24,5 +24,12 @@ The format is based on Keep a Changelog.
    - Add deterministic monthly rollover with injected clock
    - Add UI copy tips for field tests
 
+- TASK-TEST-002: Field tests scheduler + monthly re-tests
+  - Add deterministic monthly rollover with injected clock
+  - Add UI copy tips for field tests
+- TASK-REC-005: No‑Gear Mode deterministic recommendations
+  - Map Z2 to talk‑test durations (30–45 min)
+  - RPE-based VO₂ (12–18 min/wk), bodyweight strength, L1–L2 plyo bias
+
 ## [0.1.0] - 2025-09-01
 - Initial scaffolding
