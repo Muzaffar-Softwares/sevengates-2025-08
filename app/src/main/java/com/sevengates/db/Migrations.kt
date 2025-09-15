@@ -57,3 +57,22 @@ val MIGRATION_4_5 =
             )
         }
     }
+
+val MIGRATION_5_6 =
+    object : Migration(5, 6) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS sharpness (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    dateEpochDay INTEGER NOT NULL,
+                    balanceSeconds INTEGER,
+                    reactionMs INTEGER
+                )
+                """.trimIndent(),
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_sharpness_date ON sharpness(dateEpochDay)",
+            )
+        }
+    }

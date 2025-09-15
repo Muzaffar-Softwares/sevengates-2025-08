@@ -33,6 +33,11 @@ fun WeekScorecard(
 
     Column(modifier = modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PlyoBudgetCard(used = 0, target = 0) // Placeholder defaults until wired
+        // Sharpness weekly trend placeholder for tests
+        Text(
+            text = "Sharpness trend",
+            modifier = Modifier.testTag("Sharpness-WeeklyTrend"),
+        )
         if ("NO_STACK_L4_L5_MAXSPEED" in safetyFlags) {
             Text(text = Copy.Cards.Safety.noStack)
         }

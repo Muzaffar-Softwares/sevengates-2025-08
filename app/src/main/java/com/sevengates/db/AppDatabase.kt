@@ -5,8 +5,8 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
 @Database(
-    entities = [DayLog::class, Session::class, MovementSnack::class, StrengthSet::class],
-    version = 5,
+    entities = [DayLog::class, Session::class, MovementSnack::class, StrengthSet::class, SharpnessEntry::class],
+    version = 6,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -19,7 +19,9 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun strengthSetDao(): StrengthSetDao
 
+    abstract fun sharpnessDao(): SharpnessDao
+
     companion object {
-        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
     }
 }
