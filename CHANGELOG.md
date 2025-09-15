@@ -30,6 +30,9 @@ The format is based on Keep a Changelog.
 - TASK-REC-005: No‑Gear Mode deterministic recommendations
   - Map Z2 to talk‑test durations (30–45 min)
   - RPE-based VO₂ (12–18 min/wk), bodyweight strength, L1–L2 plyo bias
+- TASK-GATE-005: Readiness Gate v2
+  - Reduce questions when sRPE×time, impact dose, tendon pain agree
+  - Prompt more when signals disagree; deterministic thresholds
 
 ## [0.1.0] - 2025-09-01
 - Initial scaffolding
