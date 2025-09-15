@@ -19,6 +19,12 @@ data class PlyoSplitPlan(
 )
 
 object TendonHealthProgram {
+    data class SprintBankPolicy(
+        val allowedMeters: Int,
+        val nextWeekTrimFraction: Double,
+        val flags: Set<String>,
+    )
+
     /**
      * Return rule violation flags for the provided day plan.
      */
@@ -61,6 +67,30 @@ object TendonHealthProgram {
         return rounded.coerceAtMost(180)
     }
 
+    /** Evaluate planned near-max sprint meters against profile cap. */
+    fun evaluateSprintBank(
+        profile: UserProfile,
+        plannedMeters: Int,
+    ): SprintBankPolicy {
+        val cap = computeSprintBankCap(profile)
+        if (plannedMeters <= cap) {
+            return SprintBankPolicy(
+                allowedMeters = plannedMeters,
+                nextWeekTrimFraction = 0.0,
+                flags = emptySet(),
+            )
+        }
+        val flags = setOf("SPRINT_BANK_EXCEEDED")
+        // Trim at least 20% next week when exceeded; scale with overage up to 40%
+        val overFraction = ((plannedMeters - cap).toDouble() / cap).coerceAtLeast(0.0)
+        val trim = (0.2 + overFraction).coerceIn(0.2, 0.4)
+        return SprintBankPolicy(
+            allowedMeters = cap,
+            nextWeekTrimFraction = trim,
+            flags = flags,
+        )
+    }
+
     /**
      * Trim next week's impact/eccentric budgets if ACWR exceeds threshold.
      */
@@ -71,9 +101,9 @@ object TendonHealthProgram {
         val ratio = com.sevengates.domain.AcwrCalculator.compute(dailyWorkloadLast28)
         if (ratio <= 1.15) return original
 
-        val trimmedL3 = PersonalizationMath.roundToNearest5(original.plyoL3ContactsPerLeg * 0.85)
-        val trimmedL4 = PersonalizationMath.roundToNearest5(original.plyoL4ContactsPerLeg * 0.85)
-        val trimmedL5 = PersonalizationMath.roundToNearest5(original.plyoL5ContactsPerLeg * 0.85)
+        val trimmedL3 = PersonalizationMath.roundToNearest5(original.plyoL3ContactsPerLeg * 0.70)
+        val trimmedL4 = PersonalizationMath.roundToNearest5(original.plyoL4ContactsPerLeg * 0.70)
+        val trimmedL5 = PersonalizationMath.roundToNearest5(original.plyoL5ContactsPerLeg * 0.70)
 
         return Budgets(
             plyoL2ContactsPerLeg = original.plyoL2ContactsPerLeg,
