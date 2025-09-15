@@ -21,7 +21,8 @@ The format is based on Keep a Changelog.
    - Compose inputs with saved confirmations
    - WeekScorecard shows weekly trend tag
  - TASK-TEST-002: Field tests scheduler + monthly re-tests
-   - Add FieldTestsScheduler and tests to ensure monthly plan
+   - Add deterministic monthly rollover with injected clock
+   - Add UI copy tips for field tests
 
 ## [0.1.0] - 2025-09-01
 - Initial scaffolding

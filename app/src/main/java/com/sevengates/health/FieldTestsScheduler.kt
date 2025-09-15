@@ -13,14 +13,18 @@ interface FieldTestsRepo {
 
 class FieldTestsScheduler(
     private val repo: FieldTestsRepo,
+    private val todayProvider: () -> java.time.LocalDate = { java.time.LocalDate.now() },
 ) {
     fun ensureMonthlyPlan() {
-        if (repo.upcoming().isNotEmpty()) return
+        val currentMonth = currentMonth()
+        val existing = repo.upcoming()
+        if (existing.all { it.scheduledMonth == currentMonth } && existing.isNotEmpty()) return
+
         val tests =
             listOf(
-                FieldTest("3-min pace", currentMonth()),
-                FieldTest("30s sit-to-stand", currentMonth()),
-                FieldTest("10s ankle pogos", currentMonth()),
+                FieldTest("3-min pace", currentMonth),
+                FieldTest("30s sit-to-stand", currentMonth),
+                FieldTest("10s ankle pogos", currentMonth),
             )
         repo.upsertAll(tests)
     }
@@ -28,7 +32,7 @@ class FieldTestsScheduler(
     fun getUpcoming(): List<FieldTest> = repo.upcoming()
 
     private fun currentMonth(): String {
-        val now = java.time.LocalDate.now()
+        val now = todayProvider()
         return "%04d-%02d".format(now.year, now.monthValue)
     }
 
