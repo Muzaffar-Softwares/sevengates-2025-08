@@ -57,6 +57,7 @@ data class EquipmentConfig(
 class RecommendationService(
     private val gateEngine: GateEngine = GateEngine(),
     private val profileProvider: UserProfileProvider? = null,
+    private val noGear: Boolean = false,
 ) {
     fun suggest(
         context: RecommendationContext,
@@ -148,6 +149,48 @@ class RecommendationService(
             flags.add("ACWR_WINDOW_28")
         }
         return flags
+    }
+
+    // --- No‑Gear weekly plan (deterministic) --- //
+    data class Z2Plan(val minutesPerSession: Int)
+
+    data class VO2Plan(val hardMinutesPerWeek: Int)
+
+    data class StrengthPlan(val modalities: Set<String>)
+
+    data class PlyoPlan(val levelBias: Set<String>)
+
+    data class SafetyCaps(val respected: Boolean)
+
+    data class WeeklyPlan(
+        val z2: Z2Plan,
+        val vo2: VO2Plan,
+        val strength: StrengthPlan,
+        val plyo: PlyoPlan,
+        val safetyCaps: SafetyCaps,
+    )
+
+    @Suppress("UnusedParameter")
+    fun recommendWeek(profile: UserProfile): WeeklyPlan {
+        // The profile argument is reserved for future tuning (age/training-age caps)
+        // and intentionally unused in the initial deterministic implementation.
+        // Deterministic defaults for No‑Gear Mode
+        if (noGear) {
+            val z2 = Z2Plan(minutesPerSession = 40)
+            val vo2 = VO2Plan(hardMinutesPerWeek = 15)
+            val strength = StrengthPlan(modalities = setOf("bodyweight"))
+            val plyo = PlyoPlan(levelBias = setOf("L1", "L2"))
+            val caps = SafetyCaps(respected = true)
+            return WeeklyPlan(z2 = z2, vo2 = vo2, strength = strength, plyo = plyo, safetyCaps = caps)
+        }
+        // Fallback simple weekly mapping (gear-agnostic minimal default)
+        return WeeklyPlan(
+            z2 = Z2Plan(minutesPerSession = 35),
+            vo2 = VO2Plan(hardMinutesPerWeek = 12),
+            strength = StrengthPlan(modalities = setOf("mixed")),
+            plyo = PlyoPlan(levelBias = setOf("L1")),
+            safetyCaps = SafetyCaps(respected = true),
+        )
     }
 }
 
