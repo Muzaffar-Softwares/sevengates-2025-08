@@ -89,13 +89,31 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [x] TASK-HEALTH-002: BLE HR stub
   - [x] Tests for stream averaging
 
-## Milestone 8 — Cloud sync & auth (dev mock)
+## Milestone 8 — Safety, Sharpness, No‑Gear, Readiness v2, Daily Log
+- [ ] TASK-SAFE-001: Tendon Health Program (caps and enforcement)
+  - [ ] Unit tests: forbid L4–L5 plyos stacked with near‑max sprints same day
+  - [ ] Unit tests: Sprint Bank weekly cap by profile; ACWR >15% → trim impacts/eccentrics next week
+  - [ ] Unit tests: Bone Dose and Plyo Contact Budget computed per level and split across ≥2 days
+- [ ] TASK-UI-005: Sharpness mini‑battery (balance 30s, reaction time 30–60s)
+  - [ ] Compose tests: capture values, show weekly trend, and persist to DB
+- [ ] TASK-TEST-002: Field test battery + monthly re‑tests
+  - [ ] Tests: 3‑min pace (RPE‑seeded), 30s sit‑to‑stand, 10s pogo contacts/quality; schedule monthly retest
+- [ ] TASK-REC-005: No‑Gear Mode templates and mapping
+  - [ ] Tests: bodyweight alternatives, talk‑test Z2 and RPE‑based VO₂; deterministic outputs
+- [ ] TASK-GATE-005: Readiness Gate v2 (auto‑inferred signals)
+  - [ ] Tests: reduce questions when signals agree; infer from sRPE×time, recent impact dose, tendon check
+- [ ] TASK-LOG-001: Daily Log (nutrition + sleep) and readiness integration
+  - [ ] DB + DAO tests: persist protein/creatine checkboxes and sleep duration; gate adjusts on poor sleep
+- [ ] TASK-UI-006: Green Week win report
+  - [ ] Tests: detect safety‑compliant week; render win card and weekly accomplishments
+
+## Milestone 9 — Cloud sync & auth (dev mock)
 - [ ] TASK-SYNC-001: Mock sync server (Ktor or Express)
   - [ ] API contract tests (signup 200)
 - [ ] TASK-SYNC-002: Android SyncManager + AuthManager skeleton
   - [ ] MockWebServer tests for 200/500; marks items synced on 200
 
-## Milestone 9 — Docs, policies, and project hygiene
+## Milestone 10 — Docs, policies, and project hygiene
 - [ ] TASK-DOCS-001: Docs skeleton + CONTRIBUTING + PR template
   - [ ] Link from README
 - [ ] TASK-DOCS-002: CHANGELOG + release process
@@ -103,7 +121,7 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [ ] Update module READMEs (`db`, `gates`, `sync`, `health`)
 - [ ] Document data retention & deletion path
 
-## Milestone 10 — 0.1.0 readiness
+## Milestone 11 — 0.1.0 readiness
 - [ ] All unit tests green; coverage ≥ 70% domain
 - [ ] ktlint & detekt clean
 - [ ] Basic smoke on device/emulator (launch, TodayScreen, schedule snack)
