@@ -20,6 +20,8 @@ The format is based on Keep a Changelog.
    - Add Room entities/DAO and migration to v6
    - Compose inputs with saved confirmations
    - WeekScorecard shows weekly trend tag
+ - TASK-TEST-002: Field tests scheduler + monthly re-tests
+   - Add FieldTestsScheduler and tests to ensure monthly plan
 
 ## [0.1.0] - 2025-09-01
 - Initial scaffolding
