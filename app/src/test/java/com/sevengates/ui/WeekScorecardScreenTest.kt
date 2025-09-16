@@ -92,6 +92,19 @@ class WeekScorecardScreenTest {
         composeTestRule.onAllNodesWithText(Copy.Cards.Safety.noStack).assertCountEquals(1)
     }
 
+    @Test
+    fun `shows Green Week card with accomplishments when ranges met`() {
+        composeTestRule.setContent {
+            // Temporary: directly render the card for TDD; later integrate within WeekScorecard
+            GreenWeekCard(
+                rangesMet = true,
+                accomplishments = listOf("Hit Z2 target", "Stayed under Sprint Bank", "Balanced plyo across days"),
+            )
+        }
+        composeTestRule.onNodeWithTag("GreenWeekCard").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("GreenWeek-Accomplishment-0").assertIsDisplayed()
+    }
+
     private fun buildStatesFromUnlocked(unlocked: List<String>): List<GateTileState> {
         val names = listOf("Strength", "Hypertrophy", "Power", "Zone 2", "VO2", "Max Speed", "Speed Endurance")
         return names.map { name ->
