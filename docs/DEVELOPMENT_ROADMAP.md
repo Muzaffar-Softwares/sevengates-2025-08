@@ -96,12 +96,12 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Unit tests: Bone Dose and Plyo Contact Budget computed per level and split across ≥2 days
 - [x] TASK-UI-005: Sharpness mini‑battery (balance 30s, reaction time 30–60s)
   - [x] Compose tests: capture values, show weekly trend, and persist to DB
-- [ ] TASK-TEST-002: Field test battery + monthly re‑tests
-  - [ ] Tests: 3‑min pace (RPE‑seeded), 30s sit‑to‑stand, 10s pogo contacts/quality; schedule monthly retest
-- [ ] TASK-REC-005: No‑Gear Mode templates and mapping
-  - [ ] Tests: bodyweight alternatives, talk‑test Z2 and RPE‑based VO₂; deterministic outputs
-- [ ] TASK-GATE-005: Readiness Gate v2 (auto‑inferred signals)
-  - [ ] Tests: reduce questions when signals agree; infer from sRPE×time, recent impact dose, tendon check
+- [x] TASK-TEST-002: Field test battery + monthly re‑tests
+  - [x] Tests: 3‑min pace (RPE‑seeded), 30s sit‑to‑stand, 10s pogo contacts/quality; schedule monthly retest
+- [x] TASK-REC-005: No‑Gear Mode templates and mapping
+  - [x] Tests: bodyweight alternatives, talk‑test Z2 and RPE‑based VO₂; deterministic outputs
+- [x] TASK-GATE-005: Readiness Gate v2 (auto‑inferred signals)
+  - [x] Tests: reduce questions when signals agree; infer from sRPE×time, recent impact dose, tendon check
 - [ ] TASK-LOG-001: Daily Log (nutrition + sleep) and readiness integration
   - [ ] DB + DAO tests: persist protein/creatine checkboxes and sleep duration; gate adjusts on poor sleep
 - [ ] TASK-UI-006: Green Week win report
