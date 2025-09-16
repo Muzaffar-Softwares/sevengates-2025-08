@@ -11,4 +11,7 @@ import androidx.room.PrimaryKey
 data class DayLog(
     @PrimaryKey val dateEpochDay: Long,
     val workload: Double,
+    val proteinMet: Boolean = false,
+    val creatineTaken: Boolean = false,
+    val sleepHours: Float? = null,
 )

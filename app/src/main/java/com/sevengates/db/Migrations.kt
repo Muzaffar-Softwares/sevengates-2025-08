@@ -76,3 +76,13 @@ val MIGRATION_5_6 =
             )
         }
     }
+
+val MIGRATION_6_7 =
+    object : Migration(6, 7) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            // Add nutrition and sleep columns to day_logs
+            database.execSQL("ALTER TABLE day_logs ADD COLUMN proteinMet INTEGER NOT NULL DEFAULT 0")
+            database.execSQL("ALTER TABLE day_logs ADD COLUMN creatineTaken INTEGER NOT NULL DEFAULT 0")
+            database.execSQL("ALTER TABLE day_logs ADD COLUMN sleepHours REAL")
+        }
+    }

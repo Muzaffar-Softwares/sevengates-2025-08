@@ -20,6 +20,10 @@ The format is based on Keep a Changelog.
    - Add Room entities/DAO and migration to v6
    - Compose inputs with saved confirmations
    - WeekScorecard shows weekly trend tag
+ - TASK-LOG-001: Daily Log (nutrition + sleep)
+   - Add DayLog fields for protein, creatine, sleep (v7 migration)
+   - Readiness reads optional sleepHours soft modifier
+   - DailyLogScreen UI with tests and tags
  - TASK-TEST-002: Field tests scheduler + monthly re-tests
    - Add deterministic monthly rollover with injected clock
    - Add UI copy tips for field tests
