@@ -81,12 +81,12 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [ ] Fix fonts/locales; run in CI to catch regressions
 
 ## Milestone 5.5 — Onboarding, time‑boxed sessions, and adherence loop
-- [ ] TASK-UI-007: Onboarding calibration (talk‑test Z2, RPE tutorial, brief risk screen)
-  - [ ] Tests: calibrated Z2 target shown; risky answers → safer defaults
-- [ ] TASK-UI-008: Time‑boxed sessions (20/30/45 min) with deterministic re‑prioritization
-  - [ ] Tests: 20‑min trims accessories before primary; 45‑min includes full set
-- [ ] TASK-UI-009: Warm‑up and cooldown defaults attached to all sessions
-  - [ ] Tests: warm‑up appears/logs; cooldown stretches rendered
+- [x] TASK-UI-007: Onboarding calibration (talk‑test Z2, RPE tutorial, brief risk screen)
+  - [x] Tests: calibrated Z2 target shown; risky answers → safer defaults
+- [x] TASK-UI-008: Time‑boxed sessions (20/30/45 min) with deterministic re‑prioritization
+  - [x] Tests: 20‑min trims accessories before primary; 45‑min includes full set
+- [x] TASK-UI-009: Warm‑up and cooldown defaults attached to all sessions
+  - [x] Tests: warm‑up appears/logs; cooldown stretches rendered
 - [ ] TASK-UI-010: Weekly compliance summary tied to KPI (Z2 pace at fixed HR, sit‑to‑stand)
   - [ ] Tests: summary appears after ≥1 sessions; KPI deltas deterministic
 - [ ] TASK-UI-012: Weekly Coach Note connecting behavior → measurable change
