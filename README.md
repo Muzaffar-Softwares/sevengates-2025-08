@@ -64,11 +64,15 @@ It’s grounded in the science of longevity and modern athlete programming and p
 -   **M3: Gate Engine:** Build the core domain logic.
 -   **M4: Movement Snacks:** Implement notifications and background jobs.
 -   **M5: Core UI:** Develop the main screens using Jetpack Compose.
+-   **M5.5: Onboarding & Adherence:** Calibration week, time‑boxed sessions (20/30/45), warm‑up/cooldown, weekly compliance and KPI‑tied insights.
 -   **M6: Recommendations:** Create a deterministic recommendation service.
--   **M7: Health Data:** Integrate with health data sources.
--   **M8: Cloud Sync:** Add mock cloud synchronization functionality.
--   **M9: Documentation:** Finalize project documentation.
--   **M10: Release 0.1.0:** Prepare for the initial release.
+-   **M6.5: Mode Toggle:** Default Longevity Base; opt‑in Athlete Mode (reveals sprints/speed endurance and full plyo ladder).
+-   **M7: Health Data:** Integrate with health data sources (steps, resting HR trends, sleep stubs).
+-   **M8: Safety & Readiness v2:** Safety caps, Sharpness mini‑battery, No‑Gear mode, Daily Log integration.
+-   **M9: Analytics & Experiments:** Device‑only instrumentation, retention dashboards, and copy/scheduling experiments.
+-   **M10: Documentation & Hygiene:** Docs skeleton, CONTRIBUTING, PR templates, CHANGELOG.
+-   **M11: Release 0.1.0:** Prepare and verify the initial release.
+-   **M12: Cloud Sync & Auth (post‑PMF):** Add managed auth/sync after retention signal.
 ---
 
 ### ✨ Features
