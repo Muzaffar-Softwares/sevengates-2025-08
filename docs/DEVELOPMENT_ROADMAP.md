@@ -104,8 +104,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Tests: reduce questions when signals agree; infer from sRPE×time, recent impact dose, tendon check
 - [ ] TASK-LOG-001: Daily Log (nutrition + sleep) and readiness integration
   - [ ] DB + DAO tests: persist protein/creatine checkboxes and sleep duration; gate adjusts on poor sleep
-- [ ] TASK-UI-006: Green Week win report
-  - [ ] Tests: detect safety‑compliant week; render win card and weekly accomplishments
+- [x] TASK-UI-006: Green Week win report
+  - [x] Tests: detect safety‑compliant week; render win card and weekly accomplishments
 
 ## Milestone 9 — Cloud sync & auth (dev mock)
 - [ ] TASK-SYNC-001: Mock sync server (Ktor or Express)
