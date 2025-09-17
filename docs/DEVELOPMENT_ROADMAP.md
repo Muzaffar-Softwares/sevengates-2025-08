@@ -47,6 +47,9 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [x] TASK-GATE-003: Plyo block + soft/hard rest gates
   - [x] Fixture-driven tests: `rest_hard_block.json`, `plyo_block.json`
 
+- [ ] TASK-GATE-006: Deload cadence policy (e.g., 3:1) integrated with ACWR
+  - [ ] Unit tests: deload week reduces volume/intensity; override on long training gaps
+
 ## Milestone 4 — Movement Snack flow (notifications + WorkManager)
 - [x] TASK-SNACK-001: MovementSnack DAO extensions
   - [x] Tests for insert/count/marking
@@ -69,6 +72,29 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Show no‑stack message when safety flag present (no duplicates)
   - [x] Compose tests assert single occurrence and visibility
 
+- [ ] TASK-UI-013: Design System v1 (tokens and wrappers)
+  - [ ] Define color/typography/spacing/elevation tokens (Material 3 based)
+  - [ ] Add wrapper components (SevenButton, SevenCard, SevenSection, SevenText)
+  - [ ] Replace inline styles in new UI with tokens/wrappers only
+- [ ] TASK-UI-014: Golden snapshot tests for top screens/components
+  - [ ] Add Paparazzi/Roborazzi snapshots for TodayScreen, WeekScorecard, SessionCard
+  - [ ] Fix fonts/locales; run in CI to catch regressions
+
+## Milestone 5.5 — Onboarding, time‑boxed sessions, and adherence loop
+- [ ] TASK-UI-007: Onboarding calibration (talk‑test Z2, RPE tutorial, brief risk screen)
+  - [ ] Tests: calibrated Z2 target shown; risky answers → safer defaults
+- [ ] TASK-UI-008: Time‑boxed sessions (20/30/45 min) with deterministic re‑prioritization
+  - [ ] Tests: 20‑min trims accessories before primary; 45‑min includes full set
+- [ ] TASK-UI-009: Warm‑up and cooldown defaults attached to all sessions
+  - [ ] Tests: warm‑up appears/logs; cooldown stretches rendered
+- [ ] TASK-UI-010: Weekly compliance summary tied to KPI (Z2 pace at fixed HR, sit‑to‑stand)
+  - [ ] Tests: summary appears after ≥1 sessions; KPI deltas deterministic
+- [ ] TASK-UI-012: Weekly Coach Note connecting behavior → measurable change
+  - [ ] Tests: copy varies deterministically by KPI deltas
+
+- [ ] TASK-UI-015: Accessibility & layout assertions for Today/Week screens
+  - [ ] Compose tests: min 48dp tap targets, content descriptions, tokenized paddings, contrast rules
+
 ## Milestone 6 — Recommendation service (deterministic)
 - [x] TASK-REC-001: Templates + RecommendationService skeleton
   - [x] Fixture-driven tests (VO2 locked → Hypertrophy)
@@ -83,11 +109,24 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] RecommendationService uses injected user profile to compute budgets
   - [x] Unit test asserts budget scaling and safety flag presence
 
+## Milestone 6.5 — Mode toggle: Longevity Base vs Athlete Mode
+- [ ] TASK-UI-011: Mode toggle and copy framing (default Longevity Base; opt‑in Athlete)
+  - [ ] Tests: Base hides Speed Endurance/Max Speed; Athlete reveals them
+- [ ] TASK-REC-006: Simplified plyo ladder in Base (3 levels), full ladder in Athlete
+  - [ ] Tests: mapping respects mode; deterministic outputs
+- [ ] TASK-REC-007: Athlete‑only sprints/speed endurance gated behind toggle
+  - [ ] Tests: Base substitutes gentle power/isometrics
+
 ## Milestone 7 — Health data & BLE stubs
 - [x] TASK-HEALTH-001: HealthConnectAdapter + stub
   - [x] Tests assert stubbed RHR & sleep
 - [x] TASK-HEALTH-002: BLE HR stub
   - [x] Tests for stream averaging
+
+- [ ] TASK-HEALTH-003: Weekly steps ingestion and trend card
+  - [ ] Tests: weekly total computed; 4‑week trend arrow
+- [ ] TASK-HEALTH-004: Resting HR trend and win/flag logic
+  - [ ] Tests: 4‑week moving average and thresholds
 
 ## Milestone 8 — Safety, Sharpness, No‑Gear, Readiness v2, Daily Log
 - [x] TASK-SAFE-001: Tendon Health Program (caps and enforcement)
@@ -107,11 +146,26 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [x] TASK-UI-006: Green Week win report
   - [x] Tests: detect safety‑compliant week; render win card and weekly accomplishments
 
-## Milestone 9 — Cloud sync & auth (dev mock)
-- [ ] TASK-SYNC-001: Mock sync server (Ktor or Express)
-  - [ ] API contract tests (signup 200)
-- [ ] TASK-SYNC-002: Android SyncManager + AuthManager skeleton
-  - [ ] MockWebServer tests for 200/500; marks items synced on 200
+- [ ] TASK-TEST-003: 6‑minute walk (or 3‑minute step fallback) and walking‑speed trend
+  - [ ] Tests: compute distance/pace and monthly deltas
+- [ ] TASK-TEST-004: Optional grip strength input and trend
+  - [ ] Tests: values stored; trend shown when present
+- [ ] TASK-SAFE-002: Pain/injury watchlist with automatic regressions
+  - [ ] Tests: watchlist triggers swap (plyos → isometrics; VO₂ → Z2)
+- [ ] TASK-PROFILE-001: Menopause/50+ profile biasing for bone/tendon safety
+  - [ ] Tests: plyo caps and bone‑dose emphasis increase when enabled
+- [ ] TASK-GATE-007: Readiness triggers for illness/sleep debt; auto‑deload on flags
+  - [ ] Tests: poor sleep/illness flags reduce volume/intensity; fewer questions when signals agree
+
+## Milestone 9 — Analytics & Experiments (pre‑PMF, device‑only)
+- [ ] TASK-METRIC-001: Device ID and local analytics event logging
+  - [ ] Tests: events recorded for activation, session completion, Green Week
+- [ ] TASK-METRIC-002: Retention dashboards (D1/D7/D28) and Green Week rate
+  - [ ] Tests: deterministic aggregation from event log fixtures
+- [ ] TASK-EXP-001: Experiment toggles (e.g., default 20 vs 30 min sessions)
+  - [ ] Tests: assignment deterministic by device_id hash
+- [ ] TASK-EXP-002: Copy/scheduling experiments; measure retention impact
+  - [ ] Tests: per‑variant metrics computed correctly
 
 ## Milestone 10 — Docs, policies, and project hygiene
 - [ ] TASK-DOCS-001: Docs skeleton + CONTRIBUTING + PR template
@@ -121,12 +175,21 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [ ] Update module READMEs (`db`, `gates`, `sync`, `health`)
 - [ ] Document data retention & deletion path
 
+- [ ] TASK-DOCS-003: PR Visual Acceptance checklist
+  - [ ] Add checklist including: Tokens only, No inline colors, 48dp targets, Contrast ≥ AA, Dark mode OK, RTL sanity
+
 ## Milestone 11 — 0.1.0 readiness
 - [ ] All unit tests green; coverage ≥ 70% domain
 - [ ] ktlint & detekt clean
 - [ ] Basic smoke on device/emulator (launch, TodayScreen, schedule snack)
 - [ ] Update `versionCode`/`versionName` to 0.1.0
 - [ ] Tag release and attach artifacts
+
+## Milestone 12 — Cloud sync & auth (post‑PMF, managed)
+- [ ] TASK-AUTH-001: Managed auth integration (Firebase/Supabase) with minimal profile
+  - [ ] Tests: sign‑in behind toggle; local features unaffected without account
+- [ ] TASK-SYNC-101: Background sync of summaries (not raw sets) with conflict policy
+  - [ ] Tests: marks items synced on 200; retries 500s with backoff
 
 ---
 
