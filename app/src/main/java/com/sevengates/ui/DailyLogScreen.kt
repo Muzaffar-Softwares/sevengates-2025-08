@@ -27,7 +27,10 @@ fun DailyLogScreen(
     onCreatineChange: (Boolean) -> Unit,
     onSleepChange: (Float) -> Unit,
 ) {
-    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(12.dp)) {
                 RowWithCheckbox(
@@ -72,10 +75,11 @@ private fun RowWithCheckbox(
     tag: String,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(4.dp)
-            .testTag(tag),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(4.dp)
+                .testTag(tag),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(text = label)
