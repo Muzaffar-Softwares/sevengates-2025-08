@@ -102,8 +102,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Tests: bodyweight alternatives, talk‑test Z2 and RPE‑based VO₂; deterministic outputs
 - [x] TASK-GATE-005: Readiness Gate v2 (auto‑inferred signals)
   - [x] Tests: reduce questions when signals agree; infer from sRPE×time, recent impact dose, tendon check
-- [ ] TASK-LOG-001: Daily Log (nutrition + sleep) and readiness integration
-  - [ ] DB + DAO tests: persist protein/creatine checkboxes and sleep duration; gate adjusts on poor sleep
+- [x] TASK-LOG-001: Daily Log (nutrition + sleep) and readiness integration
+  - [x] DB + DAO tests: persist protein/creatine checkboxes and sleep duration; gate adjusts on poor sleep
 - [x] TASK-UI-006: Green Week win report
   - [x] Tests: detect safety‑compliant week; render win card and weekly accomplishments
 
