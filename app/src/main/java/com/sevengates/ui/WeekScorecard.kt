@@ -61,6 +61,29 @@ fun WeekScorecard(
 
 @Suppress("FunctionName")
 @Composable
+fun GreenWeekCard(
+    rangesMet: Boolean,
+    accomplishments: List<String>,
+) {
+    if (!rangesMet) return
+    Card(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(4.dp)
+                .testTag("GreenWeekCard"),
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(text = "Green Week!", style = MaterialTheme.typography.titleMedium)
+            accomplishments.take(3).forEachIndexed { index, item ->
+                Text(text = item, modifier = Modifier.testTag("GreenWeek-Accomplishment-$index"))
+            }
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
 private fun GateTile(
     state: GateTileState,
     onClick: () -> Unit,
