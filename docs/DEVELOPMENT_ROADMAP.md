@@ -146,8 +146,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [x] TASK-UI-006: Green Week win report
   - [x] Tests: detect safety‑compliant week; render win card and weekly accomplishments
 
-- [ ] TASK-TEST-003: 6‑minute walk (or 3‑minute step fallback) and walking‑speed trend
-  - [ ] Tests: compute distance/pace and monthly deltas
+- [x] TASK-TEST-003: 6‑minute walk (or 3‑minute step fallback) and walking‑speed trend
+  - [x] Tests: compute distance/pace and monthly deltas
 - [ ] TASK-TEST-004: Optional grip strength input and trend
   - [ ] Tests: values stored; trend shown when present
 - [ ] TASK-SAFE-002: Pain/injury watchlist with automatic regressions
