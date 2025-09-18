@@ -62,5 +62,15 @@ The format is based on Keep a Changelog.
    - Add pure Kotlin `WeeklyCoachNoteService` producing baseline note or delta-driven encouragement
    - Deterministic copy for Z2 minutes and sit-to-stand reps; unit tests included
 
+ - TASK-HEALTH-003: Weekly steps ingestion and trend card (domain)
+   - Extend `HealthConnectAdapter` stub with `steps(date)` fixture input
+   - Add pure Kotlin `StepsTrendCalculator` with UP/DOWN/FLAT based on last week vs prior 3-week average
+   - Unit test `StepsTrendCalculatorTest` validates weekly totals and trend thresholds
+
+ - TASK-HEALTH-004: Resting HR trend and win/flag logic (domain)
+   - Add pure Kotlin `RestingHrTrendCalculator` consuming stubbed RHR series
+   - Computes 7-day moving average vs prior 3-week baseline; sets `win` (≤ −5%) or `flag` (≥ +5%)
+   - Unit test `RestingHrTrendTest` validates moving averages and flags
+
 ## [0.1.0] - 2025-09-01
 - Initial scaffolding
