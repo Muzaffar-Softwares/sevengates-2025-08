@@ -87,8 +87,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Tests: 20‑min trims accessories before primary; 45‑min includes full set
 - [x] TASK-UI-009: Warm‑up and cooldown defaults attached to all sessions
   - [x] Tests: warm‑up appears/logs; cooldown stretches rendered
-- [ ] TASK-UI-010: Weekly compliance summary tied to KPI (Z2 pace at fixed HR, sit‑to‑stand)
-  - [ ] Tests: summary appears after ≥1 sessions; KPI deltas deterministic
+- [x] TASK-UI-010: Weekly compliance summary tied to KPI (Z2 pace at fixed HR, sit‑to‑stand)
+  - [x] Tests: summary appears after ≥1 sessions; KPI deltas deterministic
 - [ ] TASK-UI-012: Weekly Coach Note connecting behavior → measurable change
   - [ ] Tests: copy varies deterministically by KPI deltas
 
