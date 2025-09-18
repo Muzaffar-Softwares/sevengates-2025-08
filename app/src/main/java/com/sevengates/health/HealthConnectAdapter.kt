@@ -14,6 +14,9 @@ interface HealthConnectAdapter {
 
     /** Total sleep minutes for a given [date], if available. */
     suspend fun sleepMinutes(date: LocalDate): Int?
+
+    /** Total step count for a given [date], if available. */
+    suspend fun steps(date: LocalDate): Int?
 }
 
 /**
@@ -22,8 +25,11 @@ interface HealthConnectAdapter {
 class StubHealthConnectAdapter(
     private val rhrFixtures: Map<LocalDate, Int> = emptyMap(),
     private val sleepFixtures: Map<LocalDate, Int> = emptyMap(),
+    private val stepsFixtures: Map<LocalDate, Int> = emptyMap(),
 ) : HealthConnectAdapter {
     override suspend fun restingHeartRate(date: LocalDate): Int? = rhrFixtures[date]
 
     override suspend fun sleepMinutes(date: LocalDate): Int? = sleepFixtures[date]
+
+    override suspend fun steps(date: LocalDate): Int? = stepsFixtures[date]
 }
