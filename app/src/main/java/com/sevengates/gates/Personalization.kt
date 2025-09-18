@@ -22,6 +22,11 @@ data class UserProfile(
     val trainingAge: TrainingAge,
     val bodyMassBand: BodyMassBand,
     val injuryFlags: InjuryFlags = InjuryFlags(),
+    /**
+     * Safety biasing flag for menopause or age 50+ profiles.
+     * When enabled, downstream planners should emphasize bone/tendon safety.
+     */
+    val menopauseOr50Plus: Boolean = false,
 )
 
 /** Weekly budgets for key training stressors. All values rounded to nearest 5 where applicable. */

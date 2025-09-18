@@ -35,6 +35,7 @@ class GateEngine {
         raw.scaleBy(factor)
 
         applyAdaptiveReductions(raw, context, flags)
+        applySafetyBias(raw, context.profile, flags)
         applyProgressionCaps(raw, context.lastWeekBudgets)
 
         val budgets = roundBudgets(raw)
@@ -124,6 +125,23 @@ class GateEngine {
             raw.l5 *= 0.7
             raw.vo2Min *= 0.7
         }
+    }
+
+    /**
+     * Apply safety biasing for menopause/50+ profiles by reducing high-impact plyo caps
+     * and signaling bone-dose priority.
+     */
+    private fun applySafetyBias(
+        raw: RawBudgets,
+        profile: UserProfile,
+        flags: MutableSet<String>,
+    ) {
+        if (!profile.menopauseOr50Plus) return
+
+        // Reduce higher-impact plyo levels modestly prior to rounding.
+        raw.l4 *= 0.8
+        raw.l5 *= 0.8
+        flags.add("BONE_DOSE_PRIORITY")
     }
 
     private fun applyProgressionCaps(
