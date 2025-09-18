@@ -46,6 +46,18 @@ The format is based on Keep a Changelog.
    - Add pure Kotlin `WeeklyComplianceService` returning weekly summary and KPI notes
    - Deterministic Z2 minutes and 30s sit‑to‑stand deltas; unit tests included
 
+ - TASK-UI-011: Mode toggle and copy framing (Base vs Athlete)
+   - Add `UserMode` toggle; Base hides Max Speed/Speed Endurance, Athlete reveals
+   - Visible gates centralized in `ModeGates`; unit tests included (`ModeToggleTest`)
+
+ - TASK-REC-006: Plyo ladder mapping by UserMode
+   - Base uses 3-level ladder (L1–L3); Athlete uses full ladder (L1–L5)
+   - Deterministic weekly plan; unit tests included (`PlyoMappingByModeTest`)
+
+ - TASK-REC-007: Gate athlete‑only sprints behind toggle
+   - Base substitutes gentle power/isometrics; Athlete exposes max speed/speed endurance
+   - Added `speedBlocksFor(UserMode)`; unit tests included (`AthleteOnlyGatesTest`)
+
  - TASK-UI-012: Weekly Coach Note (copy varies by KPI deltas)
    - Add pure Kotlin `WeeklyCoachNoteService` producing baseline note or delta-driven encouragement
    - Deterministic copy for Z2 minutes and sit-to-stand reps; unit tests included
