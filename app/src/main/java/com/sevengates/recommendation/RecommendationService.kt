@@ -6,6 +6,7 @@ import com.sevengates.gates.GateEngine
 import com.sevengates.gates.InjuryFlags
 import com.sevengates.gates.PersonalizationContext
 import com.sevengates.gates.TrainingAge
+import com.sevengates.gates.UserMode
 import com.sevengates.gates.UserProfile
 
 /** Input context for a recommendation request. */
@@ -187,7 +188,10 @@ class RecommendationService(
     )
 
     @Suppress("UnusedParameter")
-    fun recommendWeek(profile: UserProfile): WeeklyPlan {
+    fun recommendWeek(
+        profile: UserProfile,
+        mode: UserMode = UserMode.LONGEVITY_BASE,
+    ): WeeklyPlan {
         // The profile argument is reserved for future tuning (age/training-age caps)
         // and intentionally unused in the initial deterministic implementation.
         // Deterministic defaults for No‑Gear Mode
@@ -199,12 +203,14 @@ class RecommendationService(
             val caps = SafetyCaps(respected = true)
             return WeeklyPlan(z2 = z2, vo2 = vo2, strength = strength, plyo = plyo, safetyCaps = caps)
         }
-        // Fallback simple weekly mapping (gear-agnostic minimal default)
+        // Fallback weekly mapping branches plyo ladder by mode (deterministic)
+        val plyoLevels =
+            if (mode == UserMode.LONGEVITY_BASE) setOf("L1", "L2", "L3") else setOf("L1", "L2", "L3", "L4", "L5")
         return WeeklyPlan(
             z2 = Z2Plan(minutesPerSession = 35),
             vo2 = VO2Plan(hardMinutesPerWeek = 12),
             strength = StrengthPlan(modalities = setOf("mixed")),
-            plyo = PlyoPlan(levelBias = setOf("L1")),
+            plyo = PlyoPlan(levelBias = plyoLevels),
             safetyCaps = SafetyCaps(respected = true),
         )
     }
