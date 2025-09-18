@@ -47,8 +47,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [x] TASK-GATE-003: Plyo block + soft/hard rest gates
   - [x] Fixture-driven tests: `rest_hard_block.json`, `plyo_block.json`
 
-- [ ] TASK-GATE-006: Deload cadence policy (e.g., 3:1) integrated with ACWR
-  - [ ] Unit tests: deload week reduces volume/intensity; override on long training gaps
+- [x] TASK-GATE-006: Deload cadence policy (e.g., 3:1) integrated with ACWR
+  - [x] Unit tests: deload week reduces volume/intensity; override on long training gaps
 
 ## Milestone 4 — Movement Snack flow (notifications + WorkManager)
 - [x] TASK-SNACK-001: MovementSnack DAO extensions
@@ -154,8 +154,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Tests: watchlist triggers swap (plyos → isometrics; VO₂ → Z2)
 - [x] TASK-PROFILE-001: Menopause/50+ profile biasing for bone/tendon safety
   - [x] Tests: plyo caps and bone‑dose emphasis increase when enabled
-- [ ] TASK-GATE-007: Readiness triggers for illness/sleep debt; auto‑deload on flags
-  - [ ] Tests: poor sleep/illness flags reduce volume/intensity; fewer questions when signals agree
+- [x] TASK-GATE-007: Readiness triggers for illness/sleep debt; auto‑deload on flags
+  - [x] Tests: poor sleep/illness flags reduce volume/intensity; fewer questions when signals agree
 
 ## Milestone 9 — Analytics & Experiments (pre‑PMF, device‑only)
 - [ ] TASK-METRIC-001: Device ID and local analytics event logging
