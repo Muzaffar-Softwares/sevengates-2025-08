@@ -60,6 +60,22 @@ class RecommendationService(
     private val profileProvider: UserProfileProvider? = null,
     private val noGear: Boolean = false,
 ) {
+    // --- Athlete-only vs Base substitutions (deterministic) --- //
+    fun speedBlocksFor(mode: com.sevengates.gates.UserMode): List<String> {
+        return when (mode) {
+            com.sevengates.gates.UserMode.LONGEVITY_BASE ->
+                listOf(
+                    "Ankling drills 3x20m",
+                    "Wall drills isometric A-pose 3x20s",
+                )
+            com.sevengates.gates.UserMode.ATHLETE ->
+                listOf(
+                    "Max Speed strides 4x30m",
+                    "Speed Endurance 3x150m @ 90%",
+                )
+        }
+    }
+
     fun suggest(
         context: RecommendationContext,
         equipment: EquipmentConfig = EquipmentConfig(),
