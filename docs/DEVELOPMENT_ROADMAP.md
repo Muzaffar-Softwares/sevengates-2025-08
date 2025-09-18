@@ -123,10 +123,10 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [x] TASK-HEALTH-002: BLE HR stub
   - [x] Tests for stream averaging
 
-- [ ] TASK-HEALTH-003: Weekly steps ingestion and trend card
-  - [ ] Tests: weekly total computed; 4‑week trend arrow
-- [ ] TASK-HEALTH-004: Resting HR trend and win/flag logic
-  - [ ] Tests: 4‑week moving average and thresholds
+- [x] TASK-HEALTH-003: Weekly steps ingestion and trend card
+  - [x] Tests: weekly total computed; 4‑week trend arrow
+- [x] TASK-HEALTH-004: Resting HR trend and win/flag logic
+  - [x] Tests: 4‑week moving average and thresholds
 
 ## Milestone 8 — Safety, Sharpness, No‑Gear, Readiness v2, Daily Log
 - [x] TASK-SAFE-001: Tendon Health Program (caps and enforcement)
