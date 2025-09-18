@@ -110,8 +110,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Unit test asserts budget scaling and safety flag presence
 
 ## Milestone 6.5 — Mode toggle: Longevity Base vs Athlete Mode
-- [ ] TASK-UI-011: Mode toggle and copy framing (default Longevity Base; opt‑in Athlete)
-  - [ ] Tests: Base hides Speed Endurance/Max Speed; Athlete reveals them
+- [x] TASK-UI-011: Mode toggle and copy framing (default Longevity Base; opt‑in Athlete)
+  - [x] Tests: Base hides Speed Endurance/Max Speed; Athlete reveals them
 - [ ] TASK-REC-006: Simplified plyo ladder in Base (3 levels), full ladder in Athlete
   - [ ] Tests: mapping respects mode; deterministic outputs
 - [ ] TASK-REC-007: Athlete‑only sprints/speed endurance gated behind toggle
