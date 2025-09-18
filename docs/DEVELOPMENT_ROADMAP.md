@@ -148,12 +148,12 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 
 - [x] TASK-TEST-003: 6‑minute walk (or 3‑minute step fallback) and walking‑speed trend
   - [x] Tests: compute distance/pace and monthly deltas
-- [ ] TASK-TEST-004: Optional grip strength input and trend
-  - [ ] Tests: values stored; trend shown when present
-- [ ] TASK-SAFE-002: Pain/injury watchlist with automatic regressions
-  - [ ] Tests: watchlist triggers swap (plyos → isometrics; VO₂ → Z2)
-- [ ] TASK-PROFILE-001: Menopause/50+ profile biasing for bone/tendon safety
-  - [ ] Tests: plyo caps and bone‑dose emphasis increase when enabled
+- [x] TASK-TEST-004: Optional grip strength input and trend
+  - [x] Tests: values stored; trend shown when present
+- [x] TASK-SAFE-002: Pain/injury watchlist with automatic regressions
+  - [x] Tests: watchlist triggers swap (plyos → isometrics; VO₂ → Z2)
+- [x] TASK-PROFILE-001: Menopause/50+ profile biasing for bone/tendon safety
+  - [x] Tests: plyo caps and bone‑dose emphasis increase when enabled
 - [ ] TASK-GATE-007: Readiness triggers for illness/sleep debt; auto‑deload on flags
   - [ ] Tests: poor sleep/illness flags reduce volume/intensity; fewer questions when signals agree
 
