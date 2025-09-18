@@ -89,8 +89,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Tests: warm‑up appears/logs; cooldown stretches rendered
 - [x] TASK-UI-010: Weekly compliance summary tied to KPI (Z2 pace at fixed HR, sit‑to‑stand)
   - [x] Tests: summary appears after ≥1 sessions; KPI deltas deterministic
-- [ ] TASK-UI-012: Weekly Coach Note connecting behavior → measurable change
-  - [ ] Tests: copy varies deterministically by KPI deltas
+- [X] TASK-UI-012: Weekly Coach Note connecting behavior → measurable change
+  - [X] Tests: copy varies deterministically by KPI deltas
 
 - [ ] TASK-UI-015: Accessibility & layout assertions for Today/Week screens
   - [ ] Compose tests: min 48dp tap targets, content descriptions, tokenized paddings, contrast rules
