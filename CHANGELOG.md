@@ -42,5 +42,9 @@ The format is based on Keep a Changelog.
   - Reduce questions when sRPE×time, impact dose, tendon pain agree
   - Prompt more when signals disagree; deterministic thresholds
 
+- TASK-UI-010: Weekly compliance summary + KPI deltas
+  - Add pure Kotlin `WeeklyComplianceService` returning weekly summary and KPI notes
+  - Deterministic Z2 minutes and 30s sit‑to‑stand deltas; unit tests included
+
 ## [0.1.0] - 2025-09-01
 - Initial scaffolding
