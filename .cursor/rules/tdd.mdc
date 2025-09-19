@@ -1,10 +1,5 @@
-description: Development Methodology — Enforce Test-Driven Development (TDD)
-globs:
-  - "**/*.kt"
-  - "**/*.kts"
-  - "app/src/test/**/*.kt"
-  - "app/src/androidTest/**/*.kt"
-alwaysApply: true
+---
+alwaysApply: false
 ---
 # Test-Driven Development (TDD) Rule
 

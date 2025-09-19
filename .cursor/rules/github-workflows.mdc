@@ -1,8 +1,6 @@
 ---
 description: GitHub Workflows — CI, PR validation, Auto‑PR, Roadmap
-globs:
-  - "**/*"
-alwaysApply: true
+alwaysApply: false
 ---
 # GitHub Workflows Expectations
 

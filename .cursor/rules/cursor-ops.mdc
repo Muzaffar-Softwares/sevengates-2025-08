@@ -1,8 +1,6 @@
 ---
 description: Cursor Agent Operations Rules
-globs:
-  - "**/*"
-alwaysApply: true
+alwaysApply: false
 ---
 # Cursor Agent Operations Rules
 
