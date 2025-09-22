@@ -28,10 +28,22 @@ It’s grounded in the science of longevity and modern athlete programming and p
 6.  **Max Speed:** Very short, full-recovery sprints for nervous-system and tendon robustness.
 7.  **Speed Endurance:** Longer, incomplete-recovery sprints to tolerate fatigue and maintain form.
 
+### Essentials
+
+Why: These foundations keep you training consistently and safely for decades. They reduce avoidable injuries, control weekly load, and build the connective‑tissue capacity required for power and sprint work.
+
+-   **Readiness Gate:** Automatically adjusts volume and intensity based on recent load (ACWR), sleep, illness, and impact dose. It reduces questions when signals agree and inserts deloads on flags. Deload cadence aligns with the engine’s policy (e.g., 3:1) and trims impacts when ACWR rises too fast.
+
+-   **Stability:** Foundational control for trunk, hips, knees, and shoulders to reduce fall/injury risk and improve efficiency.
+    -   Minimum checks: 30s single‑leg balance; 30–60s reaction test (ties into Sharpness).
+    -   Canonical drills (3–5 min, 3–5×/week at RPE 4–6): anti‑rotation holds (e.g., Pallof), lateral step‑downs, single‑leg hinge/hip airplanes, scapular control (serratus wall slides/protraction). Move smoothly; range before load.
+
+-   **Tendon Training (capacity first, impacts later):** Especially important for beginners and anyone returning after months/years off.
+    -   Summary: 2–3×/week on non‑consecutive days, pain ≤ 3/10 and resolves in 24h, progress time before load, avoid pairing with max sprints or high‑level plyos. Aligns with deload cadence and trims impacts when ACWR rises too fast. “Tendon” refers to the muscle–tendon unit (not ligaments). See 6‑week return template and details in [docs/exercise/tendon-training-returning-after-layoff.md](docs/exercise/tendon-training-returning-after-layoff.md). If the Menopause/50+ profile is enabled, safety caps bias more conservative progression; specifics live in the profile docs.
+
 ### Helpers
 
 -   **Movement Snacks:** 30-minute prompts and logging to encourage regular, non-exercise activity.
--   **Readiness Gate:** A pre-session check (sleep, soreness, HRV, prior load) that can modify or stop a session to prevent overuse and injury. v2 auto-infers signals and minimizes questions.
 -   **Tendon Health:** Live Plyo Contact Budget, Sprint Bank, and Bone Dose with hard safety caps and auto-deloads.
 -   **Sharpness:** Quick cognitive-motor tests (30s single-leg balance, 30–60s reaction time) tracked weekly.
 -   **Daily Log:** One-tap protein and creatine checkboxes plus sleep duration; feeds readiness and weekly insights.

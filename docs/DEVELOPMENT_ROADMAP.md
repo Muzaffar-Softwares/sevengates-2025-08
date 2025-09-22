@@ -177,6 +177,10 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 
 - [ ] TASK-DOCS-003: PR Visual Acceptance checklist
   - [ ] Add checklist including: Tokens only, No inline colors, 48dp targets, Contrast ≥ AA, Dark mode OK, RTL sanity
+ 
+ - [x] TASK-DOCS-004: README Essentials + Tendon Training template
+   - [x] Add Essentials (Stability + Tendon Training) after The Seven Gates
+   - [x] Add docs/exercise/tendon-training-returning-after-layoff.md and cross-link from README
 
 ## Milestone 11 — 0.1.0 readiness
 - [ ] All unit tests green; coverage ≥ 70% domain
