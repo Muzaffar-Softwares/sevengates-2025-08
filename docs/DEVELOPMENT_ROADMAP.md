@@ -154,10 +154,22 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Tests: watchlist triggers swap (plyos → isometrics; VO₂ → Z2)
 - [x] TASK-PROFILE-001: Menopause/50+ profile biasing for bone/tendon safety
   - [x] Tests: plyo caps and bone‑dose emphasis increase when enabled
-- [x] TASK-GATE-007: Readiness triggers for illness/sleep debt; auto‑deload on flags
+- [x] TASK-GATE-007: Readiness triggers for illness/sleep debt; auto-deload on flags
   - [x] Tests: poor sleep/illness flags reduce volume/intensity; fewer questions when signals agree
 
-## Milestone 9 — Analytics & Experiments (pre‑PMF, device‑only)
+## Milestone 8.5 — Tendon & Ligament Strengthening Program
+- [ ] TASK-SAFE-003: Tendon/Ligament capacity progression logic
+  - [ ] Fixture-driven tests schedule 2–3 exposures per week with ≥48h spacing and skip pairing with max sprints or Level 4–5 plyos
+  - [ ] Tests enforce pain ≤3/10 rule: flag regressions, reduce progression speed, and re-check at next exposure
+  - [ ] Integrate with deload cadence: verify exposures auto-trim when ACWR > 1.3 or readiness gate is red
+- [ ] TASK-SAFE-004: Exposure library and metadata
+  - [ ] Build JSON/Room fixtures for isometric, slow-tempo, and low-impact plyo phases anchored to the tendon/ligament guide
+  - [ ] Tests map phases to athlete profile modifiers (Menopause/50+, return-from-layoff) and generate conservative defaults when enabled
+- [ ] TASK-UI-016: Compose surfaces for Tendon/Ligament sessions
+  - [ ] Plan view shows weekly exposure schedule, readiness status, and drill details; Compose tests assert copy + gating chips
+  - [ ] Log view collects perceived pain, progression notes, and auto-suggests next exposure; tests ensure data flows to tendon health program caps
+
+## Milestone 9 — Analytics & Experiments (pre-PMF, device-only)
 - [ ] TASK-METRIC-001: Device ID and local analytics event logging
   - [ ] Tests: events recorded for activation, session completion, Green Week
 - [ ] TASK-METRIC-002: Retention dashboards (D1/D7/D28) and Green Week rate
