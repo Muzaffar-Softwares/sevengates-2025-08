@@ -38,8 +38,8 @@ Why: These foundations keep you training consistently and safely for decades. Th
     -   Minimum checks: 30s single‑leg balance; 30–60s reaction test (ties into Sharpness).
     -   Canonical drills (3–5 min, 3–5×/week at RPE 4–6): anti‑rotation holds (e.g., Pallof), lateral step‑downs, single‑leg hinge/hip airplanes, scapular control (serratus wall slides/protraction). Move smoothly; range before load.
 
--   **Tendon Training (capacity first, impacts later):** Especially important for beginners and anyone returning after months/years off.
-    -   Summary: 2–3×/week on non‑consecutive days, pain ≤ 3/10 and resolves in 24h, progress time before load, avoid pairing with max sprints or high‑level plyos. Aligns with deload cadence and trims impacts when ACWR rises too fast. “Tendon” refers to the muscle–tendon unit (not ligaments). See 6‑week return template and details in [docs/exercise/tendon-training-returning-after-layoff.md](docs/exercise/tendon-training-returning-after-layoff.md). If the Menopause/50+ profile is enabled, safety caps bias more conservative progression; specifics live in the profile docs.
+ -   **Tendon and Ligament Strengthening (capacity first, impacts later):** Especially important for beginners and anyone returning after months/years off.
+    -   Summary: 2–3×/week on non‑consecutive days, pain ≤ 3/10 and resolves in 24h, progress time before load, avoid pairing with max sprints or high‑level plyos. Aligns with deload cadence and trims impacts when ACWR rises too fast. Anchored by [Strengthening Tendons and Ligaments: A Comprehensive Guide](docs/exercise/tendons-and-ligaments/Strengthening%20Tendons%20and%20Ligaments_%20A%20Comprehensive%20Guide.md). “Connective tissue” here includes both the muscle–tendon unit and ligaments. If the Menopause/50+ profile is enabled, safety caps bias more conservative progression; specifics live in the profile docs.
 
 ### Helpers
 
