@@ -79,7 +79,7 @@ Progression ceiling: **+10–15%/week** within any level. Spread L3–L5 across 
 ### Tendon capacity work
 - **Isometrics**: Patellar/Achilles/HS 2–3×/week, 4–5×45–60 s holds, moderate-high effort.
 - **Heavy Slow Resistance (HSR)**: 2×/week during build phases for flagged tissues.
- - See also: 6‑week return‑after‑layoff tendon template — [docs/exercise/tendon-training-returning-after-layoff.md](tendon-training-returning-after-layoff.md)
+  - See README Essentials and [Strengthening Tendons and Ligaments: A Comprehensive Guide](tendons-and-ligaments/Strengthening%20Tendons%20and%20Ligaments_%20A%20Comprehensive%20Guide.md) for isometric/eccentric progression and safety caps.
 
 ### Red flags and hard stops
 - Sharp joint pain or tendon pain >3/10 during or at 24 h; >2/10 at 48 h → step down 1–2 plyo levels for a week.
