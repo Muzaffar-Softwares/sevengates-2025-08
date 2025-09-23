@@ -8,7 +8,7 @@ This file provides guidance to Gemini when working with code in this repository.
 
 SevenGates is a longevity-first training app that plans, gates, and tracks seven core fitness qualities—so you can be strong, fast, and sharp at 100.
 
-Most fitness apps chase short-term gains. SevenGates optimizes for healthspan and lifespan. It models your last 24 weeks, runs a readiness “gate” before every session, and prescribes the right mix of Strength, Hypertrophy, Power, Zone 2 (aerobic base), Zone 5 (VO₂max), Max Speed, and Speed Endurance—plus movement-snack prompts.
+Most fitness apps chase short-term gains. SevenGates optimizes for healthspan and lifespan. It models your last 24 weeks, runs a pre-session readiness check before every session, and prescribes the right mix of Strength, Hypertrophy, Power, Zone 2 (aerobic base), Zone 5 (VO₂max), Max Speed, and Speed Endurance—plus movement-snack prompts.
 
 It’s grounded in the science of longevity and modern athlete programming and plyometric progressions. The result: you build mitochondrial health, VO₂max, muscle and power, and resilience—without burning out.
 
@@ -31,7 +31,7 @@ It’s grounded in the science of longevity and modern athlete programming and p
 ### Core Features
 
 -   **Movement Snacks:** 30-minute prompts and logging to encourage regular, non-exercise activity.
--   **Readiness Gate:** A pre-session check (sleep, soreness, HRV, prior load) that can modify or stop a session to prevent overuse and injury.
+-   **Readiness Check:** A pre-session check (sleep, soreness, HRV, prior load) that can modify or stop a session to prevent overuse and injury.
 
 ### How It Works
 

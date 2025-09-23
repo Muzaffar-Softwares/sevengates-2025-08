@@ -9,7 +9,7 @@ SevenGates is a longevity-first training app that plans, gates, and tracks seven
 
 SevenGates is a longevity-first training app that plans, gates, and tracks seven core fitness qualities—so you can be strong, fast, and sharp at 100.
 
-Most fitness apps chase short-term gains. SevenGates optimizes for healthspan and lifespan. It models your last 24 weeks, runs a readiness “gate” before every session, and prescribes the right mix of Strength, Hypertrophy, Power, Zone 2 (aerobic base), Zone 5 (VO₂max), Max Speed, and Speed Endurance—plus movement-snack prompts.
+Most fitness apps chase short-term gains. SevenGates optimizes for healthspan and lifespan. It models your last 24 weeks, runs a pre-session readiness check before every session, and prescribes the right mix of Strength, Hypertrophy, Power, Zone 2 (aerobic base), Zone 5 (VO₂max), Max Speed, and Speed Endurance—plus movement-snack prompts.
 
 It’s grounded in the science of longevity and modern athlete programming and plyometric progressions. The result: you build mitochondrial health, VO₂max, muscle and power, and resilience—without burning out.
 
@@ -32,7 +32,7 @@ It’s grounded in the science of longevity and modern athlete programming and p
 
 Why: These foundations keep you training consistently and safely for decades. They reduce avoidable injuries, control weekly load, and build the connective‑tissue capacity required for power and sprint work.
 
--   **Readiness Gate:** Automatically adjusts volume and intensity based on recent load (ACWR), sleep, illness, and impact dose. It reduces questions when signals agree and inserts deloads on flags. Deload cadence aligns with the engine’s policy (e.g., 3:1) and trims impacts when ACWR rises too fast.
+-   **Readiness Check:** Automatically adjusts volume and intensity based on recent load (ACWR), sleep, illness, and impact dose. It reduces questions when signals agree and inserts deloads on flags. Deload cadence aligns with the engine’s policy (e.g., 3:1) and trims impacts when ACWR rises too fast.
 
 -   **Stability:** Foundational control for trunk, hips, knees, and shoulders to reduce fall/injury risk and improve efficiency.
     -   Minimum checks: 30s single‑leg balance; 30–60s reaction test (ties into Sharpness).
@@ -90,7 +90,7 @@ Why: These foundations keep you training consistently and safely for decades. Th
 ### ✨ Features
 
 -   **Longevity-First Training:** Optimizes for healthspan and lifespan, not just short-term gains.
--   **Readiness Gate:** A pre-session check (sleep, soreness, HRV) that modifies or stops a session to prevent overuse and injury.
+-   **Readiness Check:** A pre-session check (sleep, soreness, HRV) that modifies or stops a session to prevent overuse and injury.
 -   **The Seven Gates:** Prescribes a balanced mix of Strength, Hypertrophy, Power, Zone 2, Zone 5 (VO₂max), Max Speed, and Speed Endurance.
 -   **Undulating Periodization:** Uses a proven, evidence-based template for structuring weekly training.
 -   **Plyometric Progressions:** Safely builds power with a five-level progression system.
