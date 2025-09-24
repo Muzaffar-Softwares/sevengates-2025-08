@@ -1,11 +1,11 @@
 package com.sevengates.gates
 
 import com.sevengates.fixtures.FixtureLoader
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 class TendonExposurePlannerTest {
     private val loader = FixtureLoader()
