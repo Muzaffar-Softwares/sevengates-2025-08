@@ -25,5 +25,9 @@ style:
 
 
 naming:
+  FunctionNaming:
+    active: true
+    ignoreAnnotated:
+      - Composable
   TopLevelPropertyNaming:
     active: false
