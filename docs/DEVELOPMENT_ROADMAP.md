@@ -158,11 +158,13 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Tests: poor sleep/illness flags reduce volume/intensity; fewer questions when signals agree
 
 ## Milestone 8.5 — Tendon & Ligament Strengthening Program
-- [ ] TASK-SAFE-003: Tendon/Ligament capacity progression logic
+- [x] TASK-SAFE-003: Tendon/Ligament capacity progression logic
+  - GateEngine planner surfaces 2–3 exposures/wk, ≥48h spacing, ACWR/deload trims, pain-driven regression
   - [ ] Fixture-driven tests schedule 2–3 exposures per week with ≥48h spacing and skip pairing with max sprints or Level 4–5 plyos
   - [ ] Tests enforce pain ≤3/10 rule: flag regressions, reduce progression speed, and re-check at next exposure
   - [ ] Integrate with deload cadence: verify exposures auto-trim when ACWR > 1.3 or readiness gate is red
-- [ ] TASK-SAFE-004: Exposure library and metadata
+- [x] TASK-SAFE-004: Exposure library and metadata
+  - JSON fixtures & parser for isometrics, tempo eccentrics, low-impact plyos; profile defaults drive weekly caps
   - [ ] Build JSON/Room fixtures for isometric, slow-tempo, and low-impact plyo phases anchored to the tendon/ligament guide
   - [ ] Tests map phases to athlete profile modifiers (Menopause/50+, return-from-layoff) and generate conservative defaults when enabled
 - [ ] TASK-UI-016: Compose surfaces for Tendon/Ligament sessions
