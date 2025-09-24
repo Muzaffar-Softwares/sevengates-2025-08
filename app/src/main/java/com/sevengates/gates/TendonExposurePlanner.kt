@@ -42,16 +42,16 @@ internal class TendonExposurePlanner(
         }
 
         val painHigh = context.painNow > 3 || context.pain48h > 2
+        val shouldAdvanceProgression =
+            context.readiness == TendonReadiness.GREEN &&
+                !context.targetDeload &&
+                ratio <= 1.2 &&
+                context.lastProgression != null
         if (painHigh) {
             exposuresTarget = minOf(exposuresTarget, 2)
             gatingFlags.add(TendonGateFlag.PAIN_HIGH)
             progression = library.regressPhase(progression)
-        } else if (
-            context.readiness == TendonReadiness.GREEN &&
-            !context.targetDeload &&
-            ratio <= 1.2 &&
-            context.lastProgression != null
-        ) {
+        } else if (shouldAdvanceProgression) {
             progression = library.advance(progression) ?: progression
         }
 
