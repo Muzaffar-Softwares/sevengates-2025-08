@@ -9,6 +9,7 @@ plugins {
     id("org.jlleitschuh.gradle.ktlint")
     id("io.gitlab.arturbosch.detekt")
     id("com.google.devtools.ksp")
+    id("app.cash.paparazzi")
 }
 
 android {
@@ -198,4 +199,5 @@ dependencies {
 
     // Coroutines for unit tests (runBlocking, etc.)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
+    testImplementation("app.cash.paparazzi:paparazzi:1.3.1")
 }
