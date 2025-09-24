@@ -14,6 +14,9 @@ The format is based on Keep a Changelog.
 - TASK-SAFE-003: Tendon exposure scheduling gates inside `GateEngine`
   - Plans 2–3 exposures/week with ≥48h spacing, progression/regression tied to pain/readiness
   - Integrates ACWR > 1.3 trims, deload weeks, and profile defaults (menopause/layoff bias to 2 exposures)
+- TASK-SAFE-004: Tendon exposure metadata library
+  - JSON-backed catalog for isometrics, slow eccentrics, low-impact plyos with serialization helpers
+  - Profile defaults expose weekly caps for UI/domain consumers; tests verify overrides and fixtures
  - TASK-SAFE-001: Tendon Health Program (domain)
    - Forbid stacking L4/L5 plyos with near-max sprints (safety flag)
    - Sprint Bank cap by profile; capped at 180m
