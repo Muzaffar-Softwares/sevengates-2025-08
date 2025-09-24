@@ -167,7 +167,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - JSON fixtures & parser for isometrics, tempo eccentrics, low-impact plyos; profile defaults drive weekly caps
   - [ ] Build JSON/Room fixtures for isometric, slow-tempo, and low-impact plyo phases anchored to the tendon/ligament guide
   - [ ] Tests map phases to athlete profile modifiers (Menopause/50+, return-from-layoff) and generate conservative defaults when enabled
-- [ ] TASK-UI-016: Compose surfaces for Tendon/Ligament sessions
+- [x] TASK-UI-016: Compose surfaces for Tendon/Ligament sessions
+  - Plan/log cards with gating chips, exposure details, Paparazzi + Compose coverage
   - [ ] Plan view shows weekly exposure schedule, readiness status, and drill details; Compose tests assert copy + gating chips
   - [ ] Log view collects perceived pain, progression notes, and auto-suggests next exposure; tests ensure data flows to tendon health program caps
 

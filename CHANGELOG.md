@@ -17,6 +17,9 @@ The format is based on Keep a Changelog.
 - TASK-SAFE-004: Tendon exposure metadata library
   - JSON-backed catalog for isometrics, slow eccentrics, low-impact plyos with serialization helpers
   - Profile defaults expose weekly caps for UI/domain consumers; tests verify overrides and fixtures
+- TASK-UI-016: Tendon plan & logging surfaces (Compose + Paparazzi)
+  - Weekly plan card shows exposures, readiness status, gating chips, and log CTA
+  - Logging card limits pain slider to ≤3, captures notes, and surfaces next exposure suggestion
  - TASK-SAFE-001: Tendon Health Program (domain)
    - Forbid stacking L4/L5 plyos with near-max sprints (safety flag)
    - Sprint Bank cap by profile; capped at 180m
