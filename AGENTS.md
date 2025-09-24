@@ -13,6 +13,19 @@
 - `./gradlew jacocoTestCoverageVerification` keeps domain coverage at or above 70%.
 - `./gradlew assembleDebug` builds a debuggable APK; add `./gradlew connectedAndroidTest` for device checks.
 
+## Development Workflow
+1. **Create a feature branch** from `main` using the `feature/<TASK-ID>-short-description` pattern.
+2. **Write a failing test** (unit, integration, or UI) that captures the desired behaviour and prove it fails.
+3. **Implement the minimal code** needed to make the new test pass while following Kotlin/Compose conventions.
+4. **Run the full local gate** before committing:
+   - `./gradlew ktlintCheck`
+   - `./gradlew detekt`
+   - `./gradlew testDebugUnitTest`
+   - `./gradlew jacocoTestCoverageVerification`
+   - `./gradlew assembleDebug`
+5. **Commit with Conventional Commits**, including the task token (e.g. `feat(gates): add planner -- TASK-XYZ-001`).
+6. **Open a PR** with the changelog/doc updates, test plan, and any required screenshots, ensuring CI is green.
+
 ## Coding Style & Naming Conventions
 - Adopt the official Kotlin style (4-space indentation); `ktlint` is the source of truth.
 - Compose functions stay short and descriptive (`PascalCase` composables, `camelCase` helpers); hoist state and keep models immutable.
