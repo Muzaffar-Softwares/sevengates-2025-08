@@ -11,6 +11,9 @@ The format is based on Keep a Changelog.
   - Kotlin/Android, Testing, Room, Compose
   - Architecture, CI & Quality Gates, Branching & PRs
   - Security & Secrets, Cursor Agent Ops
+- TASK-SAFE-003: Tendon exposure scheduling gates inside `GateEngine`
+  - Plans 2–3 exposures/week with ≥48h spacing, progression/regression tied to pain/readiness
+  - Integrates ACWR > 1.3 trims, deload weeks, and profile defaults (menopause/layoff bias to 2 exposures)
  - TASK-SAFE-001: Tendon Health Program (domain)
    - Forbid stacking L4/L5 plyos with near-max sprints (safety flag)
    - Sprint Bank cap by profile; capped at 180m
