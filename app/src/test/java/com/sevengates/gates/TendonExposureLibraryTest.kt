@@ -1,10 +1,9 @@
 package com.sevengates.gates
 
 import com.sevengates.fixtures.FixtureLoader
-import org.json.JSONObject
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.skyscreamer.jsonassert.JSONAssert
 
 class TendonExposureLibraryTest {
     private val loader = FixtureLoader()
@@ -14,10 +13,7 @@ class TendonExposureLibraryTest {
         val library = TendonExposureLibrary.default()
         val json = library.exportCatalog()
         val expected = loader.loadText("tendon/exposure_library.json")
-        assertTrue(
-            JSONObject(expected).similar(JSONObject(json)),
-            "Exported catalog should match fixture",
-        )
+        JSONAssert.assertEquals(expected, json, false)
     }
 
     @Test

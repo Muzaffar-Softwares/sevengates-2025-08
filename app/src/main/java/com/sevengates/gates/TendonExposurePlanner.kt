@@ -1,14 +1,14 @@
 package com.sevengates.gates
 
 import com.sevengates.domain.AcwrCalculator
-import java.time.LocalDate
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.LocalDate
 
 /**
  * Plans tendon/ligament exposure blocks for the upcoming week.
  */
-class TendonExposurePlanner(
+internal class TendonExposurePlanner(
     private val library: TendonExposureLibrary = TendonExposureLibrary.default(),
 ) {
     fun planWeek(context: TendonExposureContext): TendonExposurePlan {
@@ -46,21 +46,28 @@ class TendonExposurePlanner(
             exposuresTarget = minOf(exposuresTarget, 2)
             gatingFlags.add(TendonGateFlag.PAIN_HIGH)
             progression = library.regressPhase(progression)
-        } else if (context.readiness == TendonReadiness.GREEN && !context.targetDeload && ratio <= 1.2) {
+        } else if (
+            context.readiness == TendonReadiness.GREEN &&
+            !context.targetDeload &&
+            ratio <= 1.2 &&
+            context.lastProgression != null
+        ) {
             progression = library.advance(progression) ?: progression
         }
 
         val template = library.templateFor(progression)
-        val exposures = scheduleExposures(context.weekStart, exposuresTarget).map { date ->
-            ScheduledTendonExposure(
-                date = date,
-                templateId = template.id,
-                drillName = template.name,
-                focus = template.focus,
-                prescription = template.prescription,
-                coachingNotes = template.coachingNotes,
-            )
-        }
+        val exposures =
+            scheduleExposures(context.weekStart, exposuresTarget)
+                .map { date ->
+                    ScheduledTendonExposure(
+                        date = date,
+                        templateId = template.id,
+                        drillName = template.name,
+                        focus = template.focus,
+                        prescription = template.prescription,
+                        coachingNotes = template.coachingNotes,
+                    )
+                }
 
         return TendonExposurePlan(
             exposures = exposures,
@@ -165,6 +172,7 @@ internal class TendonExposureLibrary private constructor(
         return phase.steps.getOrElse(progression.step) { phase.steps.last() }
     }
 
+    @Suppress("ReturnCount")
     fun advance(current: TendonProgression): TendonProgression? {
         val phaseIndex = phases.indexOfFirst { it.phase == current.phase }
         if (phaseIndex == -1) return null
@@ -230,7 +238,48 @@ internal class TendonExposureLibrary private constructor(
     }
 
     companion object {
-        private const val DEFAULT_LIBRARY_JSON = "{\"phases\":[{\"id\":\"ISOMETRICS\",\"label\":\"Isometric Capacity\",\"summary\":\"Build stiffness safely with long-lever holds before adding velocity.\",\"steps\":[{\"id\":\"iso_midfoot_hold\",\"name\":\"Midfoot Isometric Hold\",\"focus\":\"Long-lever holds to prime patellar and Achilles tendons.\",\"prescription\":\"3-5 x 45s per leg, 2 min rest\",\"coachingNotes\":\"Push into midfoot, stay tall, discomfort ≤3/10 is acceptable.\"},{\"id\":\"iso_split_squat\",\"name\":\"Split Squat Iso\",\"focus\":\"45° knee angle to build shared quad/tendon tolerance.\",\"prescription\":\"3-4 x 40s per leg, add slight load only when pain-free\",\"coachingNotes\":\"Drive front heel, maintain pelvis level, stop for sharp pain.\"}]},{\"id\":\"SLOW_ECCENTRICS\",\"label\":\"Slow Tempo Eccentrics\",\"summary\":\"Increase tissue capacity with long tempo eccentrics before reactive work.\",\"steps\":[{\"id\":\"slow_split_squat\",\"name\":\"4-2 Split Squat\",\"focus\":\"Controlled descent, light concentric to bias tendon remodeling.\",\"prescription\":\"3 x 8 per leg @ 4-2-1 tempo, RPE 6-7\",\"coachingNotes\":\"Keep torso tall, weight midfoot, pain stops at 3/10.\"},{\"id\":\"slow_calf_raise\",\"name\":\"5-1 Calf Raise\",\"focus\":\"Single-leg calf eccentrics with slow lowering.\",\"prescription\":\"3 x 10 per leg with top pause, hold load only when pain-free\",\"coachingNotes\":\"Lower for 5s, pause 1s top, avoid bouncing.\"}]},{\"id\":\"LOW_IMPACT_PLYOS\",\"label\":\"Low-Impact Plyometrics\",\"summary\":\"Reintroduce fast stretch-shortening with low contacts and long recovery.\",\"steps\":[{\"id\":\"ankle_line_hops\",\"name\":\"Low Line Hops\",\"focus\":\"Low amplitude, stiff contacts focusing on rhythm.\",\"prescription\":\"3 x 15 contacts per leg, rest ≥90s\",\"coachingNotes\":\"Quiet landings, hips stacked, stop if contacts feel heavy.\"},{\"id\":\"ankle_pogos\",\"name\":\"Ankle Pogos\",\"focus\":\"Elastic pogo jumps staying under 40 contacts per leg.\",\"prescription\":\"3 x 12-15 contacts per leg, rest 2 min\",\"coachingNotes\":\"Keep knees soft, bounce from ankles, avoid pairing with L4-L5 plyos.\"}]}],\"profileDefaults\":{\"general\":{\"phase\":\"ISOMETRICS\",\"step\":0,\"weeklyExposures\":3},\"menopauseOr50Plus\":{\"phase\":\"ISOMETRICS\",\"step\":0,\"weeklyExposures\":2},\"returningFromLayoff\":{\"phase\":\"ISOMETRICS\",\"step\":0,\"weeklyExposures\":2}}}"
+        @Suppress("MaxLineLength")
+        private const val DEFAULT_LIBRARY_JSON =
+            "{" +
+                "\"phases\":[" +
+                "{\"id\":\"ISOMETRICS\",\"label\":\"Isometric Capacity\"," +
+                "\"summary\":\"Build stiffness safely with long-lever holds before adding velocity.\"," +
+                "\"steps\":[" +
+                "{\"id\":\"iso_midfoot_hold\",\"name\":\"Midfoot Isometric Hold\"," +
+                "\"focus\":\"Long-lever holds to prime patellar and Achilles tendons.\"," +
+                "\"prescription\":\"3-5 x 45s per leg, 2 min rest\"," +
+                "\"coachingNotes\":\"Push into midfoot, stay tall, discomfort ≤3/10 is acceptable.\"}," +
+                "{\"id\":\"iso_split_squat\",\"name\":\"Split Squat Iso\"," +
+                "\"focus\":\"45° knee angle to build shared quad/tendon tolerance.\"," +
+                "\"prescription\":\"3-4 x 40s per leg, add slight load only when pain-free\"," +
+                "\"coachingNotes\":\"Drive front heel, maintain pelvis level, stop for sharp pain.\"}]}," +
+                "{\"id\":\"SLOW_ECCENTRICS\",\"label\":\"Slow Tempo Eccentrics\"," +
+                "\"summary\":\"Increase tissue capacity with long tempo eccentrics before reactive work.\"," +
+                "\"steps\":[" +
+                "{\"id\":\"slow_split_squat\",\"name\":\"4-2 Split Squat\"," +
+                "\"focus\":\"Controlled descent, light concentric to bias tendon remodeling.\"," +
+                "\"prescription\":\"3 x 8 per leg @ 4-2-1 tempo, RPE 6-7\"," +
+                "\"coachingNotes\":\"Keep torso tall, weight midfoot, pain stops at 3/10.\"}," +
+                "{\"id\":\"slow_calf_raise\",\"name\":\"5-1 Calf Raise\"," +
+                "\"focus\":\"Single-leg calf eccentrics with slow lowering.\"," +
+                "\"prescription\":\"3 x 10 per leg with top pause, hold load only when pain-free\"," +
+                "\"coachingNotes\":\"Lower for 5s, pause 1s top, avoid bouncing.\"}]}," +
+                "{\"id\":\"LOW_IMPACT_PLYOS\",\"label\":\"Low-Impact Plyometrics\"," +
+                "\"summary\":\"Reintroduce fast stretch-shortening with low contacts and long recovery.\"," +
+                "\"steps\":[" +
+                "{\"id\":\"ankle_line_hops\",\"name\":\"Low Line Hops\"," +
+                "\"focus\":\"Low amplitude, stiff contacts focusing on rhythm.\"," +
+                "\"prescription\":\"3 x 15 contacts per leg, rest ≥90s\"," +
+                "\"coachingNotes\":\"Quiet landings, hips stacked, stop if contacts feel heavy.\"}," +
+                "{\"id\":\"ankle_pogos\",\"name\":\"Ankle Pogos\"," +
+                "\"focus\":\"Elastic pogo jumps staying under 40 contacts per leg.\"," +
+                "\"prescription\":\"3 x 12-15 contacts per leg, rest 2 min\"," +
+                "\"coachingNotes\":\"Keep knees soft, bounce from ankles, avoid pairing with L4-L5 plyos.\"}]}]," +
+                "\"profileDefaults\":{" +
+                "\"general\":{\"phase\":\"ISOMETRICS\",\"step\":0,\"weeklyExposures\":3}," +
+                "\"menopauseOr50Plus\":{\"phase\":\"ISOMETRICS\",\"step\":0,\"weeklyExposures\":2}," +
+                "\"returningFromLayoff\":{\"phase\":\"ISOMETRICS\",\"step\":0,\"weeklyExposures\":2}}" +
+                "}"
 
         fun default(): TendonExposureLibrary = fromJson(DEFAULT_LIBRARY_JSON)
 

@@ -48,7 +48,7 @@ data class TendonLogUiState(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TendonPlanCard(
+fun tendonPlanCard(
     state: TendonPlanUiState,
     onLogClick: () -> Unit = {},
 ) {
@@ -60,7 +60,10 @@ fun TendonPlanCard(
             Text(text = state.weekLabel, style = MaterialTheme.typography.titleMedium)
             Text(text = state.readinessLabel, style = MaterialTheme.typography.bodyMedium)
             if (state.gatingChips.isNotEmpty()) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     state.gatingChips.forEach { chipLabel ->
                         AssistChip(
                             onClick = {},
@@ -102,7 +105,7 @@ fun TendonPlanCard(
 }
 
 @Composable
-fun TendonLogCard(
+fun tendonLogCard(
     state: TendonLogUiState,
     onPainChange: (Float) -> Unit,
     onNotesChange: (String) -> Unit,

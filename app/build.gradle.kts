@@ -196,6 +196,8 @@ dependencies {
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     // Compose UI tests in local unit tests (Robolectric)
     testImplementation("androidx.compose.ui:ui-test-junit4")
+    // JSON testing utilities
+    testImplementation("org.skyscreamer:jsonassert:1.5.1")
 
     // Coroutines for unit tests (runBlocking, etc.)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")

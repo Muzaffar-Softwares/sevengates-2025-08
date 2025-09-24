@@ -26,7 +26,7 @@ class TendonLogSurfaceTest {
             )
         compose.setContent {
             MaterialTheme {
-                TendonLogCard(
+                tendonLogCard(
                     state = state,
                     onPainChange = {},
                     onNotesChange = {},

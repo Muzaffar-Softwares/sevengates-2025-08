@@ -41,7 +41,7 @@ class TendonPlanScreenTest {
 
         compose.setContent {
             MaterialTheme {
-                TendonPlanCard(state = state, onLogClick = {})
+                tendonPlanCard(state = state, onLogClick = {})
             }
         }
 

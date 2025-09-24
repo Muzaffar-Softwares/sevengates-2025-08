@@ -1,7 +1,7 @@
 package com.sevengates.ui
 
-import app.cash.paparazzi.Paparazzi
 import androidx.compose.material3.MaterialTheme
+import app.cash.paparazzi.Paparazzi
 import org.junit.Rule
 import org.junit.Test
 
@@ -42,7 +42,7 @@ class TendonPlanPaparazziTest {
             )
         paparazzi.snapshot {
             MaterialTheme {
-                TendonPlanCard(state = state, onLogClick = {})
+                tendonPlanCard(state = state, onLogClick = {})
             }
         }
     }
