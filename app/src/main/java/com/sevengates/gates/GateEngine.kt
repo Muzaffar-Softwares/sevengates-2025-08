@@ -7,6 +7,8 @@ import com.sevengates.domain.AcwrCalculator
  * returns the list of unlocked gate names.
  */
 class GateEngine {
+    private val tendonPlanner = TendonExposurePlanner()
+
     fun evaluate(acwrWindow28: List<Double>): List<String> {
         val ratio = AcwrCalculator.compute(acwrWindow28)
         val unlocked = mutableListOf<String>()
@@ -21,6 +23,10 @@ class GateEngine {
             unlocked.add("Hypertrophy")
         }
         return unlocked
+    }
+
+    fun planTendonWeek(context: TendonExposureContext): TendonExposurePlan {
+        return tendonPlanner.planWeek(context)
     }
 
     /**

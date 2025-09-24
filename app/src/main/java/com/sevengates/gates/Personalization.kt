@@ -27,6 +27,10 @@ data class UserProfile(
      * When enabled, downstream planners should emphasize bone/tendon safety.
      */
     val menopauseOr50Plus: Boolean = false,
+    /**
+     * Signals the athlete is returning from a long layoff; tendon ramps should bias safety.
+     */
+    val returningFromLayoff: Boolean = false,
 )
 
 /** Weekly budgets for key training stressors. All values rounded to nearest 5 where applicable. */
