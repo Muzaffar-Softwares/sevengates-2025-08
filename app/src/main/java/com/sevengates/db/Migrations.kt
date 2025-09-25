@@ -86,3 +86,19 @@ val MIGRATION_6_7 =
             database.execSQL("ALTER TABLE day_logs ADD COLUMN sleepHours REAL")
         }
     }
+
+val MIGRATION_7_8 =
+    object : Migration(7, 8) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS analytics_events (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    timestamp INTEGER NOT NULL,
+                    type TEXT NOT NULL,
+                    propertiesJson TEXT
+                )
+                """.trimIndent(),
+            )
+        }
+    }

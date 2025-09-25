@@ -63,9 +63,9 @@ The format is based on Keep a Changelog.
    - Base uses 3-level ladder (L1–L3); Athlete uses full ladder (L1–L5)
    - Deterministic weekly plan; unit tests included (`PlyoMappingByModeTest`)
 
- - TASK-REC-007: Gate athlete‑only sprints behind toggle
-   - Base substitutes gentle power/isometrics; Athlete exposes max speed/speed endurance
-   - Added `speedBlocksFor(UserMode)`; unit tests included (`AthleteOnlyGatesTest`)
+- TASK-REC-007: Gate athlete-only sprints behind toggle
+  - Base substitutes gentle power/isometrics; Athlete exposes max speed/speed endurance
+  - Added `speedBlocksFor(UserMode)`; unit tests included (`AthleteOnlyGatesTest`)
 
  - TASK-UI-012: Weekly Coach Note (copy varies by KPI deltas)
    - Add pure Kotlin `WeeklyCoachNoteService` producing baseline note or delta-driven encouragement
@@ -80,6 +80,11 @@ The format is based on Keep a Changelog.
    - Add pure Kotlin `RestingHrTrendCalculator` consuming stubbed RHR series
    - Computes 7-day moving average vs prior 3-week baseline; sets `win` (≤ −5%) or `flag` (≥ +5%)
    - Unit test `RestingHrTrendTest` validates moving averages and flags
+
+- TASK-METRIC-001: Device analytics logging
+  - Persist stable device IDs and post core events into Room-backed store
+  - Expose `RoomEventLogger` with activation/session/GreenWeek helpers
+  - Migration v8 and tests cover new analytics_events table lifecycle
 
 ## [0.1.0] - 2025-09-01
 - Initial scaffolding
