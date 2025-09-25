@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on Keep a Changelog.
 
 ## Unreleased
+- TASK-EXP-001: Deterministic experiment assignment with planner flags
 - TASK-OPS-000: Initial project scaffold
 - TASK-OPS-001: Add comprehensive Cursor rules and wire into README/docs
   - TDD, Commit Message, Changelog

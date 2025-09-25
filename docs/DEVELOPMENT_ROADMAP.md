@@ -177,8 +177,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Tests: events recorded for activation, session completion, Green Week
 - [x] TASK-METRIC-002: Retention dashboards (D1/D7/D28) and Green Week rate
   - [x] Tests: deterministic aggregation from event log fixtures
-- [ ] TASK-EXP-001: Experiment toggles (e.g., default 20 vs 30 min sessions)
-  - [ ] Tests: assignment deterministic by device_id hash
+- [x] TASK-EXP-001: Experiment toggles (e.g., default 20 vs 30 min sessions)
+  - [x] Tests: assignment deterministic by device_id hash
 - [ ] TASK-EXP-002: Copy/scheduling experiments; measure retention impact
   - [ ] Tests: per‑variant metrics computed correctly
 
