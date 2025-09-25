@@ -86,5 +86,9 @@ The format is based on Keep a Changelog.
   - Expose `RoomEventLogger` with activation/session/GreenWeek helpers
   - Migration v8 and tests cover new analytics_events table lifecycle
 
+- TASK-METRIC-002: Retention dashboards
+  - Add pure Kotlin `RetentionAggregator` computing D1/D7/D28 metrics
+  - Deterministic fixtures ensure Green Week rate derived from session cadence
+
 ## [0.1.0] - 2025-09-01
 - Initial scaffolding
