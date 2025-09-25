@@ -3,6 +3,8 @@ package com.sevengates.db
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.sevengates.db.analytics.AnalyticsEventDao
+import com.sevengates.db.analytics.AnalyticsEventEntity
 
 @Database(
     entities =
@@ -12,8 +14,9 @@ import androidx.room.TypeConverters
             MovementSnack::class,
             StrengthSet::class,
             SharpnessEntry::class,
+            AnalyticsEventEntity::class,
         ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -28,6 +31,8 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun sharpnessDao(): SharpnessDao
 
+    abstract fun analyticsEventDao(): AnalyticsEventDao
+
     companion object {
         val ALL_MIGRATIONS =
             arrayOf(
@@ -37,6 +42,7 @@ abstract class AppDatabase : RoomDatabase() {
                 MIGRATION_4_5,
                 MIGRATION_5_6,
                 MIGRATION_6_7,
+                MIGRATION_7_8,
             )
     }
 }
