@@ -6,6 +6,7 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 - TASK-EXP-001: Deterministic experiment assignment with planner flags
+- TASK-EXP-002: Per-variant retention metrics aggregation
 - TASK-OPS-000: Initial project scaffold
 - TASK-OPS-001: Add comprehensive Cursor rules and wire into README/docs
   - TDD, Commit Message, Changelog
