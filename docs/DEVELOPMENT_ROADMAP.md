@@ -179,8 +179,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Tests: deterministic aggregation from event log fixtures
 - [x] TASK-EXP-001: Experiment toggles (e.g., default 20 vs 30 min sessions)
   - [x] Tests: assignment deterministic by device_id hash
-- [ ] TASK-EXP-002: Copy/scheduling experiments; measure retention impact
-  - [ ] Tests: per‑variant metrics computed correctly
+- [x] TASK-EXP-002: Copy/scheduling experiments; measure retention impact
+  - [x] Tests: per‑variant metrics computed correctly
 
 ## Milestone 10 — Docs, policies, and project hygiene
 - [ ] TASK-DOCS-001: Docs skeleton + CONTRIBUTING + PR template
