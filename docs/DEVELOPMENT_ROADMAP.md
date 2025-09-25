@@ -160,23 +160,23 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 ## Milestone 8.5 — Tendon & Ligament Strengthening Program
 - [x] TASK-SAFE-003: Tendon/Ligament capacity progression logic
   - GateEngine planner surfaces 2–3 exposures/wk, ≥48h spacing, ACWR/deload trims, pain-driven regression
-  - [ ] Fixture-driven tests schedule 2–3 exposures per week with ≥48h spacing and skip pairing with max sprints or Level 4–5 plyos
-  - [ ] Tests enforce pain ≤3/10 rule: flag regressions, reduce progression speed, and re-check at next exposure
-  - [ ] Integrate with deload cadence: verify exposures auto-trim when ACWR > 1.3 or readiness gate is red
+  - [x] Fixture-driven tests schedule 2–3 exposures per week with ≥48h spacing and skip pairing with max sprints or Level 4–5 plyos
+  - [x] Tests enforce pain ≤3/10 rule: flag regressions, reduce progression speed, and re-check at next exposure
+  - [x] Integrate with deload cadence: verify exposures auto-trim when ACWR > 1.3 or readiness gate is red
 - [x] TASK-SAFE-004: Exposure library and metadata
   - JSON fixtures & parser for isometrics, tempo eccentrics, low-impact plyos; profile defaults drive weekly caps
-  - [ ] Build JSON/Room fixtures for isometric, slow-tempo, and low-impact plyo phases anchored to the tendon/ligament guide
-  - [ ] Tests map phases to athlete profile modifiers (Menopause/50+, return-from-layoff) and generate conservative defaults when enabled
+  - [x] Build JSON/Room fixtures for isometric, slow-tempo, and low-impact plyo phases anchored to the tendon/ligament guide
+  - [x] Tests map phases to athlete profile modifiers (Menopause/50+, return-from-layoff) and generate conservative defaults when enabled
 - [x] TASK-UI-016: Compose surfaces for Tendon/Ligament sessions
   - Plan/log cards with gating chips, exposure details, Paparazzi + Compose coverage
-  - [ ] Plan view shows weekly exposure schedule, readiness status, and drill details; Compose tests assert copy + gating chips
-  - [ ] Log view collects perceived pain, progression notes, and auto-suggests next exposure; tests ensure data flows to tendon health program caps
+  - [x] Plan view shows weekly exposure schedule, readiness status, and drill details; Compose tests assert copy + gating chips
+  - [x] Log view collects perceived pain, progression notes, and auto-suggests next exposure; tests ensure data flows to tendon health program caps
 
 ## Milestone 9 — Analytics & Experiments (pre-PMF, device-only)
-- [ ] TASK-METRIC-001: Device ID and local analytics event logging
-  - [ ] Tests: events recorded for activation, session completion, Green Week
-- [ ] TASK-METRIC-002: Retention dashboards (D1/D7/D28) and Green Week rate
-  - [ ] Tests: deterministic aggregation from event log fixtures
+- [x] TASK-METRIC-001: Device ID and local analytics event logging
+  - [x] Tests: events recorded for activation, session completion, Green Week
+- [x] TASK-METRIC-002: Retention dashboards (D1/D7/D28) and Green Week rate
+  - [x] Tests: deterministic aggregation from event log fixtures
 - [ ] TASK-EXP-001: Experiment toggles (e.g., default 20 vs 30 min sessions)
   - [ ] Tests: assignment deterministic by device_id hash
 - [ ] TASK-EXP-002: Copy/scheduling experiments; measure retention impact
