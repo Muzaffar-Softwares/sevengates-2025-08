@@ -14,7 +14,7 @@ This enables `.githooks/pre-commit`, which runs:
 
 ## Development workflow
 - TDD: write failing tests first
-- Conventional Commits: `<type>(<scope>): <summary> -- <TASK-ID>`
+- Conventional Commits: `<type>(<scope>): <summary>`; append ` -- <TASK-ID>` for code/test/config changes. For docs-only commits (`docs/**`, `**/*.md`), do not include a task token and do not mint a new token.
 - Keep PRs small (<300 LOC)
 
 ## CI

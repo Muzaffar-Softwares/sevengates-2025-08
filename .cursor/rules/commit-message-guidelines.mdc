@@ -19,6 +19,14 @@ The commit message should be structured as follows:
 [optional footer(s)]
 ```
 
+## Project-specific requirements
+
+- For code, test, config, or product changes: include the task token `TASK-[A-Z]+-[0-9]+`.
+  - Recommended placement: append to the end of the subject with ` -- `, e.g., `feat(db): add migration -- TASK-DB-012`.
+  - Alternatively, include the token in a footer line.
+- For docs-only commits (`docs/**`, `**/*.md`): do not require a task token and do not mint a new token.
+- No `WIP` commits. Squash/fixup locally before opening or updating a PR.
+
 ### 1. Type
 
 The type must be one of the following:

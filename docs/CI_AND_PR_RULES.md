@@ -14,7 +14,7 @@ These rules summarize the repository's GitHub Actions workflows so contributors 
 
 ## PR Validation
 - PR title or body must contain a task token: `TASK-[A-Z]+-[0-9]+` (e.g., `TASK-REC-002`).
-- Validator ignores `docs/**` and `**/*.md` changes.
+- Validator ignores `docs/**` and `**/*.md` changes (docs-only PRs are exempt from the token rule).
 
 ## Branching and Auto‑PRs
 - Use `feature/...` branch names.
@@ -30,7 +30,7 @@ These rules summarize the repository's GitHub Actions workflows so contributors 
 - Runs `scripts/sync-roadmap.mjs` and opens a PR if `docs/DEVELOPMENT_ROADMAP.md` changes.
 
 ## Agent Checklist
-- Include a `TASK-...` token in PR title or body.
+- Include a `TASK-...` token in PR title or body, except for docs-only PRs.
 - Prefer `feature/` branches (avoid "wip" unless skipping auto‑PR).
 - Keep CI green by running the full local task set above before completion.
 - Use `gh pr create --base main` when creating PRs manually.

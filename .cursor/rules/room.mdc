@@ -22,6 +22,7 @@ alwaysApply: false
 - No destructive migrations in production builds.
 - Bump `version` on schema change; add explicit `Migration` objects.
 - Enable schema export for review.
+ - Exported schemas live under `app/schemas`; keep snapshots up-to-date and committed.
 
 ## Testing
 - In-memory DB for fast tests; allow main thread only in tests.

@@ -11,7 +11,7 @@ alwaysApply: false
 - Keep changes small and focused; ≤300 LOC changed per PR where possible.
 
 ## Commits
-- Use Conventional Commits. No `WIP` commits.
+- Use Conventional Commits. No `WIP` commits; squash/fixup locally before opening or updating PRs.
 
 ## PRs
 - Fill template: Task ID, Summary, Test plan, Migration notes.

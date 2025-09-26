@@ -144,9 +144,11 @@ We follow a Test-Driven Development (TDD) approach. Keep pull requests small and
 
 5.  **Commit Your Changes:**
     -   Use the Conventional Commits format (see section 5).
-    -   Example: `feat(db): add DayLog entity -- TASK-DB-001`
+    -   No WIP commits; squash/fixup locally before opening or updating a PR.
+    -   Include a `TASK-...` token for code/test/config changes (e.g., `feat(db): add DayLog entity -- TASK-DB-001`). For docs-only commits (`docs/**`, `**/*.md`), no token is required and no new token should be minted.
 
 6.  **Create a Pull Request (PR):**
+    -   Include the `TASK-[A-Z]+-[0-9]+` token in the PR title or body (docs-only PRs are exempt).
     -   Fill out the PR template in `.github/PULL_REQUEST_TEMPLATE.md`.
     -   Update the `CHANGELOG.md` under the "Unreleased" section.
     -   Ensure the CI pipeline passes.
@@ -227,6 +229,10 @@ Contributions are welcome! We follow a structured development process.
 -   **Roadmap:** See the chronological development plan in [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
 -   **Checklist:** For day-to-day tasks, please follow the [docs/DEVELOPMENT_CHECKLIST.md](docs/DEVELOPMENT_CHECKLIST.md).
 -   **Conventions:** All code must adhere to the [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md).
+
+### Roadmap Sync
+
+Run `scripts/sync-roadmap.mjs` weekly (Mon 06:00 UTC), after merges, and on non-docs pushes to `main`.
 
 ### Cursor Rules
 

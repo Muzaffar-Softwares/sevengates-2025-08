@@ -24,6 +24,7 @@ alwaysApply: false
 - Flow testing: collect with Turbine or manual collectors; assert emissions order and completion.
 - Time: inject a clock/time provider; avoid `System.currentTimeMillis()` directly.
 - Randomness: inject a random provider; seed in tests.
+ - Reusable test fixtures live under `app/tests/fixtures`; prefer loading sanitized JSON for deterministic inputs.
 
 ## Room testing
 - Prefer in-memory DB for unit tests; use `allowMainThreadQueries()` only in tests.

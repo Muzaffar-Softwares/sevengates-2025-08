@@ -7,6 +7,7 @@
 - Consult `docs/` for conventions, checklists, and ADRs; automation scripts, including `scripts/sync-roadmap.mjs`, live in `scripts/`.
 
 ## Build, Test, and Development Commands
+- Toolchain: JDK 17, Gradle 8.9, Android SDK Platform 34, Build Tools 34.0.0.
 - `./gradlew ktlintCheck` enforces Kotlin formatting rules.
 - `./gradlew detekt` runs static analysis and architectural linting.
 - `./gradlew testDebugUnitTest` executes the JUnit 5/Robolectric suite.
@@ -23,23 +24,36 @@
    - `./gradlew testDebugUnitTest`
    - `./gradlew jacocoTestCoverageVerification`
    - `./gradlew assembleDebug`
-5. **Commit with Conventional Commits**, including the task token (e.g. `feat(gates): add planner -- TASK-XYZ-001`).
+5. **Commit with Conventional Commits**. For code/test/config changes, include the `TASK-[A-Z]+-[0-9]+` token (e.g. `feat(gates): add planner -- TASK-XYZ-001`). For docs-only commits (`docs/**`, `**/*.md`), no token is required and no new token should be minted.
 6. **Open a PR** with the changelog/doc updates, test plan, and any required screenshots, ensuring CI is green.
 
 ## Coding Style & Naming Conventions
 - Adopt the official Kotlin style (4-space indentation); `ktlint` is the source of truth.
 - Compose functions stay short and descriptive (`PascalCase` composables, `camelCase` helpers); hoist state and keep models immutable.
 - Use `Result` for domain error handling, prefer dependency injection for boundaries, and restrict `Timber` logs to debug builds.
+ - Domain layer must remain pure Kotlin with no Android framework deps; computations (e.g., ACWR) stay deterministic and side-effect free.
 
 ## Testing Guidelines
 - Practice strict TDD: add a failing test first, confirm the failure, then implement the minimal fix.
 - Place JVM tests under `app/src/test/java`; pair schema changes with migration coverage and refreshed fixtures.
 - Use Robolectric for UI logic and reserve `app/src/androidTest` instrumentation for flows that require device fidelity; re-run the local gate before review.
+ - Tests must be deterministic: inject time/random providers, avoid real network and wall-clock calls.
 
-- Branch names follow `feature/<TASK-ID>-short-description`; keep changes scoped (~300 LOC).
+- Branch names follow `feature/<TASK-ID>-short-description`; keep changes scoped (≤300 LOC). No `WIP` commits; squash/fixup locally.
 - Use Conventional Commits with rationale plus the task token, e.g. `feat(schedule): add plyo exposure cap -- TASK-CORE-012`.
 - Update `CHANGELOG.md` ("Unreleased") and any affected docs alongside code changes.
-- PRs require the `TASK-...` reference, a concise summary, a test plan, and screenshots for UI updates; push only after lint, detekt, tests, coverage, and `assembleDebug` pass. Run `scripts/sync-roadmap.mjs` after merges or on Monday 06:00 UTC.
+- PRs require the `TASK-[A-Z]+-[0-9]+` token in the title or body (docs-only PRs are exempt), a concise summary, a test plan, and screenshots for UI updates; push only after lint, detekt, tests, coverage, and `assembleDebug` pass. Run `scripts/sync-roadmap.mjs` weekly (Mon 06:00 UTC), after merges, and on non-docs pushes to `main`.
+
+## Database (Room) Conventions
+- Use explicit table names; stable primary keys; dates as `epochDay` (UTC) for logs.
+- DAO methods are `suspend` and streams are `Flow` for observation; specify ordering and limits.
+- No destructive migrations in production; bump `version`, export schema, and add explicit `Migration` objects. Add migration tests on version change.
+
+## CI Expectations
+- CI runs: ktlint, detekt, unit tests (incl. Robolectric as configured), coverage gate (domain ≥70%). Fail fast on violations; do not merge on red.
+
+## Security & Secrets
+- Do not commit secrets. Use `local.properties` locally and GitHub Actions Secrets in CI. Keep keystores/signing configs out of VCS; load via env/secret store. Prefer minimal permissions and document data flows.
 
 ## Security & Agent Tips
 - Never commit secrets, credentials, or personal data; scrub fixtures before publishing.

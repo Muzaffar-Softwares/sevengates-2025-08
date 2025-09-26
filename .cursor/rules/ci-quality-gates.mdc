@@ -7,6 +7,9 @@ alwaysApply: false
 ---
 # CI & Local Quality Gates
 
+## Toolchain
+- JDK 17, Gradle 8.9, Android SDK Platform 34, Build Tools 34.0.0.
+
 ## Local must-pass tasks
 ```bash
 ./gradlew ktlintCheck

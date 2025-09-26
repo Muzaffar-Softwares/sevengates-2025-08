@@ -57,7 +57,7 @@ git config core.hooksPath .githooks
 ```
 
 ## 4) Commit
-- [ ] Conventional Commit with task id, e.g.: `feat(db): add DayLog entity -- TASK-DB-001`
+- [ ] Conventional Commit. Include a task token for code/test/config changes (e.g., `feat(db): add DayLog entity -- TASK-DB-001`). For docs-only commits (`docs/**`, `**/*.md`), no token is required and no new token should be minted.
 - [ ] Pre-commit hook passes (runs ktlint + tests + coverage gate)
 
 ## 5) Pull Request
