@@ -7,6 +7,8 @@ The format is based on Keep a Changelog.
 ## Unreleased
 - TASK-UI-013: Establish Seven design system theme, tokens, and wrappers
   - Centralize Material 3 colors, typography, spacing, and elevation; Today and Week Scorecard now consume Seven components
+- TASK-UI-014: Add Paparazzi golden snapshots for Today, WeekScorecard, and SessionCard
+  - Capture light/dark variants with SevenTheme and deterministic fixtures for gating states
 - TASK-EXP-001: Deterministic experiment assignment with planner flags
 - TASK-EXP-002: Per-variant retention metrics aggregation
 - TASK-OPS-000: Initial project scaffold

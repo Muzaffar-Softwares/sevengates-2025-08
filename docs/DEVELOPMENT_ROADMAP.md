@@ -76,9 +76,9 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Define color/typography/spacing/elevation tokens (Material 3 based)
   - [x] Add wrapper components (SevenButton, SevenCard, SevenSection, SevenText)
   - [x] Replace inline styles in new UI with tokens/wrappers only
-- [ ] TASK-UI-014: Golden snapshot tests for top screens/components
-  - [ ] Add Paparazzi/Roborazzi snapshots for TodayScreen, WeekScorecard, SessionCard
-  - [ ] Fix fonts/locales; run in CI to catch regressions
+- [x] TASK-UI-014: Golden snapshot tests for top screens/components
+  - [x] Add Paparazzi/Roborazzi snapshots for TodayScreen, WeekScorecard, SessionCard
+  - [x] Fix fonts/locales; run in CI to catch regressions
 
 ## Milestone 5.5 — Onboarding, time‑boxed sessions, and adherence loop
 - [x] TASK-UI-007: Onboarding calibration (talk‑test Z2, RPE tutorial, brief risk screen)
