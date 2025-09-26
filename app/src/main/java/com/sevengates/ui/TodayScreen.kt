@@ -1,25 +1,28 @@
 package com.sevengates.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.sevengates.designsystem.SevenTheme
+import com.sevengates.designsystem.components.SevenButton
+import com.sevengates.designsystem.components.SevenSection
+import com.sevengates.designsystem.components.SevenText
+import com.sevengates.designsystem.components.SevenTextStyle
 
 @Suppress("FunctionName")
 @Composable
 fun TodayScreen(onStartSession: () -> Unit) {
-    Column(
+    SevenSection(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        title = "Today",
+        titleStyle = SevenTextStyle.HeadlineMedium,
     ) {
-        Text(text = "Today", style = MaterialTheme.typography.headlineMedium)
-        Button(onClick = onStartSession) {
-            Text("Start Session")
+        SevenButton(onClick = onStartSession) {
+            SevenText(
+                text = "Start Session",
+                sevenStyle = SevenTextStyle.LabelLarge,
+                color = SevenTheme.colors.onPrimary,
+            )
         }
     }
 }

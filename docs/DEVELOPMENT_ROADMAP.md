@@ -72,10 +72,10 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Show no‑stack message when safety flag present (no duplicates)
   - [x] Compose tests assert single occurrence and visibility
 
-- [ ] TASK-UI-013: Design System v1 (tokens and wrappers)
-  - [ ] Define color/typography/spacing/elevation tokens (Material 3 based)
-  - [ ] Add wrapper components (SevenButton, SevenCard, SevenSection, SevenText)
-  - [ ] Replace inline styles in new UI with tokens/wrappers only
+- [x] TASK-UI-013: Design System v1 (tokens and wrappers)
+  - [x] Define color/typography/spacing/elevation tokens (Material 3 based)
+  - [x] Add wrapper components (SevenButton, SevenCard, SevenSection, SevenText)
+  - [x] Replace inline styles in new UI with tokens/wrappers only
 - [ ] TASK-UI-014: Golden snapshot tests for top screens/components
   - [ ] Add Paparazzi/Roborazzi snapshots for TodayScreen, WeekScorecard, SessionCard
   - [ ] Fix fonts/locales; run in CI to catch regressions
