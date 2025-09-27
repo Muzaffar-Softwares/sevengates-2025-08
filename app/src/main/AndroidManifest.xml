@@ -14,6 +14,10 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name="androidx.activity.ComponentActivity"
+            android:exported="true" />
+
         <receiver
             android:name=".notifications.MovementSnackActionsReceiver"
             android:exported="true">

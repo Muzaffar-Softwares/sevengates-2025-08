@@ -76,6 +76,10 @@ android {
         getByName("test") {
             assets.srcDir(file("schemas"))
             resources.srcDir(file("schemas"))
+            manifest.srcFile("src/test/AndroidManifest.xml")
+        }
+        getByName("testRelease") {
+            manifest.srcFile("src/testRelease/AndroidManifest.xml")
         }
     }
 }
@@ -164,7 +168,7 @@ tasks.withType<Test>().configureEach {
             )
         excludes = ((excludes ?: emptyList()) + composeExcludes).distinct()
     }
-    if (name == "testDebugUnitTest") {
+    if (name.endsWith("UnitTest")) {
         filter {
             excludeTestsMatching("com.sevengates.ui.*PaparazziTest")
             excludeTestsMatching("**/*PaparazziTest")
