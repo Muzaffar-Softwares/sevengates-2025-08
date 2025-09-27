@@ -29,83 +29,7 @@ class AnalyticsEventMigrationTest {
                     .callback(
                         object : SupportSQLiteOpenHelper.Callback(7) {
                             override fun onCreate(db: SupportSQLiteDatabase) {
-                                db.execSQL(
-                                    """
-                                    CREATE TABLE IF NOT EXISTS day_logs (
-                                        dateEpochDay INTEGER NOT NULL,
-                                        workload REAL NOT NULL,
-                                        proteinMet INTEGER NOT NULL,
-                                        creatineTaken INTEGER NOT NULL,
-                                        sleepHours REAL,
-                                        PRIMARY KEY(dateEpochDay)
-                                    )
-                                    """.trimIndent(),
-                                )
-                                db.execSQL(
-                                    """
-                                    CREATE TABLE IF NOT EXISTS sessions (
-                                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-                                        date INTEGER NOT NULL,
-                                        type TEXT NOT NULL,
-                                        durationMinutes INTEGER NOT NULL,
-                                        perceivedExertion INTEGER NOT NULL
-                                    )
-                                    """.trimIndent(),
-                                )
-                                db.execSQL(
-                                    """
-                                    CREATE TABLE IF NOT EXISTS movement_snacks (
-                                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-                                        scheduledAtEpochMillis INTEGER NOT NULL,
-                                        doneAtEpochMillis INTEGER,
-                                        missedAtEpochMillis INTEGER
-                                    )
-                                    """.trimIndent(),
-                                )
-                                db.execSQL(
-                                    """
-                                    CREATE TABLE IF NOT EXISTS strength_sets (
-                                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-                                        sessionId INTEGER NOT NULL,
-                                        exercise TEXT NOT NULL,
-                                        reps INTEGER NOT NULL,
-                                        weightKg REAL NOT NULL,
-                                        FOREIGN KEY(sessionId) REFERENCES sessions(id) ON DELETE CASCADE
-                                    )
-                                    """.trimIndent(),
-                                )
-                                db.execSQL(
-                                    """
-                                    CREATE INDEX IF NOT EXISTS index_strength_sets_sessionId
-                                    ON strength_sets(sessionId)
-                                    """.trimIndent(),
-                                )
-                                db.execSQL(
-                                    """
-                                    CREATE TABLE IF NOT EXISTS sharpness (
-                                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-                                        dateEpochDay INTEGER NOT NULL,
-                                        balanceSeconds INTEGER,
-                                        reactionMs INTEGER
-                                    )
-                                    """.trimIndent(),
-                                )
-                                db.execSQL(
-                                    """
-                                    CREATE TABLE IF NOT EXISTS room_master_table (
-                                        id INTEGER PRIMARY KEY,
-                                        identity_hash TEXT
-                                    )
-                                    """.trimIndent(),
-                                )
-                                db.execSQL(
-                                    """
-                                    INSERT OR REPLACE INTO room_master_table (
-                                        id,
-                                        identity_hash
-                                    ) VALUES (42, '510efa7976255c1b696d2c64c1567b18')
-                                    """.trimIndent(),
-                                )
+                                db.seedVersion7Schema()
                             }
 
                             override fun onUpgrade(
@@ -139,3 +63,72 @@ class AnalyticsEventMigrationTest {
         helper.close()
     }
 }
+
+private fun SupportSQLiteDatabase.seedVersion7Schema() {
+    PRE_MIGRATION_SQL_STATEMENTS.forEach { execSQL(it) }
+}
+
+private val PRE_MIGRATION_SQL_STATEMENTS =
+    listOf(
+        """
+        CREATE TABLE IF NOT EXISTS day_logs (
+            dateEpochDay INTEGER NOT NULL,
+            workload REAL NOT NULL,
+            proteinMet INTEGER NOT NULL,
+            creatineTaken INTEGER NOT NULL,
+            sleepHours REAL,
+            PRIMARY KEY(dateEpochDay)
+        )
+        """.trimIndent(),
+        """
+        CREATE TABLE IF NOT EXISTS sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            date INTEGER NOT NULL,
+            type TEXT NOT NULL,
+            durationMinutes INTEGER NOT NULL,
+            perceivedExertion INTEGER NOT NULL
+        )
+        """.trimIndent(),
+        """
+        CREATE TABLE IF NOT EXISTS movement_snacks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            scheduledAtEpochMillis INTEGER NOT NULL,
+            doneAtEpochMillis INTEGER,
+            missedAtEpochMillis INTEGER
+        )
+        """.trimIndent(),
+        """
+        CREATE TABLE IF NOT EXISTS strength_sets (
+            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            sessionId INTEGER NOT NULL,
+            exercise TEXT NOT NULL,
+            reps INTEGER NOT NULL,
+            weightKg REAL NOT NULL,
+            FOREIGN KEY(sessionId) REFERENCES sessions(id) ON DELETE CASCADE
+        )
+        """.trimIndent(),
+        """
+        CREATE INDEX IF NOT EXISTS index_strength_sets_sessionId
+        ON strength_sets(sessionId)
+        """.trimIndent(),
+        """
+        CREATE TABLE IF NOT EXISTS sharpness (
+            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            dateEpochDay INTEGER NOT NULL,
+            balanceSeconds INTEGER,
+            reactionMs INTEGER
+        )
+        """.trimIndent(),
+        """
+        CREATE TABLE IF NOT EXISTS room_master_table (
+            id INTEGER PRIMARY KEY,
+            identity_hash TEXT
+        )
+        """.trimIndent(),
+        """
+        INSERT OR REPLACE INTO room_master_table (
+            id,
+            identity_hash
+        ) VALUES (42, '510efa7976255c1b696d2c64c1567b18')
+        """.trimIndent(),
+    )
