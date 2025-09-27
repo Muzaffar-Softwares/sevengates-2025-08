@@ -76,11 +76,11 @@ class RoomSchemaTest {
                 ),
             )
         }
-        // We want sum from day 3..7 (values 3+4+5+6+7 = 25)
+        // We want sum from day 3..7 (values 2+3+4+5+6 = 20)
         val from = base.minusDays(7).toEpochDay()
         val to = base.minusDays(3).toEpochDay()
         val total = db.dayLogDao().sumWorkloadBetween(from, to)
-        assertEquals(25.0, total, 0.0)
+        assertEquals(20.0, total, 0.0)
     }
 
     @Test

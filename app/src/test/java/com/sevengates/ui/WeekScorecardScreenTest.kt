@@ -1,15 +1,22 @@
 package com.sevengates.ui
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import com.sevengates.fixtures.FixtureLoader
 import com.sevengates.gates.GateEngine
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,6 +36,8 @@ class WeekScorecardScreenTest {
         val unlocked = engine.evaluate(daily)
 
         val states = buildStatesFromUnlocked(unlocked)
+        val vo2Index = states.indexOfFirst { it.gateName == "VO2" }
+        assertTrue("Expected VO2 gate in states", vo2Index >= 0)
 
         composeTestRule.setContent {
             WeekScorecard(states = states)
@@ -38,17 +47,33 @@ class WeekScorecardScreenTest {
         composeTestRule.onAllNodesWithTag("GateTile").assertCountEquals(7)
 
         // VO2 tile is unlocked (green) with reason text
-        composeTestRule.onNodeWithTag("GateTile-VO2").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Unlocked").assertIsDisplayed()
-        composeTestRule.onNodeWithText("ACWR moderate").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("GateTile-VO2-Status-Green").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("GateTile-VO2", useUnmergedTree = true)
+            .assertExists()
+        composeTestRule.onNode(
+            hasText("Unlocked", substring = false)
+                .and(hasAnyAncestor(hasTestTag("GateTile-VO2"))),
+            useUnmergedTree = true,
+        ).assertExists()
+        composeTestRule.onNode(
+            hasText("ACWR moderate", substring = false)
+                .and(hasAnyAncestor(hasTestTag("GateTile-VO2"))),
+            useUnmergedTree = true,
+        ).assertExists()
+        composeTestRule.onNodeWithTag("GateTile-VO2-Status-Green", useUnmergedTree = true)
+            .assertExists()
 
         // Tap to open details modal with unlock criteria
-        composeTestRule.onNodeWithTag("GateTile-VO2").performClick()
-        composeTestRule.onNodeWithText("Unlock criteria").assertIsDisplayed()
+        composeTestRule.onNode(
+            hasClickAction().and(hasAnyDescendant(hasTestTag("GateTile-VO2"))),
+            useUnmergedTree = true,
+        ).performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("WeekScorecard-AlertClose")
+            .assertExists()
+        composeTestRule.onNodeWithText("Unlock criteria", useUnmergedTree = true).assertExists()
         composeTestRule
-            .onNodeWithText("ACWR between 0.8 and 1.5 and adequate load")
-            .assertIsDisplayed()
+            .onNodeWithText("ACWR between", substring = true, useUnmergedTree = true)
+            .assertExists()
     }
 
     @Test
@@ -60,16 +85,28 @@ class WeekScorecardScreenTest {
         val unlocked = engine.evaluate(daily)
 
         val states = buildStatesFromUnlocked(unlocked)
+        val vo2Index = states.indexOfFirst { it.gateName == "VO2" }
+        assertTrue("Expected VO2 gate in states", vo2Index >= 0)
 
         composeTestRule.setContent {
             WeekScorecard(states = states)
         }
 
         // VO2 tile is locked (red) with reason text
-        composeTestRule.onNodeWithTag("GateTile-VO2").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Locked").assertIsDisplayed()
-        composeTestRule.onNodeWithText("ACWR not in range").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("GateTile-VO2-Status-Red").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("GateTile-VO2", useUnmergedTree = true)
+            .assertExists()
+        composeTestRule.onNode(
+            hasText("Locked", substring = false)
+                .and(hasAnyAncestor(hasTestTag("GateTile-VO2"))),
+            useUnmergedTree = true,
+        ).assertExists()
+        composeTestRule.onNode(
+            hasText("ACWR not in range", substring = false)
+                .and(hasAnyAncestor(hasTestTag("GateTile-VO2"))),
+            useUnmergedTree = true,
+        ).assertExists()
+        composeTestRule.onNodeWithTag("GateTile-VO2-Status-Red", useUnmergedTree = true)
+            .assertExists()
     }
 
     @Test

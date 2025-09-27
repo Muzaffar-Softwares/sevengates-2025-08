@@ -1,8 +1,10 @@
 package com.sevengates.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import com.sevengates.designsystem.SevenTheme
 import com.sevengates.designsystem.components.SevenButton
 import com.sevengates.designsystem.components.SevenSection
@@ -17,7 +19,13 @@ fun TodayScreen(onStartSession: () -> Unit) {
         title = "Today",
         titleStyle = SevenTextStyle.HeadlineMedium,
     ) {
-        SevenButton(onClick = onStartSession) {
+        SevenButton(
+            onClick = onStartSession,
+            modifier =
+                Modifier
+                    .testTag("Today-StartSession")
+                    .minimumInteractiveComponentSize(),
+        ) {
             SevenText(
                 text = "Start Session",
                 sevenStyle = SevenTextStyle.LabelLarge,

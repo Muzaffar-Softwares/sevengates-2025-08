@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.Test
+import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 import java.math.BigDecimal
 
 plugins {
@@ -73,6 +75,11 @@ android {
     sourceSets {
         getByName("test") {
             assets.srcDir(file("schemas"))
+            resources.srcDir(file("schemas"))
+            manifest.srcFile("src/test/AndroidManifest.xml")
+        }
+        getByName("testRelease") {
+            manifest.srcFile("src/testRelease/AndroidManifest.xml")
         }
     }
 }
@@ -146,7 +153,27 @@ tasks.register<org.gradle.testing.jacoco.tasks.JacocoCoverageVerification>("jaco
 }
 
 tasks.named("check") {
-    dependsOn("jacocoTestCoverageVerification", "ktlintCheck", "detekt")
+    dependsOn("jacocoTestCoverageVerification", "ktlintCheck", "detekt", "verifyPaparazziDebug")
+}
+
+// Exclude framework libraries from Jacoco and carve out Paparazzi tests to run without coverage conflicts
+tasks.withType<Test>().configureEach {
+    extensions.configure(JacocoTaskExtension::class.java) {
+        val composeExcludes =
+            listOf(
+                "android.**",
+                "androidx.**",
+                "kotlin.**",
+                "kotlinx.**",
+            )
+        excludes = ((excludes ?: emptyList()) + composeExcludes).distinct()
+    }
+    if (name.endsWith("UnitTest")) {
+        filter {
+            excludeTestsMatching("com.sevengates.ui.*PaparazziTest")
+            excludeTestsMatching("**/*PaparazziTest")
+        }
+    }
 }
 
 ktlint {
@@ -178,7 +205,17 @@ dependencies {
 
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.3")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.3")
+    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.10.3")
     testImplementation("org.robolectric:robolectric:4.12.2")
+    testImplementation("org.robolectric:junit:4.12.2")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("androidx.test.espresso:espresso-core:3.4.0")
+    testImplementation("androidx.test.espresso:espresso-idling-resource:3.4.0")
+    testImplementation("androidx.test.espresso.idling:idling-concurrent:3.4.0")
+    testImplementation("androidx.test.espresso:espresso-accessibility:3.4.0")
+    testImplementation("androidx.test.espresso:espresso-web:3.4.0")
+    testImplementation("androidx.test.espresso:espresso-contrib:3.4.0")
+    testImplementation("org.hamcrest:hamcrest-all:1.3")
     testImplementation("androidx.test:core:1.6.1")
 
     // Room (database)
@@ -202,4 +239,12 @@ dependencies {
     // Coroutines for unit tests (runBlocking, etc.)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
     testImplementation("app.cash.paparazzi:paparazzi:1.3.1")
+}
+
+configurations.all {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.hamcrest") {
+            useTarget("org.hamcrest:hamcrest-all:1.3")
+        }
+    }
 }

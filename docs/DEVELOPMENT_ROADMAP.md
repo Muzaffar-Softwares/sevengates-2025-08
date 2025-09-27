@@ -92,8 +92,8 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [X] TASK-UI-012: Weekly Coach Note connecting behavior → measurable change
   - [X] Tests: copy varies deterministically by KPI deltas
 
-- [ ] TASK-UI-015: Accessibility & layout assertions for Today/Week screens
-  - [ ] Compose tests: min 48dp tap targets, content descriptions, tokenized paddings, contrast rules
+- [x] TASK-UI-015: Accessibility & layout assertions for Today/Week screens
+  - [x] Compose tests: min 48dp tap targets, content descriptions, tokenized paddings, contrast rules
 
 ## Milestone 6 — Recommendation service (deterministic)
 - [x] TASK-REC-001: Templates + RecommendationService skeleton

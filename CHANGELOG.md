@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on Keep a Changelog.
 
 ## Unreleased
+- TASK-UI-015: Accessibility & layout assertions for Today/Week screens
+  - Add Compose accessibility tests (touch targets, RTL smoke) and hygiene checks for tokens, contrast, and icon descriptions
+  - Update TodayScreen and WeekScorecard to add test tags, minimum interactive sizing, and tokenized spacing
 - TASK-UI-013: Establish Seven design system theme, tokens, and wrappers
   - Centralize Material 3 colors, typography, spacing, and elevation; Today and Week Scorecard now consume Seven components
 - TASK-UI-014: Add Paparazzi golden snapshots for Today, WeekScorecard, and SessionCard

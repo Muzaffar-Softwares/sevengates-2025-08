@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -53,7 +54,13 @@ fun WeekScorecard(
             title = { SevenText(text = "Unlock criteria", sevenStyle = SevenTextStyle.TitleMedium) },
             text = { SevenText(text = current.unlockCriteria, sevenStyle = SevenTextStyle.BodyMedium) },
             confirmButton = {
-                TextButton(onClick = { selected.value = null }) {
+                TextButton(
+                    modifier =
+                        Modifier
+                            .testTag("WeekScorecard-AlertClose")
+                            .minimumInteractiveComponentSize(),
+                    onClick = { selected.value = null },
+                ) {
                     SevenText(text = "Close", sevenStyle = SevenTextStyle.LabelLarge, color = SevenTheme.colors.primary)
                 }
             },
@@ -102,6 +109,7 @@ private fun GateTile(
             Modifier
                 .fillMaxWidth()
                 .testTag("GateTile")
+                .minimumInteractiveComponentSize()
                 .padding(SevenTheme.spacing.xs),
         onClick = onClick,
     ) {

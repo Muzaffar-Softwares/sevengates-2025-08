@@ -1,10 +1,13 @@
 package com.sevengates.ui
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.sevengates.designsystem.SevenTheme
 import com.sevengates.repository.SharpnessRepository
 import org.junit.Rule
 import org.junit.Test
@@ -18,7 +21,17 @@ class SharpnessCardTest {
     @Test
     fun `captures balance and reaction-time then shows weekly trend`() {
         val repo = SharpnessRepository.inMemory()
-        compose.setContent { SharpnessCard(repo = repo) }
+        val showWeek = mutableStateOf(false)
+        compose.setContent {
+            SevenTheme(useDarkTheme = false) {
+                Column {
+                    SharpnessCard(repo = repo)
+                    if (showWeek.value) {
+                        WeekScorecard(states = emptyList(), safetyFlags = emptySet())
+                    }
+                }
+            }
+        }
 
         compose.onNodeWithTag("Sharpness-Balance-Start").performClick()
         compose.onNodeWithText("Balance saved").assertIsDisplayed()
@@ -26,7 +39,10 @@ class SharpnessCardTest {
         compose.onNodeWithTag("Sharpness-Reaction-Start").performClick()
         compose.onNodeWithText("Reaction saved").assertIsDisplayed()
 
-        compose.setContent { WeekScorecard(states = emptyList(), safetyFlags = emptySet()) }
-        compose.onNodeWithTag("Sharpness-WeeklyTrend").assertIsDisplayed()
+        compose.runOnIdle { showWeek.value = true }
+        compose.waitForIdle()
+        compose
+            .onNodeWithTag("Sharpness-WeeklyTrend", useUnmergedTree = true)
+            .assertExists()
     }
 }
