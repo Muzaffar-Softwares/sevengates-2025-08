@@ -31,6 +31,15 @@ What is changing and why?
 
 Attach relevant screenshots or test logs.
 
+## Visual Acceptance Checklist
+
+- [ ] Tokens only (use design tokens; no ad-hoc hex values)
+- [ ] No inline colors/spacing overrides in Compose
+- [ ] Touch targets ≥ 48dp and clickable areas marked
+- [ ] Contrast meets WCAG AA in light & dark
+- [ ] Dark mode visuals reviewed
+- [ ] RTL sanity check (mirrors without clipping)
+
 ## Checklist
 
 - [ ] PR includes `TASK-[A-Z]+-[0-9]+` in title or body (docs-only exempt)

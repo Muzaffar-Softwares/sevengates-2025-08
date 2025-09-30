@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on Keep a Changelog.
 
 ## Unreleased
+### Added
 - TASK-UI-015: Accessibility & layout assertions for Today/Week screens
   - Add Compose accessibility tests (touch targets, RTL smoke) and hygiene checks for tokens, contrast, and icon descriptions
   - Update TodayScreen and WeekScorecard to add test tags, minimum interactive sizing, and tokenized spacing
@@ -29,26 +30,22 @@ The format is based on Keep a Changelog.
 - TASK-UI-016: Tendon plan & logging surfaces (Compose + Paparazzi)
   - Weekly plan card shows exposures, readiness status, gating chips, and log CTA
   - Logging card limits pain slider to ≤3, captures notes, and surfaces next exposure suggestion
- - TASK-SAFE-001: Tendon Health Program (domain)
+- TASK-SAFE-001: Tendon Health Program (domain)
    - Forbid stacking L4/L5 plyos with near-max sprints (safety flag)
    - Sprint Bank cap by profile; capped at 180m
    - ACWR > 1.15 trims impacts/eccentrics 15%
    - Reduced bone dose requires splitting L3+ across ≥2 days
- - TASK-UI-005: Sharpness mini-battery (balance + reaction)
+- TASK-UI-005: Sharpness mini-battery (balance + reaction)
    - Add Room entities/DAO and migration to v6
    - Compose inputs with saved confirmations
    - WeekScorecard shows weekly trend tag
- - TASK-LOG-001: Daily Log (nutrition + sleep)
+- TASK-LOG-001: Daily Log (nutrition + sleep)
    - Add DayLog fields for protein, creatine, sleep (v7 migration)
    - Readiness reads optional sleepHours soft modifier
    - DailyLogScreen UI with tests and tags
- - TASK-TEST-002: Field tests scheduler + monthly re-tests
+- TASK-TEST-002: Field tests scheduler + monthly re-tests
    - Add deterministic monthly rollover with injected clock
    - Add UI copy tips for field tests
-
-- TASK-TEST-002: Field tests scheduler + monthly re-tests
-  - Add deterministic monthly rollover with injected clock
-  - Add UI copy tips for field tests
 
 - TASK-UI-007: Onboarding calibration (talk-test Z2; risk defaults)
   - Add pure Kotlin `OnboardingCalibrationService` and minimal `CalibrationStore`
@@ -60,15 +57,15 @@ The format is based on Keep a Changelog.
   - Reduce questions when sRPE×time, impact dose, tendon pain agree
   - Prompt more when signals disagree; deterministic thresholds
 
- - TASK-UI-010: Weekly compliance summary + KPI deltas
+- TASK-UI-010: Weekly compliance summary + KPI deltas
    - Add pure Kotlin `WeeklyComplianceService` returning weekly summary and KPI notes
    - Deterministic Z2 minutes and 30s sit‑to‑stand deltas; unit tests included
 
- - TASK-UI-011: Mode toggle and copy framing (Base vs Athlete)
+- TASK-UI-011: Mode toggle and copy framing (Base vs Athlete)
    - Add `UserMode` toggle; Base hides Max Speed/Speed Endurance, Athlete reveals
    - Visible gates centralized in `ModeGates`; unit tests included (`ModeToggleTest`)
 
- - TASK-REC-006: Plyo ladder mapping by UserMode
+- TASK-REC-006: Plyo ladder mapping by UserMode
    - Base uses 3-level ladder (L1–L3); Athlete uses full ladder (L1–L5)
    - Deterministic weekly plan; unit tests included (`PlyoMappingByModeTest`)
 
@@ -76,16 +73,16 @@ The format is based on Keep a Changelog.
   - Base substitutes gentle power/isometrics; Athlete exposes max speed/speed endurance
   - Added `speedBlocksFor(UserMode)`; unit tests included (`AthleteOnlyGatesTest`)
 
- - TASK-UI-012: Weekly Coach Note (copy varies by KPI deltas)
+- TASK-UI-012: Weekly Coach Note (copy varies by KPI deltas)
    - Add pure Kotlin `WeeklyCoachNoteService` producing baseline note or delta-driven encouragement
    - Deterministic copy for Z2 minutes and sit-to-stand reps; unit tests included
 
- - TASK-HEALTH-003: Weekly steps ingestion and trend card (domain)
+- TASK-HEALTH-003: Weekly steps ingestion and trend card (domain)
    - Extend `HealthConnectAdapter` stub with `steps(date)` fixture input
    - Add pure Kotlin `StepsTrendCalculator` with UP/DOWN/FLAT based on last week vs prior 3-week average
    - Unit test `StepsTrendCalculatorTest` validates weekly totals and trend thresholds
 
- - TASK-HEALTH-004: Resting HR trend and win/flag logic (domain)
+- TASK-HEALTH-004: Resting HR trend and win/flag logic (domain)
    - Add pure Kotlin `RestingHrTrendCalculator` consuming stubbed RHR series
    - Computes 7-day moving average vs prior 3-week baseline; sets `win` (≤ −5%) or `flag` (≥ +5%)
    - Unit test `RestingHrTrendTest` validates moving averages and flags
@@ -98,6 +95,11 @@ The format is based on Keep a Changelog.
 - TASK-METRIC-002: Retention dashboards
   - Add pure Kotlin `RetentionAggregator` computing D1/D7/D28 metrics
   - Deterministic fixtures ensure Green Week rate derived from session cadence
+### Documentation
+- TASK-DOCS-001: Establish documentation index and expand contributing guidance.
+- TASK-DOCS-003: Add visual acceptance checklist to the PR template.
+- TASK-DOCS-002: Document release process and Keep a Changelog workflow.
+
 
 ## [0.1.0] - 2025-09-01
 - Initial scaffolding

@@ -183,17 +183,17 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Tests: per‑variant metrics computed correctly
 
 ## Milestone 10 — Docs, policies, and project hygiene
-- [ ] TASK-DOCS-001: Docs skeleton + CONTRIBUTING + PR template
-  - [ ] Link from README
-- [ ] TASK-DOCS-002: CHANGELOG + release process
-  - [ ] Maintain Unreleased; add release checklist
-- [ ] Update module READMEs (`db`, `gates`, `sync`, `health`)
-- [ ] Document data retention & deletion path
+- [x] TASK-DOCS-001: Docs skeleton + CONTRIBUTING + PR template
+  - [x] Link from README
+- [x] TASK-DOCS-002: CHANGELOG + release process
+  - [x] Maintain Unreleased; add release checklist
+- [x] Update module READMEs (`db`, `gates`, `sync`, `health`)
+- [x] Document data retention & deletion path
 
-- [ ] TASK-DOCS-003: PR Visual Acceptance checklist
-  - [ ] Add checklist including: Tokens only, No inline colors, 48dp targets, Contrast ≥ AA, Dark mode OK, RTL sanity
- 
- - [x] TASK-DOCS-004: README Essentials + Tendon/Ligament guidance
+- [x] TASK-DOCS-003: PR Visual Acceptance checklist
+  - [x] Add checklist including: Tokens only, No inline colors, 48dp targets, Contrast ≥ AA, Dark mode OK, RTL sanity
+
+- [x] TASK-DOCS-004: README Essentials + Tendon/Ligament guidance
    - [x] Add Essentials (Stability + Tendon and Ligament Strengthening) after The Seven Gates
    - [x] Anchor to comprehensive guide; deprecated the separate 6‑week layoff template
 

@@ -216,16 +216,19 @@ The project enforces quality through both local and remote checks.
 
 ## 7. Release Process
 
-1.  Update `versionCode` and `versionName` in `app/build.gradle.kts`.
-2.  Move "Unreleased" items in `CHANGELOG.md` to a new release section.
-3.  Create a Git tag for the release.
-4.  Build the signed release artifact.
-5.  Verify database migrations.
+See [docs/release-process.md](docs/release-process.md) for the full checklist. High-level steps:
+
+1.  Confirm the full quality gate is green and migrations are covered.
+2.  Bump `versionCode`/`versionName` and finalize `CHANGELOG.md`.
+3.  Build, sign, and smoke test the release artifact.
+4.  Tag the release, upload artifacts, and broadcast the rollout.
 
 ## 🤝 Contributing
 
 Contributions are welcome! We follow a structured development process.
 
+-   **Documentation Index:** Start with [docs/README.md](docs/README.md) for links to every living doc.
+-   **Contribution Guide:** Follow [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for workflow expectations.
 -   **Roadmap:** See the chronological development plan in [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
 -   **Checklist:** For day-to-day tasks, please follow the [docs/DEVELOPMENT_CHECKLIST.md](docs/DEVELOPMENT_CHECKLIST.md).
 -   **Conventions:** All code must adhere to the [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md).
