@@ -1,29 +1,229 @@
 package com.sevengates
 
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.work.ExistingWorkPolicy
+import com.sevengates.data.PreferencesRepository
 import com.sevengates.db.DatabaseProvider
+import com.sevengates.metrics.RoomEventLogger
+import com.sevengates.notifications.MovementSnackNotificationManager
 import com.sevengates.repository.SessionRepository
+import com.sevengates.snacks.MovementSnackScheduler
+import com.sevengates.ui.AppRoute
+import com.sevengates.ui.AppUiState
+import com.sevengates.ui.AppViewModel
+import com.sevengates.ui.AppViewModelFactory
+import com.sevengates.ui.DailyLogEntry
 import com.sevengates.ui.LogSessionScreen
-import com.sevengates.ui.LogSessionViewModel
+import com.sevengates.ui.OnboardingScreen
+import com.sevengates.ui.OnboardingUiState
+import com.sevengates.ui.SessionSummaryScreen
+import com.sevengates.ui.SnackScheduleInfo
+import com.sevengates.ui.TodayScreen
+import com.sevengates.ui.UserProfile
 
 class MainActivity : ComponentActivity() {
+    private val requestNotifPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* no-op */ }
+
+    @Suppress("LongMethod")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ensureNotificationChannel()
+        ensureNotificationPermission()
+
+        val db = DatabaseProvider.get(this)
+        val sessionRepository = SessionRepository(db)
+        val preferencesRepository = PreferencesRepository(this)
+        val eventLogger = RoomEventLogger(this, "analytics_prefs", db.analyticsEventDao())
+
         setContent {
+            val viewModel: AppViewModel =
+                viewModel(
+                    factory =
+                        AppViewModelFactory(
+                            preferencesRepository = preferencesRepository,
+                            sessionRepository = sessionRepository,
+                            dayLogDao = db.dayLogDao(),
+                            movementSnackDao = db.movementSnackDao(),
+                            eventLogger = eventLogger,
+                        ),
+                )
+
+            val uiState by viewModel.uiState.collectAsState()
+            var onboardingState by rememberSaveable { mutableStateOf(OnboardingUiState()) }
+
             MaterialTheme {
-                Surface {
-                    val repo = SessionRepository(DatabaseProvider.get(this))
-                    LogSessionScreen(
-                        onSave = {
-                            LogSessionViewModel(repo).saveDefaultStrengthSession()
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    renderAppState(
+                        uiState = uiState,
+                        onboardingState = onboardingState,
+                        onUpdateOnboarding = { onboardingState = it },
+                        onCompleteOnboarding = {
+                            viewModel.completeOnboarding(
+                                UserProfile(
+                                    sessionMinutes = onboardingState.sessionMinutes,
+                                    caution = onboardingState.caution,
+                                    equipment = onboardingState.equipment,
+                                ),
+                            )
                         },
+                        onStartSession = { viewModel.startSession() },
+                        onDailyLogChange = { viewModel.onDailyLogChange(it) },
+                        onSaveSession = {
+                            viewModel.saveSession()
+                            Toast.makeText(this, "Session saved", Toast.LENGTH_SHORT).show()
+                        },
+                        onDismissSummary = { viewModel.dismissSummary() },
+                        onScheduleSnack = {
+                            viewModel.scheduleSnack { info ->
+                                handleSnackScheduling(info)
+                                Toast
+                                    .makeText(this, "Snack scheduled", Toast.LENGTH_SHORT)
+                                    .show()
+                            }
+                        },
+                        onUpdateReps = { id, reps -> viewModel.updateSetReps(id, reps) },
+                        onUpdateWeight = { id, weight -> viewModel.updateSetWeight(id, weight) },
+                        onUpdateRpe = { viewModel.updateSessionRpe(it) },
                     )
                 }
             }
         }
+    }
+
+    private fun ensureNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val mgr = getSystemService(NotificationManager::class.java)
+            val channel =
+                NotificationChannel(
+                    MovementSnackNotificationManager.CHANNEL_ID,
+                    "Movement Snacks",
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                )
+            mgr.createNotificationChannel(channel)
+        }
+    }
+
+    private fun canPostNotifications(): Boolean {
+        return if (Build.VERSION.SDK_INT >= 33) {
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+    }
+
+    private fun ensureNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (!canPostNotifications()) {
+                requestNotifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    private fun handleSnackScheduling(info: SnackScheduleInfo) {
+        if (info.snackId <= 0L) return
+        MovementSnackScheduler.enqueueSnack(
+            context = this,
+            snackId = info.snackId,
+            showAtEpochMillis = info.showAtEpochMillis,
+            followUpDelayMillis = info.followUpDelayMillis,
+            existingPolicy = ExistingWorkPolicy.REPLACE,
+        )
+        if (canPostNotifications()) {
+            val notification = MovementSnackNotificationManager.build(this, info.snackId)
+            NotificationManagerCompat.from(this).notify(info.snackId.toInt(), notification)
+        }
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun renderAppState(
+    uiState: AppUiState,
+    onboardingState: OnboardingUiState,
+    onUpdateOnboarding: (OnboardingUiState) -> Unit,
+    onCompleteOnboarding: () -> Unit,
+    onStartSession: () -> Unit,
+    onDailyLogChange: (DailyLogEntry) -> Unit,
+    onSaveSession: () -> Unit,
+    onDismissSummary: () -> Unit,
+    onScheduleSnack: () -> Unit,
+    onUpdateReps: (String, Int) -> Unit,
+    onUpdateWeight: (String, Float) -> Unit,
+    onUpdateRpe: (Int) -> Unit,
+) {
+    when (uiState.route) {
+        AppRoute.Loading -> loadingScreen()
+        AppRoute.Onboarding ->
+            OnboardingScreen(
+                state = onboardingState,
+                onMinutesSelected = { minutes ->
+                    onUpdateOnboarding(onboardingState.copy(sessionMinutes = minutes))
+                },
+                onCautionToggle = { flag -> onUpdateOnboarding(onboardingState.copy(caution = flag)) },
+                onEquipmentSelected = { option ->
+                    onUpdateOnboarding(onboardingState.copy(equipment = option))
+                },
+                onContinue = onCompleteOnboarding,
+            )
+        AppRoute.Today ->
+            uiState.today?.let {
+                TodayScreen(
+                    state = it,
+                    onDailyLogChange = onDailyLogChange,
+                    onStartSession = onStartSession,
+                    onScheduleSnack = onScheduleSnack,
+                )
+            } ?: loadingScreen()
+        AppRoute.LogSession ->
+            uiState.sessionDraft?.let {
+                LogSessionScreen(
+                    draft = it,
+                    onRepsChange = onUpdateReps,
+                    onWeightChange = onUpdateWeight,
+                    onRpeChange = onUpdateRpe,
+                    onSave = onSaveSession,
+                    onScheduleSnack = onScheduleSnack,
+                )
+            } ?: loadingScreen()
+        AppRoute.SessionSummary ->
+            uiState.summary?.let {
+                SessionSummaryScreen(summary = it, onDone = onDismissSummary)
+            } ?: loadingScreen()
+    }
+}
+
+@Composable
+private fun loadingScreen() {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(text = "Loading…")
     }
 }

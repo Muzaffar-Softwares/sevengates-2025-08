@@ -14,11 +14,28 @@ class TodayScreenTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun `shows heading and Start Session button`() {
+    fun `shows heading and session preview`() {
+        val state =
+            TodayUiState(
+                readiness = ReadinessSummary(headline = "Ready", details = listOf("Protein on track")),
+                sessionPreview =
+                    SessionPlanPreview(
+                        headline = "Strength • 30 min",
+                        bulletPoints = listOf("Trap-bar deadlift 3×5"),
+                    ),
+                snackDueCount = 0,
+                dailyLog = DailyLogEntry(),
+            )
         composeTestRule.setContent {
-            TodayScreen(onStartSession = {})
+            TodayScreen(
+                state = state,
+                onDailyLogChange = {},
+                onStartSession = {},
+                onScheduleSnack = {},
+            )
         }
         composeTestRule.onNodeWithText("Today").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Start Session").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Strength • 30 min").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Start strength session").assertIsDisplayed()
     }
 }

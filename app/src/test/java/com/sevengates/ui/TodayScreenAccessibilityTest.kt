@@ -20,7 +20,7 @@ class TodayScreenAccessibilityTest {
     fun startSessionButton_hasMinimumTouchTarget_light() {
         composeTestRule.setContent {
             SevenTheme(useDarkTheme = false) {
-                TodayScreen(onStartSession = {})
+                TodayScreen(state = sampleState(), onDailyLogChange = {}, onStartSession = {}, onScheduleSnack = {})
             }
         }
 
@@ -31,7 +31,7 @@ class TodayScreenAccessibilityTest {
     fun startSessionButton_hasMinimumTouchTarget_dark() {
         composeTestRule.setContent {
             SevenTheme(useDarkTheme = true) {
-                TodayScreen(onStartSession = {})
+                TodayScreen(state = sampleState(), onDailyLogChange = {}, onStartSession = {}, onScheduleSnack = {})
             }
         }
 
@@ -43,4 +43,12 @@ class TodayScreenAccessibilityTest {
         startNode.assert(hasClickAction())
         startNode.assertMinTouchTarget()
     }
+
+    private fun sampleState(): TodayUiState =
+        TodayUiState(
+            readiness = ReadinessSummary(headline = "Ready", details = listOf("Protein on track")),
+            sessionPreview = SessionPlanPreview(headline = "Strength", bulletPoints = listOf("Trap-bar deadlift 3×5")),
+            snackDueCount = 0,
+            dailyLog = DailyLogEntry(),
+        )
 }

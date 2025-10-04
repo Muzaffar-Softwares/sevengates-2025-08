@@ -14,7 +14,12 @@ class TodayScreenPaparazziTest {
     fun today_light() {
         paparazzi.snapshot {
             SevenTheme(useDarkTheme = false) {
-                TodayScreen(onStartSession = {})
+                TodayScreen(
+                    state = sampleState(),
+                    onDailyLogChange = {},
+                    onStartSession = {},
+                    onScheduleSnack = {},
+                )
             }
         }
     }
@@ -23,8 +28,34 @@ class TodayScreenPaparazziTest {
     fun today_dark() {
         paparazzi.snapshot {
             SevenTheme(useDarkTheme = true) {
-                TodayScreen(onStartSession = {})
+                TodayScreen(
+                    state = sampleState(),
+                    onDailyLogChange = {},
+                    onStartSession = {},
+                    onScheduleSnack = {},
+                )
             }
         }
     }
+
+    private fun sampleState(): TodayUiState =
+        TodayUiState(
+            readiness =
+                ReadinessSummary(
+                    headline = "Ready to train",
+                    details = listOf("Protein on track", "Slept 7.5h"),
+                ),
+            sessionPreview =
+                SessionPlanPreview(
+                    headline = "Strength — 30 min",
+                    bulletPoints =
+                        listOf(
+                            "Trap-bar deadlift 3×5",
+                            "DB split squat 3×8",
+                            "Core finisher 2×60s",
+                        ),
+                ),
+            snackDueCount = 1,
+            dailyLog = DailyLogEntry(proteinMet = true, creatineTaken = false, sleepHours = 7.5f),
+        )
 }

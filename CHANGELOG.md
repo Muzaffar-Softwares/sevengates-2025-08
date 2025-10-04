@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on Keep a Changelog.
 
 ## Unreleased
+_No changes yet._
+
+## [0.1.0] - 2025-09-30
 ### Added
 - TASK-UI-015: Accessibility & layout assertions for Today/Week screens
   - Add Compose accessibility tests (touch targets, RTL smoke) and hygiene checks for tokens, contrast, and icon descriptions
@@ -100,6 +103,3 @@ The format is based on Keep a Changelog.
 - TASK-DOCS-003: Add visual acceptance checklist to the PR template.
 - TASK-DOCS-002: Document release process and Keep a Changelog workflow.
 
-
-## [0.1.0] - 2025-09-01
-- Initial scaffolding

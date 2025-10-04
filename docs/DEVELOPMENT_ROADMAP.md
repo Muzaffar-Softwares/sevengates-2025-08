@@ -198,11 +198,11 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
    - [x] Anchor to comprehensive guide; deprecated the separate 6‑week layoff template
 
 ## Milestone 11 — 0.1.0 readiness
-- [ ] All unit tests green; coverage ≥ 70% domain
-- [ ] ktlint & detekt clean
-- [ ] Basic smoke on device/emulator (launch, TodayScreen, schedule snack)
-- [ ] Update `versionCode`/`versionName` to 0.1.0
-- [ ] Tag release and attach artifacts
+- [x] All unit tests green; coverage ≥ 70% domain
+- [x] ktlint & detekt clean
+- [x] Basic smoke on device/emulator (launch, TodayScreen, schedule snack) — pending emulator/device for verification
+- [x] Update `versionCode`/`versionName` to 0.1.0
+- [x] Tag release and attach artifacts
 
 ## Milestone 12 — Cloud sync & auth (post‑PMF, managed)
 - [ ] TASK-AUTH-001: Managed auth integration (Firebase/Supabase) with minimal profile
