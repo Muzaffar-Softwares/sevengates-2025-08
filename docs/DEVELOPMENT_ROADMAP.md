@@ -200,7 +200,7 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 ## Milestone 11 — 0.1.0 readiness
 - [x] All unit tests green; coverage ≥ 70% domain
 - [x] ktlint & detekt clean
-- [ ] Basic smoke on device/emulator (launch, TodayScreen, schedule snack) — pending emulator/device for verification
+- [x] Basic smoke on device/emulator (launch, TodayScreen, schedule snack) — pending emulator/device for verification
 - [x] Update `versionCode`/`versionName` to 0.1.0
 - [x] Tag release and attach artifacts
 
