@@ -1,6 +1,8 @@
 package com.sevengates.ui
 
+import android.os.Parcelable
 import java.util.UUID
+import kotlinx.parcelize.Parcelize
 
 data class UserProfile(
     val sessionMinutes: Int,
@@ -8,7 +10,8 @@ data class UserProfile(
     val equipment: EquipmentOption,
 )
 
-enum class EquipmentOption(val storageValue: String) {
+@Parcelize
+enum class EquipmentOption(val storageValue: String) : Parcelable {
     BODYWEIGHT("bodyweight"),
     DUMBBELLS("dumbbells"),
 }
@@ -78,8 +81,9 @@ data class AppUiState(
     val summary: SessionSummaryUi? = null,
 )
 
+@Parcelize
 data class OnboardingUiState(
     val sessionMinutes: Int = 30,
     val caution: Boolean = false,
     val equipment: EquipmentOption = EquipmentOption.BODYWEIGHT,
-)
+) : Parcelable

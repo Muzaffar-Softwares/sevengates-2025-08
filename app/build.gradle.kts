@@ -6,6 +6,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("kotlin-parcelize")
     id("de.mannodermaus.android-junit5")
     id("jacoco")
     id("org.jlleitschuh.gradle.ktlint")
