@@ -1,8 +1,8 @@
 package com.sevengates.ui
 
 import android.os.Parcelable
-import java.util.UUID
 import kotlinx.parcelize.Parcelize
+import java.util.UUID
 
 data class UserProfile(
     val sessionMinutes: Int,
