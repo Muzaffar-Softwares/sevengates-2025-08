@@ -5,7 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on Keep a Changelog.
 
 ## Unreleased
-_No changes yet._
+### Added
+- TASK-MAINT-001: Enable Parcelize for onboarding navigation state
+  - Apply the Kotlin Parcelize compiler plugin in the app module build script
+  - Mark onboarding UI state and equipment options as `Parcelable` so they survive process recreation
 
 ## [0.1.0] - 2025-09-30
 ### Added
