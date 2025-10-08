@@ -1,22 +1,34 @@
-package com.sevengates.ui
+﻿package com.sevengates.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sevengates.R
 import com.sevengates.designsystem.SevenTheme
@@ -26,6 +38,7 @@ import com.sevengates.designsystem.components.SevenSection
 import com.sevengates.designsystem.components.SevenText
 import com.sevengates.designsystem.components.SevenTextStyle
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Suppress("FunctionName", "LongParameterList", "LongMethod")
@@ -38,73 +51,101 @@ fun LogSessionScreen(
     onSave: () -> Unit,
     onScheduleSnack: () -> Unit,
 ) {
+    val groupedSets = draft.sets.groupBy { it.exercise }
+    val expansionState = remember { mutableStateMapOf<String, Boolean>() }
+
     SevenSection(
         title = "Log strength session",
         titleStyle = SevenTextStyle.HeadlineMedium,
         verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
     ) {
-        draft.sets.forEach { set ->
-            SetEditorCard(
-                set = set,
+        groupedSets.forEach { (exercise, sets) ->
+            ExerciseAccordion(
+                exercise = exercise,
+                sets = sets,
+                isExpanded = expansionState.getOrPut(exercise) { true },
+                onToggle = { expansionState[exercise] = !(expansionState[exercise] ?: true) },
                 onRepsChange = onRepsChange,
                 onWeightChange = onWeightChange,
             )
         }
 
-        SevenCard(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .testTag("LogSession-RPECard"),
-        ) {
-            Column(
-                modifier = Modifier.padding(SevenTheme.spacing.md),
-                verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        RpeCard(perceivedExertion = draft.perceivedExertion, onRpeChange = onRpeChange)
+
+        Column(verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm)) {
+            SevenButton(
+                onClick = onSave,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .requiredHeight(48.dp)
+                        .testTag("LogSession-Save"),
             ) {
-                SevenText(text = "Session RPE", sevenStyle = SevenTextStyle.TitleMedium)
-                Text(text = "How hard did it feel today?", style = SevenTheme.typography.bodySmall)
-                Slider(
-                    value = draft.perceivedExertion.toFloat(),
-                    onValueChange = { onRpeChange(it.roundToInt()) },
-                    valueRange = 1f..10f,
-                    steps = 8,
-                    modifier = Modifier.testTag("LogSession-RPE"),
+                SevenText(
+                    text = "Save session",
+                    sevenStyle = SevenTextStyle.LabelLarge,
+                    color = SevenTheme.colors.onPrimary,
                 )
-                SevenText(text = "RPE ${draft.perceivedExertion}", sevenStyle = SevenTextStyle.LabelLarge)
+            }
+            SevenText(
+                text = "Need to move a snack instead?",
+                sevenStyle = SevenTextStyle.LabelMedium,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+            SevenButton(
+                onClick = onScheduleSnack,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .requiredHeight(48.dp)
+                        .testTag("LogSession-ScheduleSnack"),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = SevenTheme.colors.secondaryContainer,
+                        contentColor = SevenTheme.colors.onSecondaryContainer,
+                    ),
+            ) {
+                SevenText(
+                    text = "Schedule movement snack",
+                    sevenStyle = SevenTextStyle.LabelLarge,
+                    color = SevenTheme.colors.onSecondaryContainer,
+                )
             }
         }
+    }
+}
 
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .requiredHeight(48.dp),
-            horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(modifier = Modifier.weight(1f)) {
-                SevenButton(
-                    onClick = onScheduleSnack,
-                    modifier = Modifier.fillMaxWidth().testTag("LogSession-ScheduleSnack"),
-                ) {
-                    SevenText(
-                        text = "Schedule movement snack",
-                        sevenStyle = SevenTextStyle.LabelLarge,
-                        color = SevenTheme.colors.onPrimary,
-                    )
-                }
+@Suppress("FunctionName")
+@Composable
+private fun ExerciseAccordion(
+    exercise: String,
+    sets: List<SetLogDraft>,
+    isExpanded: Boolean,
+    onToggle: () -> Unit,
+    onRepsChange: (String, Int) -> Unit,
+    onWeightChange: (String, Float) -> Unit,
+) {
+    SevenCard(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("LogSession-Exercise-${exercise.replace(' ', '-')}"),
+    ) {
+        Column(modifier = Modifier.padding(SevenTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Button, onClick = onToggle),
+            ) {
+                SevenText(text = exercise, sevenStyle = SevenTextStyle.TitleMedium)
+                SevenText(text = if (isExpanded) "Hide" else "Show", sevenStyle = SevenTextStyle.LabelMedium, color = SevenTheme.colors.secondary)
             }
-
-            Box(modifier = Modifier.weight(1f)) {
-                SevenButton(
-                    onClick = onSave,
-                    modifier = Modifier.fillMaxWidth().testTag("LogSession-Save"),
-                ) {
-                    SevenText(
-                        text = "Save session",
-                        sevenStyle = SevenTextStyle.LabelLarge,
-                        color = SevenTheme.colors.onPrimary,
-                    )
+            if (isExpanded) {
+                sets.forEach { set ->
+                    SetEditorRow(set = set, onRepsChange = onRepsChange, onWeightChange = onWeightChange)
                 }
             }
         }
@@ -113,39 +154,36 @@ fun LogSessionScreen(
 
 @Suppress("FunctionName")
 @Composable
-private fun SetEditorCard(
+private fun SetEditorRow(
     set: SetLogDraft,
     onRepsChange: (String, Int) -> Unit,
     onWeightChange: (String, Float) -> Unit,
 ) {
-    SevenCard(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .testTag("LogSession-Set-${set.id}"),
-    ) {
-        Column(
-            modifier = Modifier.padding(SevenTheme.spacing.md),
-            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
-        ) {
-            SevenText(text = "${set.exercise} — Set ${set.setNumber}", sevenStyle = SevenTextStyle.TitleSmall)
+    Column(verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+        SevenText(text = "Set ${set.setNumber}", sevenStyle = SevenTextStyle.TitleSmall)
+        SevenText(text = "Target ${set.targetReps} reps @ ${formatWeight(set.targetWeightKg)}", sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+        StepperRow(
+            label = "Reps",
+            valueLabel = set.completedReps.toString(),
+            decrement = { onRepsChange(set.id, (set.completedReps - 1).coerceAtLeast(0)) },
+            increment = { onRepsChange(set.id, set.completedReps + 1) },
+            contentDescription = "Adjust reps for ${set.exercise} set ${set.setNumber}",
+            tag = "Reps",
+        )
+        StepperRow(
+            label = "Weight",
+            valueLabel = formatWeight(set.weightKg),
+            decrement = { onWeightChange(set.id, (set.weightKg - 2.5f).coerceAtLeast(0f)) },
+            increment = { onWeightChange(set.id, set.weightKg + 2.5f) },
+            contentDescription = "Adjust weight for ${set.exercise} set ${set.setNumber}",
+            tag = "Weight",
+        )
+        val repDelta = abs(set.completedReps - set.targetReps)
+        if (repDelta > 2) {
             SevenText(
-                text = "Target ${set.targetReps} reps @ ${formatWeight(set.targetWeightKg)}",
+                text = if (set.completedReps > set.targetReps) "Over target by $repDelta reps. Consider trimming to stay fresh." else "Under target by $repDelta reps. Logging it here will help us adjust next time.",
                 sevenStyle = SevenTextStyle.BodySmall,
-            )
-            StepperRow(
-                label = "Reps",
-                valueLabel = set.completedReps.toString(),
-                decrement = { onRepsChange(set.id, (set.completedReps - 1).coerceAtLeast(0)) },
-                increment = { onRepsChange(set.id, set.completedReps + 1) },
-                tag = "Reps",
-            )
-            StepperRow(
-                label = "Weight",
-                valueLabel = formatWeight(set.weightKg),
-                decrement = { onWeightChange(set.id, (set.weightKg - 2.5f).coerceAtLeast(0f)) },
-                increment = { onWeightChange(set.id, set.weightKg + 2.5f) },
-                tag = "Weight",
+                color = SevenTheme.colors.error,
             )
         }
     }
@@ -158,6 +196,7 @@ private fun StepperRow(
     valueLabel: String,
     decrement: () -> Unit,
     increment: () -> Unit,
+    contentDescription: String,
     tag: String,
 ) {
     Row(
@@ -170,28 +209,94 @@ private fun StepperRow(
     ) {
         SevenText(text = label, sevenStyle = SevenTextStyle.BodyMedium)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(
+            AccessibleStepperButton(
                 onClick = decrement,
+                description = "Decrease $label",
                 modifier =
                     Modifier
-                        .minimumInteractiveComponentSize()
                         .testTag("Stepper-$tag-Down"),
-            ) {
-                Icon(painter = painterResource(id = R.drawable.ic_stepper_minus), contentDescription = "$label minus")
-            }
+                icon = R.drawable.ic_stepper_minus,
+            )
             Text(text = valueLabel, modifier = Modifier.padding(horizontal = SevenTheme.spacing.sm))
-            IconButton(
+            AccessibleStepperButton(
                 onClick = increment,
+                description = "Increase $label",
                 modifier =
                     Modifier
-                        .minimumInteractiveComponentSize()
                         .testTag("Stepper-$tag-Up"),
-            ) {
-                Icon(painter = painterResource(id = R.drawable.ic_stepper_plus), contentDescription = "$label plus")
+                icon = R.drawable.ic_stepper_plus,
+            )
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun AccessibleStepperButton(
+    onClick: () -> Unit,
+    description: String,
+    modifier: Modifier = Modifier,
+    icon: Int,
+) {
+    IconButton(
+        onClick = onClick,
+        modifier =
+            modifier
+                .minimumInteractiveComponentSize()
+                .semantics { contentDescription = description }
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onLongPress = {
+                            repeat(3) { onClick() }
+                        },
+                    )
+                },
+    ) {
+        Icon(painter = painterResource(id = icon), contentDescription = description)
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun RpeCard(
+    perceivedExertion: Int,
+    onRpeChange: (Int) -> Unit,
+) {
+    SevenCard(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("LogSession-RPECard"),
+    ) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        ) {
+            SevenText(text = "Session RPE", sevenStyle = SevenTextStyle.TitleMedium)
+            SevenText(text = "How hard did it feel today?", sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+            Slider(
+                value = perceivedExertion.toFloat(),
+                onValueChange = { onRpeChange(it.roundToInt().coerceIn(1, 10)) },
+                valueRange = 1f..10f,
+                steps = 8,
+                modifier = Modifier.testTag("LogSession-RPE"),
+                colors = SliderDefaults.colors(thumbColor = SevenTheme.colors.primary),
+            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                SevenText(text = "1 Very easy", sevenStyle = SevenTextStyle.LabelSmall)
+                SevenText(text = "5 Hard", sevenStyle = SevenTextStyle.LabelSmall)
+                SevenText(text = "10 Max", sevenStyle = SevenTextStyle.LabelSmall)
             }
+            SevenText(
+                text = "We will tune next session volume based on this",
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+            SevenText(text = "RPE $perceivedExertion", sevenStyle = SevenTextStyle.LabelLarge)
         }
     }
 }
 
 private fun formatWeight(weightKg: Float): String =
     if (weightKg <= 0f) "Bodyweight" else String.format(Locale.US, "%.1f kg", weightKg)
+
