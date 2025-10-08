@@ -6,22 +6,16 @@ package com.sevengates.ui
 object Copy {
     object Onboarding {
         const val title: String = "Personalize your training"
-        const val subtitle: String = "Takes under a minute. You can skip anything and fill it later."
-
-        const val ageBand: String = "Age band"
-        const val sexAtBirthOptional: String = "Sex at birth (optional)"
-        const val height: String = "Height"
-        const val weight: String = "Weight"
-        const val trainingAge: String = "Training age"
-        const val daysPerWeek: String = "Days per week"
-        const val equipment: String = "Equipment available"
-        const val surfaces: String = "Surfaces you can use"
-        const val goalsPriority: String = "Your goal priority"
-        const val injuryFlags: String = "Any current irritation? (knee/Achilles/hamstring/back)"
-        const val painScale: String = "Pain now and at 24h (0–10)"
-        const val cameraConsent: String = "Allow quick camera tests (optional)"
-
-        const val nextWeekPrompt: String = "In week 1 we’ll guide a 3‑min field test, 10‑s pogos, and balance."
+        const val intro: String = "Three quick steps unlock a plan tuned to your time, available gear, and how your body feels today."
+        const val sessionHeader: String = "Step 1 - Choose your session length"
+        const val sessionTip: String = "We recommend 30 minutes to balance strength, capacity, and recovery; adjust it to match your week."
+        const val equipmentHeader: String = "Step 2 - Let us know the gear you can reach"
+        const val equipmentTip: String = "Pick the option you can rely on most days. We bias unilateral or tempo work when equipment is limited."
+        const val equipmentAdvancedCta: String = "Show more gear"
+        const val equipmentAdvancedDismiss: String = "Hide advanced gear"
+        const val cautionHeader: String = "Step 3 - Feeling any hot spots?"
+        const val cautionBody: String = "Flip this on if anything feels cranky and we will dial back plyos for 48 hours and prioritize low-impact swaps."
+        const val cautionHelp: String = "Not sure? Leave it off; you can adjust any day from the Today screen."
         const val ctaContinue: String = "Continue"
     }
 

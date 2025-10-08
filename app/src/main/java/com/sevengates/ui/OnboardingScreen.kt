@@ -1,5 +1,7 @@
-package com.sevengates.ui
+﻿package com.sevengates.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,13 +11,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeightIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sevengates.designsystem.SevenTheme
@@ -32,15 +46,42 @@ fun OnboardingScreen(
     onMinutesSelected: (Int) -> Unit,
     onCautionToggle: (Boolean) -> Unit,
     onEquipmentSelected: (EquipmentOption) -> Unit,
+    onToggleAdvancedEquipment: (Boolean) -> Unit,
     onContinue: () -> Unit,
 ) {
+    val totalSteps = 3
+    val stepsComplete =
+        when {
+            state.cautionAcknowledged -> totalSteps
+            state.equipmentConfirmed -> totalSteps - 1
+            else -> 1
+        }
+    val progress = stepsComplete.toFloat() / totalSteps.toFloat()
+    val stepLabel =
+        when {
+            state.cautionAcknowledged -> "All steps complete"
+            state.equipmentConfirmed -> "Step 3 of $totalSteps - Safety check"
+            else -> "Step 2 of $totalSteps - Gear setup"
+        }
+
     SevenSection(
         title = Copy.Onboarding.title,
         titleStyle = SevenTextStyle.HeadlineMedium,
+        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
     ) {
-        SessionMinutesCard(state.sessionMinutes, onMinutesSelected)
-        EquipmentCard(state.equipment, onEquipmentSelected)
-        CautionCard(state.caution, onCautionToggle)
+        OnboardingIntro(progress = progress, stepLabel = stepLabel)
+        SessionMinutesCard(selectedMinutes = state.sessionMinutes, onMinutesSelected = onMinutesSelected)
+        EquipmentCard(
+            selected = state.equipment,
+            showAdvanced = state.showAdvancedEquipment,
+            onEquipmentSelected = onEquipmentSelected,
+            onToggleAdvancedEquipment = onToggleAdvancedEquipment,
+        )
+        CautionCard(
+            caution = state.caution,
+            acknowledged = state.cautionAcknowledged,
+            onToggle = onCautionToggle,
+        )
         Spacer(modifier = Modifier.height(SevenTheme.spacing.md))
         Box(
             modifier =
@@ -66,10 +107,35 @@ fun OnboardingScreen(
 
 @Suppress("FunctionName")
 @Composable
+private fun OnboardingIntro(
+    progress: Float,
+    stepLabel: String,
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+        modifier = Modifier.testTag("Onboarding-Intro"),
+    ) {
+        SevenText(text = Copy.Onboarding.intro, sevenStyle = SevenTextStyle.BodyLarge)
+        LinearProgressIndicator(
+            progress = { progress.coerceIn(0f, 1f) },
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .testTag("Onboarding-Progress"),
+        )
+        SevenText(text = stepLabel, sevenStyle = SevenTextStyle.LabelLarge, color = SevenTheme.colors.secondary)
+    }
+}
+
+@Suppress("FunctionName")
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
 private fun SessionMinutesCard(
     selectedMinutes: Int,
     onMinutesSelected: (Int) -> Unit,
 ) {
+    val options = listOf(20, 30, 45)
     SevenCard(
         modifier =
             Modifier
@@ -80,26 +146,21 @@ private fun SessionMinutesCard(
             modifier = Modifier.padding(SevenTheme.spacing.md),
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
-            SevenText(text = "Session length", sevenStyle = SevenTextStyle.TitleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm)) {
-                listOf(20, 30, 45).forEach { minutes ->
-                    val selected = minutes == selectedMinutes
-                    SevenButton(
+            SevenText(text = Copy.Onboarding.sessionHeader, sevenStyle = SevenTextStyle.TitleMedium)
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                options.forEachIndexed { index, minutes ->
+                    SegmentedButton(
+                        selected = minutes == selectedMinutes,
                         onClick = { onMinutesSelected(minutes) },
-                        modifier =
-                            Modifier
-                                .testTag("Onboarding-Session-$minutes")
-                                .minimumInteractiveComponentSize(),
-                        enabled = !selected,
-                    ) {
-                        SevenText(
-                            text = "$minutes min",
-                            sevenStyle = SevenTextStyle.LabelLarge,
-                            color = SevenTheme.colors.onPrimary,
-                        )
-                    }
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                        modifier = Modifier.testTag("Onboarding-Session-$minutes"),
+                        label = {
+                            Text(text = "$minutes min")
+                        },
+                    )
                 }
             }
+            SevenText(text = Copy.Onboarding.sessionTip, sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
         }
     }
 }
@@ -108,8 +169,12 @@ private fun SessionMinutesCard(
 @Composable
 private fun EquipmentCard(
     selected: EquipmentOption,
+    showAdvanced: Boolean,
     onEquipmentSelected: (EquipmentOption) -> Unit,
+    onToggleAdvancedEquipment: (Boolean) -> Unit,
 ) {
+    val primaryOptions = listOf(EquipmentOption.BODYWEIGHT, EquipmentOption.DUMBBELLS)
+    val advancedOptions = listOf(EquipmentOption.BARBELLS, EquipmentOption.FULL_GYM)
     SevenCard(
         modifier =
             Modifier
@@ -120,23 +185,53 @@ private fun EquipmentCard(
             modifier = Modifier.padding(SevenTheme.spacing.md),
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
-            SevenText(text = "Equipment available", sevenStyle = SevenTextStyle.TitleMedium)
-            EquipmentOption.values().forEach { option ->
-                SevenButton(
-                    onClick = { onEquipmentSelected(option) },
-                    modifier =
-                        Modifier
-                            .testTag("Onboarding-Equipment-${option.name}")
-                            .minimumInteractiveComponentSize(),
-                    enabled = option != selected,
-                ) {
-                    SevenText(
-                        text = option.displayName(),
-                        sevenStyle = SevenTextStyle.LabelLarge,
-                        color = SevenTheme.colors.onPrimary,
-                    )
+            SevenText(text = Copy.Onboarding.equipmentHeader, sevenStyle = SevenTextStyle.TitleMedium)
+            SevenText(text = Copy.Onboarding.equipmentTip, sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+            primaryOptions.forEach { option ->
+                EquipmentOptionRow(option = option, selected = option == selected, onSelect = onEquipmentSelected)
+            }
+            if (showAdvanced) {
+                advancedOptions.forEach { option ->
+                    EquipmentOptionRow(option = option, selected = option == selected, onSelect = onEquipmentSelected)
                 }
             }
+            TextButton(
+                onClick = { onToggleAdvancedEquipment(!showAdvanced) },
+                modifier = Modifier.testTag("Onboarding-Equipment-AdvancedToggle"),
+            ) {
+                Text(text = if (showAdvanced) Copy.Onboarding.equipmentAdvancedDismiss else Copy.Onboarding.equipmentAdvancedCta)
+            }
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun EquipmentOptionRow(
+    option: EquipmentOption,
+    selected: Boolean,
+    onSelect: (EquipmentOption) -> Unit,
+) {
+    val background = if (selected) SevenTheme.colors.secondary.copy(alpha = 0.12f) else Color.Transparent
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .wrapContentHeight()
+                .background(color = background, shape = MaterialTheme.shapes.medium)
+                .clickable(role = Role.RadioButton) { onSelect(option) }
+                .padding(horizontal = SevenTheme.spacing.md, vertical = SevenTheme.spacing.sm)
+                .testTag("Onboarding-Equipment-${option.name}"),
+        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = { onSelect(option) },
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            SevenText(text = option.displayName(), sevenStyle = SevenTextStyle.BodyLarge)
+            SevenText(text = option.description(), sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
         }
     }
 }
@@ -145,28 +240,40 @@ private fun EquipmentCard(
 @Composable
 private fun CautionCard(
     caution: Boolean,
+    acknowledged: Boolean,
     onToggle: (Boolean) -> Unit,
 ) {
+    val statusColor = if (acknowledged) SevenTheme.colors.secondary else SevenTheme.colors.onSurfaceVariant
     SevenCard(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .testTag("Onboarding-Caution"),
     ) {
-        Row(
+        Column(
             modifier = Modifier.padding(SevenTheme.spacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
-                SevenText(text = "Recent irritation?", sevenStyle = SevenTextStyle.TitleMedium)
-                Text(text = "Flag if knee/Achilles/hamstring/back is cranky today.")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+                    SevenText(text = Copy.Onboarding.cautionHeader, sevenStyle = SevenTextStyle.TitleMedium, color = statusColor)
+                    SevenText(text = Copy.Onboarding.cautionBody, sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+                }
+                Switch(
+                    checked = caution,
+                    onCheckedChange = onToggle,
+                    modifier =
+                        Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("Onboarding-CautionToggle")
+                            .semantics { contentDescription = "Toggle safety mode" },
+                )
             }
-            Switch(
-                checked = caution,
-                onCheckedChange = onToggle,
-                modifier = Modifier.testTag("Onboarding-CautionToggle"),
-            )
+            SevenText(text = Copy.Onboarding.cautionHelp, sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
         }
     }
 }
@@ -174,5 +281,15 @@ private fun CautionCard(
 private fun EquipmentOption.displayName(): String =
     when (this) {
         EquipmentOption.BODYWEIGHT -> "Bodyweight only"
-        EquipmentOption.DUMBBELLS -> "Dumbbells / kettlebells"
+        EquipmentOption.DUMBBELLS -> "Dumbbells or kettlebells"
+        EquipmentOption.BARBELLS -> "Barbell rack or trap bar"
+        EquipmentOption.FULL_GYM -> "Full gym access"
+    }
+
+private fun EquipmentOption.description(): String =
+    when (this) {
+        EquipmentOption.BODYWEIGHT -> "We will bias unilateral strength, tempo work, and isometrics."
+        EquipmentOption.DUMBBELLS -> "Expect split stance lifts, carries, and moderate load pressing."
+        EquipmentOption.BARBELLS -> "We can program heavy hinges, squats, and pulls with progressive loading."
+        EquipmentOption.FULL_GYM -> "Full menu unlocked: heavy lifts, machines, and accessory variety."
     }
