@@ -30,6 +30,8 @@ data class ReadinessSummary(
 data class SessionPlanPreview(
     val headline: String,
     val bulletPoints: List<String>,
+    val primaryActionLabel: String,
+    val secondaryActionLabel: String = "Swap session",
 )
 
 data class TodayUiState(

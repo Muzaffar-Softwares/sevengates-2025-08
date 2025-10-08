@@ -1,4 +1,4 @@
-package com.sevengates.ui
+﻿package com.sevengates.ui
 
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasClickAction
@@ -47,7 +47,12 @@ class TodayScreenAccessibilityTest {
     private fun sampleState(): TodayUiState =
         TodayUiState(
             readiness = ReadinessSummary(headline = "Ready", details = listOf("Protein on track")),
-            sessionPreview = SessionPlanPreview(headline = "Strength", bulletPoints = listOf("Trap-bar deadlift 3×5")),
+            sessionPreview =
+                SessionPlanPreview(
+                    headline = "Strength - 30 min",
+                    bulletPoints = listOf("Trap-bar deadlift 3A-5"),
+                    primaryActionLabel = "Start strength session",
+                ),
             snackDueCount = 0,
             dailyLog = DailyLogEntry(),
         )

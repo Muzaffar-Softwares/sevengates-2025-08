@@ -51,35 +51,35 @@ class AppViewModel(
     private val strengthTemplate: List<BlockRecipe> =
         listOf(
             BlockRecipe(
-                block = Block.primary("Trap-bar deadlift 3×5"),
+                block = Block.primary("Trap-bar deadlift 3Ã—5"),
                 exercise = "Trap-bar Deadlift",
                 sets = 3,
                 reps = 5,
                 weightKg = 60f,
             ),
             BlockRecipe(
-                block = Block.secondary("Tempo push-up 3×8"),
+                block = Block.secondary("Tempo push-up 3Ã—8"),
                 exercise = "Tempo Push-up",
                 sets = 3,
                 reps = 8,
                 weightKg = 0f,
             ),
             BlockRecipe(
-                block = Block.secondary("Single-leg RDL 3×8/side"),
+                block = Block.secondary("Single-leg RDL 3Ã—8/side"),
                 exercise = "Single-leg RDL",
                 sets = 3,
                 reps = 8,
                 weightKg = 16f,
             ),
             BlockRecipe(
-                block = Block.accessory("Split squat iso 2×30s"),
+                block = Block.accessory("Split squat iso 2Ã—30s"),
                 exercise = "Split Squat ISO",
                 sets = 2,
                 reps = 30,
                 weightKg = 0f,
             ),
             BlockRecipe(
-                block = Block.accessory("Dead bug 2×10"),
+                block = Block.accessory("Dead bug 2Ã—10"),
                 exercise = "Dead Bug",
                 sets = 2,
                 reps = 10,
@@ -340,7 +340,7 @@ class AppViewModel(
     private fun buildSessionPreview(profile: UserProfile): SessionPlanPreview {
         val plannedBlocks = planner.plan(strengthTemplate.map { it.block }, profile.sessionMinutes)
         val lines = plannedBlocks.map { it.name }
-        val headline = "Strength • ${profile.sessionMinutes} min"
+        val headline = "Strength â€¢ ${profile.sessionMinutes} min"
         return SessionPlanPreview(headline = headline, bulletPoints = lines)
     }
 

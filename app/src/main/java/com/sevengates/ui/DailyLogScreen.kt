@@ -1,21 +1,26 @@
-package com.sevengates.ui
+﻿package com.sevengates.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Text
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.sevengates.designsystem.SevenTheme
+import com.sevengates.designsystem.components.SevenText
+import com.sevengates.designsystem.components.SevenTextStyle
+import java.util.Locale
+import kotlin.math.roundToInt
+import kotlin.math.roundToInt
 
 @Suppress("FunctionName", "LongParameterList")
 @Composable
@@ -28,47 +33,31 @@ fun DailyLogScreen(
     onSleepChange: (Float) -> Unit,
 ) {
     Column(
-        modifier = Modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
     ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                RowWithCheckbox(
-                    label = "Protein met",
-                    checked = proteinMet,
-                    onCheckedChange = onProteinChange,
-                    tag = "DailyLog-Protein",
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                RowWithCheckbox(
-                    label = "Creatine taken",
-                    checked = creatineTaken,
-                    onCheckedChange = onCreatineChange,
-                    tag = "DailyLog-Creatine",
-                )
-            }
-        }
-
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Text(text = "Sleep hours", style = MaterialTheme.typography.titleMedium)
-                Slider(
-                    value = sleepHours,
-                    onValueChange = onSleepChange,
-                    valueRange = 0f..12f,
-                    modifier = Modifier.testTag("DailyLog-Sleep"),
-                )
-            }
-        }
-
-        // Weekly insights placeholder for tests
-        Text(text = "Weekly insights", modifier = Modifier.testTag("DailyLog-WeeklyInsights"))
+        DailyLogToggleRow(
+            label = "Protein target met",
+            checked = proteinMet,
+            onCheckedChange = onProteinChange,
+            tag = "DailyLog-Protein",
+        )
+        DailyLogToggleRow(
+            label = "Creatine taken",
+            checked = creatineTaken,
+            onCheckedChange = onCreatineChange,
+            tag = "DailyLog-Creatine",
+        )
+        SleepSlider(
+            value = sleepHours,
+            onValueChange = onSleepChange,
+        )
+        SevenText(text = "Weekly insights", sevenStyle = SevenTextStyle.BodySmall, modifier = Modifier.testTag("DailyLog-WeeklyInsights"))
     }
 }
 
 @Suppress("FunctionName")
 @Composable
-private fun RowWithCheckbox(
+private fun DailyLogToggleRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
@@ -78,11 +67,47 @@ private fun RowWithCheckbox(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(4.dp)
                 .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(text = label)
-        Checkbox(checked = checked, onCheckedChange = onCheckedChange)
+        SevenText(text = label, sevenStyle = SevenTextStyle.BodyLarge)
+        Checkbox(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            modifier = Modifier.semantics { contentDescription = label },
+        )
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun SleepSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+        SevenText(text = "Sleep", sevenStyle = SevenTextStyle.BodyLarge)
+        SevenText(
+            text = String.format(Locale.US, "%.1f hours", value),
+            sevenStyle = SevenTextStyle.LabelLarge,
+            color = SevenTheme.colors.secondary,
+        )
+        Slider(
+            value = value,
+            onValueChange = { onValueChange(it.roundToInt().coerceIn(0, 12).toFloat()) },
+            valueRange = 0f..12f,
+            steps = 11,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .testTag("DailyLog-Sleep"),
+            colors = SliderDefaults.colors(thumbColor = SevenTheme.colors.primary),
+        )
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            listOf("0", "6", "8", "12").forEach { tick ->
+                SevenText(text = tick, sevenStyle = SevenTextStyle.LabelSmall)
+            }
+        }
     }
 }
