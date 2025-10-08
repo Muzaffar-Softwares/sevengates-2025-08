@@ -1,22 +1,26 @@
 package com.sevengates.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import com.sevengates.designsystem.SevenTheme
 import com.sevengates.designsystem.components.SevenCard
 import com.sevengates.designsystem.components.SevenSection
@@ -28,12 +32,13 @@ import com.sevengates.designsystem.components.SevenTextStyle
 fun WeekScorecard(
     states: List<GateTileState>,
     safetyFlags: Set<String> = emptySet(),
+    plyoBudget: PlyoBudgetUi = PlyoBudgetUi(),
     modifier: Modifier = Modifier,
 ) {
-    val selected: MutableState<GateTileState?> = remember { mutableStateOf(null) }
+    var expandedGate by rememberSaveable { mutableStateOf<String?>(null) }
 
-    SevenSection(modifier = modifier) {
-        PlyoBudgetCard(used = 0, target = 0)
+    SevenSection(modifier = modifier, verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md)) {
+        PlyoBudgetCard(budget = plyoBudget)
         SevenText(
             text = "Sharpness trend",
             modifier = Modifier.testTag("Sharpness-WeeklyTrend"),
@@ -43,28 +48,14 @@ fun WeekScorecard(
             SevenText(text = Copy.Cards.Safety.noStack, sevenStyle = SevenTextStyle.BodyMedium)
         }
         states.forEach { state ->
-            GateTile(state = state, onClick = { selected.value = state })
+            GateTile(
+                state = state,
+                expanded = expandedGate == state.gateName,
+                onToggle = {
+                    expandedGate = if (expandedGate == state.gateName) null else state.gateName
+                },
+            )
         }
-    }
-
-    val current = selected.value
-    if (current != null) {
-        AlertDialog(
-            onDismissRequest = { selected.value = null },
-            title = { SevenText(text = "Unlock criteria", sevenStyle = SevenTextStyle.TitleMedium) },
-            text = { SevenText(text = current.unlockCriteria, sevenStyle = SevenTextStyle.BodyMedium) },
-            confirmButton = {
-                TextButton(
-                    modifier =
-                        Modifier
-                            .testTag("WeekScorecard-AlertClose")
-                            .minimumInteractiveComponentSize(),
-                    onClick = { selected.value = null },
-                ) {
-                    SevenText(text = "Close", sevenStyle = SevenTextStyle.LabelLarge, color = SevenTheme.colors.primary)
-                }
-            },
-        )
     }
 }
 
@@ -73,6 +64,8 @@ fun WeekScorecard(
 fun GreenWeekCard(
     rangesMet: Boolean,
     accomplishments: List<String>,
+    trendSummary: String? = null,
+    nextFocus: String? = null,
 ) {
     if (!rangesMet) return
     SevenCard(
@@ -84,14 +77,21 @@ fun GreenWeekCard(
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+            modifier = Modifier.padding(SevenTheme.spacing.md),
         ) {
             SevenText(text = "Green Week!", sevenStyle = SevenTextStyle.TitleMedium)
+            trendSummary?.let {
+                SevenText(text = it, sevenStyle = SevenTextStyle.BodyMedium, color = SevenTheme.colors.secondary)
+            }
             accomplishments.take(3).forEachIndexed { index, item ->
                 SevenText(
                     text = item,
                     modifier = Modifier.testTag("GreenWeek-Accomplishment-" + index),
                     sevenStyle = SevenTextStyle.BodyMedium,
                 )
+            }
+            nextFocus?.let {
+                SevenText(text = "Next focus: $it", sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
             }
         }
     }
@@ -101,7 +101,8 @@ fun GreenWeekCard(
 @Composable
 private fun GateTile(
     state: GateTileState,
-    onClick: () -> Unit,
+    expanded: Boolean,
+    onToggle: () -> Unit,
 ) {
     val tagName = "GateTile-" + state.gateName.replace(" ", "")
     SevenCard(
@@ -111,51 +112,46 @@ private fun GateTile(
                 .testTag("GateTile")
                 .minimumInteractiveComponentSize()
                 .padding(SevenTheme.spacing.xs),
-        onClick = onClick,
     ) {
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .padding(SevenTheme.spacing.md)
                     .testTag(tagName),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag("$tagName-Header")
+                        .clickable { onToggle() },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                SevenText(text = state.gateName, sevenStyle = SevenTextStyle.TitleMedium)
-                val statusText =
-                    when (state.status) {
-                        GateStatus.Unlocked -> "Unlocked"
-                        GateStatus.Locked -> "Locked"
-                        GateStatus.Suggested -> "Suggested"
-                    }
-                SevenText(text = statusText, sevenStyle = SevenTextStyle.BodyMedium)
+                Column(verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                    SevenText(text = state.gateName, sevenStyle = SevenTextStyle.TitleMedium)
+                    SevenText(text = state.reason, sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+                }
+                StatusBadge(status = state.status, gateTag = tagName)
             }
-            Spacer(modifier = Modifier.height(SevenTheme.spacing.sm))
-            LinearProgressIndicator(
-                progress = { state.progress },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(modifier = Modifier.height(SevenTheme.spacing.sm))
-            val conciseReason =
-                when {
-                    state.reason.contains(";") -> state.reason.substringBefore(';').trim()
-                    state.reason.contains(" or ") -> state.reason.substringBefore(" or ").trim()
-                    else -> state.reason
-                }
-            SevenText(text = conciseReason, sevenStyle = SevenTextStyle.BodyMedium)
-            val statusTag =
-                when (state.status) {
-                    GateStatus.Unlocked -> "Green"
-                    GateStatus.Locked -> "Red"
-                    GateStatus.Suggested -> "Yellow"
-                }
-            Spacer(modifier = Modifier.height(SevenTheme.spacing.xs))
+            val progress = state.progress.coerceIn(0f, 1f)
+            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
             SevenText(
-                text = "",
-                modifier = Modifier.testTag(tagName + "-Status-" + statusTag),
+                text = "Progress ${(progress * 100).toInt()}%",
                 sevenStyle = SevenTextStyle.LabelSmall,
+                color = SevenTheme.colors.onSurfaceVariant,
             )
+            if (expanded) {
+                Column(verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                    SevenText(text = "What you did", sevenStyle = SevenTextStyle.LabelMedium)
+                    SevenText(text = state.reason, sevenStyle = SevenTextStyle.BodyMedium)
+                    SevenText(text = "What's next", sevenStyle = SevenTextStyle.LabelMedium)
+                    SevenText(text = state.unlockCriteria, sevenStyle = SevenTextStyle.BodyMedium)
+                    SevenText(text = "Recommended: ${state.recommendedSession}", sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+                }
+            }
         }
     }
 }
@@ -177,6 +173,54 @@ fun PlyoBudgetCard(
     used: Int,
     target: Int,
 ) {
+    PlyoBudgetCard(budget = PlyoBudgetUi(used = used, target = target))
+}
+
+data class PlyoBudgetUi(
+    val used: Int = 0,
+    val target: Int = 0,
+)
+
+@Composable
+private fun StatusBadge(
+    status: GateStatus,
+    gateTag: String,
+) {
+    val (text, color) =
+        when (status) {
+            GateStatus.Unlocked -> "Unlocked" to SevenTheme.colors.secondary
+            GateStatus.Locked -> "Locked" to SevenTheme.colors.error
+            GateStatus.Suggested -> "Suggested" to SevenTheme.colors.tertiary
+        }
+    val statusTag =
+        when (status) {
+            GateStatus.Unlocked -> "Green"
+            GateStatus.Locked -> "Red"
+            GateStatus.Suggested -> "Yellow"
+        }
+    Surface(
+        color = color.copy(alpha = 0.12f),
+        shape = RoundedCornerShape(12.dp),
+        modifier =
+            Modifier.testTag("$gateTag-Status-$statusTag"),
+    ) {
+        SevenText(
+            text = text,
+            sevenStyle = SevenTextStyle.LabelSmall,
+            color = color,
+            modifier =
+                Modifier.padding(horizontal = SevenTheme.spacing.sm, vertical = SevenTheme.spacing.xs / 2),
+        )
+    }
+}
+
+@Composable
+private fun PlyoBudgetCard(budget: PlyoBudgetUi) {
+    var showTip by rememberSaveable { mutableStateOf(false) }
+    val safeTarget = budget.target.coerceAtLeast(0)
+    val safeUsed = budget.used.coerceAtLeast(0)
+    val progress = if (safeTarget == 0) 0f else (safeUsed.toFloat() / safeTarget.toFloat()).coerceIn(0f, 1f)
+
     SevenCard(
         modifier =
             Modifier
@@ -184,12 +228,26 @@ fun PlyoBudgetCard(
                 .padding(SevenTheme.spacing.xs),
     ) {
         Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
             SevenText(text = Copy.Cards.PlyoBudget.title, sevenStyle = SevenTextStyle.TitleMedium)
-            SevenText(text = Copy.Cards.PlyoBudget.subtitle, sevenStyle = SevenTextStyle.BodyMedium)
-            SevenText(text = Copy.Cards.PlyoBudget.tallyText(used, target), sevenStyle = SevenTextStyle.BodyMedium)
-            SevenText(text = Copy.Cards.PlyoBudget.tip, sevenStyle = SevenTextStyle.BodyMedium)
+            SevenText(text = Copy.Cards.PlyoBudget.subtitle, sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+            SevenText(text = Copy.Cards.PlyoBudget.tallyText(safeUsed, safeTarget), sevenStyle = SevenTextStyle.BodyMedium)
+            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+            SevenText(text = Copy.Cards.PlyoBudget.tip, sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+            TextButton(onClick = { showTip = !showTip }) {
+                SevenText(text = Copy.Cards.PlyoBudget.whyItMatters, sevenStyle = SevenTextStyle.LabelLarge, color = SevenTheme.colors.primary)
+            }
+            if (showTip) {
+                Surface(color = SevenTheme.colors.surfaceVariant, shape = RoundedCornerShape(12.dp)) {
+                    SevenText(
+                        text = Copy.Cards.PlyoBudget.safetyTooltip,
+                        sevenStyle = SevenTextStyle.BodySmall,
+                        modifier = Modifier.padding(SevenTheme.spacing.sm),
+                    )
+                }
+            }
         }
     }
 }
