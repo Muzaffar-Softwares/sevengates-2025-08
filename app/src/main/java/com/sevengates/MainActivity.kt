@@ -208,9 +208,7 @@ private fun renderAppState(
                         ),
                     )
                 },
-                onToggleAdvancedEquipment = { expanded ->
-                    onUpdateOnboarding(onboardingState.copy(showAdvancedEquipment = expanded))
-                },
+                onToggleAdvancedEquipment = onToggleAdvancedEquipment,
                 onContinue = onCompleteOnboarding,
             )
         AppRoute.Today ->

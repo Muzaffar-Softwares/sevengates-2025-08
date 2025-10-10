@@ -16,9 +16,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,7 +39,7 @@ import com.sevengates.designsystem.components.SevenSection
 import com.sevengates.designsystem.components.SevenText
 import com.sevengates.designsystem.components.SevenTextStyle
 
-@Suppress("FunctionName")
+@Suppress("FunctionName", "LongParameterList")
 @Composable
 fun OnboardingScreen(
     state: OnboardingUiState,
@@ -160,7 +160,11 @@ private fun SessionMinutesCard(
                     )
                 }
             }
-            SevenText(text = Copy.Onboarding.sessionTip, sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+            SevenText(
+                text = Copy.Onboarding.sessionTip,
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
         }
     }
 }
@@ -185,21 +189,43 @@ private fun EquipmentCard(
             modifier = Modifier.padding(SevenTheme.spacing.md),
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
-            SevenText(text = Copy.Onboarding.equipmentHeader, sevenStyle = SevenTextStyle.TitleMedium)
-            SevenText(text = Copy.Onboarding.equipmentTip, sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+            SevenText(
+                text = Copy.Onboarding.equipmentHeader,
+                sevenStyle = SevenTextStyle.TitleMedium,
+            )
+            SevenText(
+                text = Copy.Onboarding.equipmentTip,
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
             primaryOptions.forEach { option ->
-                EquipmentOptionRow(option = option, selected = option == selected, onSelect = onEquipmentSelected)
+                EquipmentOptionRow(
+                    option = option,
+                    selected = option == selected,
+                    onSelect = onEquipmentSelected,
+                )
             }
             if (showAdvanced) {
                 advancedOptions.forEach { option ->
-                    EquipmentOptionRow(option = option, selected = option == selected, onSelect = onEquipmentSelected)
+                    EquipmentOptionRow(
+                        option = option,
+                        selected = option == selected,
+                        onSelect = onEquipmentSelected,
+                    )
                 }
             }
             TextButton(
                 onClick = { onToggleAdvancedEquipment(!showAdvanced) },
                 modifier = Modifier.testTag("Onboarding-Equipment-AdvancedToggle"),
             ) {
-                Text(text = if (showAdvanced) Copy.Onboarding.equipmentAdvancedDismiss else Copy.Onboarding.equipmentAdvancedCta)
+                Text(
+                    text =
+                        if (showAdvanced) {
+                            Copy.Onboarding.equipmentAdvancedDismiss
+                        } else {
+                            Copy.Onboarding.equipmentAdvancedCta
+                        },
+                )
             }
         }
     }
@@ -230,8 +256,15 @@ private fun EquipmentOptionRow(
             onClick = { onSelect(option) },
         )
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SevenText(text = option.displayName(), sevenStyle = SevenTextStyle.BodyLarge)
-            SevenText(text = option.description(), sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+            SevenText(
+                text = option.displayName(),
+                sevenStyle = SevenTextStyle.BodyLarge,
+            )
+            SevenText(
+                text = option.description(),
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
         }
     }
 }
@@ -243,7 +276,12 @@ private fun CautionCard(
     acknowledged: Boolean,
     onToggle: (Boolean) -> Unit,
 ) {
-    val statusColor = if (acknowledged) SevenTheme.colors.secondary else SevenTheme.colors.onSurfaceVariant
+    val statusColor =
+        if (acknowledged) {
+            SevenTheme.colors.secondary
+        } else {
+            SevenTheme.colors.onSurfaceVariant
+        }
     SevenCard(
         modifier =
             Modifier
@@ -260,8 +298,16 @@ private fun CautionCard(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
-                    SevenText(text = Copy.Onboarding.cautionHeader, sevenStyle = SevenTextStyle.TitleMedium, color = statusColor)
-                    SevenText(text = Copy.Onboarding.cautionBody, sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+                    SevenText(
+                        text = Copy.Onboarding.cautionHeader,
+                        sevenStyle = SevenTextStyle.TitleMedium,
+                        color = statusColor,
+                    )
+                    SevenText(
+                        text = Copy.Onboarding.cautionBody,
+                        sevenStyle = SevenTextStyle.BodySmall,
+                        color = SevenTheme.colors.onSurfaceVariant,
+                    )
                 }
                 Switch(
                     checked = caution,
@@ -273,7 +319,11 @@ private fun CautionCard(
                             .semantics { contentDescription = "Toggle safety mode" },
                 )
             }
-            SevenText(text = Copy.Onboarding.cautionHelp, sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+            SevenText(
+                text = Copy.Onboarding.cautionHelp,
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
         }
     }
 }

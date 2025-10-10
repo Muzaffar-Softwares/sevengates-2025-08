@@ -6,16 +6,26 @@ package com.sevengates.ui
 object Copy {
     object Onboarding {
         const val title: String = "Personalize your training"
-        const val intro: String = "Three quick steps unlock a plan tuned to your time, available gear, and how your body feels today."
+        const val intro: String =
+            "Three quick steps unlock a plan tuned to your time, available gear, " +
+                "and how your body feels today."
         const val sessionHeader: String = "Step 1 - Choose your session length"
-        const val sessionTip: String = "We recommend 30 minutes to balance strength, capacity, and recovery; adjust it to match your week."
-        const val equipmentHeader: String = "Step 2 - Let us know the gear you can reach"
-        const val equipmentTip: String = "Pick the option you can rely on most days. We bias unilateral or tempo work when equipment is limited."
+        const val sessionTip: String =
+            "We recommend 30 minutes to balance strength, capacity, and recovery; adjust it " +
+                "to match your week."
+        const val equipmentHeader: String =
+            "Step 2 - Let us know the gear you can reach"
+        const val equipmentTip: String =
+            "Pick the option you can rely on most days. We bias unilateral or tempo work " +
+                "when equipment is limited."
         const val equipmentAdvancedCta: String = "Show more gear"
         const val equipmentAdvancedDismiss: String = "Hide advanced gear"
         const val cautionHeader: String = "Step 3 - Feeling any hot spots?"
-        const val cautionBody: String = "Flip this on if anything feels cranky and we will dial back plyos for 48 hours and prioritize low-impact swaps."
-        const val cautionHelp: String = "Not sure? Leave it off; you can adjust any day from the Today screen."
+        const val cautionBody: String =
+            "Flip this on if anything feels cranky and we will dial back plyos for 48 hours " +
+                "and prioritize low-impact swaps."
+        const val cautionHelp: String =
+            "Not sure? Leave it off; you can adjust any day from the Today screen."
         const val ctaContinue: String = "Continue"
     }
 
