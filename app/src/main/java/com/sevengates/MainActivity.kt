@@ -92,6 +92,9 @@ class MainActivity : ComponentActivity() {
                                 ),
                             )
                         },
+                        onToggleAdvancedEquipment = { expanded ->
+                            onboardingState = onboardingState.copy(showAdvancedEquipment = expanded)
+                        },
                         onStartSession = { viewModel.startSession() },
                         onDailyLogChange = { viewModel.onDailyLogChange(it) },
                         onSaveSession = {
@@ -171,6 +174,7 @@ private fun renderAppState(
     onboardingState: OnboardingUiState,
     onUpdateOnboarding: (OnboardingUiState) -> Unit,
     onCompleteOnboarding: () -> Unit,
+    onToggleAdvancedEquipment: (Boolean) -> Unit,
     onStartSession: () -> Unit,
     onDailyLogChange: (DailyLogEntry) -> Unit,
     onSaveSession: () -> Unit,
@@ -188,10 +192,23 @@ private fun renderAppState(
                 onMinutesSelected = { minutes ->
                     onUpdateOnboarding(onboardingState.copy(sessionMinutes = minutes))
                 },
-                onCautionToggle = { flag -> onUpdateOnboarding(onboardingState.copy(caution = flag)) },
-                onEquipmentSelected = { option ->
-                    onUpdateOnboarding(onboardingState.copy(equipment = option))
+                onCautionToggle = { flag ->
+                    onUpdateOnboarding(
+                        onboardingState.copy(
+                            caution = flag,
+                            cautionAcknowledged = true,
+                        ),
+                    )
                 },
+                onEquipmentSelected = { option ->
+                    onUpdateOnboarding(
+                        onboardingState.copy(
+                            equipment = option,
+                            equipmentConfirmed = true,
+                        ),
+                    )
+                },
+                onToggleAdvancedEquipment = onToggleAdvancedEquipment,
                 onContinue = onCompleteOnboarding,
             )
         AppRoute.Today ->
