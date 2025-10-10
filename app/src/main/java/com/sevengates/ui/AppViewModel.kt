@@ -367,20 +367,22 @@ class AppViewModel(
         return movementSnackDao.countDue(now)
     }
 
-    private fun adjustedWeight(
-        baseWeight: Float,
-        equipmentOption: EquipmentOption,
-    ): Float {
-        return when (equipmentOption) {
-            EquipmentOption.BODYWEIGHT -> if (baseWeight <= 0f) 0f else (baseWeight * 0.6f)
-            EquipmentOption.DUMBBELLS -> baseWeight
-        }
-    }
-
     companion object {
         private const val TEN_MINUTES_MILLIS = 10 * 60 * 1000L
     }
 }
+
+internal fun adjustedWeight(
+    baseWeight: Float,
+    equipmentOption: EquipmentOption,
+): Float =
+    when (equipmentOption) {
+        EquipmentOption.BODYWEIGHT -> if (baseWeight <= 0f) 0f else (baseWeight * 0.6f)
+        EquipmentOption.DUMBBELLS,
+        EquipmentOption.BARBELLS,
+        EquipmentOption.FULL_GYM,
+        -> baseWeight
+    }
 
 data class SnackScheduleInfo(
     val snackId: Long,

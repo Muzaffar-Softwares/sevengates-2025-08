@@ -14,6 +14,8 @@ data class UserProfile(
 enum class EquipmentOption(val storageValue: String) : Parcelable {
     BODYWEIGHT("bodyweight"),
     DUMBBELLS("dumbbells"),
+    BARBELLS("barbells"),
+    FULL_GYM("full_gym"),
 }
 
 data class DailyLogEntry(
@@ -88,4 +90,7 @@ data class OnboardingUiState(
     val sessionMinutes: Int = 30,
     val caution: Boolean = false,
     val equipment: EquipmentOption = EquipmentOption.BODYWEIGHT,
+    val equipmentConfirmed: Boolean = true,
+    val cautionAcknowledged: Boolean = false,
+    val showAdvancedEquipment: Boolean = false,
 ) : Parcelable
