@@ -368,9 +368,7 @@ class AppViewModel(
     ): Float {
         return when (equipmentOption) {
             EquipmentOption.BODYWEIGHT -> if (baseWeight <= 0f) 0f else (baseWeight * 0.6f)
-            EquipmentOption.DUMBBELLS -> baseWeight
-            EquipmentOption.BARBELLS -> baseWeight
-            EquipmentOption.FULL_GYM -> baseWeight
+            EquipmentOption.DUMBBELLS, EquipmentOption.BARBELLS, EquipmentOption.FULL_GYM -> baseWeight
         }
     }
 
