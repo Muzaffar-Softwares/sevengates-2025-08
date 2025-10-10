@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -14,12 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.sevengates.designsystem.SevenTheme
 import com.sevengates.designsystem.components.SevenText
 import com.sevengates.designsystem.components.SevenTextStyle
 import java.util.Locale
-import kotlin.math.roundToInt
 import kotlin.math.roundToInt
 
 @Suppress("FunctionName", "LongParameterList")
@@ -51,7 +48,11 @@ fun DailyLogScreen(
             value = sleepHours,
             onValueChange = onSleepChange,
         )
-        SevenText(text = "Weekly insights", sevenStyle = SevenTextStyle.BodySmall, modifier = Modifier.testTag("DailyLog-WeeklyInsights"))
+        SevenText(
+            text = "Weekly insights",
+            sevenStyle = SevenTextStyle.BodySmall,
+            modifier = Modifier.testTag("DailyLog-WeeklyInsights"),
+        )
     }
 }
 

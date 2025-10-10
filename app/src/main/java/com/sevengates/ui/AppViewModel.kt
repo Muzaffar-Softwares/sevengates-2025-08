@@ -341,7 +341,12 @@ class AppViewModel(
         val plannedBlocks = planner.plan(strengthTemplate.map { it.block }, profile.sessionMinutes)
         val lines = plannedBlocks.map { it.name }
         val headline = "Strength â€¢ ${profile.sessionMinutes} min"
-        return SessionPlanPreview(headline = headline, bulletPoints = lines)
+        val primaryActionLabel = "Start strength session"
+        return SessionPlanPreview(
+            headline = headline,
+            bulletPoints = lines,
+            primaryActionLabel = primaryActionLabel,
+        )
     }
 
     private fun refreshSnackCount() {
