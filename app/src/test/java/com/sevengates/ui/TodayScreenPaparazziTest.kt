@@ -1,4 +1,4 @@
-package com.sevengates.ui
+﻿package com.sevengates.ui
 
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
@@ -43,17 +43,18 @@ class TodayScreenPaparazziTest {
             readiness =
                 ReadinessSummary(
                     headline = "Ready to train",
-                    details = listOf("Protein on track", "Slept 7.5h"),
+                    details = listOf("Protein on track", "Sleep: 7.5 h"),
                 ),
             sessionPreview =
                 SessionPlanPreview(
-                    headline = "Strength — 30 min",
+                    headline = "Strength - 30 min",
                     bulletPoints =
                         listOf(
-                            "Trap-bar deadlift 3×5",
-                            "DB split squat 3×8",
-                            "Core finisher 2×60s",
+                            "Trap-bar deadlift 3A-5",
+                            "DB split squat 3A-8",
+                            "Core finisher 2A-60s",
                         ),
+                    primaryActionLabel = "Start strength session",
                 ),
             snackDueCount = 1,
             dailyLog = DailyLogEntry(proteinMet = true, creatineTaken = false, sleepHours = 7.5f),

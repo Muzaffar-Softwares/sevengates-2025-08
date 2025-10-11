@@ -1,4 +1,4 @@
-package com.sevengates.ui
+﻿package com.sevengates.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -20,8 +20,9 @@ class TodayScreenTest {
                 readiness = ReadinessSummary(headline = "Ready", details = listOf("Protein on track")),
                 sessionPreview =
                     SessionPlanPreview(
-                        headline = "Strength • 30 min",
-                        bulletPoints = listOf("Trap-bar deadlift 3×5"),
+                        headline = "Strength - 30 min",
+                        bulletPoints = listOf("Trap-bar deadlift 3A-5"),
+                        primaryActionLabel = "Start strength session",
                     ),
                 snackDueCount = 0,
                 dailyLog = DailyLogEntry(),
@@ -35,7 +36,7 @@ class TodayScreenTest {
             )
         }
         composeTestRule.onNodeWithText("Today").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Strength • 30 min").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Strength - 30 min").assertIsDisplayed()
         composeTestRule.onNodeWithText("Start strength session").assertIsDisplayed()
     }
 }
