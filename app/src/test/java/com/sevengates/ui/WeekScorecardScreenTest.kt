@@ -4,7 +4,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -13,8 +12,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
-import com.sevengates.fixtures.FixtureLoader
-import com.sevengates.gates.GateEngine
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -37,7 +34,12 @@ class WeekScorecardScreenTest {
 
         composeTestRule.onAllNodesWithTag("GateTile", useUnmergedTree = true).assertCountEquals(states.size)
         composeTestRule.onNodeWithTag("GateTile-VO2", useUnmergedTree = true).assertExists()
-        composeTestRule.onNode(    hasText("Unlocked", substring = false).and(hasAnyAncestor(hasTestTag("GateTile-VO2"))),    useUnmergedTree = true,).assertExists()
+        composeTestRule
+            .onNode(
+                hasText("Unlocked", substring = false)
+                    .and(hasAnyAncestor(hasTestTag("GateTile-VO2"))),
+                useUnmergedTree = true,
+            ).assertExists()
 
         composeTestRule
             .onNodeWithTag("GateTile-VO2-Header", useUnmergedTree = true)
@@ -56,7 +58,12 @@ class WeekScorecardScreenTest {
         }
 
         composeTestRule.onNodeWithTag("GateTile-VO2", useUnmergedTree = true).assertExists()
-        composeTestRule.onNode(    hasText("Locked", substring = false).and(hasAnyAncestor(hasTestTag("GateTile-VO2"))),    useUnmergedTree = true,).assertExists()
+        composeTestRule
+            .onNode(
+                hasText("Locked", substring = false)
+                    .and(hasAnyAncestor(hasTestTag("GateTile-VO2"))),
+                useUnmergedTree = true,
+            ).assertExists()
         composeTestRule.onNode(
             hasText("ACWR not in range", substring = true)
                 .and(hasAnyAncestor(hasTestTag("GateTile-VO2"))),
@@ -70,10 +77,18 @@ class WeekScorecardScreenTest {
             PlyoBudgetCard(used = 60, target = 120)
         }
 
-        composeTestRule.onNodeWithText(Copy.Cards.PlyoBudget.tallyText(60, 120)).assertIsDisplayed()
-        composeTestRule.onNodeWithText(Copy.Cards.PlyoBudget.whyItMatters).assertIsDisplayed()
-        composeTestRule.onNodeWithText(Copy.Cards.PlyoBudget.whyItMatters).performSemanticsAction(SemanticsActions.OnClick)
-        composeTestRule.onNodeWithText(Copy.Cards.PlyoBudget.safetyTooltip).assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(Copy.Cards.PlyoBudget.tallyText(60, 120))
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(Copy.Cards.PlyoBudget.whyItMatters)
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(Copy.Cards.PlyoBudget.whyItMatters)
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule
+            .onNodeWithText(Copy.Cards.PlyoBudget.safetyTooltip)
+            .assertIsDisplayed()
     }
 
     @Test
@@ -103,50 +118,6 @@ class WeekScorecardScreenTest {
     }
 
     private fun buildStatesFromFixture(path: String): List<GateTileState> {
-        val loader = FixtureLoader()
-        val json = loader.loadText(path)
-        val daily = json.trim().trimStart('[').trimEnd(']').split(',').map { it.trim().toDouble() }
-        val engine = GateEngine()
-        val unlocked = engine.evaluate(daily)
-        val names = listOf("Strength", "Hypertrophy", "Power", "Zone 2", "VO2", "Max Speed", "Speed Endurance")
-        return names.map { name ->
-            when (name) {
-                "VO2" -> {
-                    val isUnlocked = name in unlocked
-                    GateTileState(
-                        gateName = name,
-                        status = if (isUnlocked) GateStatus.Unlocked else GateStatus.Locked,
-                        progress = if (isUnlocked) 0.7f else 0.3f,
-                        reason = if (isUnlocked) "ACWR moderate; adequate load" else "ACWR not in range or load too low",
-                        recommendedSession = if (isUnlocked) "VO2 intervals" else "Hypertrophy base",
-                        unlockCriteria = "ACWR between 0.8 and 1.5 and adequate load",
-                    )
-                }
-                "Hypertrophy" -> {
-                    val isSuggested = name in unlocked
-                    GateTileState(
-                        gateName = name,
-                        status = if (isSuggested) GateStatus.Suggested else GateStatus.Unlocked,
-                        progress = 0.5f,
-                        reason = if (isSuggested) "Low ACWR suggests Hypertrophy" else "On track",
-                        recommendedSession = "Upper body hypertrophy",
-                        unlockCriteria = "N/A",
-                    )
-                }
-                else -> {
-                    GateTileState(
-                        gateName = name,
-                        status = GateStatus.Unlocked,
-                        progress = 0.5f,
-                        reason = "On track",
-                        recommendedSession = "$name session",
-                        unlockCriteria = "N/A",
-                    )
-                }
-            }
-        }
+        return buildWeekScorecardStatesFromFixture(path)
     }
 }
-
-
-

@@ -32,9 +32,13 @@ object Copy {
 
             fun tallyText(used: Int, target: Int): String = "$used / $target contacts"
 
-            const val tip: String = "Short, springy contacts beat big jumps. Stop if pain rises and we will suggest swaps."
+            const val tip: String =
+                "Short, springy contacts beat big jumps. Stop if pain rises " +
+                    "and we will suggest swaps."
             const val whyItMatters: String = "Why it matters"
-            const val safetyTooltip: String = "Staying inside the budget keeps tendons fresh. When you run out we cue more Zone 2 or isometrics until you reset."
+            const val safetyTooltip: String =
+                "Staying inside the budget keeps tendons fresh. When you run out " +
+                    "we cue more Zone 2 or isometrics until you reset."
         }
 
         object BoneDose {
@@ -56,8 +60,12 @@ object Copy {
         }
 
         object Safety {
-            const val noStack: String = "Skip stacking Level 4-5 plyos with near-max sprints today. Swap to low-impact plyos or isometrics to keep the streak alive."
-            const val redFlags: String = "Stop for sharp pain, big asymmetry, or sloppy contacts. Swap to low-impact plyos or Zone 2 instead."
+            const val noStack: String =
+                "Skip stacking Level 4-5 plyos with near-max sprints today. " +
+                    "Swap to low-impact plyos or isometrics to keep the streak alive."
+            const val redFlags: String =
+                "Stop for sharp pain, big asymmetry, or sloppy contacts. " +
+                    "Swap to low-impact plyos or Zone 2 instead."
         }
 
         object FieldTests {
