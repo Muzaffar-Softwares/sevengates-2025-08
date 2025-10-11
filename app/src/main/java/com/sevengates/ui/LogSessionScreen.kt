@@ -1,13 +1,11 @@
 ﻿package com.sevengates.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.material3.ButtonDefaults
@@ -27,7 +25,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sevengates.R
@@ -115,7 +112,7 @@ fun LogSessionScreen(
     }
 }
 
-@Suppress("FunctionName")
+@Suppress("FunctionName", "LongParameterList")
 @Composable
 private fun ExerciseAccordion(
     exercise: String,
@@ -131,7 +128,10 @@ private fun ExerciseAccordion(
                 .fillMaxWidth()
                 .testTag("LogSession-Exercise-${exercise.replace(' ', '-')}"),
     ) {
-        Column(modifier = Modifier.padding(SevenTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm)) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -141,11 +141,19 @@ private fun ExerciseAccordion(
                         .clickable(role = Role.Button, onClick = onToggle),
             ) {
                 SevenText(text = exercise, sevenStyle = SevenTextStyle.TitleMedium)
-                SevenText(text = if (isExpanded) "Hide" else "Show", sevenStyle = SevenTextStyle.LabelMedium, color = SevenTheme.colors.secondary)
+                SevenText(
+                    text = if (isExpanded) "Hide" else "Show",
+                    sevenStyle = SevenTextStyle.LabelMedium,
+                    color = SevenTheme.colors.secondary,
+                )
             }
             if (isExpanded) {
                 sets.forEach { set ->
-                    SetEditorRow(set = set, onRepsChange = onRepsChange, onWeightChange = onWeightChange)
+                    SetEditorRow(
+                        set = set,
+                        onRepsChange = onRepsChange,
+                        onWeightChange = onWeightChange,
+                    )
                 }
             }
         }
@@ -161,13 +169,17 @@ private fun SetEditorRow(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
         SevenText(text = "Set ${set.setNumber}", sevenStyle = SevenTextStyle.TitleSmall)
-        SevenText(text = "Target ${set.targetReps} reps @ ${formatWeight(set.targetWeightKg)}", sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+        SevenText(
+            text = "Target ${set.targetReps} reps @ ${formatWeight(set.targetWeightKg)}",
+            sevenStyle = SevenTextStyle.BodySmall,
+            color = SevenTheme.colors.onSurfaceVariant,
+        )
         StepperRow(
             label = "Reps",
             valueLabel = set.completedReps.toString(),
             decrement = { onRepsChange(set.id, (set.completedReps - 1).coerceAtLeast(0)) },
             increment = { onRepsChange(set.id, set.completedReps + 1) },
-            contentDescription = "Adjust reps for ${set.exercise} set ${set.setNumber}",
+            rowDescription = "Adjust reps for ${set.exercise} set ${set.setNumber}",
             tag = "Reps",
         )
         StepperRow(
@@ -175,13 +187,19 @@ private fun SetEditorRow(
             valueLabel = formatWeight(set.weightKg),
             decrement = { onWeightChange(set.id, (set.weightKg - 2.5f).coerceAtLeast(0f)) },
             increment = { onWeightChange(set.id, set.weightKg + 2.5f) },
-            contentDescription = "Adjust weight for ${set.exercise} set ${set.setNumber}",
+            rowDescription = "Adjust weight for ${set.exercise} set ${set.setNumber}",
             tag = "Weight",
         )
         val repDelta = abs(set.completedReps - set.targetReps)
         if (repDelta > 2) {
+            val feedbackMessage =
+                if (set.completedReps > set.targetReps) {
+                    "Over target by $repDelta reps. Consider trimming to stay fresh."
+                } else {
+                    "Under target by $repDelta reps. Logging it here will help us adjust next time."
+                }
             SevenText(
-                text = if (set.completedReps > set.targetReps) "Over target by $repDelta reps. Consider trimming to stay fresh." else "Under target by $repDelta reps. Logging it here will help us adjust next time.",
+                text = feedbackMessage,
                 sevenStyle = SevenTextStyle.BodySmall,
                 color = SevenTheme.colors.error,
             )
@@ -189,21 +207,22 @@ private fun SetEditorRow(
     }
 }
 
-@Suppress("FunctionName")
+@Suppress("FunctionName", "LongParameterList")
 @Composable
 private fun StepperRow(
     label: String,
     valueLabel: String,
     decrement: () -> Unit,
     increment: () -> Unit,
-    contentDescription: String,
+    rowDescription: String,
     tag: String,
 ) {
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .testTag("Stepper-$tag"),
+                .testTag("Stepper-$tag")
+                .semantics { contentDescription = rowDescription },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -212,18 +231,17 @@ private fun StepperRow(
             AccessibleStepperButton(
                 onClick = decrement,
                 description = "Decrease $label",
-                modifier =
-                    Modifier
-                        .testTag("Stepper-$tag-Down"),
+                modifier = Modifier.testTag("Stepper-$tag-Down"),
                 icon = R.drawable.ic_stepper_minus,
             )
-            Text(text = valueLabel, modifier = Modifier.padding(horizontal = SevenTheme.spacing.sm))
+            Text(
+                text = valueLabel,
+                modifier = Modifier.padding(horizontal = SevenTheme.spacing.sm),
+            )
             AccessibleStepperButton(
                 onClick = increment,
                 description = "Increase $label",
-                modifier =
-                    Modifier
-                        .testTag("Stepper-$tag-Up"),
+                modifier = Modifier.testTag("Stepper-$tag-Up"),
                 icon = R.drawable.ic_stepper_plus,
             )
         }
@@ -273,7 +291,11 @@ private fun RpeCard(
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
             SevenText(text = "Session RPE", sevenStyle = SevenTextStyle.TitleMedium)
-            SevenText(text = "How hard did it feel today?", sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+            SevenText(
+                text = "How hard did it feel today?",
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
             Slider(
                 value = perceivedExertion.toFloat(),
                 onValueChange = { onRpeChange(it.roundToInt().coerceIn(1, 10)) },
@@ -282,7 +304,10 @@ private fun RpeCard(
                 modifier = Modifier.testTag("LogSession-RPE"),
                 colors = SliderDefaults.colors(thumbColor = SevenTheme.colors.primary),
             )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
                 SevenText(text = "1 Very easy", sevenStyle = SevenTextStyle.LabelSmall)
                 SevenText(text = "5 Hard", sevenStyle = SevenTextStyle.LabelSmall)
                 SevenText(text = "10 Max", sevenStyle = SevenTextStyle.LabelSmall)
@@ -299,4 +324,3 @@ private fun RpeCard(
 
 private fun formatWeight(weightKg: Float): String =
     if (weightKg <= 0f) "Bodyweight" else String.format(Locale.US, "%.1f kg", weightKg)
-
