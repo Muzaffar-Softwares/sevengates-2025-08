@@ -23,6 +23,7 @@ class OnboardingScreenTest {
                     onMinutesSelected = {},
                     onCautionToggle = {},
                     onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
                     onContinue = {},
                 )
             }

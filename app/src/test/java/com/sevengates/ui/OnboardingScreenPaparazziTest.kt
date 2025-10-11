@@ -19,6 +19,7 @@ class OnboardingScreenPaparazziTest {
                     onMinutesSelected = {},
                     onCautionToggle = {},
                     onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
                     onContinue = {},
                 )
             }
@@ -34,6 +35,7 @@ class OnboardingScreenPaparazziTest {
                     onMinutesSelected = {},
                     onCautionToggle = {},
                     onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
                     onContinue = {},
                 )
             }
@@ -45,5 +47,7 @@ class OnboardingScreenPaparazziTest {
             sessionMinutes = 30,
             caution = true,
             equipment = EquipmentOption.DUMBBELLS,
+            cautionAcknowledged = true,
+            showAdvancedEquipment = true,
         )
 }
