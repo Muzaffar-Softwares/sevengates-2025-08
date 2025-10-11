@@ -1,6 +1,7 @@
 package com.sevengates.ui
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -97,8 +98,19 @@ class WeekScorecardScreenTest {
             WeekScorecard(states = emptyList(), safetyFlags = setOf("NO_STACK_L4_L5_MAXSPEED"))
         }
 
-        composeTestRule.onNodeWithText(Copy.Cards.Safety.noStack).assertIsDisplayed()
-        composeTestRule.onAllNodesWithText(Copy.Cards.Safety.noStack).assertCountEquals(1)
+        composeTestRule.onNodeWithTag("WeekScorecard-SafetyGuidance").assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(Copy.Cards.Safety.noStack, useUnmergedTree = true)
+            .assert(hasText(Copy.Cards.Safety.noStack))
+        composeTestRule.onAllNodesWithText(Copy.Cards.Safety.noStack, useUnmergedTree = true).assertCountEquals(1)
+        composeTestRule
+            .onNodeWithText(Copy.Cards.Safety.reassurance, useUnmergedTree = true)
+            .assert(hasText(Copy.Cards.Safety.reassurance))
+        val firstGuidance = Copy.Onboarding.cautionAlternatives.first()
+        val numbered = "1. $firstGuidance"
+        composeTestRule
+            .onNodeWithText(numbered, useUnmergedTree = true)
+            .assert(hasText(numbered))
     }
 
     @Test

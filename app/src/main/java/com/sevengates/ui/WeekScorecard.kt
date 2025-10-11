@@ -58,8 +58,8 @@ fun WeekScorecard(
             modifier = Modifier.testTag("Sharpness-WeeklyTrend"),
             sevenStyle = SevenTextStyle.BodyMedium,
         )
-        if ("NO_STACK_L4_L5_MAXSPEED" in safetyFlags) {
-            SevenText(text = Copy.Cards.Safety.noStack, sevenStyle = SevenTextStyle.BodyMedium)
+        if (safetyFlags.isNotEmpty()) {
+            SafetyGuidance(flags = safetyFlags)
         }
         states.forEach { state ->
             key(state.gateName) {
@@ -168,6 +168,43 @@ private fun GateTile(
             )
             if (expanded) {
                 GateTileExpandedContent(state = state)
+            }
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun SafetyGuidance(flags: Set<String>) {
+    SevenCard(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("WeekScorecard-SafetyGuidance"),
+    ) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        ) {
+            SevenText(text = "Safety guidance", sevenStyle = SevenTextStyle.TitleSmall)
+            if ("NO_STACK_L4_L5_MAXSPEED" in flags) {
+                SevenText(
+                    text = Copy.Cards.Safety.noStack,
+                    sevenStyle = SevenTextStyle.BodyMedium,
+                    color = SevenTheme.colors.onSurfaceVariant,
+                )
+            }
+            SevenText(
+                text = Copy.Cards.Safety.reassurance,
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+            Copy.Onboarding.cautionAlternatives.forEachIndexed { index, guidance ->
+                SevenText(
+                    text = "${index + 1}. $guidance",
+                    sevenStyle = SevenTextStyle.BodySmall,
+                    color = SevenTheme.colors.onSurfaceVariant,
+                )
             }
         }
     }
