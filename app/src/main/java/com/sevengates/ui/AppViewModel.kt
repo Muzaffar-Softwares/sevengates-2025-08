@@ -329,9 +329,14 @@ class AppViewModel(
         if (log.proteinMet) details += "Protein on track"
         if (log.creatineTaken) details += "Creatine logged"
         details += "Sleep: ${String.format(Locale.US, "%.1f h", log.sleepHours)}"
+        if (profile.caution) {
+            details += Copy.Cards.Safety.lowImpactSwap
+            details += Copy.Cards.Safety.reassurance
+        }
         val headline =
             when {
-                log.sleepHours < 6f || profile.caution -> "Advisory: trim accessories"
+                profile.caution -> "Safety mode on: keep it low impact"
+                log.sleepHours < 6f -> "Advisory: trim accessories"
                 else -> "Ready for strength"
             }
         return ReadinessSummary(headline = headline, details = details)
@@ -339,9 +344,16 @@ class AppViewModel(
 
     private fun buildSessionPreview(profile: UserProfile): SessionPlanPreview {
         val plannedBlocks = planner.plan(strengthTemplate.map { it.block }, profile.sessionMinutes)
-        val lines = plannedBlocks.map { it.name }
-        val headline = "Strength â€¢ ${profile.sessionMinutes} min"
-        val primaryActionLabel = "Start strength session"
+        val baseLines = plannedBlocks.map { it.name }
+        val lines =
+            if (profile.caution) {
+                listOf(Copy.Cards.Safety.lowImpactSwap) + baseLines
+            } else {
+                baseLines
+            }
+        val pathLabel = if (profile.caution) "Low-impact strength" else "Strength"
+        val headline = "$pathLabel - ${profile.sessionMinutes} min"
+        val primaryActionLabel = if (profile.caution) "Start low-impact session" else "Start strength session"
         return SessionPlanPreview(
             headline = headline,
             bulletPoints = lines,

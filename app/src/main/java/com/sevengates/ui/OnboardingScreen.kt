@@ -49,7 +49,7 @@ fun OnboardingScreen(
     onToggleAdvancedEquipment: (Boolean) -> Unit,
     onContinue: () -> Unit,
 ) {
-    val totalSteps = 3
+    val totalSteps = Copy.Onboarding.Progress.totalSteps
     val stepsComplete =
         when {
             state.cautionAcknowledged -> totalSteps
@@ -58,11 +58,11 @@ fun OnboardingScreen(
         }
     val progress = stepsComplete.toFloat() / totalSteps.toFloat()
     val stepLabel =
-        when {
-            state.cautionAcknowledged -> "All steps complete"
-            state.equipmentConfirmed -> "Step 3 of $totalSteps - Safety check"
-            else -> "Step 2 of $totalSteps - Gear setup"
-        }
+        Copy.Onboarding.Progress.currentLabel(
+            state.equipmentConfirmed,
+            state.cautionAcknowledged,
+            totalSteps,
+        )
 
     SevenSection(
         title = Copy.Onboarding.title,
@@ -70,7 +70,10 @@ fun OnboardingScreen(
         verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
     ) {
         OnboardingIntro(progress = progress, stepLabel = stepLabel)
-        SessionMinutesCard(selectedMinutes = state.sessionMinutes, onMinutesSelected = onMinutesSelected)
+        SessionMinutesCard(
+            selectedMinutes = state.sessionMinutes,
+            onMinutesSelected = onMinutesSelected,
+        )
         EquipmentCard(
             selected = state.equipment,
             showAdvanced = state.showAdvancedEquipment,
@@ -146,6 +149,11 @@ private fun SessionMinutesCard(
             modifier = Modifier.padding(SevenTheme.spacing.md),
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
+            SevenText(
+                text = Copy.Onboarding.Progress.stepLabel(step = 1),
+                sevenStyle = SevenTextStyle.LabelSmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
             SevenText(text = Copy.Onboarding.sessionHeader, sevenStyle = SevenTextStyle.TitleMedium)
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 options.forEachIndexed { index, minutes ->
@@ -189,6 +197,11 @@ private fun EquipmentCard(
             modifier = Modifier.padding(SevenTheme.spacing.md),
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
+            SevenText(
+                text = Copy.Onboarding.Progress.stepLabel(step = 2),
+                sevenStyle = SevenTextStyle.LabelSmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
             SevenText(
                 text = Copy.Onboarding.equipmentHeader,
                 sevenStyle = SevenTextStyle.TitleMedium,
@@ -292,38 +305,13 @@ private fun CautionCard(
             modifier = Modifier.padding(SevenTheme.spacing.md),
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
-                    SevenText(
-                        text = Copy.Onboarding.cautionHeader,
-                        sevenStyle = SevenTextStyle.TitleMedium,
-                        color = statusColor,
-                    )
-                    SevenText(
-                        text = Copy.Onboarding.cautionBody,
-                        sevenStyle = SevenTextStyle.BodySmall,
-                        color = SevenTheme.colors.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = caution,
-                    onCheckedChange = onToggle,
-                    modifier =
-                        Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("Onboarding-CautionToggle")
-                            .semantics { contentDescription = "Toggle safety mode" },
-                )
-            }
             SevenText(
-                text = Copy.Onboarding.cautionHelp,
-                sevenStyle = SevenTextStyle.BodySmall,
+                text = Copy.Onboarding.Progress.stepLabel(step = 3),
+                sevenStyle = SevenTextStyle.LabelSmall,
                 color = SevenTheme.colors.onSurfaceVariant,
             )
+            CautionToggleRow(caution = caution, statusColor = statusColor, onToggle = onToggle)
+            SafetyModeSupport(caution = caution)
         }
     }
 }
@@ -343,3 +331,63 @@ private fun EquipmentOption.description(): String =
         EquipmentOption.BARBELLS -> "We can program heavy hinges, squats, and pulls with progressive loading."
         EquipmentOption.FULL_GYM -> "Full menu unlocked: heavy lifts, machines, and accessory variety."
     }
+
+@Suppress("FunctionName")
+@Composable
+private fun CautionToggleRow(
+    caution: Boolean,
+    statusColor: Color,
+    onToggle: (Boolean) -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+            SevenText(
+                text = Copy.Onboarding.cautionHeader,
+                sevenStyle = SevenTextStyle.TitleMedium,
+                color = statusColor,
+            )
+            SevenText(
+                text = Copy.Onboarding.cautionBody(caution),
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+        }
+        Switch(
+            checked = caution,
+            onCheckedChange = onToggle,
+            modifier =
+                Modifier
+                    .minimumInteractiveComponentSize()
+                    .testTag("Onboarding-CautionToggle")
+                    .semantics { contentDescription = "Toggle safety mode" },
+        )
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun SafetyModeSupport(caution: Boolean) {
+    if (caution) {
+        SevenText(
+            text = Copy.Onboarding.cautionAlternativesTitle,
+            sevenStyle = SevenTextStyle.LabelSmall,
+            color = SevenTheme.colors.secondary,
+        )
+        Copy.Onboarding.cautionAlternatives.forEachIndexed { index, guidance ->
+            SevenText(
+                text = "${index + 1}. $guidance",
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+        }
+    }
+    SevenText(
+        text = Copy.Onboarding.cautionHelp(caution),
+        sevenStyle = SevenTextStyle.BodySmall,
+        color = SevenTheme.colors.onSurfaceVariant,
+    )
+}

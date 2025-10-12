@@ -90,7 +90,7 @@ data class OnboardingUiState(
     val sessionMinutes: Int = 30,
     val caution: Boolean = false,
     val equipment: EquipmentOption = EquipmentOption.BODYWEIGHT,
-    val equipmentConfirmed: Boolean = true,
+    val equipmentConfirmed: Boolean = false,
     val cautionAcknowledged: Boolean = false,
     val showAdvancedEquipment: Boolean = false,
 ) : Parcelable

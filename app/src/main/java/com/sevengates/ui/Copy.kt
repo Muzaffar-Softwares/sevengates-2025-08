@@ -7,25 +7,79 @@ object Copy {
     object Onboarding {
         const val title: String = "Personalize your training"
         const val intro: String =
-            "Three quick steps unlock a plan tuned to your time, available gear, " +
-                "and how your body feels today."
-        const val sessionHeader: String = "Step 1 - Choose your session length"
+            "Three quick steps dial in your time, available gear, and how your body feels. " +
+                "We will keep adapting as things change."
+
+        object Progress {
+            const val totalSteps: Int = 3
+            private val titles =
+                mapOf(
+                    1 to "Session length",
+                    2 to "Gear setup",
+                    3 to "Safety check",
+                )
+            const val completeLabel: String = "All steps complete"
+
+            fun stepTitle(step: Int): String = titles[step] ?: ""
+
+            fun stepLabel(
+                step: Int,
+                total: Int = totalSteps,
+            ): String {
+                val title = stepTitle(step)
+                return if (title.isBlank()) {
+                    "Step $step of $total"
+                } else {
+                    "Step $step of $total - $title"
+                }
+            }
+
+            fun currentLabel(
+                equipmentConfirmed: Boolean,
+                cautionAcknowledged: Boolean,
+                total: Int = totalSteps,
+            ): String =
+                when {
+                    cautionAcknowledged -> completeLabel
+                    equipmentConfirmed -> stepLabel(step = 3, total = total)
+                    else -> stepLabel(step = 2, total = total)
+                }
+        }
+
+        const val sessionHeader: String = "Choose your session length"
         const val sessionTip: String =
-            "We recommend 30 minutes to balance strength, capacity, and recovery; adjust it " +
-                "to match your week."
+            "30 minutes balances strength, capacity, and recovery. Adjust it to match your week."
         const val equipmentHeader: String =
-            "Step 2 - Let us know the gear you can reach"
+            "Let us know the gear you can reach"
         const val equipmentTip: String =
             "Pick the option you can rely on most days. We bias unilateral or tempo work " +
                 "when equipment is limited."
         const val equipmentAdvancedCta: String = "Show more gear"
         const val equipmentAdvancedDismiss: String = "Hide advanced gear"
-        const val cautionHeader: String = "Step 3 - Feeling any hot spots?"
-        const val cautionBody: String =
-            "Flip this on if anything feels cranky and we will dial back plyos for 48 hours " +
-                "and prioritize low-impact swaps."
-        const val cautionHelp: String =
-            "Not sure? Leave it off; you can adjust any day from the Today screen."
+        const val cautionHeader: String = "Safety check"
+        private const val cautionBodyOff: String =
+            "Toggle safety mode if anything feels cranky. We will dial back plyos for 48 hours " +
+                "and spotlight low-impact options."
+        private const val cautionBodyOn: String =
+            "Safety mode is on. Today's plan swaps in low-impact plyos, isometrics, and extra warm-up " +
+                "so you can keep momentum without flare ups."
+        private const val cautionHelpOff: String =
+            "Not sure? Leave it off for now - you can adjust any day from the Today screen."
+        private const val cautionHelpOn: String =
+            "We will check back tomorrow. Turn safety mode off once things feel calm again."
+
+        const val cautionAlternativesTitle: String = "Try these while safety mode is on:"
+        val cautionAlternatives: List<String> =
+            listOf(
+                "Choose the low-impact session path on the Today screen.",
+                "Swap jump contacts for slow tempo or isometric holds.",
+                "Add a 10-minute walk or Zone 2 ride in place of max-speed work.",
+            )
+
+        fun cautionBody(enabled: Boolean): String = if (enabled) cautionBodyOn else cautionBodyOff
+
+        fun cautionHelp(enabled: Boolean): String = if (enabled) cautionHelpOn else cautionHelpOff
+
         const val ctaContinue: String = "Continue"
     }
 
@@ -65,11 +119,17 @@ object Copy {
 
         object Safety {
             const val noStack: String =
-                "Skip stacking Level 4-5 plyos with near-max sprints today. " +
-                    "Swap to low-impact plyos or isometrics to keep the streak alive."
+                "Skip stacking Level 4-5 plyos with near-max sprints today. Safety mode will cue swaps to " +
+                    "low-impact plyos or isometrics so you keep the streak alive."
             const val redFlags: String =
-                "Stop for sharp pain, big asymmetry, or sloppy contacts. " +
-                    "Swap to low-impact plyos or Zone 2 instead."
+                "Stop for sharp pain, big asymmetry, or sloppy contacts. Trade today's jumps for low-impact " +
+                    "plyos, isometrics, or a relaxed Zone 2 session instead."
+            const val reassurance: String =
+                "Need to move? Pick the low-impact or Zone 2 option - " +
+                    "we will bring back higher impact once you are ready."
+            const val lowImpactSwap: String =
+                "Today's plan emphasises slow-tempo strength, isometric holds, and Zone 2 " +
+                    "so you stay moving without flare ups."
         }
 
         object FieldTests {
