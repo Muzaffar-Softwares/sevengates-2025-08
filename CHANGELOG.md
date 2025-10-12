@@ -9,6 +9,9 @@ The format is based on Keep a Changelog.
 - TASK-MAINT-001: Enable Parcelize for onboarding navigation state
   - Apply the Kotlin Parcelize compiler plugin in the app module build script
   - Mark onboarding UI state and equipment options as `Parcelable` so they survive process recreation
+- TASK-UX-006: Copy alignment & safety guidance
+  - Reorganized onboarding progress copy with dynamic step labels, safety-mode messaging, and contextual alternatives.
+  - Surfaced low-impact swaps in Today and Week surfaces when safety flags trigger to reinforce actionable guidance.
 
 ## [0.1.0] - 2025-09-30
 ### Added

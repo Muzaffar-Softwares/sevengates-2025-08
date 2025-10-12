@@ -211,29 +211,29 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [ ] Tests: marks items synced on 200; retries 500s with backoff
 
 ## Milestone 13 - UX refinement (audit follow-up)
-- [ ] TASK-UX-001: Onboarding context + choice affordances
-  - [ ] Add introductory framing, progress indicator, and empathetic safety toggle copy
-  - [ ] Replace stacked session length CTAs with segmented control and recommended default
-  - [ ] Enrich equipment selection with descriptions/icons and collapse advanced gear options
-- [ ] TASK-UX-002: Today dashboard clarity & agency
-  - [ ] Redesign readiness card with iconography, color badges, and optional "show more"
-  - [ ] Localize primary CTA label to recommended session and add "Swap session"
-  - [ ] Expand movement snack card into checklist/progress treatment with full-width action
-- [ ] TASK-UX-003: Daily log cohesion
-  - [ ] Align DailyLogCard/DailyLogScreen components with design system wrappers
-  - [ ] Surface numeric feedback above sliders and normalize spacing/typography
-- [ ] TASK-UX-004: Session logging flow polish
-  - [ ] Group multi-set exercises, add inline validation, and improve steppers for accessibility
-  - [ ] Annotate RPE slider anchors with descriptors and explain programming impact
-  - [ ] Rebalance footer actions to prioritize save and defer snack scheduling
-- [ ] TASK-UX-005: Progress reinforcement messaging
-  - [ ] Replace WeekScorecard modal with inline expandable rows for unlock criteria
-  - [ ] Add trend callouts to Green Week card and connect plyo budget to readiness signals
-  - [ ] Introduce plyo progress bar with tooltip explaining safety caps
-- [ ] TASK-UX-006: Copy alignment & safety guidance
-  - [ ] Reconcile Copy.Onboarding catalog with implemented steps or expand flow accordingly
-  - [ ] Provide contextual safety alternatives when flags trigger (e.g., low-impact swaps)
-  - [ ] Audit tone across safety messaging for reassurance and actionable guidance
+- [x] TASK-UX-001: Onboarding context + choice affordances
+  - [x] Add introductory framing, progress indicator, and empathetic safety toggle copy
+  - [x] Replace stacked session length CTAs with segmented control and recommended default
+  - [x] Enrich equipment selection with descriptions/icons and collapse advanced gear options
+- [x] TASK-UX-002: Today dashboard clarity & agency
+  - [x] Redesign readiness card with iconography, color badges, and optional "show more"
+  - [x] Localize primary CTA label to recommended session and add "Swap session"
+  - [x] Expand movement snack card into checklist/progress treatment with full-width action
+- [x] TASK-UX-003: Daily log cohesion
+  - [x] Align DailyLogCard/DailyLogScreen components with design system wrappers
+  - [x] Surface numeric feedback above sliders and normalize spacing/typography
+- [x] TASK-UX-004: Session logging flow polish
+  - [x] Group multi-set exercises, add inline validation, and improve steppers for accessibility
+  - [x] Annotate RPE slider anchors with descriptors and explain programming impact
+  - [x] Rebalance footer actions to prioritize save and defer snack scheduling
+- [x] TASK-UX-005: Progress reinforcement messaging
+  - [x] Replace WeekScorecard modal with inline expandable rows for unlock criteria
+  - [x] Add trend callouts to Green Week card and connect plyo budget to readiness signals
+  - [x] Introduce plyo progress bar with tooltip explaining safety caps
+- [x] TASK-UX-006: Copy alignment & safety guidance
+  - [x] Reconcile Copy.Onboarding catalog with implemented steps or expand flow accordingly
+  - [x] Provide contextual safety alternatives when flags trigger (e.g., low-impact swaps)
+  - [x] Audit tone across safety messaging for reassurance and actionable guidance
 
 ---
 
