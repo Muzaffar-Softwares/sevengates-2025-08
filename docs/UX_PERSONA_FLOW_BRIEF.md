@@ -173,10 +173,43 @@
 ### Flow 3 - Weekly Recovery and Readiness Check-in (all personas; older adults require reassurance)
 | Stage | Front-Stage (User Experience) | Back-Stage (System/Team) | Pain Points and Risks | Related Tasks |
 | --- | --- | --- | --- | --- |
-| Prompt and Context | Receives end-of-week nudge with purpose explained | Scheduler ensures timing; copy variants selected by persona tags | Nudge ignored if perceived as extra work; copy may not resonate | TASK-UX-009, TASK-UX-010 |
-| Review Metrics | Reviews compliance, readiness, coach note | Data aggregated; visualization components render accessible charts | Metrics may feel abstract; accessibility for low-vision users | TASK-UX-005, TASK-UX-015 |
-| Action Planning | Chooses adjustments, sets next week goals, acknowledges safety flags | Gate recalculations; notifications adjusted; coach note archived | Users unsure how actions affect program; fear of penalties for missed sessions | TASK-UX-006, TASK-UX-010 |
-| Exit and Follow-up | Receives confirmation, optional sharing or support links | Logging of decisions; support queue primed for follow-up | No clear path for questions; lack of human support signal | TASK-UX-007, TASK-AUTH-001 (future support integration) |
+| Prompt and Context | End-of-week notification references persona goal: Performance seekers see “Ready to see how your VO₂ and compliance stacked up?”; Older adults get “Let’s lock in this week’s recovery wins”; Longevity enthusiasts see experiment framing with readiness deltas. Quiet-hour aware banner mirrors the nudge if user opens the app instead. | Notification scheduler selects persona variant, enforces quiet hours, and checks cadence matrix before enqueue. Analytics logger emits `weekly_checkin_nudge_sent` with persona, readiness state, and compliance band. Opening the deep link fires `weekly_checkin_nudge_opened`. | Copy may feel like punishment if compliance low; missed nudge when device offline; over-notifying high adherence users. | TASK-UX-008C, TASK-UX-009B, TASK-METRIC-001 |
+| Review Metrics | Flow surfaces KPI trio: compliance %, readiness streak (Green/Yellow/Red runs), and persona-specific KPI (VO₂ delta, tendon comfort score, experiment insight). Cards include plain-language CTA (“Tap to understand your VO₂ trend”) and accessibility summaries for screen readers. | Weekly aggregator compiles session logs, scaffolded by readiness stamps and snack compliance. Analytics logger fires `weekly_checkin_metric_viewed` once per KPI card with `metric_id`, `persona`, and `readiness_state`. Charts pull color tokens validated in TASK-UX-015. | Metrics overload; accessibility regression for low-vision users; stale data after offline week. | TASK-UX-005, TASK-UX-015, TASK-METRIC-002 |
+| Action Planning | User selects suggested adjustments from persona bundle: Performance seeker chooses between “Hold load” or “Scale up accessory volume”; Older adult toggles “Reduce joint load next week” preset; Longevity enthusiast reviews experiment variation impact before committing. Inline Coach Note preview reflects pending choice. | Gate Engine recomputes upcoming plan with adjustment flag; notification scheduler updates cadence; Coach Note generator tags note with chosen adjustment; analytics log `weekly_checkin_adjustment_selected` including `adjustment_id`, `manual_override`, and `coach_note_seeded`. | Users unsure impact of choices; manual override without rationale; conflicting notifications after adjustments. | TASK-UX-006, TASK-GATE-007, TASK-UX-010 |
+| Exit and Follow-up | Confirmation screen mirrors persona tone: “You locked recovery momentum—Coach Note updated” (Performance), “We’ll keep things gentle and steady” (Older adult), “Experiment logged—look for trend next week” (Longevity). Provides CTA for support escalation after two consecutive Red weeks and summary of notification changes. | Writes `weekly_checkin_outcome` record with compliance tier, readiness trend, selected adjustment, and escalations. Coach Note stored for upcoming week; support queue pinged if escalation triggered. Analytics events: `weekly_checkin_confirmed`, optional `weekly_checkin_support_requested`. | Lack of clarity on what changed; missed escalation for persistent Reds; confirmation dismissed before analytics captures. | TASK-UX-007, TASK-UX-009, TASK-METRIC-001 |
+
+**Persona Copy & KPI Surfacing**
+- Middle-aged Performance Seeker: Lead with performance gains (VO₂ delta, ACWR trend) and compliance badge. Copy reinforces credibility (“Gate Engine held back plyo volume until recovery improved”). Provide link to deeper analytics drawer.
+- Active Older Adult: Emphasize independence indicators (mobility streak, tendon comfort score) and rest-supportive copy (“You honored joint recovery—next week keeps low-impact focus”). Voiceover summary available and the CTA highlights gentle progression.
+- Young Longevity Enthusiast: Highlight experiment delta (e.g., Zone 2 session variant vs control) and readiness streak, with copy inviting reflection (“Experiment A lifted readiness +1.2—keep, revert, or pivot?”). Provide quick toggle to schedule follow-up experiment.
+
+**Adjustment Rules & Confirmation Outcomes**
+- Compliance ≥ 85% and readiness streak includes ≥2 Greens: default recommendation “Maintain load” with optional progression; confirmation banner reads “Recovery on target—Coach Note celebrates adherence.”
+- Compliance 60–84% or readiness volatility (Yellow in last two logs): surface recovery-focused preset (reduced intensity, extra sleep cues). Confirmation summarises trimmed drills and schedules bedtime reminder if user opts in.
+- Compliance < 60% or two consecutive Red states: enforce recovery block (mobility-focused plan), queue support escalation, and require explicit acknowledgement. Confirmation highlights support path (“We’ll check in tomorrow—support link ready”).
+- Manual overrides capture reason codes and require user to choose between “Temporary exception” or “Override for event.” Overrides log into Coach Note and readiness recalibration job.
+
+**Notification & Coach Note Updates**
+- Notification cadence auto-adjusts: high compliance users skip next reminder batch; recovery-focused adjustments add quiet follow-up the next morning with “gentle check-in” copy. Scheduler references cadence matrix to avoid fatigue.
+- Coach Note generator composes weekly summary from compliance tier, readiness trend, and manual override reason. Persona-specific tone overlays ensure reassurance for older adults and experiment framing for enthusiasts.
+
+**Instrumentation (aligned with Product Analytics Plan)**
+| Event | Trigger | Required Properties | Destination |
+| --- | --- | --- | --- |
+| `weekly_checkin_nudge_sent` | Scheduler posts end-of-week notification/banner | `persona`, `compliance_band`, `readiness_state`, `quiet_hours_applied` | Local analytics log (TASK-METRIC-001) → retention dashboards (TASK-METRIC-002) |
+| `weekly_checkin_nudge_opened` | User taps nudge or banner | `persona`, `delivery_channel`, `time_since_send` | Same as above |
+| `weekly_checkin_metric_viewed` | KPI card focused for >1.5s or explicit tap | `metric_id`, `persona`, `readiness_state`, `is_screen_reader` | Analytics logger + accessibility QA sample |
+| `weekly_checkin_adjustment_selected` | Adjustment confirmed (preset or manual) | `adjustment_id`, `persona`, `manual_override`, `coach_note_seeded` | Analytics logger + Coach Note pipeline |
+| `weekly_checkin_confirmed` | User completes flow | `persona`, `compliance_band`, `readiness_trend`, `escalation_triggered` | Analytics logger + support dashboard |
+| `weekly_checkin_support_requested` | Support CTA tapped | `persona`, `reason_code`, `previous_red_count` | Support queue + analytics |
+
+Events inherit device ID and session timestamp from Milestone 10 analytics wiring to guarantee parity with product analytics plan. QA checklist includes verifying event payloads for each persona and compliance tier.
+
+**Failure / Edge States**
+- Offline or partial data: display cached metrics with “Awaiting sync” badge, limit adjustments to conservative recovery preset, and delay analytics events until connectivity restored (flagged with `queued=true`).
+- KPI gaps (e.g., missing VO₂ data): degrade to readiness streak emphasis and prompt user to log missed sessions; analytics event includes `metric_missing=true`.
+- Notification suppression: if user opted out mid-week, show in-app banner only and log suppressed push with `delivery_channel=none`.
+- Coach Note write failure: show inline retry toast, keep pending adjustments in local queue, and reschedule write job with exponential backoff.
 
 ## Persona Evidence Gap Tracker
 | Persona | Question or Evidence Gap | Impact on Flow | Artifact Needed | Owner | Target Resolution | Linked Work |

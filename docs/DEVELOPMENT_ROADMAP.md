@@ -290,12 +290,13 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - Acceptance: Blueprint specifies handling for Green/Yellow/Red states, swap flows, snack follow-ups, and Coach Note triggers; includes failure/edge states.
   - Validation: Stakeholder walkthrough plus unit test checklist updates for readiness scenarios.
   - Deliverable: `docs/UX_PERSONA_FLOW_BRIEF.md` (Flow 2) documents state handling, auto-trim persistence, snack follow-ups, Coach Note hooks, and edge cases.
-- **TASK-UX-008C: Weekly recovery & readiness blueprint**
+-  [x] **TASK-UX-008C: Weekly recovery & readiness blueprint**
   - Scope: Detail end-of-week nudge, compliance/KPI review, Coach Note adjustments, and notification updates including backstage analytics writes.
   - Rationale: Closes loop on behavior → metric link as mandated by blueprint and readiness policies.
   - Dependencies: Analytics logger, notification scheduler, Coach Note generator.
   - Acceptance: Flow artifact covers persona-specific copy, KPIs surfaced, adjustment rules, and confirmation outcomes.
   - Validation: Align with product analytics plan; confirm instrumentation events enumerated.
+  - Deliverable: `docs/UX_PERSONA_FLOW_BRIEF.md` (Flow 3) documents weekly recovery blueprint, persona copy, adjustment rules, notification updates, and aligned analytics events.
 - **TASK-UX-008D: Short-history recommendation guardrails**
   - Scope: Add blueprint coverage for personas with <24 weeks (and especially <6 weeks) of training/health data; define conservative recommendation defaults, explicit "provisional guidance" copy, and review cadence cues as history accrues.
   - Rationale: Enables the app to support earlier adopters without waiting for 24-week logs while keeping longevity-focused safety boundaries visible.
