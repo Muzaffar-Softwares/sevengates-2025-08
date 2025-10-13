@@ -297,12 +297,13 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - Acceptance: Flow artifact covers persona-specific copy, KPIs surfaced, adjustment rules, and confirmation outcomes.
   - Validation: Align with product analytics plan; confirm instrumentation events enumerated.
   - Deliverable: `docs/UX_PERSONA_FLOW_BRIEF.md` (Flow 3) documents weekly recovery blueprint, persona copy, adjustment rules, notification updates, and aligned analytics events.
-- **TASK-UX-008D: Short-history recommendation guardrails**
+-  [x] **TASK-UX-008D: Short-history recommendation guardrails**
   - Scope: Add blueprint coverage for personas with <24 weeks (and especially <6 weeks) of training/health data; define conservative recommendation defaults, explicit "provisional guidance" copy, and review cadence cues as history accrues.
   - Rationale: Enables the app to support earlier adopters without waiting for 24-week logs while keeping longevity-focused safety boundaries visible.
   - Dependencies: Gate Engine ramp parameters, copy tone guide, analytics thresholds for "data maturity," notification scheduler.
   - Acceptance: Blueprint enumerates threshold logic, copy variants, and follow-up reminders for data expansion; linked to RecommendationService specs and UX evidence gaps.
   - Validation: Exercise physiologist review plus QA checklist updates covering short-history scenarios.
+  - Deliverable: `docs/UX_PERSONA_FLOW_BRIEF.md` (Flow 4) captures Seedling/Growing guardrails, persona copy, and follow-up reminders; `docs/DEVELOPMENT_CHECKLIST.md` adds Seedling/Growing QA gating.
 
 ### TASK-UX-009 — Implementation Tickets
 - **TASK-UX-009A: Edge and recovery spec**

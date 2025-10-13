@@ -206,10 +206,43 @@
 Events inherit device ID and session timestamp from Milestone 10 analytics wiring to guarantee parity with product analytics plan. QA checklist includes verifying event payloads for each persona and compliance tier.
 
 **Failure / Edge States**
-- Offline or partial data: display cached metrics with “Awaiting sync” badge, limit adjustments to conservative recovery preset, and delay analytics events until connectivity restored (flagged with `queued=true`).
+- Offline or partial data: display cached metrics with "Awaiting sync" badge, limit adjustments to conservative recovery preset, and delay analytics events until connectivity restored (flagged with `queued=true`).
 - KPI gaps (e.g., missing VO₂ data): degrade to readiness streak emphasis and prompt user to log missed sessions; analytics event includes `metric_missing=true`.
 - Notification suppression: if user opted out mid-week, show in-app banner only and log suppressed push with `delivery_channel=none`.
 - Coach Note write failure: show inline retry toast, keep pending adjustments in local queue, and reschedule write job with exponential backoff.
+
+### Flow 4 - Short-History Recommendation Guardrails (TASK-UX-008D)
+| Stage | Front-Stage (User Experience) | Back-Stage (System/Team) | Pain Points and Risks | Related Tasks |
+| --- | --- | --- | --- | --- |
+| History Status Check | Today screen surfaces a "Data maturity" pill whenever combined training and health history is under 24 weeks. Seedling (0-5 weeks) copy reads "We are starting with provisional guidance while we learn your training story," with CTA to add past sessions or connect a wearable. | `RecommendationService` reads `historyWeeks` and `sessionsLogged` via `TrainingHistorySnapshot`, maps to `dataMaturityBand`, and clamps ramp multipliers (0.55 for Seedling, 0.75 for Growing). Gate Engine locks plyo ladder above level 1 for Seedling and level 2 for Growing. Analytics logger emits `history_band_exposed` with persona and data band metadata. | Users may feel penalized or confused by the provisional state; accessibility must keep pill and CTA screen-reader friendly; missing history import path risks stalling adoption. | TASK-REC-001, TASK-GATE-006, TASK-UX-008D |
+| Provisional Recommendation Delivery | Session preview and Coach Note banner prepend "Provisional guidance" tag with persona-specific reassurance. Seedling users see "We are biasing toward safety until we log 14 days together"; Growing users see "We will expand plyo and experiment options after your week 6 review." | `app/src/main/java/com/sevengates/recommendation/RecommendationService.kt` publishes `Recommendation.Provisional` objects with scaled volume caps, ACWR limit of 0.9 (Seedling) or 1.0 (Growing), and tendon exposure restricted to isometrics plus low-impact plyo. Notification scheduler records next review checkpoint on the member profile. | Copy drift could misrepresent plan limits; performance seekers may abandon if ramp feels slow; older adults may miss that plan will expand automatically. | TASK-REC-003, TASK-UX-007A, TASK-UX-008D |
+| Early Session Loop | Logging flow surfaces progress chips ("Tempo capped for safety," "Accessory work staged in") and prompts users to leave RPE notes to accelerate personalization. Overrides require reason selection ("Event week," "Plan felt too easy") before saving. | Gate Engine persists provisional trims and writes `provisional_reason=limited_history`. Analytics capture override frequency per persona to inform readiness recalibration. QA fixtures cover Seedling and Growing histories to enforce deterministic outputs. | Users overriding too often may compromise safety; without telemetry we cannot tune ramps; lack of clarity on when trims will lift can erode trust. | TASK-UX-008B, TASK-REC-005, TASK-METRIC-001 |
+| History Expansion Prompts & Transition | Weekly digest nudges users to import wearable data or backfill sessions ("Add last season to unlock full precision"). Crossing 6 or 24 weeks triggers celebratory banner that outlines what unlocks next (additional plyo tiers, experiment comparisons, athlete mode toggle). | Notification scheduler issues `history_expansion_reminder` at day 7, 14, and 28 unless history growth meets band targets. Transition worker flips `dataMaturityBand`, clears provisional copy, re-runs `RecommendationService`, and emits `history_band_upgraded`. Coach Note stores follow-up reminder for physiologist review queue. | Reminder fatigue if user is already diligent; missed transition leaves user in conservative mode; unlock copy must match actual feature availability. | TASK-UX-009B, TASK-REC-003, TASK-OPS-003 |
+
+**Threshold Logic Summary**
+- Seedling (<6 weeks logged sessions or wearable imports): ramp multiplier 0.55 across strength and cardio volumes, plyo capped at level 1, deload every third week mandated, ACWR ceiling 0.9, and review checkpoint after 14 logged days.
+- Growing (6-23 weeks of history): ramp multiplier 0.75, plyo unlocks through level 2, ACWR ceiling 1.0, experiment toggles hidden until readiness streak includes three consecutive green weeks, and first expanded review at week 6.
+- Mature (24+ weeks): inherits full RecommendationService plan, plyo ladder follows persona defaults, ACWR follows Gate Engine policy (1.15 cap), and provisional copy is removed.
+- History weeks combine backfilled manual logs, wearable imports, and on-platform sessions; missing segments older than 12 weeks decay by 50% when computing the band.
+
+**Persona Copy Variants**
+- Middle-aged Performance Seeker: Seedling banner "Building your base—expect conservative loads while we verify ACWR." Growing banner "Green week review scheduled; plyo unlocks if recovery stays steady."
+- Active Older Adult: Seedling banner "We are keeping joints happy with gentle starts; add past mobility work to unlock more variety." Growing banner "Steady progress—coach review in six weeks before we add impact."
+- Young Longevity Enthusiast: Seedling banner "Experiment mode unlocks once we have 14 days of trend data—log RPEs to speed it up." Growing banner "Comparisons go live after week 6; bring in past seasons to widen experiments."
+
+**Follow-up Reminders**
+- Day 7: in-app checklist linking to history import, scheduled only for Seedling band.
+- Day 14: push notification confirming physiologist review queue and inviting users to share notes or wearable exports.
+- Week 6: digest email or in-app modal summarising readiness trend, outlining upcoming unlocks, and offering scheduling for optional coach consult.
+- Band upgrades automatically cancel pending reminders and replace them with next maturity checkpoint tasks.
+
+**Validation Hooks**
+- Reference `app/src/main/java/com/sevengates/recommendation/RecommendationService.kt` and associated tests under `app/src/test/java/com/sevengates/recommendation/` to keep blueprint logic matched with domain implementation.
+- QA checklist (`docs/DEVELOPMENT_CHECKLIST.md`) now includes Seedling and Growing fixtures covering ACWR clamps, plyo caps, and override telemetry to confirm provisional logic cannot regress silently.
+- Exercise physiologist review ensures thresholds align with conservative return-to-training guidelines and approves copy before release.
+
+**Evidence Gap Link**
+- See Persona Evidence Gap Tracker row "Cross-person (Early history data)" to capture research needed to confirm maturity thresholds and guardrail release timing.
 
 ## Persona Evidence Gap Tracker
 | Persona | Question or Evidence Gap | Impact on Flow | Artifact Needed | Owner | Target Resolution | Linked Work |
@@ -218,6 +251,7 @@ Events inherit device ID and session timestamp from Milestone 10 analytics wirin
 | Active Older Adult | What reassurance signals (voice prompts, live chat) convert trials into active use? | Shapes onboarding copy, support cues, and recovery escalation path | Rapid prototype test (5 participants) with script iteration notes | UX Research | 2025-01-17 | TASK-UX-009, TASK-AUTH-001 |
 | Young Longevity Enthusiast | Which experimentation toggles and metrics must ship in MVP versus follow-up? | Guides experiment mode scope and instrumentation backlog | Diary study plus analytics baseline on experiment interests | Research and Growth | 2025-01-24 | TASK-UX-008, TASK-EXP-002 |
 | Cross-person | How should notification cadences vary per persona without causing fatigue? | Informs scheduler defaults and cadence matrix | Cadence matrix backed by retention modeling | Growth | 2025-02-07 | TASK-UX-009B, TASK-EXP-002 |
+| Cross-person (Early history data) | What data volume and signal stability justify lifting provisional guardrails? | Determines when RecommendationService can promote from Seedling/Growing to Mature and how assertive copy can be | Retrospective analysis of early adopters plus physiologist sign-off summary | Exercise Physiology + Analytics | 2025-02-14 | TASK-UX-008D, TASK-REC-003 |
 | Cross-person | What support escalation path is required when safety flags trigger? | Affects weekly recovery exit and operations staffing | Support runbook with contact routing plan | Operations | 2025-01-31 | TASK-UX-009, TASK-AUTH-001 |
 
 ## Outstanding Research Actions

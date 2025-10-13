@@ -63,6 +63,12 @@ git config core.hooksPath .githooks
 - [ ] WeekScorecard update tests assert trimmed vs skipped work messaging and readiness streak math.
 - [ ] Snack follow-up scheduling tests confirm enqueue/cancel behaviour for Yellow/Red outcomes and bedtime suppression.
 
+## 3b) Short-history guardrail checklist (Seedling/Growing data bands)
+- [ ] RecommendationService tests cover Seedling (<6 weeks) and Growing (6-23 weeks) fixtures, asserting ramp multipliers, plyo caps, and `Recommendation.Provisional` copy tags.
+- [ ] Telemetry assertions confirm `dataMaturityBand`, `provisional_reason`, and override analytics events emit as expected.
+- [ ] Notification scheduler tests validate `history_expansion_reminder` creation, review checkpoints, and cancellation once the band upgrades to Mature.
+- [ ] UX verification ensures "Provisional guidance" banners render for each persona with accessible alternatives (screen reader labels, contrast).
+
 ## 4) Commit
 - [ ] Conventional Commit. Include a task token for code/test/config changes (e.g., `feat(db): add DayLog entity -- TASK-DB-001`). For docs-only commits (`docs/**`, `**/*.md`), no token is required and no new token should be minted.
 - [ ] Pre-commit hook passes (runs ktlint + tests + coverage gate)
