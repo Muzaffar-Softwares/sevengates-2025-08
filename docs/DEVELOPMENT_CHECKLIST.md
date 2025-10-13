@@ -56,6 +56,13 @@ git config core.hooksPath .githooks
 ./gradlew assembleDebug
 ```
 
+## 3a) Readiness gate scenario checklist (when task touches Gate Engine or session loop)
+- [ ] Unit tests cover Gate Engine transitions for Green/Yellow/Red, including offline fallback to last-known readiness stamp.
+- [ ] Auto-trim persistence verified when swapping sessions or resuming after a partial log.
+- [ ] Safety guards tested so Yellow/Red swaps cannot reintroduce trimmed plyo/impact volume.
+- [ ] WeekScorecard update tests assert trimmed vs skipped work messaging and readiness streak math.
+- [ ] Snack follow-up scheduling tests confirm enqueue/cancel behaviour for Yellow/Red outcomes and bedtime suppression.
+
 ## 4) Commit
 - [ ] Conventional Commit. Include a task token for code/test/config changes (e.g., `feat(db): add DayLog entity -- TASK-DB-001`). For docs-only commits (`docs/**`, `**/*.md`), no token is required and no new token should be minted.
 - [ ] Pre-commit hook passes (runs ktlint + tests + coverage gate)

@@ -135,10 +135,40 @@
 ### Flow 2 - Daily Session Loop (focus: Middle-aged Performance Seeker and Young Longevity Enthusiast)
 | Stage | Front-Stage (User Experience) | Back-Stage (System/Team) | Pain Points and Risks | Related Tasks |
 | --- | --- | --- | --- | --- |
-| Reminder and Entry | Receives notification or opens Today screen | Notification copy pipelines; readiness data refreshed | Notification fatigue; stale readiness data if offline | TASK-UX-009, TASK-SNACK-003 |
-| Session Briefing | Reviews recommended session, toggles alternatives | Gate outputs prioritized drills; UI loads token-based components | Users mistrust recommendation rationale; choice overload | TASK-UX-008, TASK-UX-005 |
-| Active Guidance | Logs sets/RPE, sees coaching cues | Data persisted via Room; validation ensures safe ranges; offline queueing | Mid-session app crash or lag; difficulty adjusting load | TASK-UX-004, TASK-UX-009 |
-| Wrap-up and Feedback | Receives summary, chooses follow-up actions | Analytics events fired; updates to WeekScorecard metrics | Lacking immediate insight into progress; confusing next steps | TASK-UX-005, TASK-UX-010 |
+| Reminder and Entry | Receives timed reminder or opens Today screen; sees readiness pill (Green/Yellow/Red) and ETA to next snack | Notification scheduler fetches latest readiness snapshot; Gate Engine state machine recalculates if >15 min old; offline fallback shows last synced stamp | Over-notification, mismatched readiness status after manual sync, stale data when offline | TASK-UX-009, TASK-SNACK-003, TASK-GATE-007 |
+| Readiness Gate Review | Taps readiness card; modal surfaces rationale, safety caps, and suggested trims per state; Yellow/Red highlight affected drills | Gate Engine exposes state details, trims, and safety notes; persistence layer stores rationale for audit; analytics log state + rationale | Confusing rationale copy, missing safety context, failure to degrade gracefully when data incomplete | TASK-GATE-005, TASK-GATE-007, TASK-UX-008 |
+| Swap Flow & Session Brief | Chooses recommended session or swaps; UI previews auto-trimmed sets, duration, and snack tie-ins; warns if swap reintroduces trimmed work | RecommendationService filters swaps by state + tendon caps; auto-trim engine recalculates loads/duration; Coach Note planner tags selected path | Choice overload, swap reinstating unsafe volume, unclear why accessories trimmed | TASK-UI-005, TASK-REC-005, TASK-SAFE-001 |
+| Active Guidance & Logging | Executes session with inline cues; sees badges when trims applied; logging enforces readiness-adjusted ranges and quick snack scheduling | Logging engine stores trimmed vs completed volume; Room transaction includes auto-trim flags; offline queue retains logs with readiness stamp | Logging desync on reconnect, inability to capture substitutions, mid-session crash recovery gaps | TASK-UX-004, TASK-LOG-001, TASK-UX-009 |
+| Wrap-up & WeekScorecard Update | Summary displays effort, readiness outcome, and progress deltas; prompts snack follow-up, swaps, or Coach Note preview | WeekScorecard updater recalculates deltas; analytics emit completion + readiness state; notification cadence adjusted (skip if late session) | Users unsure how trims affected progress, double reminders after late sessions, scorecard delay | TASK-UX-005, TASK-UI-006, TASK-REC-001 |
+| Snack Follow-ups & Coach Note Seeds | Sees snack follow-up CTA if readiness <Green or session flagged; Coach Note microcopy seeded based on state + completion quality | Snack scheduler writes follow-up job with snooze guard; Coach Note generator stores talking points; support queue alerted on repeated Reds | Snack fatigue if follow-ups stack, Coach Note feels generic, missing escalation for persistent Reds | TASK-SNACK-004, TASK-UX-010, TASK-UI-012 |
+
+**State Handling**
+- `Green`: Surface confidence copy, reinforce gains, enable full template unless user trims manually; Coach Note seeds celebrate streaks and tendon compliance.
+- `Yellow`: Highlight causes (sleep debt, tendon alert, ACWR spike), badge auto-trimmed drills, default swap to lower-impact template, require confirmation when user re-expands trimmed volume.
+- `Red`: Lock high-impact drills, enforce mandatory swap to recovery or isometric session, block snack scheduling until recovery complete, and trigger escalation banner with support link for third consecutive Red.
+
+**Swap & Auto-Trim Logic**
+- Auto-trim engine reorders accessory work then reduces plyo/impact volume before touching primary sets; trims persist through swaps unless readiness improves mid-day.
+- Swapping recalculates total duration and tendon exposure; UI surfaces delta chips (time/impact) so users see trade-offs.
+- Manual overrides capture reason codes (e.g., "override for event"); Gate Engine logs overrides to inform weekly readiness recalibration.
+
+**Snack Follow-ups**
+- When readiness <= Yellow or session aborted, enqueue movement snack follow-up in 45 minutes with single snooze; suppress if bedtime window begins within 90 minutes.
+- Successful completion auto-cancels pending follow-ups; repeated dismissals route to cadence matrix for persona-specific tapering.
+
+**Coach Note & WeekScorecard Hooks**
+- Completion writes readiness outcome, trims applied, swap choice, and perceived effort into Coach Note seed table for end-of-week synthesis.
+- WeekScorecard updates readiness streaks, tendon cap adherence, and snack compliance; copy differentiates "trimmed but on plan" versus "skipped critical work."
+
+**Failure / Edge States**
+- Offline entry: show last readiness stamp with warning, restrict swaps to cached templates, and queue re-sync toast once connectivity returns.
+- Incomplete logs: flag session as "abandoned," keep Coach Note focused on recovery guidance, and schedule gentle reminder next morning.
+- Data mismatch (e.g., wearable latency): allow manual refresh; if mismatch persists, degrade to conservative Yellow with trimmed session and log telemetry for QA.
+- Crash or app force-close: on reopen, resume at logging step with state persisted; send optional apology notification if data loss detected.
+
+**Validation**
+- Stakeholder walkthrough covers the three readiness states, swap confirmation, snack follow-up cadence, and Coach Note preview, using persona scripts for Middle-aged Performance Seeker and Young Longevity Enthusiast.
+- Update readiness unit test checklist (see `docs/DEVELOPMENT_CHECKLIST.md`) to include Gate Engine state transitions, auto-trim persistence, swap safety checks, and WeekScorecard update assertions.
 
 ### Flow 3 - Weekly Recovery and Readiness Check-in (all personas; older adults require reassurance)
 | Stage | Front-Stage (User Experience) | Back-Stage (System/Team) | Pain Points and Risks | Related Tasks |

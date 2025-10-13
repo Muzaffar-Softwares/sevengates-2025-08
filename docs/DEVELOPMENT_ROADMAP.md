@@ -277,18 +277,19 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - Validation: Review during weekly research sync; confirm Jira/Linear linkages exist.
 
 ### TASK-UX-008 — Implementation Tickets
-- **TASK-UX-008A: Guided onboarding blueprint**
+-  [x] **TASK-UX-008A: Guided onboarding blueprint**
   - Scope: Produce service blueprint covering landing through Today screen commitment (frontstage steps, backstage systems, persona-specific copy hooks, safety defaults) and store in `docs/UX_PERSONA_FLOW_BRIEF.md`.
   - Rationale: Aligns onboarding experience with persona framing, safety caps, and 24-week preview without exceeding 90-second target.
   - Dependencies: Gate Engine defaults, RecommendationService templates, notification scheduler capabilities.
   - Acceptance: Blueprint diagram/table outlines frontstage/backstage lanes, risk-flag decision points, optional VO₂ import, and notification consent; annotated for each persona overlay.
   - Validation: Run blueprint through design-review and dry-run scripted onboarding test.
-- **TASK-UX-008B: Daily session loop blueprint**
+-  [x] **TASK-UX-008B: Daily session loop blueprint**
   - Scope: Document reminder → readiness gate → session execution → wrap-up path with gate outcomes, auto-trim logic, logging UX, and WeekScorecard update mechanics.
   - Rationale: Prevents divergence between Gate Engine outputs and UI treatment, protecting tendon safety caps.
   - Dependencies: Gate Engine state machine, Session Log instrumentation, Coach Note copy catalog.
   - Acceptance: Blueprint specifies handling for Green/Yellow/Red states, swap flows, snack follow-ups, and Coach Note triggers; includes failure/edge states.
   - Validation: Stakeholder walkthrough plus unit test checklist updates for readiness scenarios.
+  - Deliverable: `docs/UX_PERSONA_FLOW_BRIEF.md` (Flow 2) documents state handling, auto-trim persistence, snack follow-ups, Coach Note hooks, and edge cases.
 - **TASK-UX-008C: Weekly recovery & readiness blueprint**
   - Scope: Detail end-of-week nudge, compliance/KPI review, Coach Note adjustments, and notification updates including backstage analytics writes.
   - Rationale: Closes loop on behavior → metric link as mandated by blueprint and readiness policies.
