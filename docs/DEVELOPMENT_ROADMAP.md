@@ -235,6 +235,101 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - [x] Provide contextual safety alternatives when flags trigger (e.g., low-impact swaps)
   - [x] Audit tone across safety messaging for reassurance and actionable guidance
 
+## Milestone 14 - User flow validation & research enablement
+- Blueprint scope spans onboarding → daily training loop → weekly recovery check-ins across persona overlays and mode toggles; keep these anchors front-and-center while progressing TASK-UX-007..010.
+- [x] TASK-UX-007: Persona alignment and goal inventory (`docs/UX_PERSONA_FLOW_BRIEF.md`)
+  - [x] Refresh top personas with current goals, constraints, and supporting evidence links (see Persona Snapshots in `docs/UX_PERSONA_FLOW_BRIEF.md`)
+  - [x] Note research or data gaps that block confident flow decisions (see Persona Evidence Gap Tracker in `docs/UX_PERSONA_FLOW_BRIEF.md`)
+  - Persona overlays to uphold during alignment:
+    - Middle-aged Performance Seeker — credibility cues, rapid review paths, optional data import.
+    - Active Older Adult — reassurance-first framing, larger tap targets, voice cues, gentle progressions.
+    - Young Longevity Enthusiast — experimentation toggles, integrations, explicit rationale for decisions.
+- [ ] TASK-UX-008: Journey and service blueprinting
+  - [ ] Map entry-to-exit flows for onboarding, daily session, and recovery check-in paths (`docs/UX_PERSONA_FLOW_BRIEF.md`)
+  - [ ] Document backstage dependencies, handoffs, and potential breakpoints (`docs/UX_PERSONA_FLOW_BRIEF.md`)
+  - Capture guided onboarding path: persona-framed landing → intake (safety screen, talk test, RPE tutorial, equipment) → risk flag defaults → optional VO₂/past volume import → 24-week preview with mode defaults → commitment (notifications + Today screen).
+  - Detail daily session loop: reminder-driven readiness refresh → gate outcomes (Green recommended session, Yellow auto-trim, Red swaps to Z2/isometrics/rest) → guided logging (sets/RPE/intervals) → wrap-up with WeekScorecard update and Coach Note.
+  - Describe weekly recovery & readiness check-in: end-of-week nudge → compliance/trend/KPI delta review → Coach Note adjustments → confirmation updating notifications.
+  - Note mode toggles and guardrails: default Longevity Base (simplified plyo ladder, sprints hidden) vs opt-in Athlete Mode (full plyo ladder, sprint/speed endurance) with deterministic safety gates; keep onboarding under 90 seconds by deferring deep data import until after first Green session.
+  - Document backstage dependencies explicitly: Gate Engine & readiness signals, VO₂ unlock logic, tendon safety caps, Room DB, RecommendationService, UserProfileProvider, HealthConnect stubs, notification scheduler, analytics logger.
+- [ ] TASK-UX-009: Edge case and recovery design
+  - [ ] Define empty, offline, safety flag, and permission-denied experiences with approved microcopy (`docs/UX_PERSONA_FLOW_BRIEF.md`)
+  - [ ] Capture notification, escalation, and retry behaviors so they ship intentionally (`docs/UX_PERSONA_FLOW_BRIEF.md`)
+  - Align edge cases with blueprint coverage: offline queue for logs, permission declines triggering limited mode with value prompts, safety flags auto-deloading and swapping to safer sessions, and escalation paths per Milestone 14 briefs.
+  - Ensure notification cadence mirrors blueprint: single onboarding prompt followed by calibrated reminders, one primary daily session reminder plus snack follow-ups with snooze limits, and weekly recovery/Coach Note nudges tuned per persona to avoid fatigue.
+- [ ] TASK-UX-010: Usability validation and instrumentation brief
+  - [ ] Prototype high-risk interactions, run 3–5 moderated walkthroughs, and log key findings
+  - [ ] Specify UX health metrics (task completion, drop-off, CSAT pulse) and analytics instrumentation needs
+  - Instrument activation, adoption, safety, and retention metrics (onboarding completion, swap usage, ACWR spikes prevented, Green-Week rate, KPI delta views) alongside UX health pulses; track open research decisions (wearable priority, persona-specific notification cadence, MVP community touchpoints, support escalation path) for follow-up testing and ADRs.
+
+### TASK-UX-007 — Implementation Tickets
+- **TASK-UX-007A: Persona overlay refresh**
+  - Scope: Update `docs/UX_PERSONA_FLOW_BRIEF.md` with current goals, constraints, proof links, and priority behaviors per persona; thread calibration defaults (safety caps, experimentation toggles) into each profile.
+  - Rationale: Keeps personas actionable for Milestone 14 workstreams and ties blueprint overlays to validated evidence, preventing stale guidance.
+  - Dependencies: Latest market research report, analytics snapshots, qualitative feedback backlog.
+  - Acceptance: Persona tables include refreshed goals/constraints with source citations; overlays highlight calibration defaults; roadmap cross-links updated.
+  - Validation: Peer review with product + research leads plus checklist against Milestone 13 copy tone guidance.
+- **TASK-UX-007B: Evidence gap tracker**
+  - Scope: Log open questions and required research artifacts per persona (e.g., wearable priority, preferred cadence) in `docs/UX_PERSONA_FLOW_BRIEF.md` and tag owners/due dates.
+  - Rationale: Ensures research sprints can unblock blueprint assumptions before implementation.
+  - Dependencies: Research backlog tooling, coordination with analytics owner.
+  - Acceptance: Gap list captures question, impact, owner, target resolution; links into research backlog.
+  - Validation: Review during weekly research sync; confirm Jira/Linear linkages exist.
+
+### TASK-UX-008 — Implementation Tickets
+- **TASK-UX-008A: Guided onboarding blueprint**
+  - Scope: Produce service blueprint covering landing through Today screen commitment (frontstage steps, backstage systems, persona-specific copy hooks, safety defaults) and store in `docs/UX_PERSONA_FLOW_BRIEF.md`.
+  - Rationale: Aligns onboarding experience with persona framing, safety caps, and 24-week preview without exceeding 90-second target.
+  - Dependencies: Gate Engine defaults, RecommendationService templates, notification scheduler capabilities.
+  - Acceptance: Blueprint diagram/table outlines frontstage/backstage lanes, risk-flag decision points, optional VO₂ import, and notification consent; annotated for each persona overlay.
+  - Validation: Run blueprint through design-review and dry-run scripted onboarding test.
+- **TASK-UX-008B: Daily session loop blueprint**
+  - Scope: Document reminder → readiness gate → session execution → wrap-up path with gate outcomes, auto-trim logic, logging UX, and WeekScorecard update mechanics.
+  - Rationale: Prevents divergence between Gate Engine outputs and UI treatment, protecting tendon safety caps.
+  - Dependencies: Gate Engine state machine, Session Log instrumentation, Coach Note copy catalog.
+  - Acceptance: Blueprint specifies handling for Green/Yellow/Red states, swap flows, snack follow-ups, and Coach Note triggers; includes failure/edge states.
+  - Validation: Stakeholder walkthrough plus unit test checklist updates for readiness scenarios.
+- **TASK-UX-008C: Weekly recovery & readiness blueprint**
+  - Scope: Detail end-of-week nudge, compliance/KPI review, Coach Note adjustments, and notification updates including backstage analytics writes.
+  - Rationale: Closes loop on behavior → metric link as mandated by blueprint and readiness policies.
+  - Dependencies: Analytics logger, notification scheduler, Coach Note generator.
+  - Acceptance: Flow artifact covers persona-specific copy, KPIs surfaced, adjustment rules, and confirmation outcomes.
+  - Validation: Align with product analytics plan; confirm instrumentation events enumerated.
+
+### TASK-UX-009 — Implementation Tickets
+- **TASK-UX-009A: Edge and recovery spec**
+  - Scope: Author spec covering offline queueing, permission declines, safety flag deloads/swaps, and escalation paths; ensure microcopy variants align with tone guide.
+  - Rationale: Provides deterministic recovery experiences consistent with Milestone 14 blueprint.
+  - Dependencies: Offline storage design, tendon safety program, notification framework.
+  - Acceptance: Spec enumerates triggers, UI states, recovery steps, and analytics markers for each edge case; linked microcopy stored in content catalog.
+  - Validation: UX + QA review using scenario matrix; add regression cases to test plan.
+- **TASK-UX-009B: Notification cadence matrix**
+  - Scope: Build cadence matrix mapping onboarding, daily, snack, and weekly nudges per persona with snooze limits and fallback behaviors.
+  - Rationale: Aligns cross-persona cadence with blueprint directive to avoid fatigue.
+  - Dependencies: Notification scheduler, persona preferences from research.
+  - Acceptance: Matrix stored in roadmap doc, covers triggers, copy variants, cadence, and safety constraints.
+  - Validation: Simulation checklist confirming cadences respect quiet hours and persona opt-outs.
+
+### TASK-UX-010 — Implementation Tickets
+- **TASK-UX-010A: Usability session plan**
+  - Scope: Draft moderated test plan (screeners, tasks, success metrics) for onboarding, daily loop, and weekly check-in flows; target 3–5 participants per persona.
+  - Rationale: Required for Milestone 14 validation to de-risk high-friction paths.
+  - Dependencies: Research recruiter access, prototype availability, analytics baseline.
+  - Acceptance: Plan includes screener criteria, task scripts, metrics log, and consent logistics; scheduled sessions tracked in research calendar.
+  - Validation: Review with research lead; dry-run internally with at least one facilitator.
+- **TASK-UX-010B: Instrumentation & metrics spec**
+  - Scope: Define events, properties, and dashboards for activation, adoption, safety, retention, and UX health metrics; align with analytics logger capabilities.
+  - Rationale: Ensures measurement covers blueprint success metrics (ACWR spikes prevented, Green-Week rate, etc.).
+  - Dependencies: Analytics schema, data pipeline constraints, Room event schema.
+  - Acceptance: Spec lists event names, payload schema, trigger points, and owner; cross-referenced in `docs/DEVELOPMENT_ROADMAP.md`.
+  - Validation: Analytics peer review plus feasibility sign-off from engineering.
+- **TASK-UX-010C: Research decision register**
+  - Scope: Track outstanding decisions (wearable priority, persona cadence, community touchpoints, support escalations) with data sources and target ADRs.
+  - Rationale: Keeps open decisions visible and linked to upcoming usability/analytics work.
+  - Dependencies: ADR template, PM/research coordination.
+  - Acceptance: Register lists decision, status, evidence to gather, responsible owner, due date; linked from Milestone 14 section.
+  - Validation: Reviewed in milestone stand-ups; entries transition to ADRs upon resolution.
+
 ---
 
 Tips:
