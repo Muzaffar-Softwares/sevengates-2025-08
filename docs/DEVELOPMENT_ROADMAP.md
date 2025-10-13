@@ -313,12 +313,42 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - Acceptance: Spec enumerates triggers, UI states, recovery steps, and analytics markers for each edge case; linked microcopy stored in content catalog.
   - Validation: UX + QA review using scenario matrix; add regression cases to test plan.
   - Deliverable: `docs/UX_EDGE_RECOVERY_SPEC.md` codifies triggers, analytics coverage, and scenario matrix; `docs/UX_CONTENT_CATALOG.md` stores tone-aligned microcopy variants.
-- **TASK-UX-009B: Notification cadence matrix**
+- [x] **TASK-UX-009B: Notification cadence matrix**
   - Scope: Build cadence matrix mapping onboarding, daily, snack, and weekly nudges per persona with snooze limits and fallback behaviors.
   - Rationale: Aligns cross-persona cadence with blueprint directive to avoid fatigue.
   - Dependencies: Notification scheduler, persona preferences from research.
   - Acceptance: Matrix stored in roadmap doc, covers triggers, copy variants, cadence, and safety constraints.
   - Validation: Simulation checklist confirming cadences respect quiet hours and persona opt-outs.
+  - Deliverable: Cadence matrix and validation checklist captured below and linked to scheduler backlog.
+
+#### TASK-UX-009B Notification Cadence Matrix
+
+**Global guardrails**
+- Local quiet hours run 21:00-07:00; WorkManager back-off enforces delivery inside allowable windows and skips late runs.
+- `NotificationScheduler` records snoozes, opt-outs, and failures to drive persona throttle caps and fallback routing.
+- Fallback channels shift to in-app surfaces or email only when the user has explicitly opted in; no SMS escalation.
+
+| Persona | Loop | Primary trigger(s) | Copy anchor & variants | Cadence window | Snooze limit & fallback | Safety constraints |
+| --- | --- | --- | --- | --- | --- | --- |
+| Middle-aged Performance Seeker | Onboarding completion | 45 minutes after account creation if QuickLook tutorial incomplete; re-check when calibration RPE not logged | "Your evidence-backed plan is staged. Review the QuickLook in under 2 minutes." Variant adds VO2 import prompt when history detected | Max 3 touches within first 48 hours, spaced >=12 hours | 2 snoozes (each 4 hours). After limit, surface blocking banner on TodayScreen until dismissed | Suppress if user marks "explore later" or session logged; never deliver during competition dates flagged in persona prefs |
+| Middle-aged Performance Seeker | Daily readiness summary | GateEngine generates new plan and no session logged by 06:15 local | "Today's plan balances ACWR and VO2 - preview before meetings." Variant calls out deload if readiness < baseline | Weekdays 06:30-07:00; weekends 07:30-08:00 | 1 snooze (45 minutes). Second request converts to in-app card only | Skip if recovery flag hard block active or user toggled `muteDaily` for 24-hour cooldown |
+| Middle-aged Performance Seeker | Movement snack nudge | >=3 hours since last logged snack and workload debt > 1 snack | "Quick mobility break keeps you race-ready. 7 min priming move waiting." Variant references plyo swap if recent soreness | Up to 2 pushes/day, >=3 hours apart, between 11:00-17:00 | 2 snoozes (30 minutes then 60 minutes). Exhausted snoozes convert to watch/app reminder | Suppress inside travel quiet windows and if ACWR > 1.3 (deload focus) |
+| Middle-aged Performance Seeker | Weekly recap | Sunday 18:30 local after analytics rollup | "Week recap: VO2 trend and readiness wins." Variant celebrates streak or flags recovery coaching | 1 push/week; email fallback Monday 07:30 if push undelivered | Snooze once (12 hours). Snoozed recap becomes inbox digest | Skip if user opted into "email only" for weekly; defer during flagged race weeks |
+| Active Older Adult | Onboarding completion | 60 minutes post-sign-up when safety walkthrough incomplete | "We saved where you left off - finish safety setup to keep joints happy." Variant references support call slot if help toggled | Max 2 touches in 72 hours, spaced >=24 hours | 1 snooze (6 hours). Afterward, persistent gentle banner on Home with voice prompt option | Suppress if caregiver mode enabled or support ticket open |
+| Active Older Adult | Daily readiness summary | Day's plan ready and no movement logged by 08:30 | "Today's gentle plan is ready with joint-friendly options." Variant signals deload if soreness tracked | Deliver 08:45-09:30 local; weekends 09:30-10:15 | 2 snoozes (60 minutes each). After limit, fallback to large-format in-app card | Suspend for 48 hours after safety flag, fatigue alert, or manual opt-out |
+| Active Older Adult | Movement snack nudge | Movement debt > 0.5 snack and fall risk low | "Time for a light mobility check-in. Voice cues ready when you are." Variant highlights seated option if stability issues flagged | 1 push/day between 11:00-15:00 local | 1 snooze (45 minutes). No further pushes same day; fallback to evening checklist tile | Disable when weather hazard or fatigue flag present; respect caregiver scheduled quiet blocks |
+| Active Older Adult | Weekly recap | Saturday 10:00 local after independence streak calc | "You kept independence streaks going - here's what to celebrate." Variant nudges to log mobility aids if gaps detected | 1 push/week; fallback to email Sunday 09:00 if push missed | Snooze once (24 hours). Past that, recap pins to Home highlights | Skip if user pauses program or open safety escalation |
+| Young Longevity Enthusiast | Onboarding completion | 30 minutes after sign-up if experiment mode walkthrough incomplete | "Your experiment toggles unlock once you finish setup." Variant surfaces HRV integration hook when wearable connected | Max 3 touches in 36 hours, spaced >=8 hours | 2 snoozes (2 hours then 6 hours). After limit, show countdown chip on Home | Suppress when user explores advanced settings or toggled `remindLater` |
+| Young Longevity Enthusiast | Daily readiness summary | GateEngine publishes experiment comparison and no session logged by 07:30 | "Today's data shows [metric] shift - review before you iterate." Variant cites experiment tag diff | Weekdays 07:45-08:15; weekends 09:00-09:30 | 1 snooze (30 minutes). Next attempt becomes in-app analytics drawer highlight | Mute automatically on days flagged as "long run" or lab test in persona calendar |
+| Young Longevity Enthusiast | Movement snack nudge | Experiment cohort indicates sedentary >=2 hours and snack debt > 1 | "Micro-experiment: 5 min primer to keep HRV gains." Variant references peer benchmark if available | Up to 2 pushes/day, >=4 hours apart, 10:30-18:00 | 2 snoozes (20 minutes then 45 minutes). After limit, fallback to wearable notification (if permitted) or app badge | Disable when sleep debt > 2 hours or when user toggles focus mode |
+| Young Longevity Enthusiast | Weekly recap | Monday 07:30 local post experimentation rollup | "Experiment insights ready - see what improved longevity markers." Variant prompts to share with cohort | 1 push/week; fallback in-app analytics digest Monday 12:00 | Snooze once (6 hours). Snoozed recap pins inside analytics hub | Suppress during declared "off-cycle" weeks or after opt-out of weekly push |
+
+**Simulation checklist**
+- Seed WorkManager scenarios for each persona ensuring deliveries occur only inside the cadence windows above and never during 21:00-07:00 quiet hours.
+- Verify snooze persistence: simulate repeated snoozes to confirm fallbacks (banner, in-app card, wearable) trigger after the configured limits.
+- Confirm opt-out paths (`muteDaily`, caregiver pauses, focus mode, race week, off-cycle) prevent rescheduling within 24 hours and clear outstanding jobs.
+- Run persona preference permutations (email-only, voice cues, experiment mode) to ensure copy variants and fallback channels line up with selections.
+- Export scheduler logs to confirm cadence counts stay within per-persona caps for a rolling 7-day window.
 
 ### TASK-UX-010 — Implementation Tickets
 - **TASK-UX-010A: Usability session plan**
