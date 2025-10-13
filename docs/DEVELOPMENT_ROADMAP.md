@@ -306,12 +306,13 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - Deliverable: `docs/UX_PERSONA_FLOW_BRIEF.md` (Flow 4) captures Seedling/Growing guardrails, persona copy, and follow-up reminders; `docs/DEVELOPMENT_CHECKLIST.md` adds Seedling/Growing QA gating.
 
 ### TASK-UX-009 — Implementation Tickets
-- **TASK-UX-009A: Edge and recovery spec**
+- [x] **TASK-UX-009A: Edge and recovery spec**
   - Scope: Author spec covering offline queueing, permission declines, safety flag deloads/swaps, and escalation paths; ensure microcopy variants align with tone guide.
   - Rationale: Provides deterministic recovery experiences consistent with Milestone 14 blueprint.
   - Dependencies: Offline storage design, tendon safety program, notification framework.
   - Acceptance: Spec enumerates triggers, UI states, recovery steps, and analytics markers for each edge case; linked microcopy stored in content catalog.
   - Validation: UX + QA review using scenario matrix; add regression cases to test plan.
+  - Deliverable: `docs/UX_EDGE_RECOVERY_SPEC.md` codifies triggers, analytics coverage, and scenario matrix; `docs/UX_CONTENT_CATALOG.md` stores tone-aligned microcopy variants.
 - **TASK-UX-009B: Notification cadence matrix**
   - Scope: Build cadence matrix mapping onboarding, daily, snack, and weekly nudges per persona with snooze limits and fallback behaviors.
   - Rationale: Aligns cross-persona cadence with blueprint directive to avoid fatigue.

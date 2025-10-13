@@ -69,6 +69,12 @@ git config core.hooksPath .githooks
 - [ ] Notification scheduler tests validate `history_expansion_reminder` creation, review checkpoints, and cancellation once the band upgrades to Mature.
 - [ ] UX verification ensures "Provisional guidance" banners render for each persona with accessible alternatives (screen reader labels, contrast).
 
+## 3c) Edge & recovery scenario checklist (see `docs/UX_EDGE_RECOVERY_SPEC.md`)
+- [ ] Offline queue flows cover entry, flush, and conflict resolution states with deterministic retries; verify banners/toasts map to catalog IDs.
+- [ ] Permission declines (notifications, health data) fall back to limited mode, surface correct copy, and emit `permission_declined` analytics payloads.
+- [ ] Safety flag trims/swaps enforce Gate Engine rules, block unsafe overrides, and log `safety_deload_applied` / `safety_swap_enforced` events.
+- [ ] Escalation triggers (repeat Reds, pain spikes, manual support request) pin banners, enqueue support payloads, and track `escalation_triggered`.
+
 ## 4) Commit
 - [ ] Conventional Commit. Include a task token for code/test/config changes (e.g., `feat(db): add DayLog entity -- TASK-DB-001`). For docs-only commits (`docs/**`, `**/*.md`), no token is required and no new token should be minted.
 - [ ] Pre-commit hook passes (runs ktlint + tests + coverage gate)

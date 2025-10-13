@@ -12,6 +12,9 @@ The format is based on Keep a Changelog.
 - TASK-UX-006: Copy alignment & safety guidance
   - Reorganized onboarding progress copy with dynamic step labels, safety-mode messaging, and contextual alternatives.
   - Surfaced low-impact swaps in Today and Week surfaces when safety flags trigger to reinforce actionable guidance.
+- TASK-UX-009A: Edge & recovery spec
+  - Added `docs/UX_EDGE_RECOVERY_SPEC.md` detailing offline queueing, permission declines, safety flag deloads/swaps, escalation triggers, analytics markers, and scenario matrix.
+  - Captured persona-aligned microcopy variants in `docs/UX_CONTENT_CATALOG.md` for reuse across edge-state surfaces.
 
 ## [0.1.0] - 2025-09-30
 ### Added
