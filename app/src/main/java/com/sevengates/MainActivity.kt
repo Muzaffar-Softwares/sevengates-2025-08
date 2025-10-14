@@ -48,6 +48,7 @@ import com.sevengates.ui.OnboardingUiState
 import com.sevengates.ui.SessionSummaryScreen
 import com.sevengates.ui.SnackScheduleInfo
 import com.sevengates.ui.TodayScreen
+import com.sevengates.ui.TrainScreen
 import com.sevengates.ui.UserProfile
 
 class MainActivity : ComponentActivity() {
@@ -275,7 +276,10 @@ private fun MainScaffold(
                             onScheduleSnack = onScheduleSnack,
                         )
                     } ?: loadingScreen()
-                AppTab.Train,
+                AppTab.Train ->
+                    uiState.train?.let {
+                        TrainScreen(state = it)
+                    } ?: loadingScreen()
                 AppTab.Progress,
                 AppTab.Learn,
                 AppTab.Profile,

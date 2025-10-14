@@ -100,10 +100,12 @@ class AppViewModel(
                 val targetTab = if (profile == null) previousState.currentTab else AppTab.Daily
                 val route = if (profile == null) AppRoute.Onboarding else AppRoute.Tab(targetTab)
                 val today = profile?.let { buildTodayState(it) }
+                val train = profile?.let { buildTrainState(it) }
                 val nextState =
                     previousState.copy(
                         profile = profile,
                         today = today,
+                        train = train,
                         currentTab = targetTab,
                         route = route,
                         sessionDraft = null,
@@ -222,6 +224,7 @@ class AppViewModel(
                         route = AppRoute.SessionSummary,
                         sessionDraft = null,
                         today = updatedToday,
+                        train = buildTrainState(profile),
                     )
             }
             onSaved(sessionId)
@@ -235,6 +238,7 @@ class AppViewModel(
                 route = AppRoute.Tab(_uiState.value.currentTab),
                 summary = null,
                 today = buildTodayState(profile),
+                train = buildTrainState(profile),
             )
     }
 
@@ -243,10 +247,25 @@ class AppViewModel(
         val previousState = _uiState.value
         if (previousState.currentTab == tab && previousState.route is AppRoute.Tab) return
 
+        val today =
+            if (tab == AppTab.Daily) {
+                previousState.today ?: buildTodayState(profile)
+            } else {
+                previousState.today
+            }
+        val train =
+            if (tab == AppTab.Train) {
+                previousState.train ?: buildTrainState(profile)
+            } else {
+                previousState.train
+            }
+
         _uiState.value =
             previousState.copy(
                 currentTab = tab,
                 route = AppRoute.Tab(tab),
+                today = today,
+                train = train,
             )
         eventLogger.logTabView(tab.analyticsId)
     }
@@ -314,6 +333,93 @@ class AppViewModel(
             durationMinutes = profile.sessionMinutes,
             perceivedExertion = 6,
         )
+    }
+
+    private fun buildTrainState(profile: UserProfile): TrainUiState {
+        val plannerDays = buildPlannerDays(profile)
+        val safetyFlags = if (profile.caution) setOf("NO_STACK_L4_L5_MAXSPEED") else emptySet()
+        val gateStates =
+            listOf(
+                GateTileState(
+                    gateName = "Gate 1 - Safety",
+                    status = GateStatus.Unlocked,
+                    progress = 1f,
+                    reason = "Low-impact foundations locked in.",
+                    recommendedSession = "Maintain low-impact base",
+                    unlockCriteria = "Keep logging caution-friendly sessions.",
+                ),
+                GateTileState(
+                    gateName = "Gate 2 - Strength",
+                    status = GateStatus.Suggested,
+                    progress = 0.65f,
+                    reason = "Strength progression on track with steady RIR.",
+                    recommendedSession = "Tempo strength session",
+                    unlockCriteria = "Log 3 strength sessions at RIR >= 2.",
+                ),
+                GateTileState(
+                    gateName = "Gate 3 - Plyo",
+                    status = if (profile.caution) GateStatus.Locked else GateStatus.Suggested,
+                    progress = if (profile.caution) 0.25f else 0.4f,
+                    reason =
+                        if (profile.caution) {
+                            "Plyo exposures limited while caution flag is on."
+                        } else {
+                            "Warmups trending safe; prep for next plyo unlock."
+                        },
+                    recommendedSession = "Plyo prep warm-up",
+                    unlockCriteria = "Pass tendon checks and balance drill this week.",
+                ),
+            )
+        val plyoBudget =
+            if (profile.caution) {
+                PlyoBudgetUi(used = 0, target = 2)
+            } else {
+                PlyoBudgetUi(used = 1, target = 3)
+            }
+        val lessonTeaser =
+            LessonTeaserUi(
+                title = "Next lesson",
+                description = "Gate warm-up primer tailored to your Train plan.",
+                actionLabel = "Review lesson",
+            )
+        return TrainUiState(
+            planner = plannerDays,
+            gateStates = gateStates,
+            safetyFlags = safetyFlags,
+            plyoBudget = plyoBudget,
+            lessonTeaser = lessonTeaser,
+        )
+    }
+
+    private fun buildPlannerDays(profile: UserProfile): List<PlannerDayUi> {
+        val dayLabels = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+        return dayLabels.mapIndexed { index, label ->
+            val status =
+                when (index) {
+                    0,
+                    1,
+                    -> PlannerDayStatus.Completed
+                    5 -> PlannerDayStatus.Missed
+                    else -> PlannerDayStatus.Upcoming
+                }
+            val gateBadges =
+                when (index) {
+                    0 -> listOf("G1")
+                    2 -> listOf("G2", if (profile.caution) "Warmup" else "Gate Warmup")
+                    3 ->
+                        if (profile.caution) {
+                            listOf("G2")
+                        } else {
+                            listOf("G3")
+                        }
+                    else -> emptyList()
+                }
+            PlannerDayUi(
+                dayLabel = label,
+                status = status,
+                gateBadges = gateBadges,
+            )
+        }
     }
 
     private fun buildTodayState(
