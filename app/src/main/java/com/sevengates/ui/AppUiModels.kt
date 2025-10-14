@@ -4,6 +4,17 @@ import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 import java.util.UUID
 
+enum class AppTab(
+    val label: String,
+    val analyticsId: String,
+) {
+    Daily(label = "Daily", analyticsId = "daily"),
+    Train(label = "Train", analyticsId = "train"),
+    Progress(label = "Progress", analyticsId = "progress"),
+    Learn(label = "Learn", analyticsId = "learn"),
+    Profile(label = "Profile", analyticsId = "profile"),
+}
+
 data class UserProfile(
     val sessionMinutes: Int,
     val caution: Boolean,
@@ -70,7 +81,7 @@ sealed interface AppRoute {
 
     object Onboarding : AppRoute
 
-    object Today : AppRoute
+    data class Tab(val tab: AppTab) : AppRoute
 
     object LogSession : AppRoute
 
@@ -79,6 +90,7 @@ sealed interface AppRoute {
 
 data class AppUiState(
     val route: AppRoute = AppRoute.Loading,
+    val currentTab: AppTab = AppTab.Daily,
     val profile: UserProfile? = null,
     val today: TodayUiState? = null,
     val sessionDraft: SessionLogDraft? = null,

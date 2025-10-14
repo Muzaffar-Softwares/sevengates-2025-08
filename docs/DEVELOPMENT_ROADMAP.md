@@ -374,10 +374,11 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - Spec: [BWS-inspired Feature Spec v0.1 — Information Architecture](seven_gates_bws_inspired_feature_spec_v_0.md#2-information-architecture)
 - Flags to stage: `rir_chips`, `coach_toasts`, `gates`
 
-- [ ] **TASK-IA-001: Bottom navigation realignment**
+- [x] **TASK-IA-001: Bottom navigation realignment**
   - Scope: Replace current nav with Daily/Train/Progress/Learn/Profile tabs, confirm deep links, and update route tests.
   - Rationale: Matches spec IA so downstream features land on correct surfaces.
   - Acceptance: Compose navigation tests assert new tabs; accessibility labels updated; analytics `tab_view` emits new ids.
+  - Deliverables: Navigation scaffold + tests in `MainActivity`/`NavigationBarTest`.
 - [ ] **TASK-IA-002: Daily + Train surface alignment**
   - Scope: Audit Today checklist, weekly planner, Gate warmups, and lesson teaser placements; document gaps vs spec.
   - Rationale: Ensures Daily and Train experiences can host upcoming logger and gate work.

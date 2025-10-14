@@ -11,4 +11,6 @@ interface EventLogger {
         weekIndex: Int,
         sustained: Boolean,
     )
+
+    fun logTabView(tabId: String)
 }
