@@ -75,6 +75,12 @@ git config core.hooksPath .githooks
 - [ ] Safety flag trims/swaps enforce Gate Engine rules, block unsafe overrides, and log `safety_deload_applied` / `safety_swap_enforced` events.
 - [ ] Escalation triggers (repeat Reds, pain spikes, manual support request) pin banners, enqueue support payloads, and track `escalation_triggered`.
 
+## 3d) BWS feature spec alignment (Milestones 15–19)
+- [ ] Re-read relevant sections in `docs/seven_gates_bws_inspired_feature_spec_v_0.md` before implementing (IA §2, Logger §3, Progression §4–5, Equipment/Learn/Progress §6–8, Settings/Integrations/Referral §9–11, Rollout §19).
+- [ ] Mirror acceptance criteria slices (A–G) with failing tests before code changes; keep linkage notes in PR description.
+- [ ] Ensure analytics events (`set_log`, `lesson_complete`, `referral_shared`, etc.) include new properties defined in spec §16.
+- [ ] Document feature flag usage and rollout guardrails per spec §19 in the PR checklist.
+
 ## 4) Commit
 - [ ] Conventional Commit. Include a task token for code/test/config changes (e.g., `feat(db): add DayLog entity -- TASK-DB-001`). For docs-only commits (`docs/**`, `**/*.md`), no token is required and no new token should be minted.
 - [ ] Pre-commit hook passes (runs ktlint + tests + coverage gate)
@@ -107,4 +113,4 @@ git config core.hooksPath .githooks
 - [ ] Default local-only; document data retention & deletion path
 - [ ] Ensure sync (if enabled) uses encrypted transport
 
-References: `docs/CONTRIBUTING.md`, `docs/CODING_CONVENTIONS.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.cursor/rules/`.
+References: `docs/CONTRIBUTING.md`, `docs/CODING_CONVENTIONS.md`, `docs/seven_gates_bws_inspired_feature_spec_v_0.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.cursor/rules/`.

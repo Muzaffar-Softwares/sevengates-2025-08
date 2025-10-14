@@ -370,6 +370,95 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - Acceptance: Register lists decision, status, evidence to gather, responsible owner, due date; linked from Milestone 14 section.
   - Validation: Reviewed in milestone stand-ups; entries transition to ADRs upon resolution.
 
+## Milestone 15 — BWS IA alignment
+- Spec: [BWS-inspired Feature Spec v0.1 — Information Architecture](seven_gates_bws_inspired_feature_spec_v_0.md#2-information-architecture)
+- Flags to stage: `rir_chips`, `coach_toasts`, `gates`
+
+- [ ] **TASK-IA-001: Bottom navigation realignment**
+  - Scope: Replace current nav with Daily/Train/Progress/Learn/Profile tabs, confirm deep links, and update route tests.
+  - Rationale: Matches spec IA so downstream features land on correct surfaces.
+  - Acceptance: Compose navigation tests assert new tabs; accessibility labels updated; analytics `tab_view` emits new ids.
+- [ ] **TASK-IA-002: Daily + Train surface alignment**
+  - Scope: Audit Today checklist, weekly planner, Gate warmups, and lesson teaser placements; document gaps vs spec.
+  - Rationale: Ensures Daily and Train experiences can host upcoming logger and gate work.
+  - Acceptance: Snapshot/Compose tests cover checklist, planner badges, Gate chip visibility; doc cross-link to spec open items.
+- [ ] **TASK-IA-003: Progress/Profile data contracts**
+  - Scope: Define data models required for Progress metrics and Profile settings/program tabs; map to existing repositories.
+  - Rationale: Avoid rework before logger/progression refactors.
+  - Acceptance: ADR or data contract doc references spec metrics; Room/Repository TODOs captured with owners.
+
+## Milestone 16 — Workout Logger 2.0 & offline core
+- Spec: [BWS-inspired Feature Spec v0.1 — Workout Logger](seven_gates_bws_inspired_feature_spec_v_0.md#3-workout-logger-ux--logic) · [Acceptance Slice A/B](seven_gates_bws_inspired_feature_spec_v_0.md#17-acceptance-criteria-by-slice)
+- Flags to stage: `rir_chips`, `coach_toasts`, `warmup_engine`
+
+- [ ] **TASK-LOG-002: Logger table + inputs refresh**
+  - Scope: Implement header actions, set table layout, weight/reps steppers, unilateral toggle, and RIR chips with validation.
+  - Rationale: Faster logging and deterministic effort capture per spec.
+  - Acceptance: UI tests cover RIR-required flow, weight chips, Prev bubbles; unit tests cover input viewmodels.
+- [ ] **TASK-LOG-003: Coach toast + progression rules**
+  - Scope: Encode advice rules (add/maintain/reduce) and surface deterministic toasts; schedule next-load updates.
+  - Rationale: Aligns set-level guidance with progression engine.
+  - Acceptance: Unit tests cover rule matrix and next-load suggester; analytics `set_log` includes advice payload.
+- [ ] **TASK-LOG-004: Offline WAL & conflict handling**
+  - Scope: Add per-set write-ahead log, autosave on field edits, and last-writer-wins merge with history recovery.
+  - Rationale: Guarantees offline resilience before sync work.
+  - Acceptance: Integration tests simulate offline logging and resume; conflict resolution retains latest entry and history.
+
+## Milestone 17 — Progression & Gates launch
+- Spec: [BWS-inspired Feature Spec v0.1 — Progression Engine](seven_gates_bws_inspired_feature_spec_v_0.md#4-progression-engine) · [Program Builder & Gates](seven_gates_bws_inspired_feature_spec_v_0.md#5-program-builder-and-gates) · [Acceptance Slice D](seven_gates_bws_inspired_feature_spec_v_0.md#d-program--gates)
+- Flags to stage: `gates`
+
+- [ ] **TASK-PROG-001: Double progression ruleset**
+  - Scope: Implement double-progression logic, bodyweight leverage adjustments, and deload heuristic.
+  - Rationale: Determines next-load scheduling backed by logger advice.
+  - Acceptance: Pure Kotlin tests cover weight and leverage cases, deload triggers, and overrides from readiness gates.
+- [ ] **TASK-GATE-008: Program builder inputs & gate tests**
+  - Scope: Build program configuration UI (split, goal, duration, equipment) and gate test tracking with unlock badges.
+  - Rationale: Unlock path mirrors BWS gating.
+  - Acceptance: Compose tests show locked template messaging; domain tests verify two consecutive passes advance gate state.
+- [ ] **TASK-GATE-009: Warm-up ladder + presets**
+  - Scope: Generate warm-up sets per load ladder, leverage levels for bodyweight, and bind to program builder outputs.
+  - Rationale: Keeps warm-ups deterministic per spec.
+  - Acceptance: Unit tests validate ladder rounding with inventory; UI tests ensure warm-up sets render pre-session.
+
+## Milestone 18 — Equipment, Learn, and Progress surfaces
+- Spec: [Equipment Inventory](seven_gates_bws_inspired_feature_spec_v_0.md#6-equipment-inventory) · [Learn](seven_gates_bws_inspired_feature_spec_v_0.md#7-learn) · [Progress](seven_gates_bws_inspired_feature_spec_v_0.md#8-progress) · [Analytics](seven_gates_bws_inspired_feature_spec_v_0.md#16-analytics-event-name--props)
+- Flags to stage: `warmup_engine`, `gates`
+
+- [ ] **TASK-EQP-001: Equipment profiles & swap integration**
+  - Scope: Ship inventory templates, per-location profiles, and swap filtering bound to available equipment.
+  - Rationale: Supports exercise suggestions and progression ceilings.
+  - Acceptance: Room tests cover profile CRUD; UI tests confirm swap filters respect inventory and show counts.
+- [ ] **TASK-LEARN-001: Learn tracks & persistence**
+  - Scope: Implement Learn tab with track groupings, progress rings, and Gate-keyed required lessons.
+  - Rationale: Maintains education loop outlined in spec.
+  - Acceptance: UI tests assert lesson progression, required flags; analytics `lesson_complete` matches schema.
+- [ ] **TASK-PROGRESS-001: Progress dashboards & KPIs**
+  - Scope: Render workouts/week, total sets, est-1RM, RIR distribution, and green-band targets with data fetchers.
+  - Rationale: Reinforces readiness metrics and unlock criteria.
+  - Acceptance: Snapshot tests cover chart states; analytics rollup verifies KPI thresholds.
+
+## Milestone 19 — Settings, integrations, and referral rollout
+- Spec: [Settings](seven_gates_bws_inspired_feature_spec_v_0.md#9-settings) · [Integrations](seven_gates_bws_inspired_feature_spec_v_0.md#10-integrations) · [Referral](seven_gates_bws_inspired_feature_spec_v_0.md#11-growth-referral) · [Rollout & Flags](seven_gates_bws_inspired_feature_spec_v_0.md#19-rollout--flags)
+- Flags to stage: `integrations`, `referrals`
+
+- [ ] **TASK-SET-001: Accessibility & rest preset surfaces**
+  - Scope: Expand settings for units, theme, text scale, contrast, reduce motion, haptics, and rest presets with auto-start toggle.
+  - Rationale: Keeps settings parity with spec and accessibility commitments.
+  - Acceptance: UI tests validate toggles and persistence; accessibility audit updates checklist.
+- [ ] **TASK-INTEG-001: Health data ingestion + sync status**
+  - Scope: Implement Health Connect/HealthKit read-only scopes (steps mandatory, sleep/HR optional), sync cadence, and status surfacing.
+  - Rationale: Enables activity readiness inputs and transparency.
+  - Acceptance: Integration tests cover connect flow, nightly sync, error states; analytics emit `settings_changed` + sync props.
+- [ ] **TASK-GROWTH-001: Referral eligibility + rewards**
+  - Scope: Build referral link generator, eligibility checks (3 workouts or Gate 1), admin-configurable rewards, and abuse prevention.
+  - Rationale: Controlled growth lever with clear criteria.
+  - Acceptance: Tests cover eligibility states, duplicate rejection, reward issuance, and analytics `referral_shared`.
+- [ ] **TASK-ROLLOUT-001: Feature flag staging & phased rollout**
+  - Scope: Document flag plan, guardrail KPIs (crash-free ≥99.5%, set_log_completion ≥85%), and phase schedule 10%→50%→100%.
+  - Rationale: Ensures safe deployment for stacked features.
+  - Acceptance: Rollout playbook captured; monitoring dashboard wired to guardrails; incident rollback path noted.
+
 ---
 
 Tips:
