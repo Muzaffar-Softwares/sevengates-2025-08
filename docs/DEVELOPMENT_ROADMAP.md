@@ -384,10 +384,11 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - Rationale: Ensures Daily and Train experiences can host upcoming logger and gate work.
   - Acceptance: Snapshot/Compose tests cover checklist, planner badges, Gate chip visibility; doc cross-link to spec open items.
   - Deliverables: `TrainScreen`, `TrainScreenTest`, audit notes in `docs/IA_ALIGNMENT_M15.md`.
-- [ ] **TASK-IA-003: Progress/Profile data contracts**
+- [x] **TASK-IA-003: Progress/Profile data contracts**
   - Scope: Define data models required for Progress metrics and Profile settings/program tabs; map to existing repositories.
   - Rationale: Avoid rework before logger/progression refactors.
   - Acceptance: ADR or data contract doc references spec metrics; Room/Repository TODOs captured with owners.
+  - Deliverables: `docs/PROGRESS_PROFILE_DATA_CONTRACT.md`, TODO hooks in `PreferencesRepository` and `SessionRepository`.
 
 ## Milestone 16 — Workout Logger 2.0 & offline core
 - Spec: [BWS-inspired Feature Spec v0.1 — Workout Logger](seven_gates_bws_inspired_feature_spec_v_0.md#3-workout-logger-ux--logic) · [Acceptance Slice A/B](seven_gates_bws_inspired_feature_spec_v_0.md#17-acceptance-criteria-by-slice)

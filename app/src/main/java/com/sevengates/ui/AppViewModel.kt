@@ -9,6 +9,7 @@ import com.sevengates.db.MovementSnack
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.db.Session
 import com.sevengates.db.SessionType
+import com.sevengates.experiments.FeatureToggleRegistry
 import com.sevengates.metrics.EventLogger
 import com.sevengates.recommendation.Block
 import com.sevengates.recommendation.TimeBoxedSessionPlanner
@@ -45,6 +46,7 @@ class AppViewModel(
     private val clock: Clock = Clock.systemUTC(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
+    private val stagedFlags: Map<String, String> = FeatureToggleRegistry.stagedFlags()
     private val _uiState = MutableStateFlow(AppUiState())
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
 
@@ -89,6 +91,7 @@ class AppViewModel(
 
     init {
         eventLogger.logActivation()
+        _uiState.value = _uiState.value.copy(featureFlags = stagedFlags)
         observeProfile()
         refreshSnackCount()
     }
@@ -106,6 +109,7 @@ class AppViewModel(
                         profile = profile,
                         today = today,
                         train = train,
+                        featureFlags = stagedFlags,
                         currentTab = targetTab,
                         route = route,
                         sessionDraft = null,

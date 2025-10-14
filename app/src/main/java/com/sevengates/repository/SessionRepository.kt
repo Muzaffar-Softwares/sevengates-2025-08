@@ -13,6 +13,7 @@ data class StrengthSetInput(
 class SessionRepository(
     private val database: AppDatabase,
 ) {
+    // TODO(satria): expose Progress metrics aggregations (see docs/PROGRESS_PROFILE_DATA_CONTRACT.md).
     fun saveSessionWithSets(
         session: Session,
         setInputs: List<StrengthSetInput>,

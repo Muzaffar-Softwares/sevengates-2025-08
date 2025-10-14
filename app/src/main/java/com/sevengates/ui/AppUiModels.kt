@@ -122,6 +122,7 @@ data class AppUiState(
     val train: TrainUiState? = null,
     val sessionDraft: SessionLogDraft? = null,
     val summary: SessionSummaryUi? = null,
+    val featureFlags: Map<String, String> = emptyMap(),
 )
 
 @Parcelize
