@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -35,8 +37,12 @@ fun TrainScreen(
     modifier: Modifier = Modifier,
     onOpenLesson: () -> Unit = {},
 ) {
+    val scrollState = rememberScrollState()
     SevenSection(
-        modifier = modifier.testTag("TrainScreen"),
+        modifier =
+            modifier
+                .testTag("TrainScreen")
+                .verticalScroll(scrollState),
         title = "Train",
         titleStyle = SevenTextStyle.HeadlineMedium,
     ) {
