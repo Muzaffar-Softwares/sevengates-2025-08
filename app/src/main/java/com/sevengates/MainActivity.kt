@@ -12,7 +12,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +35,9 @@ import com.sevengates.metrics.RoomEventLogger
 import com.sevengates.notifications.MovementSnackNotificationManager
 import com.sevengates.repository.SessionRepository
 import com.sevengates.snacks.MovementSnackScheduler
+import com.sevengates.ui.AppBottomNavigation
 import com.sevengates.ui.AppRoute
+import com.sevengates.ui.AppTab
 import com.sevengates.ui.AppUiState
 import com.sevengates.ui.AppViewModel
 import com.sevengates.ui.AppViewModelFactory
@@ -113,6 +117,7 @@ class MainActivity : ComponentActivity() {
                         onUpdateReps = { id, reps -> viewModel.updateSetReps(id, reps) },
                         onUpdateWeight = { id, weight -> viewModel.updateSetWeight(id, weight) },
                         onUpdateRpe = { viewModel.updateSessionRpe(it) },
+                        onSelectTab = { viewModel.selectTab(it) },
                     )
                 }
             }
@@ -183,8 +188,9 @@ private fun renderAppState(
     onUpdateReps: (String, Int) -> Unit,
     onUpdateWeight: (String, Float) -> Unit,
     onUpdateRpe: (Int) -> Unit,
+    onSelectTab: (AppTab) -> Unit,
 ) {
-    when (uiState.route) {
+    when (val route = uiState.route) {
         AppRoute.Loading -> loadingScreen()
         AppRoute.Onboarding ->
             OnboardingScreen(
@@ -211,15 +217,15 @@ private fun renderAppState(
                 onToggleAdvancedEquipment = onToggleAdvancedEquipment,
                 onContinue = onCompleteOnboarding,
             )
-        AppRoute.Today ->
-            uiState.today?.let {
-                TodayScreen(
-                    state = it,
-                    onDailyLogChange = onDailyLogChange,
-                    onStartSession = onStartSession,
-                    onScheduleSnack = onScheduleSnack,
-                )
-            } ?: loadingScreen()
+        is AppRoute.Tab ->
+            MainScaffold(
+                uiState = uiState,
+                currentTab = route.tab,
+                onSelectTab = onSelectTab,
+                onDailyLogChange = onDailyLogChange,
+                onStartSession = onStartSession,
+                onScheduleSnack = onScheduleSnack,
+            )
         AppRoute.LogSession ->
             uiState.sessionDraft?.let {
                 LogSessionScreen(
@@ -238,9 +244,59 @@ private fun renderAppState(
     }
 }
 
+@Suppress("LongParameterList", "FunctionName")
+@Composable
+private fun MainScaffold(
+    uiState: AppUiState,
+    currentTab: AppTab,
+    onSelectTab: (AppTab) -> Unit,
+    onDailyLogChange: (DailyLogEntry) -> Unit,
+    onStartSession: () -> Unit,
+    onScheduleSnack: () -> Unit,
+) {
+    Scaffold(
+        bottomBar = {
+            AppBottomNavigation(currentTab = currentTab, onSelectTab = onSelectTab)
+        },
+    ) { paddingValues ->
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+        ) {
+            when (currentTab) {
+                AppTab.Daily ->
+                    uiState.today?.let {
+                        TodayScreen(
+                            state = it,
+                            onDailyLogChange = onDailyLogChange,
+                            onStartSession = onStartSession,
+                            onScheduleSnack = onScheduleSnack,
+                        )
+                    } ?: loadingScreen()
+                AppTab.Train,
+                AppTab.Progress,
+                AppTab.Learn,
+                AppTab.Profile,
+                ->
+                    TabPlaceholder(name = currentTab.label)
+            }
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun TabPlaceholder(name: String) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(text = "$name surface coming soon")
+    }
+}
+
 @Composable
 private fun loadingScreen() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = "Loading…")
+        Text(text = "Loading...")
     }
 }

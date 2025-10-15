@@ -47,6 +47,13 @@ class RoomEventLogger(
         )
     }
 
+    override fun logTabView(tabId: String) {
+        record(
+            type = "tab_view",
+            properties = mapOf("tabId" to tabId),
+        )
+    }
+
     private fun record(
         type: String,
         properties: Map<String, Any?> = emptyMap(),

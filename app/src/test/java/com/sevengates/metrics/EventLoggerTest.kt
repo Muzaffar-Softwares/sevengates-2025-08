@@ -68,25 +68,30 @@ class EventLoggerTest {
         logger.logActivation()
         logger.logSession(durationMinutes = 30)
         logger.logGreenWeek(weekIndex = 5, sustained = true)
+        logger.logTabView(tabId = "daily")
 
         val events = dao.getAllOrderedById()
-        assertEquals(listOf("activation", "session", "green_week"), events.map { it.type })
+        assertEquals(listOf("activation", "session", "green_week", "tab_view"), events.map { it.type })
 
         val activation = events[0]
         val session = events[1]
         val greenWeek = events[2]
+        val tabView = events[3]
 
         val expectedActivationTimestamp = clock.initialInstant.toEpochMilli()
         val expectedSessionTimestamp = clock.initialInstant.plusSeconds(1).toEpochMilli()
         val expectedGreenWeekTimestamp = clock.initialInstant.plusSeconds(2).toEpochMilli()
+        val expectedTabViewTimestamp = clock.initialInstant.plusSeconds(3).toEpochMilli()
 
         assertEquals(expectedActivationTimestamp, activation.timestamp)
         assertEquals(expectedSessionTimestamp, session.timestamp)
         assertEquals(expectedGreenWeekTimestamp, greenWeek.timestamp)
+        assertEquals(expectedTabViewTimestamp, tabView.timestamp)
 
         assertHasDeviceId(activation, logger.deviceId)
         assertSessionProperties(session, logger.deviceId)
         assertGreenWeekProperties(greenWeek, logger.deviceId)
+        assertTabViewProperties(tabView, logger.deviceId)
     }
 
     private fun assertHasDeviceId(
@@ -114,6 +119,15 @@ class EventLoggerTest {
         assertEquals(deviceId, json.getString("deviceId"))
         assertEquals(5, json.getInt("weekIndex"))
         assertTrue(json.getBoolean("sustained"))
+    }
+
+    private fun assertTabViewProperties(
+        event: AnalyticsEventEntity,
+        deviceId: String,
+    ) {
+        val json = JSONObject(event.propertiesJson ?: "{}")
+        assertEquals(deviceId, json.getString("deviceId"))
+        assertEquals("daily", json.getString("tabId"))
     }
 }
 

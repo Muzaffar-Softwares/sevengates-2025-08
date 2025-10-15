@@ -96,16 +96,26 @@ class AppViewModel(
     private fun observeProfile() {
         viewModelScope.launch {
             preferencesRepository.profileFlow.collectLatest { profile ->
-                val route = if (profile == null) AppRoute.Onboarding else AppRoute.Today
+                val previousState = _uiState.value
+                val targetTab = if (profile == null) previousState.currentTab else AppTab.Daily
+                val route = if (profile == null) AppRoute.Onboarding else AppRoute.Tab(targetTab)
                 val today = profile?.let { buildTodayState(it) }
-                _uiState.value =
-                    _uiState.value.copy(
+                val nextState =
+                    previousState.copy(
                         profile = profile,
                         today = today,
+                        currentTab = targetTab,
                         route = route,
                         sessionDraft = null,
                         summary = null,
                     )
+                _uiState.value = nextState
+                if (
+                    profile != null &&
+                    (previousState.route !is AppRoute.Tab || previousState.currentTab != targetTab)
+                ) {
+                    eventLogger.logTabView(targetTab.analyticsId)
+                }
             }
         }
     }
@@ -222,10 +232,23 @@ class AppViewModel(
         val profile = _uiState.value.profile ?: return
         _uiState.value =
             _uiState.value.copy(
-                route = AppRoute.Today,
+                route = AppRoute.Tab(_uiState.value.currentTab),
                 summary = null,
                 today = buildTodayState(profile),
             )
+    }
+
+    fun selectTab(tab: AppTab) {
+        val profile = _uiState.value.profile ?: return
+        val previousState = _uiState.value
+        if (previousState.currentTab == tab && previousState.route is AppRoute.Tab) return
+
+        _uiState.value =
+            previousState.copy(
+                currentTab = tab,
+                route = AppRoute.Tab(tab),
+            )
+        eventLogger.logTabView(tab.analyticsId)
     }
 
     fun scheduleSnack(onPrepared: (SnackScheduleInfo) -> Unit) {
