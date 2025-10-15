@@ -1,0 +1,314 @@
+package com.sevengates.ui
+
+import com.sevengates.data.PreferencesRepository
+import com.sevengates.db.DayLog
+import com.sevengates.db.DayLogDao
+import com.sevengates.db.MovementSnack
+import com.sevengates.db.MovementSnackDao
+import com.sevengates.db.Session
+import com.sevengates.metrics.EventLogger
+import com.sevengates.recommendation.TimeBoxedSessionPlanner
+import com.sevengates.repository.SessionRepository
+import com.sevengates.repository.StrengthSetInput
+import io.mockk.MockKAnnotations
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.impl.annotations.RelaxedMockK
+import io.mockk.slot
+import io.mockk.unmockkAll
+import io.mockk.verify
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.TestCoroutineDispatcher
+import kotlinx.coroutines.test.TestCoroutineScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AppViewModelTest {
+    @RelaxedMockK
+    private lateinit var preferencesRepository: PreferencesRepository
+
+    @RelaxedMockK
+    private lateinit var sessionRepository: SessionRepository
+
+    private lateinit var movementSnackDao: FakeMovementSnackDao
+    private lateinit var dayLogDao: FakeDayLogDao
+    private lateinit var eventLogger: RecordingEventLogger
+
+    private lateinit var profileFlow: MutableStateFlow<UserProfile?>
+    private lateinit var dispatcher: TestCoroutineDispatcher
+    private lateinit var testScope: TestCoroutineScope
+    private val clock = Clock.fixed(Instant.parse("2024-10-01T12:00:00Z"), ZoneOffset.UTC)
+
+    @BeforeEach
+    fun setUp() {
+        MockKAnnotations.init(this, relaxUnitFun = true)
+        dispatcher = TestCoroutineDispatcher()
+        testScope = TestCoroutineScope(dispatcher)
+        Dispatchers.setMain(dispatcher)
+
+        movementSnackDao = FakeMovementSnackDao()
+        dayLogDao = FakeDayLogDao()
+        eventLogger = RecordingEventLogger()
+
+        profileFlow = MutableStateFlow(null)
+        every { preferencesRepository.profileFlow } returns profileFlow
+        coEvery { preferencesRepository.saveProfile(any()) } coAnswers {
+            profileFlow.value = arg(0)
+            Unit
+        }
+    }
+
+    @AfterEach
+    fun tearDown() {
+        Dispatchers.resetMain()
+        unmockkAll()
+    }
+
+    @Test
+    fun profileEmissionPopulatesTodayAndTrainState() {
+        val todayEpochDay = LocalDate.now(clock).toEpochDay()
+        dayLogDao.upsert(
+            DayLog(
+                dateEpochDay = todayEpochDay,
+                workload = 12.0,
+                proteinMet = true,
+                creatineTaken = false,
+                sleepHours = 7.5f,
+            ),
+        )
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = true,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModel()
+
+        advanceUntilIdle()
+
+        val uiState = viewModel.uiState.value
+        assertEquals(AppRoute.Tab(AppTab.Daily), uiState.route)
+        assertNotNull(uiState.today)
+        assertNotNull(uiState.train)
+        assertTrue(eventLogger.tabViews.contains("daily"))
+        assertTrue(eventLogger.activationCount > 0)
+        assertTrue(uiState.train!!.safetyFlags.contains("NO_STACK_L4_L5_MAXSPEED"))
+        assertEquals("Low-impact strength - 30 min", uiState.today!!.sessionPreview.headline)
+    }
+
+    @Test
+    fun startSessionBuildsDraftWithAdjustedWeights() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = true,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.startSession()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        val draft = requireNotNull(state.sessionDraft)
+        assertEquals(AppRoute.LogSession, state.route)
+        assertEquals(9, draft.sets.size)
+        val trapBarSets = draft.sets.filter { it.exercise == "Trap-bar Deadlift" }
+        assertEquals(3, trapBarSets.size)
+        assertTrue(trapBarSets.all { it.targetWeightKg == 36f && it.weightKg == 36f })
+    }
+
+    @Test
+    fun saveSessionPersistsAndShowsSummary() {
+        val todayEpochDay = LocalDate.now(clock).toEpochDay()
+        dayLogDao.upsert(
+            DayLog(
+                dateEpochDay = todayEpochDay,
+                workload = 10.0,
+                proteinMet = false,
+                creatineTaken = true,
+                sleepHours = 6.0f,
+            ),
+        )
+        val sessionSlot = slot<Session>()
+        val setInputs = slot<List<StrengthSetInput>>()
+        every { sessionRepository.saveSessionWithSets(capture(sessionSlot), capture(setInputs)) } returns 99L
+
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.DUMBBELLS,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.startSession()
+        advanceUntilIdle()
+
+        var savedSessionId: Long? = null
+        viewModel.saveSession { savedSessionId = it }
+        advanceUntilIdle()
+
+        verify(exactly = 1) { sessionRepository.saveSessionWithSets(any(), any()) }
+        assertEquals(99L, savedSessionId)
+        assertEquals(LocalDate.now(clock), sessionSlot.captured.date)
+        assertFalse(setInputs.captured.isEmpty())
+        assertTrue(eventLogger.sessionDurations.contains(30))
+
+        val state = viewModel.uiState.value
+        assertEquals(AppRoute.SessionSummary, state.route)
+        val summary = requireNotNull(state.summary)
+        assertEquals(30, summary.durationMinutes)
+        assertTrue(summary.accomplishments.any { it.contains("Logged strength session") })
+        assertTrue(summary.accomplishments.any { it.contains("Sleep 6.0 h") })
+    }
+
+    @Test
+    fun scheduleSnackReturnsPreparedInfo() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 45,
+                caution = false,
+                equipment = EquipmentOption.FULL_GYM,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        var preparedInfo: SnackScheduleInfo? = null
+        viewModel.scheduleSnack { info -> preparedInfo = info }
+        advanceUntilIdle()
+
+        val info = requireNotNull(preparedInfo)
+        val now = clock.instant().toEpochMilli()
+        assertEquals(1L, info.snackId)
+        assertEquals(now + TEN_MINUTES_MILLIS, info.showAtEpochMillis)
+        assertEquals(TEN_MINUTES_MILLIS, info.followUpDelayMillis)
+    }
+
+    private fun buildViewModel(): AppViewModel {
+        val viewModel =
+            AppViewModel(
+                preferencesRepository = preferencesRepository,
+                sessionRepository = sessionRepository,
+                dayLogDao = dayLogDao,
+                movementSnackDao = movementSnackDao,
+                eventLogger = eventLogger,
+                planner = TimeBoxedSessionPlanner(),
+                clock = clock,
+                ioDispatcher = dispatcher,
+            )
+        advanceUntilIdle()
+        return viewModel
+    }
+
+    private companion object {
+        private const val TEN_MINUTES_MILLIS = 10 * 60 * 1000L
+    }
+
+    private fun advanceUntilIdle() {
+        testScope.advanceUntilIdle()
+    }
+}
+
+private class RecordingEventLogger : EventLogger {
+    override val deviceId: String = "test-device"
+    var activationCount = 0
+    val tabViews = mutableListOf<String>()
+    val sessionDurations = mutableListOf<Int>()
+
+    override fun logActivation() {
+        activationCount++
+    }
+
+    override fun logSession(durationMinutes: Int) {
+        sessionDurations += durationMinutes
+    }
+
+    override fun logGreenWeek(
+        weekIndex: Int,
+        sustained: Boolean,
+    ) {
+        // no-op
+    }
+
+    override fun logTabView(tabId: String) {
+        tabViews += tabId
+    }
+}
+
+private class FakeDayLogDao : DayLogDao {
+    private val logs = mutableMapOf<Long, DayLog>()
+
+    override fun upsert(dayLog: DayLog) {
+        logs[dayLog.dateEpochDay] = dayLog
+    }
+
+    override fun getByDate(dateEpochDay: Long): DayLog? = logs[dateEpochDay]
+
+    override fun getLastNDays(numDays: Int): List<DayLog> =
+        logs.values
+            .sortedByDescending { it.dateEpochDay }
+            .take(numDays)
+
+    override fun sumWorkloadBetween(
+        fromEpochDay: Long,
+        toEpochDay: Long,
+    ): Double =
+        logs.values
+            .filter { it.dateEpochDay in fromEpochDay..toEpochDay }
+            .sumOf { it.workload }
+}
+
+private class FakeMovementSnackDao : MovementSnackDao {
+    private val snacks = linkedMapOf<Long, MovementSnack>()
+    private var nextId = 1L
+
+    override fun insert(snack: MovementSnack): Long {
+        val id = nextId++
+        snacks[id] = snack.copy(id = id)
+        return id
+    }
+
+    override fun getById(id: Long): MovementSnack? = snacks[id]
+
+    override fun countDue(now: Long): Int =
+        snacks.values.count { it.doneAtEpochMillis == null && it.scheduledAtEpochMillis <= now }
+
+    override fun markDone(
+        id: Long,
+        doneAtEpochMillis: Long,
+    ) {
+        snacks[id] = snacks[id]?.copy(doneAtEpochMillis = doneAtEpochMillis) ?: return
+    }
+
+    override fun markSnoozed(
+        id: Long,
+        newScheduledAtEpochMillis: Long,
+    ) {
+        snacks[id] = snacks[id]?.copy(scheduledAtEpochMillis = newScheduledAtEpochMillis) ?: return
+    }
+
+    override fun markMissed(
+        id: Long,
+        missedAtEpochMillis: Long,
+    ) {
+        snacks[id] = snacks[id]?.copy(missedAtEpochMillis = missedAtEpochMillis) ?: return
+    }
+}

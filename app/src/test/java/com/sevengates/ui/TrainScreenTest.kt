@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import com.sevengates.designsystem.SevenTheme
@@ -34,6 +35,19 @@ class TrainScreenTest {
         composeRule.onAllNodesWithText("G2").assertCountEquals(1)
         composeRule.onNodeWithTag("Train-WeekScorecard").assertIsDisplayed()
         composeRule.onNodeWithTag("Train-LessonTeaser", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun lessonTeaserHiddenWhenNotProvided() {
+        val state = sampleTrainState().copy(lessonTeaser = null)
+
+        composeRule.setContent {
+            SevenTheme {
+                TrainScreen(state = state, modifier = Modifier.fillMaxSize())
+            }
+        }
+
+        composeRule.onAllNodesWithTag("Train-LessonTeaser", useUnmergedTree = true).assertCountEquals(0)
     }
 }
 
