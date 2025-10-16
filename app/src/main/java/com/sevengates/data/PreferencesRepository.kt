@@ -18,6 +18,7 @@ private val Context.appPreferencesDataStore: DataStore<Preferences> by preferenc
 class PreferencesRepository(private val context: Context) {
     private val dataStore = context.appPreferencesDataStore
 
+    // TODO(satria): persist notification/program settings for Profile tab (docs/PROGRESS_PROFILE_DATA_CONTRACT.md).
     val profileFlow: Flow<UserProfile?> =
         dataStore.data.map { prefs ->
             if (prefs[KEY_ONBOARDING_COMPLETE] != true) return@map null

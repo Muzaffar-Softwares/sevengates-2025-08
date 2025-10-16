@@ -16,3 +16,7 @@ Context: [BWS-inspired Feature Spec Section 2](seven_gates_bws_inspired_feature_
 - Surface Gate warm-up quick actions on Daily + Train when copy/assets from Spec Section 2 are ready.
 - Wire bonus goal banner and progress callouts (Spec Section 2 "Daily - bonus goal").
 - Replace placeholder lesson CTA with actual navigation once Learn taxonomy is implemented (Spec Section 2 "Next lesson").
+
+## Staged Feature Flags
+- Flags staged for this milestone live in `FeatureToggleRegistry` (app/src/main/java/com/sevengates/experiments/FeatureToggleRegistry.kt): `rir_chips`, `coach_toasts`, `gates`.
+- `AppUiState` now carries `featureFlags` so downstream surfaces can gate behaviour consistently (app/src/main/java/com/sevengates/ui/AppUiModels.kt).
