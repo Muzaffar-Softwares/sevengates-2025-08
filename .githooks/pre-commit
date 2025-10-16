@@ -43,6 +43,37 @@ if [[ "${repo_root}" == /mnt/* ]]; then
   exit 1
 fi
 
+should_run_gradle_checks=true
+readarray -t staged_files < <(git diff --cached --name-only)
+if (( ${#staged_files[@]} == 0 )); then
+  echo "[pre-commit] No staged files detected; skipping Gradle checks."
+  should_run_gradle_checks=false
+fi
+
+if [[ "${should_run_gradle_checks}" == true ]]; then
+  doc_only=true
+  for path in "${staged_files[@]}"; do
+    case "${path}" in
+      docs/*|*.md|CHANGELOG.md|README.md)
+        continue
+        ;;
+      *)
+        doc_only=false
+        break
+        ;;
+    esac
+  done
+
+  if [[ "${doc_only}" == true ]]; then
+    echo "[pre-commit] Docs-only changes detected; skipping Gradle checks."
+    should_run_gradle_checks=false
+  fi
+fi
+
+if [[ "${should_run_gradle_checks}" != true ]]; then
+  exit 0
+fi
+
 run_with_gradle() {
   local gradle_cmd
   if [ -x "./gradlew" ]; then
@@ -60,6 +91,9 @@ run_with_gradle() {
   echo "Running ktlint..."
   "${gradle_cmd}" "${common_flags[@]}" ktlintCheck || return 1
 
+  echo "Running detekt..."
+  "${gradle_cmd}" "${common_flags[@]}" detekt || return 1
+
   echo "Running unit tests..."
   "${gradle_cmd}" "${common_flags[@]}" testDebugUnitTest || return 1
 
@@ -68,4 +102,3 @@ run_with_gradle() {
 }
 
 run_with_gradle
-
