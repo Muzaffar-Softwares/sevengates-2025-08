@@ -44,12 +44,19 @@ fun WeekScorecard(
     safetyFlags: Set<String> = emptySet(),
     plyoBudget: PlyoBudgetUi = PlyoBudgetUi(),
     modifier: Modifier = Modifier,
+    scrollable: Boolean = true,
 ) {
     var expandedGate by rememberSaveable { mutableStateOf<String?>(null) }
-    val scrollState = rememberScrollState()
+
+    val sectionModifier =
+        if (scrollable) {
+            modifier.verticalScroll(rememberScrollState())
+        } else {
+            modifier
+        }
 
     SevenSection(
-        modifier = modifier.verticalScroll(scrollState),
+        modifier = sectionModifier,
         verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
     ) {
         PlyoBudgetCard(budget = plyoBudget)
