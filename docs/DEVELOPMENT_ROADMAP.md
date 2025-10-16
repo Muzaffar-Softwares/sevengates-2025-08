@@ -379,10 +379,11 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - Rationale: Matches spec IA so downstream features land on correct surfaces.
   - Acceptance: Compose navigation tests assert new tabs; accessibility labels updated; analytics `tab_view` emits new ids.
   - Deliverables: Navigation scaffold + tests in `MainActivity`/`NavigationBarTest`.
-- [ ] **TASK-IA-002: Daily + Train surface alignment**
+- [x] **TASK-IA-002: Daily + Train surface alignment**
   - Scope: Audit Today checklist, weekly planner, Gate warmups, and lesson teaser placements; document gaps vs spec.
   - Rationale: Ensures Daily and Train experiences can host upcoming logger and gate work.
   - Acceptance: Snapshot/Compose tests cover checklist, planner badges, Gate chip visibility; doc cross-link to spec open items.
+  - Deliverables: `TrainScreen`, `TrainScreenTest`, audit notes in `docs/IA_ALIGNMENT_M15.md`.
 - [ ] **TASK-IA-003: Progress/Profile data contracts**
   - Scope: Define data models required for Progress metrics and Profile settings/program tabs; map to existing repositories.
   - Rationale: Avoid rework before logger/progression refactors.

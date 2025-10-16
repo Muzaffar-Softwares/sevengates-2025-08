@@ -241,6 +241,9 @@ dependencies {
 
     // Coroutines for unit tests (runBlocking, etc.)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.8.1")
+    testImplementation("io.mockk:mockk:1.13.12")
     testImplementation("app.cash.paparazzi:paparazzi:1.3.1")
 }
 

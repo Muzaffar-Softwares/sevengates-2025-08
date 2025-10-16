@@ -16,6 +16,9 @@ The format is based on Keep a Changelog.
   - Added `docs/UX_EDGE_RECOVERY_SPEC.md` detailing offline queueing, permission declines, safety flag deloads/swaps, escalation triggers, analytics markers, and scenario matrix.
   - Captured persona-aligned microcopy variants in `docs/UX_CONTENT_CATALOG.md` for reuse across edge-state surfaces.
 
+### Fixed
+- TASK-IA-002: Prevent Train surface crash by disabling nested scorecard scrolling and keeping Lesson Teaser reachable for Compose tests.
+
 ## [0.1.0] - 2025-09-30
 ### Added
 - TASK-UI-015: Accessibility & layout assertions for Today/Week screens

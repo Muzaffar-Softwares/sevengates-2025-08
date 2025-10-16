@@ -54,6 +54,32 @@ data class TodayUiState(
     val dailyLog: DailyLogEntry,
 )
 
+data class LessonTeaserUi(
+    val title: String,
+    val description: String,
+    val actionLabel: String,
+)
+
+enum class PlannerDayStatus {
+    Completed,
+    Upcoming,
+    Missed,
+}
+
+data class PlannerDayUi(
+    val dayLabel: String,
+    val status: PlannerDayStatus,
+    val gateBadges: List<String>,
+)
+
+data class TrainUiState(
+    val planner: List<PlannerDayUi>,
+    val gateStates: List<GateTileState>,
+    val safetyFlags: Set<String> = emptySet(),
+    val plyoBudget: PlyoBudgetUi = PlyoBudgetUi(),
+    val lessonTeaser: LessonTeaserUi? = null,
+)
+
 data class SetLogDraft(
     val id: String = UUID.randomUUID().toString(),
     val exercise: String,
@@ -93,6 +119,7 @@ data class AppUiState(
     val currentTab: AppTab = AppTab.Daily,
     val profile: UserProfile? = null,
     val today: TodayUiState? = null,
+    val train: TrainUiState? = null,
     val sessionDraft: SessionLogDraft? = null,
     val summary: SessionSummaryUi? = null,
 )
