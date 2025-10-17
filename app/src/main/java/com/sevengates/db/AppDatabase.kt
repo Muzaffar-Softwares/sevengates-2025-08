@@ -15,8 +15,9 @@ import com.sevengates.db.analytics.AnalyticsEventEntity
             StrengthSet::class,
             SharpnessEntry::class,
             AnalyticsEventEntity::class,
+            SetLogWalEntry::class,
         ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -33,6 +34,8 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun analyticsEventDao(): AnalyticsEventDao
 
+    abstract fun setLogWalDao(): SetLogWalDao
+
     companion object {
         val ALL_MIGRATIONS =
             arrayOf(
@@ -43,6 +46,7 @@ abstract class AppDatabase : RoomDatabase() {
                 MIGRATION_5_6,
                 MIGRATION_6_7,
                 MIGRATION_7_8,
+                MIGRATION_8_9,
             )
     }
 }

@@ -102,3 +102,41 @@ val MIGRATION_7_8 =
             )
         }
     }
+
+val MIGRATION_8_9 =
+    object : Migration(8, 9) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL("ALTER TABLE strength_sets ADD COLUMN rir INTEGER")
+            database.execSQL("ALTER TABLE strength_sets ADD COLUMN unilateralSide TEXT")
+            database.execSQL("ALTER TABLE strength_sets ADD COLUMN seconds INTEGER")
+            database.execSQL("ALTER TABLE strength_sets ADD COLUMN advice TEXT")
+            database.execSQL("ALTER TABLE strength_sets ADD COLUMN updatedAtEpochMillis INTEGER NOT NULL DEFAULT 0")
+            database.execSQL("ALTER TABLE strength_sets ADD COLUMN historyJson TEXT")
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS set_log_wal (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    draftId TEXT NOT NULL,
+                    setId TEXT NOT NULL,
+                    field TEXT NOT NULL,
+                    value TEXT NOT NULL,
+                    updatedAtEpochMillis INTEGER NOT NULL,
+                    appliedSessionId INTEGER,
+                    FOREIGN KEY(appliedSessionId) REFERENCES sessions(id) ON DELETE SET NULL
+                )
+                """.trimIndent(),
+            )
+            database.execSQL(
+                """
+                CREATE INDEX IF NOT EXISTS index_set_log_wal_draftId_setId_field
+                ON set_log_wal(draftId, setId, field)
+                """.trimIndent(),
+            )
+            database.execSQL(
+                """
+                CREATE INDEX IF NOT EXISTS index_set_log_wal_appliedSessionId
+                ON set_log_wal(appliedSessionId)
+                """.trimIndent(),
+            )
+        }
+    }

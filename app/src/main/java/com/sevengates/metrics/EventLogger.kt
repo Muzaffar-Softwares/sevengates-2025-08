@@ -1,5 +1,7 @@
 package com.sevengates.metrics
 
+import com.sevengates.domain.logger.SetAdvice
+
 interface EventLogger {
     val deviceId: String
 
@@ -13,4 +15,15 @@ interface EventLogger {
     )
 
     fun logTabView(tabId: String)
+
+    fun logSetLogged(event: SetLogEvent)
 }
+
+data class SetLogEvent(
+    val exercise: String,
+    val setNumber: Int,
+    val reps: Int?,
+    val rir: Int?,
+    val weightKg: Float?,
+    val advice: SetAdvice?,
+)

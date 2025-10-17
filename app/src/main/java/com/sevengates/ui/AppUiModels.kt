@@ -1,6 +1,9 @@
 package com.sevengates.ui
 
 import android.os.Parcelable
+import com.sevengates.domain.logger.SetAdvice
+import com.sevengates.domain.logger.SetLogHistoryEntry
+import com.sevengates.domain.logger.UnilateralSide
 import kotlinx.parcelize.Parcelize
 import java.util.UUID
 
@@ -84,16 +87,38 @@ data class SetLogDraft(
     val id: String = UUID.randomUUID().toString(),
     val exercise: String,
     val setNumber: Int,
-    val targetReps: Int,
+    val targetRepsLow: Int,
+    val targetRepsHigh: Int,
     val targetWeightKg: Float,
     val completedReps: Int,
     val weightKg: Float,
+    val rir: Int? = null,
+    val rirRequired: Boolean = true,
+    val unilateralSide: UnilateralSide? = null,
+    val previousReps: Int? = null,
+    val previousWeightKg: Float? = null,
+    val advice: SetAdvice? = null,
+    val updatedAtEpochMillis: Long = 0,
+    val history: List<SetLogHistoryEntry> = emptyList(),
+    val isTimed: Boolean = false,
+    val targetSeconds: Int? = null,
+    val completedSeconds: Int? = null,
 )
 
 data class SessionLogDraft(
+    val draftId: String,
     val sets: List<SetLogDraft>,
     val durationMinutes: Int,
     val perceivedExertion: Int,
+    val activeToast: CoachToastUi? = null,
+    val missingRirSetIds: Set<String> = emptySet(),
+)
+
+data class CoachToastUi(
+    val setId: String,
+    val advice: SetAdvice,
+    val headline: String,
+    val detail: String,
 )
 
 data class SessionSummaryUi(

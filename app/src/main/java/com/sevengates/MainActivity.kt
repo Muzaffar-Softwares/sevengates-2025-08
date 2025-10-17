@@ -1,6 +1,7 @@
 package com.sevengates
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.pm.PackageManager
@@ -117,6 +118,12 @@ class MainActivity : ComponentActivity() {
                         },
                         onUpdateReps = { id, reps -> viewModel.updateSetReps(id, reps) },
                         onUpdateWeight = { id, weight -> viewModel.updateSetWeight(id, weight) },
+                        onWeightQuickAdjust = { id, delta -> viewModel.adjustSetWeight(id, delta) },
+                        onUpdateRir = { id, rir -> viewModel.updateSetRir(id, rir) },
+                        onUpdateSeconds = { id, seconds -> viewModel.updateSetSeconds(id, seconds) },
+                        onToggleSide = { id -> viewModel.toggleSetSide(id) },
+                        onAddSet = { exercise -> viewModel.addSet(exercise) },
+                        onCompleteExercise = { exercise -> viewModel.completeExercise(exercise) },
                         onUpdateRpe = { viewModel.updateSessionRpe(it) },
                         onSelectTab = { viewModel.selectTab(it) },
                     )
@@ -157,6 +164,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    @SuppressLint("MissingPermission")
     private fun handleSnackScheduling(info: SnackScheduleInfo) {
         if (info.snackId <= 0L) return
         MovementSnackScheduler.enqueueSnack(
@@ -188,38 +196,26 @@ private fun renderAppState(
     onScheduleSnack: () -> Unit,
     onUpdateReps: (String, Int) -> Unit,
     onUpdateWeight: (String, Float) -> Unit,
+    onWeightQuickAdjust: (String, Float) -> Unit,
+    onUpdateRir: (String, Int) -> Unit,
+    onUpdateSeconds: (String, Int) -> Unit,
+    onToggleSide: (String) -> Unit,
+    onAddSet: (String) -> Unit,
+    onCompleteExercise: (String) -> Unit,
     onUpdateRpe: (Int) -> Unit,
     onSelectTab: (AppTab) -> Unit,
 ) {
     when (val route = uiState.route) {
         AppRoute.Loading -> loadingScreen()
         AppRoute.Onboarding ->
-            OnboardingScreen(
-                state = onboardingState,
-                onMinutesSelected = { minutes ->
-                    onUpdateOnboarding(onboardingState.copy(sessionMinutes = minutes))
-                },
-                onCautionToggle = { flag ->
-                    onUpdateOnboarding(
-                        onboardingState.copy(
-                            caution = flag,
-                            cautionAcknowledged = true,
-                        ),
-                    )
-                },
-                onEquipmentSelected = { option ->
-                    onUpdateOnboarding(
-                        onboardingState.copy(
-                            equipment = option,
-                            equipmentConfirmed = true,
-                        ),
-                    )
-                },
+            OnboardingRoute(
+                onboardingState = onboardingState,
+                onUpdateOnboarding = onUpdateOnboarding,
                 onToggleAdvancedEquipment = onToggleAdvancedEquipment,
-                onContinue = onCompleteOnboarding,
+                onCompleteOnboarding = onCompleteOnboarding,
             )
         is AppRoute.Tab ->
-            MainScaffold(
+            TabRoute(
                 uiState = uiState,
                 currentTab = route.tab,
                 onSelectTab = onSelectTab,
@@ -228,21 +224,125 @@ private fun renderAppState(
                 onScheduleSnack = onScheduleSnack,
             )
         AppRoute.LogSession ->
-            uiState.sessionDraft?.let {
-                LogSessionScreen(
-                    draft = it,
-                    onRepsChange = onUpdateReps,
-                    onWeightChange = onUpdateWeight,
-                    onRpeChange = onUpdateRpe,
-                    onSave = onSaveSession,
-                    onScheduleSnack = onScheduleSnack,
-                )
-            } ?: loadingScreen()
+            LogSessionRoute(
+                uiState = uiState,
+                onUpdateReps = onUpdateReps,
+                onUpdateWeight = onUpdateWeight,
+                onWeightQuickAdjust = onWeightQuickAdjust,
+                onUpdateRir = onUpdateRir,
+                onUpdateSeconds = onUpdateSeconds,
+                onToggleSide = onToggleSide,
+                onAddSet = onAddSet,
+                onCompleteExercise = onCompleteExercise,
+                onUpdateRpe = onUpdateRpe,
+                onSaveSession = onSaveSession,
+                onScheduleSnack = onScheduleSnack,
+            )
         AppRoute.SessionSummary ->
-            uiState.summary?.let {
-                SessionSummaryScreen(summary = it, onDone = onDismissSummary)
-            } ?: loadingScreen()
+            SessionSummaryRoute(
+                uiState = uiState,
+                onDismissSummary = onDismissSummary,
+            )
     }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun OnboardingRoute(
+    onboardingState: OnboardingUiState,
+    onUpdateOnboarding: (OnboardingUiState) -> Unit,
+    onToggleAdvancedEquipment: (Boolean) -> Unit,
+    onCompleteOnboarding: () -> Unit,
+) {
+    OnboardingScreen(
+        state = onboardingState,
+        onMinutesSelected = { minutes ->
+            onUpdateOnboarding(onboardingState.copy(sessionMinutes = minutes))
+        },
+        onCautionToggle = { flag ->
+            onUpdateOnboarding(
+                onboardingState.copy(
+                    caution = flag,
+                    cautionAcknowledged = true,
+                ),
+            )
+        },
+        onEquipmentSelected = { option ->
+            onUpdateOnboarding(
+                onboardingState.copy(
+                    equipment = option,
+                    equipmentConfirmed = true,
+                ),
+            )
+        },
+        onToggleAdvancedEquipment = onToggleAdvancedEquipment,
+        onContinue = onCompleteOnboarding,
+    )
+}
+
+@Suppress("LongParameterList", "FunctionName")
+@Composable
+private fun TabRoute(
+    uiState: AppUiState,
+    currentTab: AppTab,
+    onSelectTab: (AppTab) -> Unit,
+    onDailyLogChange: (DailyLogEntry) -> Unit,
+    onStartSession: () -> Unit,
+    onScheduleSnack: () -> Unit,
+) {
+    MainScaffold(
+        uiState = uiState,
+        currentTab = currentTab,
+        onSelectTab = onSelectTab,
+        onDailyLogChange = onDailyLogChange,
+        onStartSession = onStartSession,
+        onScheduleSnack = onScheduleSnack,
+    )
+}
+
+@Suppress("LongParameterList", "FunctionName")
+@Composable
+private fun LogSessionRoute(
+    uiState: AppUiState,
+    onUpdateReps: (String, Int) -> Unit,
+    onUpdateWeight: (String, Float) -> Unit,
+    onWeightQuickAdjust: (String, Float) -> Unit,
+    onUpdateRir: (String, Int) -> Unit,
+    onUpdateSeconds: (String, Int) -> Unit,
+    onToggleSide: (String) -> Unit,
+    onAddSet: (String) -> Unit,
+    onCompleteExercise: (String) -> Unit,
+    onUpdateRpe: (Int) -> Unit,
+    onSaveSession: () -> Unit,
+    onScheduleSnack: () -> Unit,
+) {
+    uiState.sessionDraft?.let {
+        LogSessionScreen(
+            draft = it,
+            onRepsChange = onUpdateReps,
+            onWeightChange = onUpdateWeight,
+            onWeightDelta = onWeightQuickAdjust,
+            onRirChange = onUpdateRir,
+            onSecondsChange = onUpdateSeconds,
+            onToggleSide = onToggleSide,
+            onAddSet = onAddSet,
+            onCompleteExercise = onCompleteExercise,
+            onRpeChange = onUpdateRpe,
+            onSave = onSaveSession,
+            onScheduleSnack = onScheduleSnack,
+        )
+    } ?: loadingScreen()
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun SessionSummaryRoute(
+    uiState: AppUiState,
+    onDismissSummary: () -> Unit,
+) {
+    uiState.summary?.let {
+        SessionSummaryScreen(summary = it, onDone = onDismissSummary)
+    } ?: loadingScreen()
 }
 
 @Suppress("LongParameterList", "FunctionName")

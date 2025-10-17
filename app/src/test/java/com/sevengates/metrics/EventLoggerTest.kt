@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.sevengates.db.AppDatabase
 import com.sevengates.db.analytics.AnalyticsEventDao
 import com.sevengates.db.analytics.AnalyticsEventEntity
+import com.sevengates.domain.logger.SetAdvice
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -69,29 +70,43 @@ class EventLoggerTest {
         logger.logSession(durationMinutes = 30)
         logger.logGreenWeek(weekIndex = 5, sustained = true)
         logger.logTabView(tabId = "daily")
+        logger.logSetLogged(
+            SetLogEvent(
+                exercise = "Trap-bar Deadlift",
+                setNumber = 2,
+                reps = 6,
+                rir = 2,
+                weightKg = 80f,
+                advice = SetAdvice.AddWeightNow,
+            ),
+        )
 
         val events = dao.getAllOrderedById()
-        assertEquals(listOf("activation", "session", "green_week", "tab_view"), events.map { it.type })
+        assertEquals(listOf("activation", "session", "green_week", "tab_view", "set_log"), events.map { it.type })
 
         val activation = events[0]
         val session = events[1]
         val greenWeek = events[2]
         val tabView = events[3]
+        val setLog = events[4]
 
         val expectedActivationTimestamp = clock.initialInstant.toEpochMilli()
         val expectedSessionTimestamp = clock.initialInstant.plusSeconds(1).toEpochMilli()
         val expectedGreenWeekTimestamp = clock.initialInstant.plusSeconds(2).toEpochMilli()
         val expectedTabViewTimestamp = clock.initialInstant.plusSeconds(3).toEpochMilli()
+        val expectedSetLogTimestamp = clock.initialInstant.plusSeconds(4).toEpochMilli()
 
         assertEquals(expectedActivationTimestamp, activation.timestamp)
         assertEquals(expectedSessionTimestamp, session.timestamp)
         assertEquals(expectedGreenWeekTimestamp, greenWeek.timestamp)
         assertEquals(expectedTabViewTimestamp, tabView.timestamp)
+        assertEquals(expectedSetLogTimestamp, setLog.timestamp)
 
         assertHasDeviceId(activation, logger.deviceId)
         assertSessionProperties(session, logger.deviceId)
         assertGreenWeekProperties(greenWeek, logger.deviceId)
         assertTabViewProperties(tabView, logger.deviceId)
+        assertSetLogProperties(setLog, logger.deviceId)
     }
 
     private fun assertHasDeviceId(
@@ -128,6 +143,20 @@ class EventLoggerTest {
         val json = JSONObject(event.propertiesJson ?: "{}")
         assertEquals(deviceId, json.getString("deviceId"))
         assertEquals("daily", json.getString("tabId"))
+    }
+
+    private fun assertSetLogProperties(
+        event: AnalyticsEventEntity,
+        deviceId: String,
+    ) {
+        val json = JSONObject(event.propertiesJson ?: "{}")
+        assertEquals(deviceId, json.getString("deviceId"))
+        assertEquals("Trap-bar Deadlift", json.getString("exercise"))
+        assertEquals(2, json.getInt("setNumber"))
+        assertEquals(6, json.getInt("reps"))
+        assertEquals(2, json.getInt("rir"))
+        assertEquals(80.0, json.getDouble("weightKg"), 0.001)
+        assertEquals(SetAdvice.AddWeightNow.analyticsValue, json.getString("advice"))
     }
 }
 

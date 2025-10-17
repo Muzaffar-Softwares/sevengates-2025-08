@@ -54,6 +54,21 @@ class RoomEventLogger(
         )
     }
 
+    override fun logSetLogged(event: SetLogEvent) {
+        record(
+            type = "set_log",
+            properties =
+                mapOf(
+                    "exercise" to event.exercise,
+                    "setNumber" to event.setNumber,
+                    "reps" to event.reps,
+                    "rir" to event.rir,
+                    "weightKg" to event.weightKg,
+                    "advice" to event.advice?.analyticsValue,
+                ),
+        )
+    }
+
     private fun record(
         type: String,
         properties: Map<String, Any?> = emptyMap(),
