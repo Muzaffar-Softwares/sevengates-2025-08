@@ -35,34 +35,22 @@ git config core.hooksPath .githooks
 - [ ] Use Timber only in debug builds
 
 ## 3) Local quality gates (must be green)
-- [ ] Lint:
+- [ ] Combined gate (ktlint, detekt, unit tests, coverage, Paparazzi):
 ```bash
-./gradlew ktlintCheck
-```
-- [ ] Static analysis:
-```bash
-./gradlew detekt
-```
-- [ ] Unit tests (incl. Robolectric):
-```bash
-./gradlew testDebugUnitTest
-```
-- [ ] Code coverage (>= 70% for domain):
-```bash
-./gradlew jacocoTestCoverageVerification
-```
-- [ ] Optional instrumentation tests:
-```bash
-./gradlew connectedAndroidTest
+./gradlew check
 ```
 - [ ] Build app:
 ```bash
 ./gradlew assembleDebug
 ```
+- [ ] Instrumentation tests (CI runs this on every PR; execute locally when behaviour depends on Android framework/device state):
+```bash
+./gradlew connectedDebugAndroidTest
+```
 
 ## 4) Commit
 - [ ] Conventional Commit. Include a task token for code/test/config changes (e.g., `feat(db): add DayLog entity -- TASK-DB-001`). For docs-only commits (`docs/**`, `**/*.md`), no token is required and no new token should be minted.
-- [ ] Pre-commit hook passes (runs ktlint + tests + coverage gate)
+- [ ] Pre-commit hook passes (runs ktlint, detekt, unit tests, and the coverage gate; doc-only commits skip Gradle checks)
 
 ## 5) Pull Request
 - [ ] Fill `.github/PULL_REQUEST_TEMPLATE.md` sections:
@@ -85,8 +73,8 @@ git config core.hooksPath .githooks
 - [ ] Verify DB migrations
 
 ## 8) CI expectations
-- [ ] CI runs: ktlint, detekt, unit tests, coverage gate (70% domain)
-- [ ] Optional Robolectric/Emulator job
+- [ ] CI runs: ktlint, detekt, unit tests, coverage gate (70% domain), Paparazzi
+- [ ] Emulator job executes `connectedDebugAndroidTest` on every PR
 
 ## 9) Security & privacy
 - [ ] Default local-only; document data retention & deletion path

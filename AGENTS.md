@@ -19,11 +19,10 @@
 2. **Write a failing test** (unit, integration, or UI) that captures the desired behaviour and prove it fails.
 3. **Implement the minimal code** needed to make the new test pass while following Kotlin/Compose conventions.
 4. **Run the full local gate** before committing:
-   - `./gradlew ktlintCheck`
-   - `./gradlew detekt`
-   - `./gradlew testDebugUnitTest`
-   - `./gradlew jacocoTestCoverageVerification`
+   - `./gradlew check` (runs ktlint, detekt, unit tests, Jacoco coverage verification, and Paparazzi)
    - `./gradlew assembleDebug`
+   - `./gradlew connectedDebugAndroidTest` (execute locally when device/Android platform behaviour changes; CI runs it on every PR)
+   - The pre-commit hook automatically runs ktlint, detekt, unit tests, and the coverage gate for code changes while skipping docs-only commits.
 5. **Commit with Conventional Commits**. For code/test/config changes, include the `TASK-[A-Z]+-[0-9]+` token (e.g. `feat(gates): add planner -- TASK-XYZ-001`). For docs-only commits (`docs/**`, `**/*.md`), no token is required and no new token should be minted.
 6. **Open a PR** with the changelog/doc updates, test plan, and any required screenshots, ensuring CI is green.
 
@@ -50,7 +49,7 @@
 - No destructive migrations in production; bump `version`, export schema, and add explicit `Migration` objects. Add migration tests on version change.
 
 ## CI Expectations
-- CI runs: ktlint, detekt, unit tests (incl. Robolectric as configured), coverage gate (domain ≥70%). Fail fast on violations; do not merge on red.
+- CI runs: ktlint, detekt, unit tests (incl. Robolectric as configured), Paparazzi, coverage gate (domain ≥70%), and connectedDebugAndroidTest on an emulator. Fail fast on violations; do not merge on red.
 
 ## Security & Secrets
 - Do not commit secrets. Use `local.properties` locally and GitHub Actions Secrets in CI. Keep keystores/signing configs out of VCS; load via env/secret store. Prefer minimal permissions and document data flows.

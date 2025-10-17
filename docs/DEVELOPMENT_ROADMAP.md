@@ -244,32 +244,32 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
     - Middle-aged Performance Seeker — credibility cues, rapid review paths, optional data import.
     - Active Older Adult — reassurance-first framing, larger tap targets, voice cues, gentle progressions.
     - Young Longevity Enthusiast — experimentation toggles, integrations, explicit rationale for decisions.
-- [ ] TASK-UX-008: Journey and service blueprinting
-  - [ ] Map entry-to-exit flows for onboarding, daily session, and recovery check-in paths (`docs/UX_PERSONA_FLOW_BRIEF.md`)
-  - [ ] Document backstage dependencies, handoffs, and potential breakpoints (`docs/UX_PERSONA_FLOW_BRIEF.md`)
+- [x] TASK-UX-008: Journey and service blueprinting
+  - [x] Map entry-to-exit flows for onboarding, daily session, and recovery check-in paths (`docs/UX_PERSONA_FLOW_BRIEF.md`)
+  - [x] Document backstage dependencies, handoffs, and potential breakpoints (`docs/UX_PERSONA_FLOW_BRIEF.md`)
   - Capture guided onboarding path: persona-framed landing → intake (safety screen, talk test, RPE tutorial, equipment) → risk flag defaults → optional VO₂/past volume import → 24-week preview with mode defaults → commitment (notifications + Today screen).
   - Detail daily session loop: reminder-driven readiness refresh → gate outcomes (Green recommended session, Yellow auto-trim, Red swaps to Z2/isometrics/rest) → guided logging (sets/RPE/intervals) → wrap-up with WeekScorecard update and Coach Note.
   - Describe weekly recovery & readiness check-in: end-of-week nudge → compliance/trend/KPI delta review → Coach Note adjustments → confirmation updating notifications.
   - Note mode toggles and guardrails: default Longevity Base (simplified plyo ladder, sprints hidden) vs opt-in Athlete Mode (full plyo ladder, sprint/speed endurance) with deterministic safety gates; keep onboarding under 90 seconds by deferring deep data import until after first Green session.
   - Document backstage dependencies explicitly: Gate Engine & readiness signals, VO₂ unlock logic, tendon safety caps, Room DB, RecommendationService, UserProfileProvider, HealthConnect stubs, notification scheduler, analytics logger.
-- [ ] TASK-UX-009: Edge case and recovery design
-  - [ ] Define empty, offline, safety flag, and permission-denied experiences with approved microcopy (`docs/UX_PERSONA_FLOW_BRIEF.md`)
-  - [ ] Capture notification, escalation, and retry behaviors so they ship intentionally (`docs/UX_PERSONA_FLOW_BRIEF.md`)
+- [x] TASK-UX-009: Edge case and recovery design
+  - [x] Define empty, offline, safety flag, and permission-denied experiences with approved microcopy (`docs/UX_PERSONA_FLOW_BRIEF.md`)
+  - [x] Capture notification, escalation, and retry behaviors so they ship intentionally (`docs/UX_PERSONA_FLOW_BRIEF.md`)
   - Align edge cases with blueprint coverage: offline queue for logs, permission declines triggering limited mode with value prompts, safety flags auto-deloading and swapping to safer sessions, and escalation paths per Milestone 14 briefs.
   - Ensure notification cadence mirrors blueprint: single onboarding prompt followed by calibrated reminders, one primary daily session reminder plus snack follow-ups with snooze limits, and weekly recovery/Coach Note nudges tuned per persona to avoid fatigue.
-- [ ] TASK-UX-010: Usability validation and instrumentation brief
-  - [ ] Prototype high-risk interactions, run 3–5 moderated walkthroughs, and log key findings
-  - [ ] Specify UX health metrics (task completion, drop-off, CSAT pulse) and analytics instrumentation needs
+- [x] TASK-UX-010: Usability validation and instrumentation brief
+  - [x] Prototype high-risk interactions, run 3–5 moderated walkthroughs, and log key findings
+  - [x] Specify UX health metrics (task completion, drop-off, CSAT pulse) and analytics instrumentation needs
   - Instrument activation, adoption, safety, and retention metrics (onboarding completion, swap usage, ACWR spikes prevented, Green-Week rate, KPI delta views) alongside UX health pulses; track open research decisions (wearable priority, persona-specific notification cadence, MVP community touchpoints, support escalation path) for follow-up testing and ADRs.
 
 ### TASK-UX-007 — Implementation Tickets
-- **TASK-UX-007A: Persona overlay refresh**
+-  [x] **TASK-UX-007A: Persona overlay refresh**
   - Scope: Update `docs/UX_PERSONA_FLOW_BRIEF.md` with current goals, constraints, proof links, and priority behaviors per persona; thread calibration defaults (safety caps, experimentation toggles) into each profile.
   - Rationale: Keeps personas actionable for Milestone 14 workstreams and ties blueprint overlays to validated evidence, preventing stale guidance.
   - Dependencies: Latest market research report, analytics snapshots, qualitative feedback backlog.
   - Acceptance: Persona tables include refreshed goals/constraints with source citations; overlays highlight calibration defaults; roadmap cross-links updated.
   - Validation: Peer review with product + research leads plus checklist against Milestone 13 copy tone guidance.
-- **TASK-UX-007B: Evidence gap tracker**
+-  [x] **TASK-UX-007B: Evidence gap tracker**
   - Scope: Log open questions and required research artifacts per persona (e.g., wearable priority, preferred cadence) in `docs/UX_PERSONA_FLOW_BRIEF.md` and tag owners/due dates.
   - Rationale: Ensures research sprints can unblock blueprint assumptions before implementation.
   - Dependencies: Research backlog tooling, coordination with analytics owner.
