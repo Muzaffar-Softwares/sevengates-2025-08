@@ -9,7 +9,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04 # emulator runner more stable on 22.04; 24.04 timed out (run 18599642565)
     timeout-minutes: 120
     steps:
       - name: Checkout
@@ -49,7 +49,7 @@ jobs:
 
   instrumented-tests:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04 # keep emulator booting reliably
     timeout-minutes: 120
     steps:
       - name: Checkout
