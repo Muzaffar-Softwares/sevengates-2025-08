@@ -1,6 +1,7 @@
 package com.sevengates.db
 
 import androidx.room.migration.Migration
+import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 val MIGRATION_1_2 =
@@ -112,20 +113,7 @@ val MIGRATION_8_9 =
             database.execSQL("ALTER TABLE strength_sets ADD COLUMN advice TEXT")
             database.execSQL("ALTER TABLE strength_sets ADD COLUMN updatedAtEpochMillis INTEGER NOT NULL DEFAULT 0")
             database.execSQL("ALTER TABLE strength_sets ADD COLUMN historyJson TEXT")
-            database.execSQL(
-                """
-                CREATE TABLE IF NOT EXISTS set_log_wal (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-                    draftId TEXT NOT NULL,
-                    setId TEXT NOT NULL,
-                    field TEXT NOT NULL,
-                    value TEXT NOT NULL,
-                    updatedAtEpochMillis INTEGER NOT NULL,
-                    appliedSessionId INTEGER,
-                    FOREIGN KEY(appliedSessionId) REFERENCES sessions(id) ON DELETE SET NULL
-                )
-                """.trimIndent(),
-            )
+            database.ensureSetLogWalTable()
             database.execSQL(
                 """
                 CREATE INDEX IF NOT EXISTS index_set_log_wal_draftId_setId_field
@@ -140,3 +128,121 @@ val MIGRATION_8_9 =
             )
         }
     }
+
+val MIGRATION_9_10 =
+    object : Migration(9, 10) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            if (!database.hasTable("set_log_wal")) {
+                database.ensureSetLogWalTable()
+                return
+            }
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS set_log_wal_new (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    draftId TEXT NOT NULL,
+                    setId TEXT NOT NULL,
+                    field TEXT NOT NULL,
+                    value TEXT NOT NULL,
+                    updatedAtEpochMillis INTEGER NOT NULL,
+                    appliedSessionId INTEGER,
+                    FOREIGN KEY(appliedSessionId) REFERENCES sessions(id) ON DELETE SET NULL
+                )
+                """.trimIndent(),
+            )
+            database.execSQL(
+                """
+                INSERT INTO set_log_wal_new (
+                    id,
+                    draftId,
+                    setId,
+                    field,
+                    value,
+                    updatedAtEpochMillis,
+                    appliedSessionId
+                )
+                SELECT
+                    id,
+                    draftId,
+                    setId,
+                    field,
+                    value,
+                    updatedAtEpochMillis,
+                    appliedSessionId
+                FROM set_log_wal
+                """.trimIndent(),
+            )
+            database.execSQL("DROP TABLE IF EXISTS set_log_wal")
+            database.execSQL("ALTER TABLE set_log_wal_new RENAME TO set_log_wal")
+            database.execSQL(
+                """
+                CREATE INDEX IF NOT EXISTS index_set_log_wal_draftId_setId_field
+                ON set_log_wal(draftId, setId, field)
+                """.trimIndent(),
+            )
+            database.execSQL(
+                """
+                CREATE INDEX IF NOT EXISTS index_set_log_wal_appliedSessionId
+                ON set_log_wal(appliedSessionId)
+                """.trimIndent(),
+            )
+        }
+    }
+
+private fun SupportSQLiteDatabase.ensureSetLogWalTable() {
+    val tableName = "set_log_wal"
+    if (hasTable(tableName)) {
+        val existingColumns = tableColumns(tableName)
+        if (existingColumns.isNotEmpty() && existingColumns != EXPECTED_SET_LOG_WAL_COLUMNS) {
+            // Legacy dev builds shipped a stub table; rebuild to match the current schema.
+            execSQL("DROP TABLE IF EXISTS $tableName")
+        }
+    }
+    execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS set_log_wal (
+            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            draftId TEXT NOT NULL,
+            setId TEXT NOT NULL,
+            field TEXT NOT NULL,
+            value TEXT NOT NULL,
+            updatedAtEpochMillis INTEGER NOT NULL,
+            appliedSessionId INTEGER,
+            FOREIGN KEY(appliedSessionId) REFERENCES sessions(id) ON DELETE SET NULL
+        )
+        """.trimIndent(),
+    )
+}
+
+private fun SupportSQLiteDatabase.hasTable(tableName: String): Boolean =
+    query(
+        SimpleSQLiteQuery(
+            """
+            SELECT name
+            FROM sqlite_master
+            WHERE type = 'table' AND name = ?
+            """.trimIndent(),
+            arrayOf(tableName),
+        ),
+    ).use { cursor -> cursor.moveToFirst() }
+
+private fun SupportSQLiteDatabase.tableColumns(tableName: String): Set<String> =
+    query(SimpleSQLiteQuery("PRAGMA table_info(`$tableName`)")).use { cursor ->
+        val nameIndex = cursor.getColumnIndexOrThrow("name")
+        buildSet {
+            while (cursor.moveToNext()) {
+                add(cursor.getString(nameIndex))
+            }
+        }
+    }
+
+private val EXPECTED_SET_LOG_WAL_COLUMNS =
+    setOf(
+        "id",
+        "draftId",
+        "setId",
+        "field",
+        "value",
+        "updatedAtEpochMillis",
+        "appliedSessionId",
+    )

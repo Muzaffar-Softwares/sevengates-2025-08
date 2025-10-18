@@ -1,6 +1,7 @@
 package com.sevengates.db
 
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
@@ -15,6 +16,14 @@ import androidx.room.PrimaryKey
     indices = [
         Index(value = ["draftId", "setId", "field"]),
         Index(value = ["appliedSessionId"]),
+    ],
+    foreignKeys = [
+        ForeignKey(
+            entity = Session::class,
+            parentColumns = ["id"],
+            childColumns = ["appliedSessionId"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
     ],
 )
 data class SetLogWalEntry(
