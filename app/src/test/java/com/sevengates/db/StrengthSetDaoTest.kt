@@ -93,4 +93,39 @@ class StrengthSetDaoTest {
         setDao.deleteBySession(sessionId)
         assertTrue(setDao.getBySession(sessionId).isEmpty())
     }
+
+    @Test
+    fun `latestForExercise returns most recent set`() {
+        val sessionId =
+            sessionDao.insert(
+                Session(
+                    date = LocalDate.of(2025, 1, 3),
+                    type = SessionType.STRENGTH,
+                    durationMinutes = 35,
+                    perceivedExertion = 7,
+                ),
+            )
+        setDao.insertAll(
+            listOf(
+                StrengthSet(
+                    sessionId = sessionId,
+                    exercise = "Row",
+                    reps = 10,
+                    weightKg = 30f,
+                    updatedAtEpochMillis = 100,
+                ),
+                StrengthSet(
+                    sessionId = sessionId,
+                    exercise = "Row",
+                    reps = 12,
+                    weightKg = 35f,
+                    updatedAtEpochMillis = 200,
+                ),
+            ),
+        )
+
+        val latest = setDao.latestForExercise("Row")
+        assertEquals(12, latest?.reps)
+        assertEquals(35f, latest?.weightKg)
+    }
 }

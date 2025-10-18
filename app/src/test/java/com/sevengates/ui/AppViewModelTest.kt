@@ -7,6 +7,7 @@ import com.sevengates.db.MovementSnack
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.db.Session
 import com.sevengates.metrics.EventLogger
+import com.sevengates.metrics.SetLogEvent
 import com.sevengates.recommendation.TimeBoxedSessionPlanner
 import com.sevengates.repository.SessionRepository
 import com.sevengates.repository.StrengthSetInput
@@ -15,7 +16,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.impl.annotations.RelaxedMockK
-import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
@@ -72,6 +72,8 @@ class AppViewModelTest {
             profileFlow.value = arg(0)
             Unit
         }
+        every { sessionRepository.latestSetForExercise(any()) } returns null
+        every { sessionRepository.pendingDraftEntries(any()) } returns emptyList()
     }
 
     @AfterEach
@@ -132,7 +134,11 @@ class AppViewModelTest {
         assertEquals(9, draft.sets.size)
         val trapBarSets = draft.sets.filter { it.exercise == "Trap-bar Deadlift" }
         assertEquals(3, trapBarSets.size)
-        assertTrue(trapBarSets.all { it.targetWeightKg == 36f && it.weightKg == 36f })
+        val expected = adjustedWeight(60f, EquipmentOption.BODYWEIGHT)
+        trapBarSets.forEach {
+            assertEquals(expected, it.targetWeightKg, 0.001f)
+            assertEquals(expected, it.weightKg, 0.001f)
+        }
     }
 
     @Test
@@ -147,9 +153,16 @@ class AppViewModelTest {
                 sleepHours = 6.0f,
             ),
         )
-        val sessionSlot = slot<Session>()
-        val setInputs = slot<List<StrengthSetInput>>()
-        every { sessionRepository.saveSessionWithSets(capture(sessionSlot), capture(setInputs)) } returns 99L
+        var capturedSession: Session? = null
+        lateinit var capturedSetInputs: List<StrengthSetInput>
+        var capturedDraftId: String? = null
+        every { sessionRepository.saveSessionWithSets(any(), any(), any()) } answers {
+            capturedSession = firstArg()
+            @Suppress("UNCHECKED_CAST")
+            capturedSetInputs = secondArg<List<StrengthSetInput>>()
+            capturedDraftId = thirdArg()
+            99L
+        }
 
         profileFlow.value =
             UserProfile(
@@ -162,15 +175,22 @@ class AppViewModelTest {
 
         viewModel.startSession()
         advanceUntilIdle()
+        val draftAfterStart = requireNotNull(viewModel.uiState.value.sessionDraft)
+        val draftId = draftAfterStart.draftId
+        draftAfterStart.sets.filter { it.rirRequired }.forEach { set ->
+            viewModel.updateSetRir(set.id, 3)
+        }
+        advanceUntilIdle()
 
         var savedSessionId: Long? = null
         viewModel.saveSession { savedSessionId = it }
         advanceUntilIdle()
 
-        verify(exactly = 1) { sessionRepository.saveSessionWithSets(any(), any()) }
+        verify(exactly = 1) { sessionRepository.saveSessionWithSets(any(), any(), any()) }
         assertEquals(99L, savedSessionId)
-        assertEquals(LocalDate.now(clock), sessionSlot.captured.date)
-        assertFalse(setInputs.captured.isEmpty())
+        assertEquals(LocalDate.now(clock), capturedSession?.date)
+        assertFalse(capturedSetInputs.isEmpty())
+        assertEquals(draftId, capturedDraftId)
         assertTrue(eventLogger.sessionDurations.contains(30))
 
         val state = viewModel.uiState.value
@@ -324,6 +344,80 @@ class AppViewModelTest {
     }
 
     @Test
+    fun updateSetRirLogsAndClearsMissingState() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 45,
+                caution = false,
+                equipment = EquipmentOption.FULL_GYM,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.startSession()
+        advanceUntilIdle()
+        val draft = requireNotNull(viewModel.uiState.value.sessionDraft)
+        val targetSet = draft.sets.first { it.rirRequired }
+
+        viewModel.updateSetRir(targetSet.id, 3)
+        advanceUntilIdle()
+
+        val updated = requireNotNull(viewModel.uiState.value.sessionDraft).sets.first { it.id == targetSet.id }
+        assertEquals(3, updated.rir)
+        assertFalse(requireNotNull(viewModel.uiState.value.sessionDraft).missingRirSetIds.contains(targetSet.id))
+        assertTrue(
+            eventLogger.setLogs.any { log ->
+                log.exercise == targetSet.exercise &&
+                    log.setNumber == targetSet.setNumber &&
+                    log.rir == 3
+            },
+        )
+    }
+
+    @Test
+    fun saveSessionNoOpWhenRirMissing() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 45,
+                caution = false,
+                equipment = EquipmentOption.FULL_GYM,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.startSession()
+        advanceUntilIdle()
+
+        viewModel.saveSession()
+        advanceUntilIdle()
+
+        verify(exactly = 0) { sessionRepository.saveSessionWithSets(any(), any(), any()) }
+        assertNotNull(viewModel.uiState.value.sessionDraft?.activeToast)
+    }
+
+    @Test
+    fun updateSetWeightRecordsWalUpdate() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.DUMBBELLS,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.startSession()
+        advanceUntilIdle()
+        val draft = requireNotNull(viewModel.uiState.value.sessionDraft)
+        val targetSet = draft.sets.first()
+
+        viewModel.updateSetWeight(targetSet.id, 50f)
+        advanceUntilIdle()
+
+        verify { sessionRepository.recordDraftUpdate(draft.draftId, targetSet.id, "weightKg", "50.0", any()) }
+    }
+
+    @Test
     fun selectTabSkipsWorkForSameTabAndLogsOnSwitch() {
         profileFlow.value =
             UserProfile(
@@ -410,6 +504,7 @@ private class RecordingEventLogger : EventLogger {
     var activationCount = 0
     val tabViews = mutableListOf<String>()
     val sessionDurations = mutableListOf<Int>()
+    val setLogs = mutableListOf<SetLogEvent>()
 
     override fun logActivation() {
         activationCount++
@@ -428,6 +523,10 @@ private class RecordingEventLogger : EventLogger {
 
     override fun logTabView(tabId: String) {
         tabViews += tabId
+    }
+
+    override fun logSetLogged(event: SetLogEvent) {
+        setLogs += event
     }
 }
 

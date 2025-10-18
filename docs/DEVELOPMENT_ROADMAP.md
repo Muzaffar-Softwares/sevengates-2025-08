@@ -393,16 +393,17 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 ## Milestone 16 — Workout Logger 2.0 & offline core
 - Spec: [BWS-inspired Feature Spec v0.1 — Workout Logger](seven_gates_bws_inspired_feature_spec_v_0.md#3-workout-logger-ux--logic) · [Acceptance Slice A/B](seven_gates_bws_inspired_feature_spec_v_0.md#17-acceptance-criteria-by-slice)
 - Flags to stage: `rir_chips`, `coach_toasts`, `warmup_engine`
+- Delivery plan: Track `TASK-LOG-002` through `TASK-LOG-004` on shared branch `feature/TASK-LOG-002-logger-refresh` (UI + Room refactors land together).
 
-- [ ] **TASK-LOG-002: Logger table + inputs refresh**
+- [x] **TASK-LOG-002: Logger table + inputs refresh**
   - Scope: Implement header actions, set table layout, weight/reps steppers, unilateral toggle, and RIR chips with validation.
   - Rationale: Faster logging and deterministic effort capture per spec.
   - Acceptance: UI tests cover RIR-required flow, weight chips, Prev bubbles; unit tests cover input viewmodels.
-- [ ] **TASK-LOG-003: Coach toast + progression rules**
+- [x] **TASK-LOG-003: Coach toast + progression rules**
   - Scope: Encode advice rules (add/maintain/reduce) and surface deterministic toasts; schedule next-load updates.
   - Rationale: Aligns set-level guidance with progression engine.
   - Acceptance: Unit tests cover rule matrix and next-load suggester; analytics `set_log` includes advice payload.
-- [ ] **TASK-LOG-004: Offline WAL & conflict handling**
+- [x] **TASK-LOG-004: Offline WAL & conflict handling**
   - Scope: Add per-set write-ahead log, autosave on field edits, and last-writer-wins merge with history recovery.
   - Rationale: Guarantees offline resilience before sync work.
   - Acceptance: Integration tests simulate offline logging and resume; conflict resolution retains latest entry and history.

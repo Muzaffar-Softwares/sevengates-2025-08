@@ -15,4 +15,14 @@ interface StrengthSetDao {
 
     @Query("DELETE FROM strength_sets WHERE sessionId = :sessionId")
     fun deleteBySession(sessionId: Long)
+
+    @Query(
+        """
+        SELECT * FROM strength_sets
+        WHERE exercise = :exercise
+        ORDER BY updatedAtEpochMillis DESC, id DESC
+        LIMIT 1
+        """,
+    )
+    fun latestForExercise(exercise: String): StrengthSet?
 }

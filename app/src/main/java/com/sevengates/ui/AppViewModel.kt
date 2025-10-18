@@ -9,8 +9,14 @@ import com.sevengates.db.MovementSnack
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.db.Session
 import com.sevengates.db.SessionType
+import com.sevengates.db.SetLogWalEntry
+import com.sevengates.domain.logger.SetAdvice
+import com.sevengates.domain.logger.SetAdviceCalculator
+import com.sevengates.domain.logger.SetLogHistoryEntry
+import com.sevengates.domain.logger.UnilateralSide
 import com.sevengates.experiments.FeatureToggleRegistry
 import com.sevengates.metrics.EventLogger
+import com.sevengates.metrics.SetLogEvent
 import com.sevengates.recommendation.Block
 import com.sevengates.recommendation.TimeBoxedSessionPlanner
 import com.sevengates.repository.SessionRepository
@@ -26,16 +32,20 @@ import kotlinx.coroutines.withContext
 import java.time.Clock
 import java.time.LocalDate
 import java.util.Locale
+import java.util.UUID
 
 private data class BlockRecipe(
     val block: Block,
     val exercise: String,
     val sets: Int,
-    val reps: Int,
-    val weightKg: Float,
+    val repRange: IntRange?,
+    val defaultWeightKg: Float,
+    val rirRequired: Boolean = true,
+    val isTimed: Boolean = false,
+    val targetSeconds: Int? = null,
 )
 
-@Suppress("LongParameterList", "TooManyFunctions")
+@Suppress("LongParameterList", "TooManyFunctions", "LargeClass")
 class AppViewModel(
     private val preferencesRepository: PreferencesRepository,
     private val sessionRepository: SessionRepository,
@@ -49,6 +59,7 @@ class AppViewModel(
     private val stagedFlags: Map<String, String> = FeatureToggleRegistry.stagedFlags()
     private val _uiState = MutableStateFlow(AppUiState())
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
+    private var activeDraftId: String? = null
 
     private val strengthTemplate: List<BlockRecipe> =
         listOf(
@@ -56,36 +67,41 @@ class AppViewModel(
                 block = Block.primary("Trap-bar deadlift 3Ã—5"),
                 exercise = "Trap-bar Deadlift",
                 sets = 3,
-                reps = 5,
-                weightKg = 60f,
+                repRange = 5..8,
+                defaultWeightKg = 60f,
             ),
             BlockRecipe(
                 block = Block.secondary("Tempo push-up 3Ã—8"),
                 exercise = "Tempo Push-up",
                 sets = 3,
-                reps = 8,
-                weightKg = 0f,
+                repRange = 8..12,
+                defaultWeightKg = 0f,
             ),
             BlockRecipe(
                 block = Block.secondary("Single-leg RDL 3Ã—8/side"),
                 exercise = "Single-leg RDL",
                 sets = 3,
-                reps = 8,
-                weightKg = 16f,
+                repRange = 8..12,
+                defaultWeightKg = 16f,
+                rirRequired = true,
             ),
             BlockRecipe(
                 block = Block.accessory("Split squat iso 2Ã—30s"),
                 exercise = "Split Squat ISO",
                 sets = 2,
-                reps = 30,
-                weightKg = 0f,
+                repRange = null,
+                defaultWeightKg = 0f,
+                rirRequired = false,
+                isTimed = true,
+                targetSeconds = 30,
             ),
             BlockRecipe(
                 block = Block.accessory("Dead bug 2Ã—10"),
                 exercise = "Dead Bug",
                 sets = 2,
-                reps = 10,
-                weightKg = 0f,
+                repRange = 10..15,
+                defaultWeightKg = 0f,
+                rirRequired = false,
             ),
         )
 
@@ -159,33 +175,179 @@ class AppViewModel(
     fun startSession() {
         val profile = _uiState.value.profile ?: return
         val today = _uiState.value.today ?: return
-        val draft = buildSessionDraft(profile)
-        _uiState.value =
-            _uiState.value.copy(
-                sessionDraft = draft,
-                route = AppRoute.LogSession,
-                today = today,
-                summary = null,
-            )
+        val draftId = resolveDraftId()
+        val existing = _uiState.value.sessionDraft
+        if (existing != null && existing.draftId == draftId) {
+            _uiState.value =
+                _uiState.value.copy(
+                    route = AppRoute.LogSession,
+                )
+        } else {
+            viewModelScope.launch(ioDispatcher) {
+                val draft = buildSessionDraft(profile, draftId)
+                val snackCount = loadSnackCount()
+                withContext(Dispatchers.Main) {
+                    activeDraftId = draftId
+                    _uiState.value =
+                        _uiState.value.copy(
+                            sessionDraft = draft,
+                            route = AppRoute.LogSession,
+                            today = today.copy(snackDueCount = snackCount),
+                            summary = null,
+                        )
+                }
+            }
+        }
     }
 
     fun updateSetReps(
         setId: String,
         newReps: Int,
     ) {
-        val draft = _uiState.value.sessionDraft ?: return
         val clamped = newReps.coerceAtLeast(0)
-        val updatedSets = draft.sets.map { if (it.id == setId) it.copy(completedReps = clamped) else it }
-        _uiState.value = _uiState.value.copy(sessionDraft = draft.copy(sets = updatedSets))
+        applySetUpdate(
+            setId = setId,
+            field = FIELD_COMPLETED_REPS,
+            walValue = clamped.toString(),
+        ) { set ->
+            set.copy(completedReps = clamped)
+        }
     }
 
     fun updateSetWeight(
         setId: String,
         newWeight: Float,
     ) {
+        val clamped = newWeight.coerceAtLeast(0f)
+        applySetUpdate(
+            setId = setId,
+            field = FIELD_WEIGHT_KG,
+            walValue = clamped.toString(),
+        ) { set ->
+            set.copy(weightKg = clamped)
+        }
+    }
+
+    fun adjustSetWeight(
+        setId: String,
+        delta: Float,
+    ) {
         val draft = _uiState.value.sessionDraft ?: return
-        val updatedSets = draft.sets.map { if (it.id == setId) it.copy(weightKg = newWeight.coerceAtLeast(0f)) else it }
-        _uiState.value = _uiState.value.copy(sessionDraft = draft.copy(sets = updatedSets))
+        val target = draft.sets.find { it.id == setId } ?: return
+        val newWeight = (target.weightKg + delta).coerceAtLeast(0f)
+        updateSetWeight(setId, newWeight)
+    }
+
+    fun updateSetRir(
+        setId: String,
+        rirValue: Int,
+    ) {
+        val draft = _uiState.value.sessionDraft ?: return
+        val target = draft.sets.find { it.id == setId } ?: return
+        val clamped = rirValue.coerceIn(0, 5)
+        val finalRir = if (target.rir == clamped) null else clamped
+        val walValue = finalRir?.toString() ?: NONE_TOKEN
+        applySetUpdate(
+            setId = setId,
+            field = FIELD_RIR,
+            walValue = walValue,
+        ) { set ->
+            set.copy(rir = finalRir)
+        }
+    }
+
+    fun updateSetSeconds(
+        setId: String,
+        seconds: Int,
+    ) {
+        val clamped = seconds.coerceAtLeast(0)
+        applySetUpdate(
+            setId = setId,
+            field = FIELD_COMPLETED_SECONDS,
+            walValue = clamped.toString(),
+        ) { set ->
+            set.copy(completedSeconds = clamped)
+        }
+    }
+
+    fun toggleSetSide(setId: String) {
+        val draft = _uiState.value.sessionDraft ?: return
+        val target = draft.sets.find { it.id == setId } ?: return
+        val next =
+            when (target.unilateralSide) {
+                null -> UnilateralSide.Left
+                UnilateralSide.Left -> UnilateralSide.Right
+                UnilateralSide.Right -> null
+            }
+        val walValue = next?.name ?: NONE_TOKEN
+        applySetUpdate(
+            setId = setId,
+            field = FIELD_UNILATERAL_SIDE,
+            walValue = walValue,
+        ) { set ->
+            set.copy(unilateralSide = next)
+        }
+    }
+
+    fun addSet(exercise: String) {
+        val draft = _uiState.value.sessionDraft ?: return
+        val exerciseSets = draft.sets.filter { it.exercise == exercise }
+        if (exerciseSets.isEmpty()) return
+
+        val template = exerciseSets.last()
+        val now = nowMillis()
+        val mutable = draft.sets.toMutableList()
+        val insertIndex = mutable.indexOf(template) + 1
+        val newSetNumber = exerciseSets.maxOf { it.setNumber } + 1
+        val newSet =
+            template.copy(
+                id = UUID.randomUUID().toString(),
+                setNumber = newSetNumber,
+                completedReps = if (template.isTimed) template.completedReps else template.targetRepsHigh,
+                completedSeconds = template.targetSeconds,
+                rir = if (template.rirRequired) null else template.rir,
+                advice = null,
+                history = emptyList(),
+                updatedAtEpochMillis = now,
+            )
+        mutable.add(insertIndex, newSet)
+        val renumbered = renumberExerciseSets(mutable, exercise)
+        val recalculated = recomputeAdvice(renumbered)
+        val missing = computeMissingRir(recalculated)
+        _uiState.value =
+            _uiState.value.copy(
+                sessionDraft =
+                    draft.copy(
+                        sets = recalculated,
+                        missingRirSetIds = missing,
+                        activeToast = null,
+                    ),
+            )
+    }
+
+    fun completeExercise(exercise: String) {
+        val draft = _uiState.value.sessionDraft ?: return
+        val exerciseSets = draft.sets.filter { it.exercise == exercise }
+        if (exerciseSets.isEmpty()) return
+        val missing = exerciseSets.filter { it.rirRequired && it.rir == null }
+        val toast =
+            if (missing.isEmpty()) {
+                val anchor = exerciseSets.last()
+                CoachToastUi(
+                    setId = anchor.id,
+                    advice = anchor.advice ?: SetAdvice.Maintain,
+                    headline = "$exercise logged",
+                    detail = "Progression will factor this set into next session.",
+                )
+            } else {
+                CoachToastUi(
+                    setId = missing.first().id,
+                    advice = SetAdvice.Maintain,
+                    headline = "Finish logging",
+                    detail = "Select RIR for ${missing.size} remaining ${if (missing.size == 1) "set" else "sets"}.",
+                )
+            }
+        _uiState.value = _uiState.value.copy(sessionDraft = draft.copy(activeToast = toast))
     }
 
     fun updateSessionRpe(newRpe: Int) {
@@ -196,43 +358,40 @@ class AppViewModel(
     fun saveSession(onSaved: (Long) -> Unit = {}) {
         val draft = _uiState.value.sessionDraft ?: return
         val profile = _uiState.value.profile ?: return
-        viewModelScope.launch(ioDispatcher) {
-            val todayDate = LocalDate.now(clock)
-            val sessionId =
-                sessionRepository.saveSessionWithSets(
-                    session =
-                        Session(
-                            date = todayDate,
-                            type = SessionType.STRENGTH,
-                            durationMinutes = draft.durationMinutes,
-                            perceivedExertion = draft.perceivedExertion,
-                        ),
-                    setInputs =
-                        draft.sets.map { setDraft ->
-                            StrengthSetInput(
-                                exercise = setDraft.exercise,
-                                reps = setDraft.completedReps,
-                                weightKg = setDraft.weightKg,
-                            )
-                        },
-                )
-
-            eventLogger.logSession(draft.durationMinutes)
-
-            val summary = createSummary(sessionId = sessionId, draft = draft)
-            val updatedToday = buildTodayState(profile)
-            withContext(Dispatchers.Main) {
-                _uiState.value =
-                    _uiState.value.copy(
-                        summary = summary,
-                        route = AppRoute.SessionSummary,
-                        sessionDraft = null,
-                        today = updatedToday,
-                        train = buildTrainState(profile),
-                    )
+        if (!showMissingRirToast(draft)) {
+            viewModelScope.launch(ioDispatcher) {
+                val sessionId = persistSession(draft)
+                val summary = createSummary(sessionId = sessionId, draft = draft)
+                val updatedToday = buildTodayState(profile)
+                val updatedTrain = buildTrainState(profile)
+                withContext(Dispatchers.Main) {
+                    _uiState.value =
+                        _uiState.value.copy(
+                            summary = summary,
+                            route = AppRoute.SessionSummary,
+                            sessionDraft = null,
+                            today = updatedToday,
+                            train = updatedTrain,
+                        )
+                    activeDraftId = null
+                }
+                onSaved(sessionId)
             }
-            onSaved(sessionId)
         }
+    }
+
+    private fun showMissingRirToast(draft: SessionLogDraft): Boolean {
+        if (draft.missingRirSetIds.isEmpty()) return false
+        val missingCount = draft.missingRirSetIds.size
+        val toast =
+            CoachToastUi(
+                setId = draft.missingRirSetIds.first(),
+                advice = SetAdvice.Maintain,
+                headline = "Finish logging",
+                detail = "Select RIR for $missingCount remaining ${if (missingCount == 1) "set" else "sets"}.",
+            )
+        _uiState.value = _uiState.value.copy(sessionDraft = draft.copy(activeToast = toast))
+        return true
     }
 
     fun dismissSummary() {
@@ -313,118 +472,408 @@ class AppViewModel(
         )
     }
 
-    private fun buildSessionDraft(profile: UserProfile): SessionLogDraft {
+    private suspend fun persistSession(draft: SessionLogDraft): Long {
+        val todayDate = LocalDate.now(clock)
+        val sessionId =
+            sessionRepository.saveSessionWithSets(
+                session =
+                    Session(
+                        date = todayDate,
+                        type = SessionType.STRENGTH,
+                        durationMinutes = draft.durationMinutes,
+                        perceivedExertion = draft.perceivedExertion,
+                    ),
+                setInputs = toStrengthSetInputs(draft),
+                draftId = draft.draftId,
+            )
+        eventLogger.logSession(draft.durationMinutes)
+        return sessionId
+    }
+
+    private fun toStrengthSetInputs(draft: SessionLogDraft): List<StrengthSetInput> =
+        draft.sets.map { setDraft ->
+            StrengthSetInput(
+                exercise = setDraft.exercise,
+                reps = setDraft.completedReps,
+                weightKg = setDraft.weightKg,
+                rir = setDraft.rir,
+                unilateralSide = setDraft.unilateralSide,
+                seconds = setDraft.completedSeconds,
+                advice = setDraft.advice,
+                updatedAtEpochMillis = setDraft.updatedAtEpochMillis,
+                history = setDraft.history,
+            )
+        }
+
+    private suspend fun buildSessionDraft(
+        profile: UserProfile,
+        draftId: String,
+    ): SessionLogDraft {
         val plannedBlocks = planner.plan(strengthTemplate.map { it.block }, profile.sessionMinutes)
         val recipes =
             strengthTemplate.filter { recipe ->
                 plannedBlocks.any { it.name == recipe.block.name }
             }
-        val sets =
-            recipes.flatMap { recipe ->
-                (1..recipe.sets).map { index ->
+        val previousByExercise =
+            recipes
+                .map { it.exercise }
+                .distinct()
+                .associateWith { exercise -> sessionRepository.latestSetForExercise(exercise) }
+        val baseSets = mutableListOf<SetLogDraft>()
+        recipes.forEach { recipe ->
+            val baseWeight = adjustedWeight(recipe.defaultWeightKg, profile.equipment)
+            val previous = previousByExercise[recipe.exercise]
+            for (index in 1..recipe.sets) {
+                val now = nowMillis()
+                val initialReps = previous?.reps ?: recipe.repRange?.last ?: recipe.targetSeconds ?: 0
+                val initialRir = if (recipe.rirRequired) null else 2
+                baseSets +=
                     SetLogDraft(
+                        id = UUID.randomUUID().toString(),
                         exercise = recipe.exercise,
                         setNumber = index,
-                        targetReps = recipe.reps,
-                        targetWeightKg = adjustedWeight(recipe.weightKg, profile.equipment),
-                        completedReps = recipe.reps,
-                        weightKg = adjustedWeight(recipe.weightKg, profile.equipment),
+                        targetRepsLow = recipe.repRange?.first ?: 0,
+                        targetRepsHigh = recipe.repRange?.last ?: 0,
+                        targetWeightKg = baseWeight,
+                        completedReps = if (recipe.isTimed) 0 else initialReps,
+                        weightKg = previous?.weightKg ?: baseWeight,
+                        rir = initialRir,
+                        rirRequired = recipe.rirRequired,
+                        unilateralSide = null,
+                        previousReps = previous?.reps,
+                        previousWeightKg = previous?.weightKg,
+                        advice = null,
+                        updatedAtEpochMillis = now,
+                        history = emptyList(),
+                        isTimed = recipe.isTimed,
+                        targetSeconds = recipe.targetSeconds,
+                        completedSeconds = recipe.targetSeconds,
+                    )
+            }
+        }
+        val walEntries = sessionRepository.pendingDraftEntries(draftId)
+        val mergedSets = applyWalEntries(baseSets, walEntries)
+        val recalculatedSets = recomputeAdvice(mergedSets)
+        val missingRir = computeMissingRir(recalculatedSets)
+        return SessionLogDraft(
+            draftId = draftId,
+            sets = recalculatedSets,
+            durationMinutes = profile.sessionMinutes,
+            perceivedExertion = 6,
+            activeToast = null,
+            missingRirSetIds = missingRir,
+        )
+    }
+
+    private fun applySetUpdate(
+        setId: String,
+        field: String,
+        walValue: String,
+        mutation: (SetLogDraft) -> SetLogDraft,
+    ) {
+        val currentState = _uiState.value
+        val draft = currentState.sessionDraft ?: return
+        val now = nowMillis()
+        val updatedSets =
+            draft.sets.map { set ->
+                if (set.id != setId) {
+                    set
+                } else {
+                    val mutated = mutation(set)
+                    mutated.copy(
+                        updatedAtEpochMillis = now,
+                        history = set.history + SetLogHistoryEntry(field, walValue, now),
                     )
                 }
             }
-        return SessionLogDraft(
-            sets = sets,
-            durationMinutes = profile.sessionMinutes,
-            perceivedExertion = 6,
-        )
-    }
-
-    private fun buildTrainState(profile: UserProfile): TrainUiState {
-        val plannerDays = buildPlannerDays(profile)
-        val safetyFlags = if (profile.caution) setOf("NO_STACK_L4_L5_MAXSPEED") else emptySet()
-        val gateStates =
-            listOf(
-                GateTileState(
-                    gateName = "Gate 1 - Safety",
-                    status = GateStatus.Unlocked,
-                    progress = 1f,
-                    reason = "Low-impact foundations locked in.",
-                    recommendedSession = "Maintain low-impact base",
-                    unlockCriteria = "Keep logging caution-friendly sessions.",
-                ),
-                GateTileState(
-                    gateName = "Gate 2 - Strength",
-                    status = GateStatus.Suggested,
-                    progress = 0.65f,
-                    reason = "Strength progression on track with steady RIR.",
-                    recommendedSession = "Tempo strength session",
-                    unlockCriteria = "Log 3 strength sessions at RIR >= 2.",
-                ),
-                GateTileState(
-                    gateName = "Gate 3 - Plyo",
-                    status = if (profile.caution) GateStatus.Locked else GateStatus.Suggested,
-                    progress = if (profile.caution) 0.25f else 0.4f,
-                    reason =
-                        if (profile.caution) {
-                            "Plyo exposures limited while caution flag is on."
-                        } else {
-                            "Warmups trending safe; prep for next plyo unlock."
-                        },
-                    recommendedSession = "Plyo prep warm-up",
-                    unlockCriteria = "Pass tendon checks and balance drill this week.",
-                ),
-            )
-        val plyoBudget =
-            if (profile.caution) {
-                PlyoBudgetUi(used = 0, target = 2)
+        val recalculated = recomputeAdvice(updatedSets)
+        val missing = computeMissingRir(recalculated)
+        val activeToast =
+            if (field == FIELD_RIR) {
+                buildCoachToast(recalculated.find { it.id == setId })
             } else {
-                PlyoBudgetUi(used = 1, target = 3)
+                draft.activeToast
             }
-        val lessonTeaser =
-            LessonTeaserUi(
-                title = "Next lesson",
-                description = "Gate warm-up primer tailored to your Train plan.",
-                actionLabel = "Review lesson",
+        val updatedDraft =
+            draft.copy(
+                sets = recalculated,
+                missingRirSetIds = missing,
+                activeToast = activeToast,
             )
-        return TrainUiState(
-            planner = plannerDays,
-            gateStates = gateStates,
-            safetyFlags = safetyFlags,
-            plyoBudget = plyoBudget,
-            lessonTeaser = lessonTeaser,
-        )
-    }
-
-    private fun buildPlannerDays(profile: UserProfile): List<PlannerDayUi> {
-        val dayLabels = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
-        return dayLabels.mapIndexed { index, label ->
-            val status =
-                when (index) {
-                    0,
-                    1,
-                    -> PlannerDayStatus.Completed
-                    5 -> PlannerDayStatus.Missed
-                    else -> PlannerDayStatus.Upcoming
-                }
-            val gateBadges =
-                when (index) {
-                    0 -> listOf("G1")
-                    2 -> listOf("G2", if (profile.caution) "Warmup" else "Gate Warmup")
-                    3 ->
-                        if (profile.caution) {
-                            listOf("G2")
-                        } else {
-                            listOf("G3")
-                        }
-                    else -> emptyList()
-                }
-            PlannerDayUi(
-                dayLabel = label,
-                status = status,
-                gateBadges = gateBadges,
-            )
+        _uiState.value = currentState.copy(sessionDraft = updatedDraft)
+        recordWalUpdate(setId, field, walValue, now)
+        if (field == FIELD_RIR) {
+            updatedDraft.sets.find { it.id == setId }?.let { logSetCompletion(it) }
         }
     }
+
+    private fun recomputeAdvice(sets: List<SetLogDraft>): List<SetLogDraft> {
+        val grouped = sets.groupBy { it.exercise }
+        return sets.map { set ->
+            val advice = adviceForSet(set, grouped[set.exercise].orEmpty())
+            if (advice == set.advice) set else set.copy(advice = advice)
+        }
+    }
+
+    private fun adviceForSet(
+        set: SetLogDraft,
+        exerciseSets: List<SetLogDraft>,
+    ): SetAdvice? {
+        if (shouldSkipAdvice(set)) return null
+        val finalSetNumber = exerciseSets.maxOfOrNull { it.setNumber } ?: set.setNumber
+        return SetAdviceCalculator.evaluate(
+            reps = set.completedReps,
+            rir = set.rir,
+            repRangeLow = set.targetRepsLow,
+            repRangeHigh = set.targetRepsHigh,
+            isFinalSet = set.setNumber == finalSetNumber,
+        )
+    }
+
+    private fun shouldSkipAdvice(set: SetLogDraft): Boolean =
+        !set.rirRequired ||
+            set.isTimed ||
+            set.rir == null ||
+            (set.targetRepsLow == 0 && set.targetRepsHigh == 0)
+
+    private fun computeMissingRir(sets: List<SetLogDraft>): Set<String> =
+        sets.filter { it.rirRequired && it.rir == null }.map { it.id }.toSet()
+
+    private fun buildCoachToast(set: SetLogDraft?): CoachToastUi? =
+        set
+            ?.takeIf { it.advice != null && it.rir != null }
+            ?.let { candidate ->
+                val advice = candidate.advice!!
+                val (headline, detail) = adviceMessages(candidate, advice)
+                CoachToastUi(setId = candidate.id, advice = advice, headline = headline, detail = detail)
+            }
+
+    private fun adviceMessages(
+        set: SetLogDraft,
+        advice: SetAdvice,
+    ): Pair<String, String> =
+        when (advice) {
+            SetAdvice.AddWeightNow ->
+                "Add weight now" to (
+                    "${set.exercise}: ${set.completedReps} reps @ RIR ${set.rir}. " +
+                        "Add 2.5-5% this set."
+                )
+            SetAdvice.ScheduleUp ->
+                "Schedule heavier load" to (
+                    "Log ${set.exercise} +2.5-5% next session after ${set.completedReps} reps " +
+                        "@ RIR ${set.rir}."
+                )
+            SetAdvice.KeepWeightAddReps ->
+                "Keep weight, chase reps" to "Aim for ${set.targetRepsHigh} reps before adding load on ${set.exercise}."
+            SetAdvice.ReduceWeight ->
+                "Trim load" to (
+                    "${set.exercise} felt too hot. Drop 2.5-5% and stay within " +
+                        "${set.targetRepsLow}-${set.targetRepsHigh} reps."
+                )
+            SetAdvice.Maintain ->
+                "Hold steady" to "Stay at this load and repeat the rep target for ${set.exercise}."
+        }
+
+    private fun recordWalUpdate(
+        setId: String,
+        field: String,
+        walValue: String,
+        updatedAt: Long,
+    ) {
+        val draftId = activeDraftId ?: _uiState.value.sessionDraft?.draftId ?: return
+        viewModelScope.launch(ioDispatcher) {
+            sessionRepository.recordDraftUpdate(draftId, setId, field, walValue, updatedAt)
+        }
+    }
+
+    private fun logSetCompletion(set: SetLogDraft) {
+        eventLogger.logSetLogged(
+            SetLogEvent(
+                exercise = set.exercise,
+                setNumber = set.setNumber,
+                reps = if (set.isTimed) null else set.completedReps,
+                rir = set.rir,
+                weightKg = if (set.weightKg <= 0f) null else set.weightKg,
+                advice = set.advice,
+            ),
+        )
+    }
+
+    private fun applyWalEntries(
+        baseSets: List<SetLogDraft>,
+        entries: List<SetLogWalEntry>,
+    ): List<SetLogDraft> {
+        if (entries.isEmpty()) return baseSets
+        val mutable = baseSets.associateBy { it.id }.toMutableMap()
+        entries.sortedBy { it.updatedAtEpochMillis }.forEach { entry ->
+            val current = mutable[entry.setId] ?: return@forEach
+            val updated = updateSetFromWal(current, entry)
+            mutable[entry.setId] =
+                updated.copy(
+                    history =
+                        current.history +
+                            SetLogHistoryEntry(entry.field, entry.value, entry.updatedAtEpochMillis),
+                    updatedAtEpochMillis = entry.updatedAtEpochMillis,
+                )
+        }
+        return baseSets.map { mutable[it.id] ?: it }
+    }
+
+    private fun updateSetFromWal(
+        current: SetLogDraft,
+        entry: SetLogWalEntry,
+    ): SetLogDraft =
+        when (entry.field) {
+            FIELD_COMPLETED_REPS -> current.copy(completedReps = entry.value.toIntOrNull() ?: current.completedReps)
+            FIELD_WEIGHT_KG -> current.copy(weightKg = entry.value.toFloatOrNull() ?: current.weightKg)
+            FIELD_RIR -> current.copy(rir = parseRir(entry.value, current.rir))
+            FIELD_UNILATERAL_SIDE ->
+                current.copy(
+                    unilateralSide = parseUnilateralSide(entry.value, current.unilateralSide),
+                )
+            FIELD_COMPLETED_SECONDS ->
+                current.copy(
+                    completedSeconds = entry.value.toIntOrNull() ?: current.completedSeconds,
+                )
+            else -> current
+        }
+
+    private fun parseRir(
+        value: String,
+        fallback: Int?,
+    ): Int? =
+        when (value.lowercase(Locale.US)) {
+            NONE_TOKEN -> null
+            else -> value.toIntOrNull() ?: fallback
+        }
+
+    private fun parseUnilateralSide(
+        value: String,
+        fallback: UnilateralSide?,
+    ): UnilateralSide? =
+        when (value) {
+            NONE_TOKEN -> null
+            UnilateralSide.Left.name -> UnilateralSide.Left
+            UnilateralSide.Right.name -> UnilateralSide.Right
+            else -> fallback
+        }
+
+    private fun renumberExerciseSets(
+        sets: List<SetLogDraft>,
+        exercise: String,
+    ): List<SetLogDraft> {
+        var counter = 1
+        return sets.map { set ->
+            if (set.exercise != exercise) {
+                set
+            } else {
+                set.copy(setNumber = counter++)
+            }
+        }
+    }
+
+    private fun resolveDraftId(): String = "strength-${LocalDate.now(clock)}"
+
+    private fun nowMillis(): Long = clock.instant().toEpochMilli()
+
+    private fun buildTrainState(profile: UserProfile): TrainUiState =
+        TrainUiState(
+            planner = buildPlannerDays(profile),
+            gateStates = gateStatesFor(profile),
+            safetyFlags = safetyFlagsFor(profile),
+            plyoBudget = plyoBudgetFor(profile),
+            lessonTeaser = lessonTeaser(),
+        )
+
+    private fun gateStatesFor(profile: UserProfile): List<GateTileState> {
+        val isCautious = profile.caution
+        return listOf(
+            GateTileState(
+                gateName = "Gate 1 - Safety",
+                status = GateStatus.Unlocked,
+                progress = 1f,
+                reason = "Low-impact foundations locked in.",
+                recommendedSession = "Maintain low-impact base",
+                unlockCriteria = "Keep logging caution-friendly sessions.",
+            ),
+            GateTileState(
+                gateName = "Gate 2 - Strength",
+                status = GateStatus.Suggested,
+                progress = 0.65f,
+                reason = "Strength progression on track with steady RIR.",
+                recommendedSession = "Tempo strength session",
+                unlockCriteria = "Log 3 strength sessions at RIR >= 2.",
+            ),
+            GateTileState(
+                gateName = "Gate 3 - Plyo",
+                status = if (isCautious) GateStatus.Locked else GateStatus.Suggested,
+                progress = if (isCautious) 0.25f else 0.4f,
+                reason =
+                    if (isCautious) {
+                        "Plyo exposures limited while caution flag is on."
+                    } else {
+                        "Warmups trending safe; prep for next plyo unlock."
+                    },
+                recommendedSession = "Plyo prep warm-up",
+                unlockCriteria = "Pass tendon checks and balance drill this week.",
+            ),
+        )
+    }
+
+    private fun safetyFlagsFor(profile: UserProfile): Set<String> =
+        if (profile.caution) {
+            setOf("NO_STACK_L4_L5_MAXSPEED")
+        } else {
+            emptySet()
+        }
+
+    private fun plyoBudgetFor(profile: UserProfile): PlyoBudgetUi =
+        if (profile.caution) {
+            PlyoBudgetUi(used = 0, target = 2)
+        } else {
+            PlyoBudgetUi(used = 1, target = 3)
+        }
+
+    private fun lessonTeaser(): LessonTeaserUi =
+        LessonTeaserUi(
+            title = "Next lesson",
+            description = "Gate warm-up primer tailored to your Train plan.",
+            actionLabel = "Review lesson",
+        )
+
+    private fun buildPlannerDays(profile: UserProfile): List<PlannerDayUi> =
+        PLANNER_DAY_LABELS.mapIndexed { index, label ->
+            PlannerDayUi(
+                dayLabel = label,
+                status = plannerStatusFor(index),
+                gateBadges = plannerBadgesFor(index, profile.caution),
+            )
+        }
+
+    private fun plannerStatusFor(index: Int): PlannerDayStatus =
+        when (index) {
+            0,
+            1,
+            -> PlannerDayStatus.Completed
+            5 -> PlannerDayStatus.Missed
+            else -> PlannerDayStatus.Upcoming
+        }
+
+    private fun plannerBadgesFor(
+        index: Int,
+        caution: Boolean,
+    ): List<String> =
+        when (index) {
+            0 -> listOf("G1")
+            2 -> listOf("G2", if (caution) "Warmup" else "Gate Warmup")
+            3 ->
+                if (caution) {
+                    listOf("G2")
+                } else {
+                    listOf("G3")
+                }
+            else -> emptyList()
+        }
 
     private fun buildTodayState(
         profile: UserProfile,
@@ -514,6 +963,13 @@ class AppViewModel(
 
     companion object {
         private const val TEN_MINUTES_MILLIS = 10 * 60 * 1000L
+        private const val FIELD_COMPLETED_REPS = "completedReps"
+        private const val FIELD_WEIGHT_KG = "weightKg"
+        private const val FIELD_RIR = "rir"
+        private const val FIELD_UNILATERAL_SIDE = "unilateralSide"
+        private const val FIELD_COMPLETED_SECONDS = "completedSeconds"
+        private const val NONE_TOKEN = "none"
+        private val PLANNER_DAY_LABELS = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
     }
 }
 

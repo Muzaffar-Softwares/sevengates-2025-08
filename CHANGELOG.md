@@ -15,6 +15,10 @@ The format is based on Keep a Changelog.
 - TASK-UX-009A: Edge & recovery spec
   - Added `docs/UX_EDGE_RECOVERY_SPEC.md` detailing offline queueing, permission declines, safety flag deloads/swaps, escalation triggers, analytics markers, and scenario matrix.
   - Captured persona-aligned microcopy variants in `docs/UX_CONTENT_CATALOG.md` for reuse across edge-state surfaces.
+- TASK-LOG-002/TASK-LOG-003/TASK-LOG-004: Workout logger 2.0 slice A
+  - Refreshed strength logging table with weight quick chips, RIR chips, unilateral toggles, previous-set bubbles, and save gating logic.
+  - Added deterministic coach toast advice wired to analytics `set_log` events and stored alongside session history.
+  - Introduced per-set write-ahead log storage, offline autosave hooks, and last-writer-wins merge flow with schema migration v9.
 
 ### Fixed
 - TASK-IA-002: Prevent Train surface crash by disabling nested scorecard scrolling and keeping Lesson Teaser reachable for Compose tests.
