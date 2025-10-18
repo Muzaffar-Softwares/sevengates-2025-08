@@ -17,7 +17,7 @@ import com.sevengates.db.analytics.AnalyticsEventEntity
             AnalyticsEventEntity::class,
             SetLogWalEntry::class,
         ],
-    version = 9,
+    version = 10,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -47,6 +47,7 @@ abstract class AppDatabase : RoomDatabase() {
                 MIGRATION_6_7,
                 MIGRATION_7_8,
                 MIGRATION_8_9,
+                MIGRATION_9_10,
             )
     }
 }

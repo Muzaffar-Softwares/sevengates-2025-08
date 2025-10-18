@@ -129,6 +129,66 @@ val MIGRATION_8_9 =
         }
     }
 
+val MIGRATION_9_10 =
+    object : Migration(9, 10) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            if (!database.hasTable("set_log_wal")) {
+                database.ensureSetLogWalTable()
+                return
+            }
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS set_log_wal_new (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    draftId TEXT NOT NULL,
+                    setId TEXT NOT NULL,
+                    field TEXT NOT NULL,
+                    value TEXT NOT NULL,
+                    updatedAtEpochMillis INTEGER NOT NULL,
+                    appliedSessionId INTEGER,
+                    FOREIGN KEY(appliedSessionId) REFERENCES sessions(id) ON DELETE SET NULL
+                )
+                """.trimIndent(),
+            )
+            database.execSQL(
+                """
+                INSERT INTO set_log_wal_new (
+                    id,
+                    draftId,
+                    setId,
+                    field,
+                    value,
+                    updatedAtEpochMillis,
+                    appliedSessionId
+                )
+                SELECT
+                    id,
+                    draftId,
+                    setId,
+                    field,
+                    value,
+                    updatedAtEpochMillis,
+                    appliedSessionId
+                FROM set_log_wal
+                """.trimIndent(),
+            )
+            database.execSQL("DROP TABLE IF EXISTS set_log_wal")
+            database.execSQL("ALTER TABLE set_log_wal_new RENAME TO set_log_wal")
+            database.execSQL(
+                """
+                CREATE INDEX IF NOT EXISTS index_set_log_wal_draftId_setId_field
+                ON set_log_wal(draftId, setId, field)
+                """.trimIndent(),
+            )
+            database.execSQL(
+                """
+                CREATE INDEX IF NOT EXISTS index_set_log_wal_appliedSessionId
+                ON set_log_wal(appliedSessionId)
+                """.trimIndent(),
+            )
+        }
+    }
+
 private fun SupportSQLiteDatabase.ensureSetLogWalTable() {
     val tableName = "set_log_wal"
     if (hasTable(tableName)) {
