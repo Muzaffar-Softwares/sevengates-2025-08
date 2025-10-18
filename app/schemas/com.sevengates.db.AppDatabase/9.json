@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 9,
-    "identityHash": "a5243d67c818ebd27fd0ac71c86060ae",
+    "identityHash": "591a0f7c26fe70f0265407754169e794",
     "entities": [
       {
         "tableName": "day_logs",
@@ -310,7 +310,7 @@
       },
       {
         "tableName": "set_log_wal",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `draftId` TEXT NOT NULL, `setId` TEXT NOT NULL, `field` TEXT NOT NULL, `value` TEXT NOT NULL, `updatedAtEpochMillis` INTEGER NOT NULL, `appliedSessionId` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `draftId` TEXT NOT NULL, `setId` TEXT NOT NULL, `field` TEXT NOT NULL, `value` TEXT NOT NULL, `updatedAtEpochMillis` INTEGER NOT NULL, `appliedSessionId` INTEGER, FOREIGN KEY(`appliedSessionId`) REFERENCES `sessions`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
         "fields": [
           {
             "fieldPath": "id",
@@ -383,13 +383,25 @@
             "createSql": "CREATE INDEX IF NOT EXISTS `index_set_log_wal_appliedSessionId` ON `${TABLE_NAME}` (`appliedSessionId`)"
           }
         ],
-        "foreignKeys": []
+        "foreignKeys": [
+          {
+            "table": "sessions",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "appliedSessionId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
       }
     ],
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a5243d67c818ebd27fd0ac71c86060ae')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '591a0f7c26fe70f0265407754169e794')"
     ]
   }
 }
