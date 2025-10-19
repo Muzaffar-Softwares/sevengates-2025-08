@@ -14,6 +14,14 @@ import com.sevengates.domain.logger.SetAdvice
 import com.sevengates.domain.logger.SetAdviceCalculator
 import com.sevengates.domain.logger.SetLogHistoryEntry
 import com.sevengates.domain.logger.UnilateralSide
+import com.sevengates.domain.progression.DeloadHeuristic
+import com.sevengates.domain.progression.DeloadSignals
+import com.sevengates.domain.progression.DoubleProgressionRuleset
+import com.sevengates.domain.progression.ProgressionSignals
+import com.sevengates.domain.progression.ReadinessGate
+import com.sevengates.domain.progression.SetPerformance
+import com.sevengates.domain.progression.WeightedProgressionInput
+import com.sevengates.domain.progression.WeightedProgressionResult
 import com.sevengates.experiments.FeatureToggleRegistry
 import com.sevengates.gates.GateTestEvent
 import com.sevengates.gates.GateTestTracker
@@ -21,6 +29,8 @@ import com.sevengates.metrics.EventLogger
 import com.sevengates.metrics.SetLogEvent
 import com.sevengates.recommendation.Block
 import com.sevengates.recommendation.TimeBoxedSessionPlanner
+import com.sevengates.recommendation.WarmupLadderGenerator
+import com.sevengates.recommendation.WarmupSet
 import com.sevengates.repository.SessionRepository
 import com.sevengates.repository.StrengthSetInput
 import kotlinx.coroutines.CoroutineDispatcher
@@ -35,6 +45,7 @@ import java.time.Clock
 import java.time.LocalDate
 import java.util.Locale
 import java.util.UUID
+import kotlin.math.abs
 
 private data class BlockRecipe(
     val block: Block,
@@ -63,6 +74,9 @@ class AppViewModel(
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
     private var activeDraftId: String? = null
     private val gateTestTracker = GateTestTracker()
+    private val progressionRuleset = DoubleProgressionRuleset()
+    private val warmupGenerator = WarmupLadderGenerator()
+    private val deloadHeuristic = DeloadHeuristic()
 
     private val strengthTemplate: List<BlockRecipe> =
         listOf(
@@ -860,6 +874,8 @@ class AppViewModel(
         val lockedMessage =
             gateProgress.firstOrNull { !it.unlocked }?.lockedMessage
                 ?.takeIf { it.isNotBlank() }
+        val progressionResult = planProgression(profile)
+        val warmupSets = makeWarmupUi(profile, progressionResult)
         return ProgramBuilderUiState(
             splitOptions = splitOptions,
             selectedSplit = selectedSplit,
@@ -871,7 +887,7 @@ class AppViewModel(
             selectedEquipment = profile.equipment,
             gateProgress = gateProgress,
             lockedTemplatesMessage = lockedMessage,
-            warmupSets = emptyList(),
+            warmupSets = warmupSets,
         )
     }
 
@@ -910,6 +926,160 @@ class AppViewModel(
             )
         }
     }
+
+    private fun planProgression(profile: UserProfile): WeightedProgressionResult? =
+        when {
+            profile.equipment == EquipmentOption.BODYWEIGHT -> null
+            else -> {
+                val template = strengthTemplate.firstOrNull { it.repRange != null }
+                val repRange = template?.repRange
+                if (template == null || repRange == null) {
+                    null
+                } else {
+                    val baseWeight = adjustedWeight(template.defaultWeightKg, profile.equipment)
+                    val performance = samplePerformanceFor(profile, repRange)
+                    val signals = computeProgressionSignals(profile, performance)
+                    progressionRuleset.planWeighted(
+                        input =
+                            WeightedProgressionInput(
+                                currentWeightKg = baseWeight,
+                                repRange = repRange,
+                                performance = performance,
+                            ),
+                        signals = signals,
+                    )
+                }
+            }
+        }
+
+    private fun samplePerformanceFor(
+        profile: UserProfile,
+        repRange: IntRange,
+    ): List<SetPerformance> =
+        if (profile.caution) {
+            listOf(
+                SetPerformance(reps = repRange.first, rir = 0),
+                SetPerformance(reps = repRange.first, rir = 1),
+                SetPerformance(reps = repRange.first, rir = 1),
+            )
+        } else {
+            listOf(
+                SetPerformance(reps = repRange.last, rir = 3),
+                SetPerformance(reps = repRange.last, rir = 2),
+                SetPerformance(reps = repRange.last, rir = 2),
+            )
+        }
+
+    private fun computeProgressionSignals(
+        profile: UserProfile,
+        performance: List<SetPerformance>,
+    ): ProgressionSignals {
+        val readiness = if (profile.caution) ReadinessGate.Yellow else ReadinessGate.Green
+        val deloadSignals =
+            DeloadSignals(
+                zeroRirFirstSets = performance.count { (it.rir ?: 1) <= 0 },
+                globalRepChangePercent = if (profile.caution) -12.0 else 0.0,
+                poorSleepDays = if (profile.caution) 3 else 0,
+            )
+        val recommendDeload = deloadHeuristic.shouldDeload(deloadSignals)
+        return ProgressionSignals(
+            readiness = readiness,
+            deloadRecommended = recommendDeload,
+            forcedDeload = false,
+        )
+    }
+
+    private fun makeWarmupUi(
+        profile: UserProfile,
+        progression: WeightedProgressionResult?,
+    ): List<WarmupSetUi> {
+        val emphasizeReps = progression?.emphasizeReps == true
+        val warmupSets =
+            if (profile.equipment == EquipmentOption.BODYWEIGHT) {
+                val targetLeverage = if (profile.caution) 2 else 4
+                val baseHold = if (profile.caution) 15 else 20
+                warmupGenerator.generateBodyweight(
+                    targetLeverage = targetLeverage,
+                    baseHoldSeconds = baseHold,
+                )
+            } else {
+                val targetWeight =
+                    progression?.nextWeightKg
+                        ?: adjustedWeight(
+                            strengthTemplate.first().defaultWeightKg,
+                            profile.equipment,
+                        )
+                val loads = availableLoadsFor(profile.equipment, targetWeight)
+                warmupGenerator.generateWeighted(targetWeight, loads)
+            }
+        return warmupSets.map { it.toUi(emphasizeReps) }
+    }
+
+    private fun availableLoadsFor(
+        equipment: EquipmentOption,
+        target: Float,
+    ): List<Float> {
+        val base =
+            when (equipment) {
+                EquipmentOption.DUMBBELLS ->
+                    listOf(
+                        10f,
+                        12.5f,
+                        15f,
+                        17.5f,
+                        20f,
+                        22.5f,
+                        25f,
+                        27.5f,
+                        30f,
+                        32.5f,
+                        35f,
+                        40f,
+                        45f,
+                        50f,
+                        55f,
+                        60f,
+                        65f,
+                        70f,
+                        75f,
+                        80f,
+                        85f,
+                        90f,
+                        95f,
+                        100f,
+                        105f,
+                    )
+                EquipmentOption.BARBELLS -> (20..200 step 5).map { it.toFloat() }
+                EquipmentOption.FULL_GYM -> (20..240 step 5).map { it.toFloat() }
+                EquipmentOption.BODYWEIGHT -> emptyList()
+            }
+        return if (base.any { abs(it - target) < 0.1f }) {
+            base
+        } else {
+            base + target
+        }
+    }
+
+    private fun WarmupSet.toUi(emphasizeReps: Boolean): WarmupSetUi {
+        val title =
+            when {
+                weightKg != null -> "${weightKg.formatWeight()} kg x $reps"
+                leverageLevel != null -> "Level $leverageLevel x $reps"
+                else -> "$reps reps"
+            }
+        val suffix = if (emphasizeReps) "$description — focus on reps" else description
+        return WarmupSetUi(
+            title = title,
+            subtitle = suffix,
+        )
+    }
+
+    private fun Float.formatWeight(): String =
+        if (this % 1f == 0f) {
+            toInt().toString()
+        } else {
+            String.format(Locale.US, "%.1f", this)
+        }
 
     private fun buildPlannerDays(profile: UserProfile): List<PlannerDayUi> =
         PLANNER_DAY_LABELS.mapIndexed { index, label ->

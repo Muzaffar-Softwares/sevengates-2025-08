@@ -420,7 +420,7 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - Scope: Build program configuration UI (split, goal, duration, equipment) and gate test tracking with unlock badges.
   - Rationale: Unlock path mirrors BWS gating.
   - Acceptance: Compose tests show locked template messaging; domain tests verify two consecutive passes advance gate state.
-- [ ] **TASK-GATE-009: Warm-up ladder + presets**
+- [x] **TASK-GATE-009: Warm-up ladder + presets**
   - Scope: Generate warm-up sets per load ladder, leverage levels for bodyweight, and bind to program builder outputs.
   - Rationale: Keeps warm-ups deterministic per spec.
   - Acceptance: Unit tests validate ladder rounding with inventory; UI tests ensure warm-up sets render pre-session.
