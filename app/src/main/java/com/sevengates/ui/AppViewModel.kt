@@ -15,6 +15,8 @@ import com.sevengates.domain.logger.SetAdviceCalculator
 import com.sevengates.domain.logger.SetLogHistoryEntry
 import com.sevengates.domain.logger.UnilateralSide
 import com.sevengates.experiments.FeatureToggleRegistry
+import com.sevengates.gates.GateTestEvent
+import com.sevengates.gates.GateTestTracker
 import com.sevengates.metrics.EventLogger
 import com.sevengates.metrics.SetLogEvent
 import com.sevengates.recommendation.Block
@@ -60,6 +62,7 @@ class AppViewModel(
     private val _uiState = MutableStateFlow(AppUiState())
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
     private var activeDraftId: String? = null
+    private val gateTestTracker = GateTestTracker()
 
     private val strengthTemplate: List<BlockRecipe> =
         listOf(
@@ -783,6 +786,7 @@ class AppViewModel(
             safetyFlags = safetyFlagsFor(profile),
             plyoBudget = plyoBudgetFor(profile),
             lessonTeaser = lessonTeaser(),
+            programBuilder = programBuilderState(profile),
         )
 
     private fun gateStatesFor(profile: UserProfile): List<GateTileState> {
@@ -840,6 +844,72 @@ class AppViewModel(
             description = "Gate warm-up primer tailored to your Train plan.",
             actionLabel = "Review lesson",
         )
+
+    private fun programBuilderState(profile: UserProfile): ProgramBuilderUiState {
+        val splitOptions = ProgramSplit.values().toList()
+        val goalOptions = ProgramGoal.values().toList()
+        val durationOptions = listOf(20, 30, 45, 60)
+        val selectedSplit = if (profile.sessionMinutes >= 45) ProgramSplit.FOUR_DAY else ProgramSplit.THREE_DAY
+        val selectedGoal =
+            when {
+                profile.caution -> ProgramGoal.LONGEVITY
+                profile.sessionMinutes >= 45 -> ProgramGoal.STRENGTH
+                else -> ProgramGoal.HYPERTROPHY
+            }
+        val gateProgress = computeGateProgress(profile, selectedGoal, profile.sessionMinutes)
+        val lockedMessage =
+            gateProgress.firstOrNull { !it.unlocked }?.lockedMessage
+                ?.takeIf { it.isNotBlank() }
+        return ProgramBuilderUiState(
+            splitOptions = splitOptions,
+            selectedSplit = selectedSplit,
+            goalOptions = goalOptions,
+            selectedGoal = selectedGoal,
+            durationMinutesOptions = durationOptions,
+            selectedDurationMinutes = profile.sessionMinutes,
+            equipmentOptions = EquipmentOption.values().toList(),
+            selectedEquipment = profile.equipment,
+            gateProgress = gateProgress,
+            lockedTemplatesMessage = lockedMessage,
+            warmupSets = emptyList(),
+        )
+    }
+
+    private fun computeGateProgress(
+        profile: UserProfile,
+        goal: ProgramGoal,
+        durationMinutes: Int,
+    ): List<GateProgressUi> {
+        val baseHistory =
+            mutableListOf(
+                GateTestEvent("G1", passed = true),
+                GateTestEvent("G1", passed = true),
+            )
+        if (profile.caution) {
+            baseHistory += listOf(GateTestEvent("G2", passed = true), GateTestEvent("G2", passed = false))
+        } else {
+            baseHistory += listOf(GateTestEvent("G2", passed = true), GateTestEvent("G2", passed = true))
+        }
+        val states =
+            gateTestTracker.compute(baseHistory)
+                .entries
+                .sortedBy { it.key }
+        return states.map { (gateId, state) ->
+            val lockedMessage =
+                if (state.unlocked) {
+                    ""
+                } else {
+                    "Pass $gateId to unlock ${goal.label} $durationMinutes min template."
+                }
+            GateProgressUi(
+                gateId = gateId,
+                unlocked = state.unlocked,
+                consecutivePasses = state.consecutivePasses,
+                badgeLabel = gateId,
+                lockedMessage = lockedMessage,
+            )
+        }
+    }
 
     private fun buildPlannerDays(profile: UserProfile): List<PlannerDayUi> =
         PLANNER_DAY_LABELS.mapIndexed { index, label ->

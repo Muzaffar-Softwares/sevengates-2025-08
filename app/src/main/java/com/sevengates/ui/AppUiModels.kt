@@ -75,12 +75,53 @@ data class PlannerDayUi(
     val gateBadges: List<String>,
 )
 
+enum class ProgramSplit(val label: String) {
+    THREE_DAY("3-day"),
+    FOUR_DAY("4-day"),
+    FIVE_DAY("5-day"),
+    SIX_DAY("6-day"),
+}
+
+enum class ProgramGoal(val label: String) {
+    STRENGTH("Strength"),
+    HYPERTROPHY("Hypertrophy"),
+    LONGEVITY("Longevity"),
+}
+
+data class GateProgressUi(
+    val gateId: String,
+    val unlocked: Boolean,
+    val consecutivePasses: Int,
+    val badgeLabel: String,
+    val lockedMessage: String,
+)
+
+data class WarmupSetUi(
+    val title: String,
+    val subtitle: String,
+)
+
+data class ProgramBuilderUiState(
+    val splitOptions: List<ProgramSplit>,
+    val selectedSplit: ProgramSplit,
+    val goalOptions: List<ProgramGoal>,
+    val selectedGoal: ProgramGoal,
+    val durationMinutesOptions: List<Int>,
+    val selectedDurationMinutes: Int,
+    val equipmentOptions: List<EquipmentOption>,
+    val selectedEquipment: EquipmentOption,
+    val gateProgress: List<GateProgressUi>,
+    val lockedTemplatesMessage: String?,
+    val warmupSets: List<WarmupSetUi>,
+)
+
 data class TrainUiState(
     val planner: List<PlannerDayUi>,
     val gateStates: List<GateTileState>,
     val safetyFlags: Set<String> = emptySet(),
     val plyoBudget: PlyoBudgetUi = PlyoBudgetUi(),
     val lessonTeaser: LessonTeaserUi? = null,
+    val programBuilder: ProgramBuilderUiState? = null,
 )
 
 data class SetLogDraft(

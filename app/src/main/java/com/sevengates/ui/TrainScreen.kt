@@ -48,6 +48,15 @@ fun TrainScreen(
         title = "Train",
         titleStyle = SevenTextStyle.HeadlineMedium,
     ) {
+        state.programBuilder?.let {
+            ProgramBuilderCard(
+                state = it,
+                onSplitChange = {},
+                onGoalChange = {},
+                onDurationChange = {},
+                onEquipmentChange = {},
+            )
+        }
         PlannerCard(planner = state.planner)
         WeekScorecard(
             states = state.gateStates,
@@ -141,7 +150,7 @@ private fun StatusPill(
 
 @Suppress("FunctionName")
 @Composable
-private fun PlannerBadge(
+internal fun PlannerBadge(
     text: String,
     modifier: Modifier = Modifier,
 ) {
@@ -153,6 +162,45 @@ private fun PlannerBadge(
                 .padding(horizontal = SevenTheme.spacing.sm, vertical = SevenTheme.spacing.xs / 2),
     ) {
         SevenText(text = text, sevenStyle = SevenTextStyle.LabelSmall, color = SevenTheme.colors.onSurfaceVariant)
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+fun ProgramBuilderCard(
+    state: ProgramBuilderUiState,
+    onSplitChange: (ProgramSplit) -> Unit,
+    onGoalChange: (ProgramGoal) -> Unit,
+    onDurationChange: (Int) -> Unit,
+    onEquipmentChange: (EquipmentOption) -> Unit,
+) {
+    SevenCard(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("ProgramBuilderCard"),
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+        ) {
+            SevenText(text = "Program builder", sevenStyle = SevenTextStyle.TitleMedium)
+            ProgramBuilderSelections(
+                state = state,
+                onSplitChange = onSplitChange,
+                onGoalChange = onGoalChange,
+                onDurationChange = onDurationChange,
+                onEquipmentChange = onEquipmentChange,
+            )
+            ProgramBuilderDetails(
+                lockedMessage = state.lockedTemplatesMessage,
+                gateProgress = state.gateProgress,
+                warmupSets = state.warmupSets,
+            )
+        }
     }
 }
 
