@@ -416,11 +416,11 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - Scope: Implement double-progression logic, bodyweight leverage adjustments, and deload heuristic.
   - Rationale: Determines next-load scheduling backed by logger advice.
   - Acceptance: Pure Kotlin tests cover weight and leverage cases, deload triggers, and overrides from readiness gates.
-- [ ] **TASK-GATE-008: Program builder inputs & gate tests**
+- [x] **TASK-GATE-008: Program builder inputs & gate tests**
   - Scope: Build program configuration UI (split, goal, duration, equipment) and gate test tracking with unlock badges.
   - Rationale: Unlock path mirrors BWS gating.
   - Acceptance: Compose tests show locked template messaging; domain tests verify two consecutive passes advance gate state.
-- [ ] **TASK-GATE-009: Warm-up ladder + presets**
+- [x] **TASK-GATE-009: Warm-up ladder + presets**
   - Scope: Generate warm-up sets per load ladder, leverage levels for bodyweight, and bind to program builder outputs.
   - Rationale: Keeps warm-ups deterministic per spec.
   - Acceptance: Unit tests validate ladder rounding with inventory; UI tests ensure warm-up sets render pre-session.
