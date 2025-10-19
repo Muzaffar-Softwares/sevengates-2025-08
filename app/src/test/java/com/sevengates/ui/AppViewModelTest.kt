@@ -447,6 +447,83 @@ class AppViewModelTest {
     }
 
     @Test
+    fun selectProgramSplitUpdatesState() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 45,
+                caution = false,
+                equipment = EquipmentOption.DUMBBELLS,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.selectProgramSplit(ProgramSplit.FIVE_DAY)
+        advanceUntilIdle()
+
+        val builder = requireNotNull(viewModel.uiState.value.train?.programBuilder)
+        assertEquals(ProgramSplit.FIVE_DAY, builder.selectedSplit)
+    }
+
+    @Test
+    fun selectProgramGoalRecomputesLockedMessage() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 45,
+                caution = true,
+                equipment = EquipmentOption.DUMBBELLS,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.selectProgramGoal(ProgramGoal.STRENGTH)
+        advanceUntilIdle()
+
+        val builder = requireNotNull(viewModel.uiState.value.train?.programBuilder)
+        assertEquals(ProgramGoal.STRENGTH, builder.selectedGoal)
+        val lockedMessage = requireNotNull(builder.lockedTemplatesMessage)
+        assertTrue(lockedMessage.contains("Strength"))
+        assertTrue(lockedMessage.contains("45 min"))
+    }
+
+    @Test
+    fun selectProgramDurationRecomputesLockedMessage() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 45,
+                caution = true,
+                equipment = EquipmentOption.DUMBBELLS,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.selectProgramDuration(60)
+        advanceUntilIdle()
+
+        val builder = requireNotNull(viewModel.uiState.value.train?.programBuilder)
+        assertEquals(60, builder.selectedDurationMinutes)
+        val lockedMessage = requireNotNull(builder.lockedTemplatesMessage)
+        assertTrue(lockedMessage.contains("60 min"))
+    }
+
+    @Test
+    fun selectProgramEquipmentUpdatesState() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.DUMBBELLS,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.selectProgramEquipment(EquipmentOption.FULL_GYM)
+        advanceUntilIdle()
+
+        val builder = requireNotNull(viewModel.uiState.value.train?.programBuilder)
+        assertEquals(EquipmentOption.FULL_GYM, builder.selectedEquipment)
+    }
+
+    @Test
     fun scheduleSnackRefreshesSnackCountAndProvidesTimingInfo() {
         val now = clock.instant().toEpochMilli()
         val dueSnackId = movementSnackDao.insert(MovementSnack(scheduledAtEpochMillis = now - TEN_MINUTES_MILLIS))

@@ -43,9 +43,12 @@ import com.sevengates.ui.AppUiState
 import com.sevengates.ui.AppViewModel
 import com.sevengates.ui.AppViewModelFactory
 import com.sevengates.ui.DailyLogEntry
+import com.sevengates.ui.EquipmentOption
 import com.sevengates.ui.LogSessionScreen
 import com.sevengates.ui.OnboardingScreen
 import com.sevengates.ui.OnboardingUiState
+import com.sevengates.ui.ProgramGoal
+import com.sevengates.ui.ProgramSplit
 import com.sevengates.ui.SessionSummaryScreen
 import com.sevengates.ui.SnackScheduleInfo
 import com.sevengates.ui.TodayScreen
@@ -126,6 +129,10 @@ class MainActivity : ComponentActivity() {
                         onCompleteExercise = { exercise -> viewModel.completeExercise(exercise) },
                         onUpdateRpe = { viewModel.updateSessionRpe(it) },
                         onSelectTab = { viewModel.selectTab(it) },
+                        onProgramSplitChange = { viewModel.selectProgramSplit(it) },
+                        onProgramGoalChange = { viewModel.selectProgramGoal(it) },
+                        onProgramDurationChange = { viewModel.selectProgramDuration(it) },
+                        onProgramEquipmentChange = { viewModel.selectProgramEquipment(it) },
                     )
                 }
             }
@@ -204,6 +211,10 @@ private fun renderAppState(
     onCompleteExercise: (String) -> Unit,
     onUpdateRpe: (Int) -> Unit,
     onSelectTab: (AppTab) -> Unit,
+    onProgramSplitChange: (ProgramSplit) -> Unit,
+    onProgramGoalChange: (ProgramGoal) -> Unit,
+    onProgramDurationChange: (Int) -> Unit,
+    onProgramEquipmentChange: (EquipmentOption) -> Unit,
 ) {
     when (val route = uiState.route) {
         AppRoute.Loading -> loadingScreen()
@@ -222,6 +233,10 @@ private fun renderAppState(
                 onDailyLogChange = onDailyLogChange,
                 onStartSession = onStartSession,
                 onScheduleSnack = onScheduleSnack,
+                onProgramSplitChange = onProgramSplitChange,
+                onProgramGoalChange = onProgramGoalChange,
+                onProgramDurationChange = onProgramDurationChange,
+                onProgramEquipmentChange = onProgramEquipmentChange,
             )
         AppRoute.LogSession ->
             LogSessionRoute(
@@ -289,6 +304,10 @@ private fun TabRoute(
     onDailyLogChange: (DailyLogEntry) -> Unit,
     onStartSession: () -> Unit,
     onScheduleSnack: () -> Unit,
+    onProgramSplitChange: (ProgramSplit) -> Unit,
+    onProgramGoalChange: (ProgramGoal) -> Unit,
+    onProgramDurationChange: (Int) -> Unit,
+    onProgramEquipmentChange: (EquipmentOption) -> Unit,
 ) {
     MainScaffold(
         uiState = uiState,
@@ -297,6 +316,10 @@ private fun TabRoute(
         onDailyLogChange = onDailyLogChange,
         onStartSession = onStartSession,
         onScheduleSnack = onScheduleSnack,
+        onProgramSplitChange = onProgramSplitChange,
+        onProgramGoalChange = onProgramGoalChange,
+        onProgramDurationChange = onProgramDurationChange,
+        onProgramEquipmentChange = onProgramEquipmentChange,
     )
 }
 
@@ -354,6 +377,10 @@ private fun MainScaffold(
     onDailyLogChange: (DailyLogEntry) -> Unit,
     onStartSession: () -> Unit,
     onScheduleSnack: () -> Unit,
+    onProgramSplitChange: (ProgramSplit) -> Unit,
+    onProgramGoalChange: (ProgramGoal) -> Unit,
+    onProgramDurationChange: (Int) -> Unit,
+    onProgramEquipmentChange: (EquipmentOption) -> Unit,
 ) {
     Scaffold(
         bottomBar = {
@@ -378,7 +405,13 @@ private fun MainScaffold(
                     } ?: loadingScreen()
                 AppTab.Train ->
                     uiState.train?.let {
-                        TrainScreen(state = it)
+                        TrainScreen(
+                            state = it,
+                            onProgramSplitChange = onProgramSplitChange,
+                            onProgramGoalChange = onProgramGoalChange,
+                            onProgramDurationChange = onProgramDurationChange,
+                            onProgramEquipmentChange = onProgramEquipmentChange,
+                        )
                     } ?: loadingScreen()
                 AppTab.Progress,
                 AppTab.Learn,

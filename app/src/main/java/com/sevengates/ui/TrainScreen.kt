@@ -37,6 +37,10 @@ fun TrainScreen(
     state: TrainUiState,
     modifier: Modifier = Modifier,
     onOpenLesson: () -> Unit = {},
+    onProgramSplitChange: (ProgramSplit) -> Unit = {},
+    onProgramGoalChange: (ProgramGoal) -> Unit = {},
+    onProgramDurationChange: (Int) -> Unit = {},
+    onProgramEquipmentChange: (EquipmentOption) -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
     SevenSection(
@@ -51,10 +55,10 @@ fun TrainScreen(
         state.programBuilder?.let {
             ProgramBuilderCard(
                 state = it,
-                onSplitChange = {},
-                onGoalChange = {},
-                onDurationChange = {},
-                onEquipmentChange = {},
+                onSplitChange = onProgramSplitChange,
+                onGoalChange = onProgramGoalChange,
+                onDurationChange = onProgramDurationChange,
+                onEquipmentChange = onProgramEquipmentChange,
             )
         }
         PlannerCard(planner = state.planner)

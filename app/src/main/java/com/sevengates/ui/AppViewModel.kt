@@ -436,6 +436,73 @@ class AppViewModel(
         eventLogger.logTabView(tab.analyticsId)
     }
 
+    fun selectProgramSplit(split: ProgramSplit) {
+        updateProgramBuilder { builder, _ ->
+            if (builder.selectedSplit == split) {
+                builder
+            } else {
+                builder.copy(selectedSplit = split)
+            }
+        }
+    }
+
+    fun selectProgramGoal(goal: ProgramGoal) {
+        updateProgramBuilder { builder, profile ->
+            if (builder.selectedGoal == goal) {
+                builder
+            } else {
+                val gateProgress = computeGateProgress(profile, goal, builder.selectedDurationMinutes)
+                builder.copy(
+                    selectedGoal = goal,
+                    gateProgress = gateProgress,
+                    lockedTemplatesMessage = lockedTemplatesMessageFor(gateProgress),
+                )
+            }
+        }
+    }
+
+    fun selectProgramDuration(minutes: Int) {
+        updateProgramBuilder { builder, profile ->
+            if (builder.selectedDurationMinutes == minutes) {
+                builder
+            } else {
+                val gateProgress = computeGateProgress(profile, builder.selectedGoal, minutes)
+                builder.copy(
+                    selectedDurationMinutes = minutes,
+                    gateProgress = gateProgress,
+                    lockedTemplatesMessage = lockedTemplatesMessageFor(gateProgress),
+                )
+            }
+        }
+    }
+
+    fun selectProgramEquipment(option: EquipmentOption) {
+        updateProgramBuilder { builder, _ ->
+            if (builder.selectedEquipment == option) {
+                builder
+            } else {
+                builder.copy(selectedEquipment = option)
+            }
+        }
+    }
+
+    private fun updateProgramBuilder(
+        transform: (ProgramBuilderUiState, UserProfile) -> ProgramBuilderUiState,
+    ) {
+        val currentState = _uiState.value
+        val profile = currentState.profile ?: return
+        val currentTrain = currentState.train ?: return
+        val currentBuilder = currentTrain.programBuilder ?: return
+
+        val updated = transform(currentBuilder, profile)
+        if (updated == currentBuilder) return
+
+        _uiState.value =
+            currentState.copy(
+                train = currentTrain.copy(programBuilder = updated),
+            )
+    }
+
     fun scheduleSnack(onPrepared: (SnackScheduleInfo) -> Unit) {
         val now = clock.instant().toEpochMilli()
         val showAt = now + TEN_MINUTES_MILLIS
@@ -857,9 +924,6 @@ class AppViewModel(
                 else -> ProgramGoal.HYPERTROPHY
             }
         val gateProgress = computeGateProgress(profile, selectedGoal, profile.sessionMinutes)
-        val lockedMessage =
-            gateProgress.firstOrNull { !it.unlocked }?.lockedMessage
-                ?.takeIf { it.isNotBlank() }
         return ProgramBuilderUiState(
             splitOptions = splitOptions,
             selectedSplit = selectedSplit,
@@ -870,10 +934,13 @@ class AppViewModel(
             equipmentOptions = EquipmentOption.values().toList(),
             selectedEquipment = profile.equipment,
             gateProgress = gateProgress,
-            lockedTemplatesMessage = lockedMessage,
+            lockedTemplatesMessage = lockedTemplatesMessageFor(gateProgress),
             warmupSets = emptyList(),
         )
     }
+
+    private fun lockedTemplatesMessageFor(gateProgress: List<GateProgressUi>): String? =
+        gateProgress.firstOrNull { !it.unlocked }?.lockedMessage?.takeIf { it.isNotBlank() }
 
     private fun computeGateProgress(
         profile: UserProfile,
