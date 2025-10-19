@@ -43,6 +43,7 @@ git config core.hooksPath .githooks
 ```bash
 ./gradlew connectedDebugAndroidTest
 ```
+- [ ] Settings accessibility audit: verify Profile settings toggles (text scale, high contrast, reduce motion, haptics, rest presets) behave and respect contrast guidance.
 
 ## 3a) Readiness gate scenario checklist (when task touches Gate Engine or session loop)
 - [ ] Unit tests cover Gate Engine transitions for Green/Yellow/Red, including offline fallback to last-known readiness stamp.

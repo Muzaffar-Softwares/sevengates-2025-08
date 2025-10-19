@@ -1,6 +1,10 @@
 package com.sevengates.ui
 
 import android.os.Parcelable
+import com.sevengates.data.RestPreset
+import com.sevengates.data.TextScalePreference
+import com.sevengates.data.ThemePreference
+import com.sevengates.data.UnitSystem
 import com.sevengates.domain.logger.SetAdvice
 import com.sevengates.domain.logger.SetLogHistoryEntry
 import com.sevengates.domain.logger.UnilateralSide
@@ -22,6 +26,32 @@ data class UserProfile(
     val sessionMinutes: Int,
     val caution: Boolean,
     val equipment: EquipmentOption,
+)
+
+data class ProfileUiState(
+    val settings: SettingsUiState,
+)
+
+data class SettingsUiState(
+    val unitSystem: UnitSystem,
+    val theme: ThemePreference,
+    val textScale: TextScalePreference,
+    val unitOptions: List<UnitSystem>,
+    val themeOptions: List<ThemePreference>,
+    val textScaleOptions: List<TextScalePreference>,
+    val reduceMotion: Boolean,
+    val highContrast: Boolean,
+    val hapticsEnabled: Boolean,
+    val restPresetOptions: List<RestPresetOption>,
+    val selectedRestPresetId: String,
+    val autoStartRest: Boolean,
+)
+
+data class RestPresetOption(
+    val id: String,
+    val label: String,
+    val description: String,
+    val preset: RestPreset,
 )
 
 @Parcelize
@@ -236,6 +266,7 @@ data class AppUiState(
     val route: AppRoute = AppRoute.Loading,
     val currentTab: AppTab = AppTab.Daily,
     val profile: UserProfile? = null,
+    val profileUi: ProfileUiState? = null,
     val today: TodayUiState? = null,
     val train: TrainUiState? = null,
     val progress: ProgressUiState? = null,

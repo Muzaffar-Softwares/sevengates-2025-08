@@ -6,6 +6,9 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Added
+- TASK-SET-001: Accessibility & rest preset surfaces
+  - Added Profile settings surface with units, theme, text scale, accessibility toggles, rest presets, and auto-start rest controls backed by DataStore.
+  - Covered settings persistence in `AppViewModelTest` and Profile Compose interactions with new UI tests.
 - TASK-EQP-001: Equipment inventory & swap filters
   - Added Room entity/DAO for equipment profiles with migration v11 and schema snapshot.
   - Seeded default templates and surfaced swap filter chips on Today screen driven by inventory-aware calculator.
