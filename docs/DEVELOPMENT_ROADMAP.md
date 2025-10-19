@@ -412,7 +412,7 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - Spec: [BWS-inspired Feature Spec v0.1 — Progression Engine](seven_gates_bws_inspired_feature_spec_v_0.md#4-progression-engine) · [Program Builder & Gates](seven_gates_bws_inspired_feature_spec_v_0.md#5-program-builder-and-gates) · [Acceptance Slice D](seven_gates_bws_inspired_feature_spec_v_0.md#d-program--gates)
 - Flags to stage: `gates`
 
-- [ ] **TASK-PROG-001: Double progression ruleset**
+- [x] **TASK-PROG-001: Double progression ruleset**
   - Scope: Implement double-progression logic, bodyweight leverage adjustments, and deload heuristic.
   - Rationale: Determines next-load scheduling backed by logger advice.
   - Acceptance: Pure Kotlin tests cover weight and leverage cases, deload triggers, and overrides from readiness gates.
