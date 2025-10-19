@@ -1,0 +1,152 @@
+@file:Suppress("FunctionName")
+
+package com.sevengates.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.sevengates.designsystem.SevenTheme
+import com.sevengates.designsystem.components.SevenCard
+import com.sevengates.designsystem.components.SevenSection
+import com.sevengates.designsystem.components.SevenText
+import com.sevengates.designsystem.components.SevenTextStyle
+
+@Composable
+fun ProgressScreen(
+    state: ProgressUiState,
+    modifier: Modifier = Modifier,
+) {
+    SevenSection(
+        modifier = modifier.testTag("ProgressScreen"),
+        title = "Progress",
+        titleStyle = SevenTextStyle.HeadlineMedium,
+        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+    ) {
+        MetricsRow(state)
+        RirDistributionCard(state.rirBuckets)
+        OneRmCard(state.oneRmEstimates)
+    }
+}
+
+@Composable
+private fun MetricsRow(state: ProgressUiState) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+    ) {
+        MetricCard(metric = state.workouts, modifier = Modifier.testTag("Progress-Metric-Workouts"))
+        MetricCard(metric = state.totalSets, modifier = Modifier.testTag("Progress-Metric-Sets"))
+        MetricCard(metric = state.meanRir, modifier = Modifier.testTag("Progress-Metric-Rir"))
+    }
+}
+
+@Composable
+private fun MetricCard(
+    metric: ProgressMetricUi,
+    modifier: Modifier = Modifier,
+) {
+    SevenCard(
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SevenText(text = metric.label, sevenStyle = SevenTextStyle.TitleSmall)
+                Text(
+                    text = metric.targetLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = SevenTheme.colors.onSurfaceVariant,
+                )
+            }
+            SevenText(
+                text = metric.value,
+                sevenStyle = SevenTextStyle.DisplaySmall,
+                color = if (metric.onTrack) SevenTheme.colors.primary else SevenTheme.colors.onSurface,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RirDistributionCard(buckets: List<RirBucketUi>) {
+    SevenCard(
+        modifier = Modifier.fillMaxWidth().testTag("Progress-RirCard"),
+    ) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        ) {
+            SevenText(text = "RIR distribution", sevenStyle = SevenTextStyle.TitleSmall)
+            val total = buckets.sumOf { it.count }
+            buckets.forEach { bucket ->
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs / 2),
+                    modifier = Modifier.testTag("Progress-Rir-${bucket.label}"),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(text = "RIR ${bucket.label}")
+                        Text(text = "${bucket.count}")
+                    }
+                    val fraction = if (total == 0) 0f else bucket.count.toFloat() / total
+                    LinearProgressIndicator(progress = { fraction })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OneRmCard(estimates: List<OneRmEstimateUi>) {
+    SevenCard(
+        modifier = Modifier.fillMaxWidth().testTag("Progress-OneRm"),
+    ) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        ) {
+            SevenText(text = "Estimated 1RM", sevenStyle = SevenTextStyle.TitleSmall)
+            if (estimates.isEmpty()) {
+                Text(text = "Log sessions to unlock estimates.", style = MaterialTheme.typography.bodySmall)
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                ) {
+                    items(
+                        items = estimates,
+                    ) { estimate ->
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .testTag("OneRm-${estimate.exercise}"),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(text = estimate.exercise)
+                            Text(text = estimate.estimateLabel)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

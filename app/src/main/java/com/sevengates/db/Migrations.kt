@@ -189,6 +189,42 @@ val MIGRATION_9_10 =
         }
     }
 
+val MIGRATION_10_11 =
+    object : Migration(10, 11) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS equipment_profiles (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    name TEXT NOT NULL,
+                    location TEXT,
+                    items TEXT NOT NULL,
+                    dumbbellMaxKg REAL,
+                    platesKg TEXT NOT NULL,
+                    createdAtEpochMillis INTEGER NOT NULL,
+                    updatedAtEpochMillis INTEGER NOT NULL
+                )
+                """.trimIndent(),
+            )
+            database.execSQL(
+                """
+                CREATE INDEX IF NOT EXISTS index_equipment_profiles_location
+                ON equipment_profiles(location)
+                """.trimIndent(),
+            )
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS lesson_progress (
+                    lessonId TEXT NOT NULL,
+                    completed INTEGER NOT NULL DEFAULT 0,
+                    completedAtEpochMillis INTEGER,
+                    PRIMARY KEY(lessonId)
+                )
+                """.trimIndent(),
+            )
+        }
+    }
+
 private fun SupportSQLiteDatabase.ensureSetLogWalTable() {
     val tableName = "set_log_wal"
     if (hasTable(tableName)) {

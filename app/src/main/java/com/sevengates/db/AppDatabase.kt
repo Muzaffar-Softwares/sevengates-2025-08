@@ -16,11 +16,17 @@ import com.sevengates.db.analytics.AnalyticsEventEntity
             SharpnessEntry::class,
             AnalyticsEventEntity::class,
             SetLogWalEntry::class,
+            EquipmentProfileEntity::class,
+            LessonProgressEntity::class,
         ],
-    version = 10,
+    version = 11,
     exportSchema = true,
 )
-@TypeConverters(Converters::class)
+@TypeConverters(
+    DateConverters::class,
+    EnumConverters::class,
+    ListConverters::class,
+)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dayLogDao(): DayLogDao
 
@@ -36,6 +42,10 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun setLogWalDao(): SetLogWalDao
 
+    abstract fun equipmentProfileDao(): EquipmentProfileDao
+
+    abstract fun lessonProgressDao(): LessonProgressDao
+
     companion object {
         val ALL_MIGRATIONS =
             arrayOf(
@@ -48,6 +58,7 @@ abstract class AppDatabase : RoomDatabase() {
                 MIGRATION_7_8,
                 MIGRATION_8_9,
                 MIGRATION_9_10,
+                MIGRATION_10_11,
             )
     }
 }

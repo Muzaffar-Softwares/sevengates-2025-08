@@ -429,15 +429,15 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - Spec: [Equipment Inventory](seven_gates_bws_inspired_feature_spec_v_0.md#6-equipment-inventory) · [Learn](seven_gates_bws_inspired_feature_spec_v_0.md#7-learn) · [Progress](seven_gates_bws_inspired_feature_spec_v_0.md#8-progress) · [Analytics](seven_gates_bws_inspired_feature_spec_v_0.md#16-analytics-event-name--props)
 - Flags to stage: `warmup_engine`, `gates`
 
-- [ ] **TASK-EQP-001: Equipment profiles & swap integration**
+- [x] **TASK-EQP-001: Equipment profiles & swap integration**
   - Scope: Ship inventory templates, per-location profiles, and swap filtering bound to available equipment.
   - Rationale: Supports exercise suggestions and progression ceilings.
   - Acceptance: Room tests cover profile CRUD; UI tests confirm swap filters respect inventory and show counts.
-- [ ] **TASK-LEARN-001: Learn tracks & persistence**
+- [x] **TASK-LEARN-001: Learn tracks & persistence**
   - Scope: Implement Learn tab with track groupings, progress rings, and Gate-keyed required lessons.
   - Rationale: Maintains education loop outlined in spec.
   - Acceptance: UI tests assert lesson progression, required flags; analytics `lesson_complete` matches schema.
-- [ ] **TASK-PROGRESS-001: Progress dashboards & KPIs**
+- [x] **TASK-PROGRESS-001: Progress dashboards & KPIs**
   - Scope: Render workouts/week, total sets, est-1RM, RIR distribution, and green-band targets with data fetchers.
   - Rationale: Reinforces readiness metrics and unlock criteria.
   - Acceptance: Snapshot tests cover chart states; analytics rollup verifies KPI thresholds.

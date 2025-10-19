@@ -12,4 +12,7 @@ interface SessionDao {
 
     @Query("SELECT * FROM sessions WHERE id = :id LIMIT 1")
     fun getById(id: Long): Session?
+
+    @Query("SELECT * FROM sessions WHERE date >= :sinceEpochDay ORDER BY date DESC")
+    fun findSince(sinceEpochDay: Long): List<Session>
 }

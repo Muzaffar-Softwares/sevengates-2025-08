@@ -1,6 +1,7 @@
 package com.sevengates.metrics
 
 import com.sevengates.domain.logger.SetAdvice
+import com.sevengates.progress.ProgressKpiSummary
 
 interface EventLogger {
     val deviceId: String
@@ -17,6 +18,12 @@ interface EventLogger {
     fun logTabView(tabId: String)
 
     fun logSetLogged(event: SetLogEvent)
+
+    fun logLessonCompleted(lessonId: String)
+
+    fun logSwapOpened(filterIds: List<String>)
+
+    fun logProgressViewed(summary: ProgressKpiSummary)
 }
 
 data class SetLogEvent(
