@@ -185,6 +185,9 @@ private fun SessionPreviewCard(
         ) {
             SevenText(text = preview.headline, sevenStyle = SevenTextStyle.TitleMedium)
             SessionPreviewBulletList(preview.bulletPoints)
+            if (preview.swapFilters.isNotEmpty()) {
+                SwapFilterChips(preview.swapFilters)
+            }
             Spacer(modifier = Modifier.height(SevenTheme.spacing.sm))
             SessionPreviewActions(
                 primaryLabel = preview.primaryActionLabel,

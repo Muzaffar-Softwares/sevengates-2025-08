@@ -25,4 +25,13 @@ interface StrengthSetDao {
         """,
     )
     fun latestForExercise(exercise: String): StrengthSet?
+
+    @Query(
+        """
+        SELECT * FROM strength_sets
+        WHERE sessionId IN (:sessionIds)
+        ORDER BY sessionId ASC, id ASC
+        """,
+    )
+    fun getBySessionIds(sessionIds: List<Long>): List<StrengthSet>
 }

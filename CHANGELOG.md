@@ -6,6 +6,15 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Added
+- TASK-EQP-001: Equipment inventory & swap filters
+  - Added Room entity/DAO for equipment profiles with migration v11 and schema snapshot.
+  - Seeded default templates and surfaced swap filter chips on Today screen driven by inventory-aware calculator.
+- TASK-LEARN-001: Learn tracks & persistence
+  - Introduced lesson progress table, repository, analytics logging, and Compose Learn tab with progress rings.
+  - Added unit tests for persistence and Compose coverage for required lessons.
+- TASK-PROGRESS-001: Progress dashboards & KPIs
+  - Built progress repository aggregating workouts/week, sets, 1RM estimates, and RIR distribution with analytics rollup.
+  - Delivered Progress screen (Compose + Paparazzi) and tests to validate metrics wiring.
 - TASK-MAINT-001: Enable Parcelize for onboarding navigation state
   - Apply the Kotlin Parcelize compiler plugin in the app module build script
   - Mark onboarding UI state and equipment options as `Parcelable` so they survive process recreation

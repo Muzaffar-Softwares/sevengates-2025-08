@@ -3,12 +3,23 @@ package com.sevengates.ui
 import com.sevengates.data.PreferencesRepository
 import com.sevengates.db.DayLog
 import com.sevengates.db.DayLogDao
+import com.sevengates.db.EquipmentProfileDao
+import com.sevengates.db.EquipmentProfileEntity
+import com.sevengates.db.LessonProgressDao
+import com.sevengates.db.LessonProgressEntity
 import com.sevengates.db.MovementSnack
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.db.Session
+import com.sevengates.db.SessionDao
+import com.sevengates.db.StrengthSet
+import com.sevengates.db.StrengthSetDao
 import com.sevengates.metrics.EventLogger
 import com.sevengates.metrics.SetLogEvent
+import com.sevengates.progress.ProgressKpiSummary
+import com.sevengates.progress.ProgressRepository
 import com.sevengates.recommendation.TimeBoxedSessionPlanner
+import com.sevengates.repository.EquipmentRepository
+import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.SessionRepository
 import com.sevengates.repository.StrengthSetInput
 import io.mockk.MockKAnnotations
@@ -21,6 +32,7 @@ import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.TestCoroutineDispatcher
 import kotlinx.coroutines.test.TestCoroutineScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -475,6 +487,9 @@ class AppViewModelTest {
     }
 
     private fun buildViewModel(): AppViewModel {
+        val equipmentRepository = EquipmentRepository(FakeEquipmentProfileDao())
+        val lessonRepository = LessonRepository(FakeLessonProgressDao(), clock = clock, eventLogger = eventLogger)
+        val progressRepository = ProgressRepository(FakeProgressSessionDao(), FakeProgressStrengthSetDao(), clock)
         val viewModel =
             AppViewModel(
                 preferencesRepository = preferencesRepository,
@@ -482,6 +497,9 @@ class AppViewModelTest {
                 dayLogDao = dayLogDao,
                 movementSnackDao = movementSnackDao,
                 eventLogger = eventLogger,
+                equipmentRepository = equipmentRepository,
+                lessonRepository = lessonRepository,
+                progressRepository = progressRepository,
                 planner = TimeBoxedSessionPlanner(),
                 clock = clock,
                 ioDispatcher = dispatcher,
@@ -505,6 +523,9 @@ private class RecordingEventLogger : EventLogger {
     val tabViews = mutableListOf<String>()
     val sessionDurations = mutableListOf<Int>()
     val setLogs = mutableListOf<SetLogEvent>()
+    val lessonCompletions = mutableListOf<String>()
+    val swapOpens = mutableListOf<List<String>>()
+    val progressSummaries = mutableListOf<ProgressKpiSummary>()
 
     override fun logActivation() {
         activationCount++
@@ -528,6 +549,96 @@ private class RecordingEventLogger : EventLogger {
     override fun logSetLogged(event: SetLogEvent) {
         setLogs += event
     }
+
+    override fun logLessonCompleted(lessonId: String) {
+        lessonCompletions += lessonId
+    }
+
+    override fun logSwapOpened(filterIds: List<String>) {
+        swapOpens += filterIds
+    }
+
+    override fun logProgressViewed(summary: ProgressKpiSummary) {
+        progressSummaries += summary
+    }
+}
+
+private class FakeEquipmentProfileDao : EquipmentProfileDao {
+    private val profiles = mutableListOf<EquipmentProfileEntity>()
+    private val state = MutableStateFlow<List<EquipmentProfileEntity>>(emptyList())
+    private var nextId = 1L
+
+    override fun observeAll() = state
+
+    override fun observeByLocation(location: String?) =
+        state.map { list ->
+            list.filter { entity ->
+                if (location == null) {
+                    entity.location == null
+                } else {
+                    entity.location.equals(location, ignoreCase = true)
+                }
+            }
+        }
+
+    override suspend fun findById(id: Long): EquipmentProfileEntity? = profiles.firstOrNull { it.id == id }
+
+    override suspend fun upsert(profile: EquipmentProfileEntity): Long {
+        val id = if (profile.id == 0L) nextId++ else profile.id
+        val entity = profile.copy(id = id)
+        profiles.removeAll { it.id == id }
+        profiles += entity
+        state.value = profiles.sortedByDescending { it.updatedAtEpochMillis }
+        return id
+    }
+
+    override suspend fun delete(profile: EquipmentProfileEntity) {
+        profiles.removeAll { it.id == profile.id }
+        state.value = profiles.sortedByDescending { it.updatedAtEpochMillis }
+    }
+}
+
+private class FakeLessonProgressDao : LessonProgressDao {
+    private val state = MutableStateFlow<List<LessonProgressEntity>>(emptyList())
+
+    override fun observeAll() = state
+
+    override suspend fun upsert(progress: LessonProgressEntity) {
+        val updated = state.value.toMutableList()
+        val index = updated.indexOfFirst { it.lessonId == progress.lessonId }
+        if (index >= 0) {
+            updated[index] = progress
+        } else {
+            updated += progress
+        }
+        state.value = updated
+    }
+
+    override suspend fun delete(lessonId: String) {
+        state.value = state.value.filterNot { it.lessonId == lessonId }
+    }
+}
+
+private class FakeProgressSessionDao : SessionDao {
+    override fun insert(session: Session): Long = 0
+
+    override fun getById(id: Long): Session? = null
+
+    override fun findSince(sinceEpochDay: Long): List<Session> = emptyList()
+}
+
+private class FakeProgressStrengthSetDao : StrengthSetDao {
+    override fun insertAll(sets: List<StrengthSet>): List<Long> = emptyList()
+
+    override fun getBySession(sessionId: Long): List<StrengthSet> = emptyList()
+
+    override fun deleteBySession(sessionId: Long) {
+        // no-op
+    }
+
+    override fun latestForExercise(exercise: String): StrengthSet? = null
+
+    override fun getBySessionIds(sessionIds: List<Long>): List<StrengthSet> = emptyList()
 }
 
 private class FakeDayLogDao : DayLogDao {

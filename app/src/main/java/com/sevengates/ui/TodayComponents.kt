@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.requiredHeightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -90,6 +92,26 @@ internal fun SessionPreviewActions(
             TextButton(onClick = onSwapSession) {
                 Text(text = secondaryLabel)
             }
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+internal fun SwapFilterChips(filters: List<SwapFilterUi>) {
+    if (filters.isEmpty()) return
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        filters.forEach { filter ->
+            AssistChip(
+                onClick = {},
+                label = { Text(text = "${filter.label} (${filter.count})") },
+                colors = AssistChipDefaults.assistChipColors(),
+                modifier = Modifier.testTag("SwapFilter-${filter.id}"),
+            )
         }
     }
 }

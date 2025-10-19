@@ -12,6 +12,7 @@ object FeatureToggleRegistry {
             "rir_chips" to "staged",
             "coach_toasts" to "staged",
             "gates" to "staged",
+            "warmup_engine" to "staged",
         )
 
     fun stagedFlags(): Map<String, String> = milestone15Flags

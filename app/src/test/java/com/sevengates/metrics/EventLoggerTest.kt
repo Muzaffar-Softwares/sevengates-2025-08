@@ -7,6 +7,7 @@ import com.sevengates.db.AppDatabase
 import com.sevengates.db.analytics.AnalyticsEventDao
 import com.sevengates.db.analytics.AnalyticsEventEntity
 import com.sevengates.domain.logger.SetAdvice
+import com.sevengates.progress.ProgressKpiSummary
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -66,6 +67,14 @@ class EventLoggerTest {
         val clock = IncrementingClock(Instant.parse("2025-01-01T00:00:00Z"))
         val logger = RoomEventLogger(context, prefsKey, dao, clock) { ids.removeFirst() }
 
+        logAllEvents(logger)
+        val events = dao.getAllOrderedById()
+        assertEventTypes(events)
+        assertEventTimestamps(clock, events)
+        assertEventPayloads(events, logger.deviceId)
+    }
+
+    private fun logAllEvents(logger: RoomEventLogger) {
         logger.logActivation()
         logger.logSession(durationMinutes = 30)
         logger.logGreenWeek(weekIndex = 5, sustained = true)
@@ -80,33 +89,69 @@ class EventLoggerTest {
                 advice = SetAdvice.AddWeightNow,
             ),
         )
+        logger.logLessonCompleted("foundation-baseline")
+        logger.logSwapOpened(listOf("barbell", "dumbbell"))
+        logger.logProgressViewed(
+            ProgressKpiSummary(
+                workoutsPerWeek = 3f,
+                workoutsTargetMet = true,
+                totalSetsPerWeek = 18f,
+                totalSetsTargetMet = true,
+                meanRir = 1.5f,
+                meanRirTargetMet = true,
+            ),
+        )
+    }
 
-        val events = dao.getAllOrderedById()
-        assertEquals(listOf("activation", "session", "green_week", "tab_view", "set_log"), events.map { it.type })
+    private fun assertEventTypes(events: List<AnalyticsEventEntity>) {
+        assertEquals(
+            listOf(
+                "activation",
+                "session",
+                "green_week",
+                "tab_view",
+                "set_log",
+                "lesson_complete",
+                "swap_open",
+                "progress_viewed",
+            ),
+            events.map { it.type },
+        )
+    }
 
-        val activation = events[0]
-        val session = events[1]
-        val greenWeek = events[2]
-        val tabView = events[3]
-        val setLog = events[4]
+    private fun assertEventTimestamps(
+        clock: IncrementingClock,
+        events: List<AnalyticsEventEntity>,
+    ) {
+        val expectedOffsets =
+            listOf(
+                0L,
+                1L,
+                2L,
+                3L,
+                4L,
+                5L,
+                6L,
+                7L,
+            )
+        expectedOffsets.forEachIndexed { index, offsetSeconds ->
+            val expected = clock.initialInstant.plusSeconds(offsetSeconds).toEpochMilli()
+            assertEquals(expected, events[index].timestamp)
+        }
+    }
 
-        val expectedActivationTimestamp = clock.initialInstant.toEpochMilli()
-        val expectedSessionTimestamp = clock.initialInstant.plusSeconds(1).toEpochMilli()
-        val expectedGreenWeekTimestamp = clock.initialInstant.plusSeconds(2).toEpochMilli()
-        val expectedTabViewTimestamp = clock.initialInstant.plusSeconds(3).toEpochMilli()
-        val expectedSetLogTimestamp = clock.initialInstant.plusSeconds(4).toEpochMilli()
-
-        assertEquals(expectedActivationTimestamp, activation.timestamp)
-        assertEquals(expectedSessionTimestamp, session.timestamp)
-        assertEquals(expectedGreenWeekTimestamp, greenWeek.timestamp)
-        assertEquals(expectedTabViewTimestamp, tabView.timestamp)
-        assertEquals(expectedSetLogTimestamp, setLog.timestamp)
-
-        assertHasDeviceId(activation, logger.deviceId)
-        assertSessionProperties(session, logger.deviceId)
-        assertGreenWeekProperties(greenWeek, logger.deviceId)
-        assertTabViewProperties(tabView, logger.deviceId)
-        assertSetLogProperties(setLog, logger.deviceId)
+    private fun assertEventPayloads(
+        events: List<AnalyticsEventEntity>,
+        deviceId: String,
+    ) {
+        assertHasDeviceId(events[0], deviceId)
+        assertSessionProperties(events[1], deviceId)
+        assertGreenWeekProperties(events[2], deviceId)
+        assertTabViewProperties(events[3], deviceId)
+        assertSetLogProperties(events[4], deviceId)
+        assertLessonCompleteProperties(events[5], deviceId)
+        assertSwapOpenProperties(events[6], deviceId)
+        assertProgressViewedProperties(events[7], deviceId)
     }
 
     private fun assertHasDeviceId(
@@ -157,6 +202,38 @@ class EventLoggerTest {
         assertEquals(2, json.getInt("rir"))
         assertEquals(80.0, json.getDouble("weightKg"), 0.001)
         assertEquals(SetAdvice.AddWeightNow.analyticsValue, json.getString("advice"))
+    }
+
+    private fun assertLessonCompleteProperties(
+        event: AnalyticsEventEntity,
+        deviceId: String,
+    ) {
+        val json = JSONObject(event.propertiesJson ?: "{}")
+        assertEquals(deviceId, json.getString("deviceId"))
+        assertEquals("foundation-baseline", json.getString("lessonId"))
+    }
+
+    private fun assertSwapOpenProperties(
+        event: AnalyticsEventEntity,
+        deviceId: String,
+    ) {
+        val json = JSONObject(event.propertiesJson ?: "{}")
+        assertEquals(deviceId, json.getString("deviceId"))
+        assertEquals("barbell,dumbbell", json.getString("filters"))
+    }
+
+    private fun assertProgressViewedProperties(
+        event: AnalyticsEventEntity,
+        deviceId: String,
+    ) {
+        val json = JSONObject(event.propertiesJson ?: "{}")
+        assertEquals(deviceId, json.getString("deviceId"))
+        assertEquals(3.0, json.getDouble("workoutsPerWeek"), 0.001)
+        assertTrue(json.getBoolean("workoutsTargetMet"))
+        assertEquals(18.0, json.getDouble("totalSetsPerWeek"), 0.001)
+        assertTrue(json.getBoolean("totalSetsTargetMet"))
+        assertEquals(1.5, json.getDouble("meanRir"), 0.001)
+        assertTrue(json.getBoolean("meanRirTargetMet"))
     }
 }
 

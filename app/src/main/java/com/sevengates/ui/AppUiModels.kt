@@ -48,6 +48,13 @@ data class SessionPlanPreview(
     val bulletPoints: List<String>,
     val primaryActionLabel: String,
     val secondaryActionLabel: String = "Swap session",
+    val swapFilters: List<SwapFilterUi> = emptyList(),
+)
+
+data class SwapFilterUi(
+    val id: String,
+    val label: String,
+    val count: Int,
 )
 
 data class TodayUiState(
@@ -124,6 +131,51 @@ data class TrainUiState(
     val programBuilder: ProgramBuilderUiState? = null,
 )
 
+data class LearnUiState(
+    val tracks: List<LessonTrackUi>,
+)
+
+data class LessonTrackUi(
+    val title: String,
+    val progressFraction: Float,
+    val lessons: List<LessonUi>,
+)
+
+data class LessonUi(
+    val id: String,
+    val title: String,
+    val description: String,
+    val durationLabel: String,
+    val isRequired: Boolean,
+    val requiredGateLabel: String?,
+    val completed: Boolean,
+)
+
+data class ProgressUiState(
+    val workouts: ProgressMetricUi,
+    val totalSets: ProgressMetricUi,
+    val meanRir: ProgressMetricUi,
+    val rirBuckets: List<RirBucketUi>,
+    val oneRmEstimates: List<OneRmEstimateUi>,
+)
+
+data class ProgressMetricUi(
+    val label: String,
+    val value: String,
+    val targetLabel: String,
+    val onTrack: Boolean,
+)
+
+data class RirBucketUi(
+    val label: String,
+    val count: Int,
+)
+
+data class OneRmEstimateUi(
+    val exercise: String,
+    val estimateLabel: String,
+)
+
 data class SetLogDraft(
     val id: String = UUID.randomUUID().toString(),
     val exercise: String,
@@ -186,6 +238,8 @@ data class AppUiState(
     val profile: UserProfile? = null,
     val today: TodayUiState? = null,
     val train: TrainUiState? = null,
+    val progress: ProgressUiState? = null,
+    val learn: LearnUiState? = null,
     val sessionDraft: SessionLogDraft? = null,
     val summary: SessionSummaryUi? = null,
     val featureFlags: Map<String, String> = emptyMap(),

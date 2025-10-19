@@ -27,18 +27,29 @@ import com.sevengates.gates.GateTestEvent
 import com.sevengates.gates.GateTestTracker
 import com.sevengates.metrics.EventLogger
 import com.sevengates.metrics.SetLogEvent
+import com.sevengates.progress.ProgressDashboardData
+import com.sevengates.progress.ProgressRepository
 import com.sevengates.recommendation.Block
 import com.sevengates.recommendation.TimeBoxedSessionPlanner
 import com.sevengates.recommendation.WarmupLadderGenerator
 import com.sevengates.recommendation.WarmupSet
+import com.sevengates.repository.EquipmentProfile
+import com.sevengates.repository.EquipmentRepository
+import com.sevengates.repository.EquipmentTag
+import com.sevengates.repository.LessonRepository
+import com.sevengates.repository.LessonTrack
+import com.sevengates.repository.LessonWithProgress
 import com.sevengates.repository.SessionRepository
 import com.sevengates.repository.StrengthSetInput
+import com.sevengates.repository.SwapFilterCalculator
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Clock
@@ -65,9 +76,13 @@ class AppViewModel(
     private val dayLogDao: DayLogDao,
     private val movementSnackDao: MovementSnackDao,
     private val eventLogger: EventLogger,
+    private val equipmentRepository: EquipmentRepository,
+    private val lessonRepository: LessonRepository,
+    private val progressRepository: ProgressRepository,
     private val planner: TimeBoxedSessionPlanner = TimeBoxedSessionPlanner(),
     private val clock: Clock = Clock.systemUTC(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val swapFilterCalculator: SwapFilterCalculator = SwapFilterCalculator(),
 ) : ViewModel() {
     private val stagedFlags: Map<String, String> = FeatureToggleRegistry.stagedFlags()
     private val _uiState = MutableStateFlow(AppUiState())
@@ -77,6 +92,8 @@ class AppViewModel(
     private val progressionRuleset = DoubleProgressionRuleset()
     private val warmupGenerator = WarmupLadderGenerator()
     private val deloadHeuristic = DeloadHeuristic()
+    private val equipmentProfiles = MutableStateFlow<List<EquipmentProfile>>(emptyList())
+    private val lessonProgress = MutableStateFlow<List<LessonWithProgress>>(emptyList())
 
     private val strengthTemplate: List<BlockRecipe> =
         listOf(
@@ -126,6 +143,8 @@ class AppViewModel(
         eventLogger.logActivation()
         _uiState.value = _uiState.value.copy(featureFlags = stagedFlags)
         observeProfile()
+        observeEquipmentProfiles()
+        observeLessons()
         refreshSnackCount()
     }
 
@@ -154,6 +173,34 @@ class AppViewModel(
                     (previousState.route !is AppRoute.Tab || previousState.currentTab != targetTab)
                 ) {
                     eventLogger.logTabView(targetTab.analyticsId)
+                }
+            }
+        }
+    }
+
+    private fun observeEquipmentProfiles() {
+        viewModelScope.launch(ioDispatcher) {
+            seedEquipmentProfilesIfEmpty()
+            equipmentRepository.observeAll().collectLatest { profiles ->
+                equipmentProfiles.value = profiles
+                withContext(Dispatchers.Main) {
+                    val current = _uiState.value
+                    val profile = current.profile
+                    if (profile != null && current.today != null) {
+                        _uiState.value = current.copy(today = buildTodayState(profile))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun observeLessons() {
+        viewModelScope.launch(ioDispatcher) {
+            lessonRepository.observeLessons().collectLatest { lessons ->
+                lessonProgress.value = lessons
+                val ui = buildLearnState(lessons)
+                withContext(Dispatchers.Main) {
+                    _uiState.value = _uiState.value.copy(learn = ui)
                 }
             }
         }
@@ -427,27 +474,33 @@ class AppViewModel(
         val previousState = _uiState.value
         if (previousState.currentTab == tab && previousState.route is AppRoute.Tab) return
 
-        val today =
-            if (tab == AppTab.Daily) {
-                previousState.today ?: buildTodayState(profile)
-            } else {
-                previousState.today
-            }
-        val train =
-            if (tab == AppTab.Train) {
-                previousState.train ?: buildTrainState(profile)
-            } else {
-                previousState.train
-            }
-
-        _uiState.value =
-            previousState.copy(
-                currentTab = tab,
-                route = AppRoute.Tab(tab),
-                today = today,
-                train = train,
-            )
+        _uiState.value = previousState.copy(currentTab = tab, route = AppRoute.Tab(tab))
         eventLogger.logTabView(tab.analyticsId)
+
+        when (tab) {
+            AppTab.Daily ->
+                _uiState.update { state ->
+                    state.copy(today = buildTodayState(profile))
+                }
+            AppTab.Train ->
+                _uiState.update { state ->
+                    val trainState = state.train ?: buildTrainState(profile)
+                    state.copy(train = trainState)
+                }
+            AppTab.Progress -> loadProgressState()
+            AppTab.Learn ->
+                _uiState.update { state ->
+                    val learnState = buildLearnState(lessonProgress.value)
+                    state.copy(learn = learnState)
+                }
+            AppTab.Profile -> Unit
+        }
+    }
+
+    fun completeLesson(lessonId: String) {
+        viewModelScope.launch(ioDispatcher) {
+            lessonRepository.markComplete(lessonId)
+        }
     }
 
     fun scheduleSnack(onPrepared: (SnackScheduleInfo) -> Unit) {
@@ -1176,11 +1229,192 @@ class AppViewModel(
         val pathLabel = if (profile.caution) "Low-impact strength" else "Strength"
         val headline = "$pathLabel - ${profile.sessionMinutes} min"
         val primaryActionLabel = if (profile.caution) "Start low-impact session" else "Start strength session"
+        val swapFilters = swapFiltersFor(profile)
         return SessionPlanPreview(
             headline = headline,
             bulletPoints = lines,
             primaryActionLabel = primaryActionLabel,
+            swapFilters = swapFilters,
         )
+    }
+
+    private fun swapFiltersFor(profile: UserProfile): List<SwapFilterUi> {
+        val tags = activeEquipmentTags(profile)
+        return swapFilterCalculator
+            .summaries(tags)
+            .map { summary ->
+                SwapFilterUi(
+                    id = summary.id,
+                    label = summary.label,
+                    count = summary.availableCount,
+                )
+            }
+    }
+
+    private fun activeEquipmentTags(profile: UserProfile): Set<EquipmentTag> {
+        val fromProfile = activeEquipmentProfile(profile.equipment)?.items
+        if (fromProfile != null && fromProfile.isNotEmpty()) return fromProfile
+        return defaultTagsFor(profile.equipment)
+    }
+
+    private fun activeEquipmentProfile(option: EquipmentOption): EquipmentProfile? {
+        val location = preferredLocationFor(option)
+        val profiles = equipmentProfiles.value
+        if (profiles.isEmpty()) return null
+        return profiles.firstOrNull { profile ->
+            location != null && profile.location.equals(location, ignoreCase = true)
+        } ?: profiles.firstOrNull()
+    }
+
+    private fun preferredLocationFor(option: EquipmentOption): String? =
+        when (option) {
+            EquipmentOption.BODYWEIGHT,
+            EquipmentOption.DUMBBELLS,
+            -> "Home"
+            EquipmentOption.BARBELLS,
+            -> "Gym B"
+            EquipmentOption.FULL_GYM -> "Gym A"
+        }
+
+    private fun defaultTagsFor(option: EquipmentOption): Set<EquipmentTag> {
+        val templateId =
+            when (option) {
+                EquipmentOption.BODYWEIGHT -> "bodyweight"
+                EquipmentOption.DUMBBELLS -> "dumbbells_only"
+                EquipmentOption.BARBELLS -> "limited_gym"
+                EquipmentOption.FULL_GYM -> "full_gym"
+            }
+        val template = equipmentRepository.templates().firstOrNull { it.id == templateId }
+        if (template != null) return template.items
+        return when (option) {
+            EquipmentOption.BODYWEIGHT -> setOf(EquipmentTag.BODYWEIGHT)
+            EquipmentOption.DUMBBELLS ->
+                setOf(
+                    EquipmentTag.DUMBBELLS,
+                    EquipmentTag.BODYWEIGHT,
+                )
+            EquipmentOption.BARBELLS ->
+                setOf(
+                    EquipmentTag.BARBELL,
+                    EquipmentTag.POWER_RACK,
+                    EquipmentTag.ADJUSTABLE_BENCH,
+                )
+            EquipmentOption.FULL_GYM ->
+                setOf(
+                    EquipmentTag.BARBELL,
+                    EquipmentTag.POWER_RACK,
+                    EquipmentTag.ADJUSTABLE_BENCH,
+                    EquipmentTag.DUMBBELLS,
+                    EquipmentTag.BANDS,
+                    EquipmentTag.BODYWEIGHT,
+                    EquipmentTag.CABLE_MACHINE,
+                )
+        }
+    }
+
+    private fun buildLearnState(entries: List<LessonWithProgress>): LearnUiState {
+        val tracks = lessonRepository.tracks()
+        val grouped = entries.groupBy { it.lesson.track }
+        val trackStates =
+            tracks.map { track ->
+                val lessonsForTrack = grouped[track].orEmpty()
+                val lessonUi =
+                    lessonsForTrack.map { lesson ->
+                        LessonUi(
+                            id = lesson.lesson.id,
+                            title = lesson.lesson.title,
+                            description = lesson.lesson.description,
+                            durationLabel = "${lesson.lesson.durationMinutes} min",
+                            isRequired = lesson.lesson.isRequired,
+                            requiredGateLabel = lesson.lesson.requiredGate?.let { "Gate $it" },
+                            completed = lesson.completed,
+                        )
+                    }
+                val total = lessonsForTrack.size
+                val completedCount = lessonsForTrack.count { it.completed }
+                val fraction =
+                    if (total == 0) {
+                        0f
+                    } else {
+                        completedCount.toFloat() / total.toFloat()
+                    }
+                LessonTrackUi(
+                    title = trackTitle(track),
+                    progressFraction = fraction,
+                    lessons = lessonUi,
+                )
+            }
+        return LearnUiState(tracks = trackStates)
+    }
+
+    private fun trackTitle(track: LessonTrack): String =
+        when (track) {
+            LessonTrack.Foundation -> "Foundation"
+            LessonTrack.Recovery -> "Recovery"
+            LessonTrack.Programming -> "Programming"
+        }
+
+    private fun buildProgressState(data: ProgressDashboardData): ProgressUiState {
+        val workoutsMetric =
+            ProgressMetricUi(
+                label = "Workouts/week",
+                value = formatDecimal(data.workoutsPerWeek),
+                targetLabel = ">= ${data.workoutsTarget.toInt()} / wk",
+                onTrack = data.workoutsTargetMet,
+            )
+        val totalSetsRange = data.totalSetsTargetRange
+        val totalSetsLabel = "${totalSetsRange.start.toInt()}-${totalSetsRange.endInclusive.toInt()}"
+        val totalSetsMetric =
+            ProgressMetricUi(
+                label = "Sets/week",
+                value = formatDecimal(data.totalSetsPerWeek),
+                targetLabel = totalSetsLabel,
+                onTrack = data.totalSetsTargetMet,
+            )
+        val meanRirRange = data.meanRirTargetRange
+        val meanRirLabel = "${formatDecimal(meanRirRange.start)}-${formatDecimal(meanRirRange.endInclusive)}"
+        val meanRirMetric =
+            ProgressMetricUi(
+                label = "Mean RIR",
+                value = data.meanRir?.let { formatDecimal(it) } ?: "—",
+                targetLabel = meanRirLabel,
+                onTrack = data.meanRirTargetMet,
+            )
+        val bucketOrder = listOf("0", "1", "2", "3+")
+        val buckets =
+            bucketOrder.map { label ->
+                RirBucketUi(
+                    label = label,
+                    count = data.rirBuckets[label] ?: 0,
+                )
+            }
+        val estimates =
+            data.oneRmEstimates.map { estimate ->
+                OneRmEstimateUi(
+                    exercise = estimate.exercise,
+                    estimateLabel = "${formatDecimal(estimate.estimateKg)} kg",
+                )
+            }
+        return ProgressUiState(
+            workouts = workoutsMetric,
+            totalSets = totalSetsMetric,
+            meanRir = meanRirMetric,
+            rirBuckets = buckets,
+            oneRmEstimates = estimates,
+        )
+    }
+
+    private fun formatDecimal(value: Float): String = String.format(Locale.US, "%.1f", value)
+
+    private fun loadProgressState() {
+        viewModelScope.launch(ioDispatcher) {
+            val dashboard = progressRepository.loadDashboard()
+            eventLogger.logProgressViewed(dashboard.kpiSummary)
+            val ui = buildProgressState(dashboard)
+            withContext(Dispatchers.Main) {
+                _uiState.value = _uiState.value.copy(progress = ui)
+            }
+        }
     }
 
     private fun refreshSnackCount() {
@@ -1200,6 +1434,33 @@ class AppViewModel(
         val now = clock.instant().toEpochMilli()
         return movementSnackDao.countDue(now)
     }
+
+    private suspend fun seedEquipmentProfilesIfEmpty() {
+        val existing = equipmentRepository.observeAll().first()
+        if (existing.isNotEmpty()) return
+        equipmentRepository.templates().forEach { template ->
+            equipmentRepository.upsert(
+                EquipmentProfile(
+                    name = template.name,
+                    location = defaultLocationFor(template.id),
+                    items = template.items,
+                    dumbbellMaxKg = template.dumbbellMaxKg,
+                    platesKg = template.platesKg,
+                ),
+            )
+        }
+    }
+
+    private fun defaultLocationFor(templateId: String): String? =
+        when (templateId) {
+            "full_gym" -> "Gym A"
+            "limited_gym" -> "Gym B"
+            "home_gym" -> "Home"
+            "dumbbells_only" -> "Home"
+            "bands_only" -> "Travel"
+            "bodyweight" -> "Travel"
+            else -> null
+        }
 
     companion object {
         private const val TEN_MINUTES_MILLIS = 10 * 60 * 1000L

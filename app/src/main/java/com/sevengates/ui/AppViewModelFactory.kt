@@ -6,25 +6,40 @@ import com.sevengates.data.PreferencesRepository
 import com.sevengates.db.DayLogDao
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.metrics.EventLogger
+import com.sevengates.progress.ProgressRepository
+import com.sevengates.repository.EquipmentRepository
+import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.SessionRepository
 
+data class AppViewModelDependencies(
+    val preferencesRepository: PreferencesRepository,
+    val sessionRepository: SessionRepository,
+    val dayLogDao: DayLogDao,
+    val movementSnackDao: MovementSnackDao,
+    val eventLogger: EventLogger,
+    val equipmentRepository: EquipmentRepository,
+    val lessonRepository: LessonRepository,
+    val progressRepository: ProgressRepository,
+)
+
 class AppViewModelFactory(
-    private val preferencesRepository: PreferencesRepository,
-    private val sessionRepository: SessionRepository,
-    private val dayLogDao: DayLogDao,
-    private val movementSnackDao: MovementSnackDao,
-    private val eventLogger: EventLogger,
+    private val dependencies: AppViewModelDependencies,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(AppViewModel::class.java)) {
-            return AppViewModel(
-                preferencesRepository = preferencesRepository,
-                sessionRepository = sessionRepository,
-                dayLogDao = dayLogDao,
-                movementSnackDao = movementSnackDao,
-                eventLogger = eventLogger,
-            ) as T
+            return with(dependencies) {
+                AppViewModel(
+                    preferencesRepository = preferencesRepository,
+                    sessionRepository = sessionRepository,
+                    dayLogDao = dayLogDao,
+                    movementSnackDao = movementSnackDao,
+                    eventLogger = eventLogger,
+                    equipmentRepository = equipmentRepository,
+                    lessonRepository = lessonRepository,
+                    progressRepository = progressRepository,
+                )
+            } as T
         }
         throw IllegalArgumentException("Unknown ViewModel class ${modelClass.name}")
     }

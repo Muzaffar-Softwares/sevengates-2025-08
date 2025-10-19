@@ -34,6 +34,9 @@ import com.sevengates.data.PreferencesRepository
 import com.sevengates.db.DatabaseProvider
 import com.sevengates.metrics.RoomEventLogger
 import com.sevengates.notifications.MovementSnackNotificationManager
+import com.sevengates.progress.ProgressRepository
+import com.sevengates.repository.EquipmentRepository
+import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.SessionRepository
 import com.sevengates.snacks.MovementSnackScheduler
 import com.sevengates.ui.AppBottomNavigation
@@ -41,11 +44,14 @@ import com.sevengates.ui.AppRoute
 import com.sevengates.ui.AppTab
 import com.sevengates.ui.AppUiState
 import com.sevengates.ui.AppViewModel
+import com.sevengates.ui.AppViewModelDependencies
 import com.sevengates.ui.AppViewModelFactory
 import com.sevengates.ui.DailyLogEntry
+import com.sevengates.ui.LearnScreen
 import com.sevengates.ui.LogSessionScreen
 import com.sevengates.ui.OnboardingScreen
 import com.sevengates.ui.OnboardingUiState
+import com.sevengates.ui.ProgressScreen
 import com.sevengates.ui.SessionSummaryScreen
 import com.sevengates.ui.SnackScheduleInfo
 import com.sevengates.ui.TodayScreen
@@ -66,17 +72,27 @@ class MainActivity : ComponentActivity() {
         val sessionRepository = SessionRepository(db)
         val preferencesRepository = PreferencesRepository(this)
         val eventLogger = RoomEventLogger(this, "analytics_prefs", db.analyticsEventDao())
+        val equipmentRepository = EquipmentRepository(db.equipmentProfileDao())
+        val lessonRepository = LessonRepository(db.lessonProgressDao(), eventLogger = eventLogger)
+        val progressRepository = ProgressRepository(db.sessionDao(), db.strengthSetDao())
+        val viewModelDependencies =
+            AppViewModelDependencies(
+                preferencesRepository = preferencesRepository,
+                sessionRepository = sessionRepository,
+                dayLogDao = db.dayLogDao(),
+                movementSnackDao = db.movementSnackDao(),
+                eventLogger = eventLogger,
+                equipmentRepository = equipmentRepository,
+                lessonRepository = lessonRepository,
+                progressRepository = progressRepository,
+            )
 
         setContent {
             val viewModel: AppViewModel =
                 viewModel(
                     factory =
                         AppViewModelFactory(
-                            preferencesRepository = preferencesRepository,
-                            sessionRepository = sessionRepository,
-                            dayLogDao = db.dayLogDao(),
-                            movementSnackDao = db.movementSnackDao(),
-                            eventLogger = eventLogger,
+                            dependencies = viewModelDependencies,
                         ),
                 )
 
@@ -126,6 +142,7 @@ class MainActivity : ComponentActivity() {
                         onCompleteExercise = { exercise -> viewModel.completeExercise(exercise) },
                         onUpdateRpe = { viewModel.updateSessionRpe(it) },
                         onSelectTab = { viewModel.selectTab(it) },
+                        onCompleteLesson = { viewModel.completeLesson(it) },
                     )
                 }
             }
@@ -204,6 +221,7 @@ private fun renderAppState(
     onCompleteExercise: (String) -> Unit,
     onUpdateRpe: (Int) -> Unit,
     onSelectTab: (AppTab) -> Unit,
+    onCompleteLesson: (String) -> Unit,
 ) {
     when (val route = uiState.route) {
         AppRoute.Loading -> loadingScreen()
@@ -222,6 +240,7 @@ private fun renderAppState(
                 onDailyLogChange = onDailyLogChange,
                 onStartSession = onStartSession,
                 onScheduleSnack = onScheduleSnack,
+                onCompleteLesson = onCompleteLesson,
             )
         AppRoute.LogSession ->
             LogSessionRoute(
@@ -289,6 +308,7 @@ private fun TabRoute(
     onDailyLogChange: (DailyLogEntry) -> Unit,
     onStartSession: () -> Unit,
     onScheduleSnack: () -> Unit,
+    onCompleteLesson: (String) -> Unit,
 ) {
     MainScaffold(
         uiState = uiState,
@@ -297,6 +317,7 @@ private fun TabRoute(
         onDailyLogChange = onDailyLogChange,
         onStartSession = onStartSession,
         onScheduleSnack = onScheduleSnack,
+        onCompleteLesson = onCompleteLesson,
     )
 }
 
@@ -354,6 +375,7 @@ private fun MainScaffold(
     onDailyLogChange: (DailyLogEntry) -> Unit,
     onStartSession: () -> Unit,
     onScheduleSnack: () -> Unit,
+    onCompleteLesson: (String) -> Unit,
 ) {
     Scaffold(
         bottomBar = {
@@ -381,10 +403,15 @@ private fun MainScaffold(
                         TrainScreen(state = it)
                     } ?: loadingScreen()
                 AppTab.Progress,
-                AppTab.Learn,
-                AppTab.Profile,
                 ->
-                    TabPlaceholder(name = currentTab.label)
+                    uiState.progress?.let {
+                        ProgressScreen(state = it)
+                    } ?: TabPlaceholder(name = currentTab.label)
+                AppTab.Learn ->
+                    uiState.learn?.let {
+                        LearnScreen(state = it, onCompleteLesson = onCompleteLesson)
+                    } ?: TabPlaceholder(name = currentTab.label)
+                AppTab.Profile -> TabPlaceholder(name = currentTab.label)
             }
         }
     }
