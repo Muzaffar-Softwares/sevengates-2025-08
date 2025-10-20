@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlin.coroutines.cancellation.CancellationException
 import java.time.Clock
+import kotlin.coroutines.cancellation.CancellationException
 
 interface HealthIntegrationRepository {
     val state: Flow<HealthIntegrationState>
@@ -112,8 +112,8 @@ class DefaultHealthIntegrationRepository(
     private suspend fun performSync(settings: HealthIntegrationSettings) {
         syncMutex.withLock {
             preferences.markHealthSyncInProgress()
-            try {
-                val summary =
+            val summaryResult =
+                runCatching {
                     synchronizer.sync(
                         scopes =
                             HealthDataScopes(
@@ -122,42 +122,45 @@ class DefaultHealthIntegrationRepository(
                                 restingHeartRate = settings.restingHeartRateScopeGranted,
                             ),
                     )
-                val now = clock.instant().toEpochMilli()
-                if (summary.failures.isEmpty()) {
-                    preferences.markHealthSyncSuccess(now)
-                    eventLogger?.logSettingsChanged(
-                        key = "health_sync",
-                        properties = mapOf("status" to "success", "daysSynced" to summary.syncedDates.size),
-                    )
-                } else {
-                    val message = summary.failures.values.first().message ?: "Unknown error"
+                }
+            summaryResult
+                .onSuccess { summary ->
+                    val now = clock.instant().toEpochMilli()
+                    if (summary.failures.isEmpty()) {
+                        preferences.markHealthSyncSuccess(now)
+                        eventLogger?.logSettingsChanged(
+                            key = "health_sync",
+                            properties = mapOf("status" to "success", "daysSynced" to summary.syncedDates.size),
+                        )
+                    } else {
+                        val message = summary.failures.values.first().message ?: "Unknown error"
+                        preferences.markHealthSyncFailure(now, message)
+                        eventLogger?.logSettingsChanged(
+                            key = "health_sync",
+                            properties =
+                                mapOf(
+                                    "status" to "error",
+                                    "failedDays" to summary.failures.size,
+                                ),
+                        )
+                    }
+                }.onFailure { error ->
+                    if (error is CancellationException) {
+                        throw error
+                    }
+                    val now = clock.instant().toEpochMilli()
+                    val message = error.message ?: "Unknown error"
                     preferences.markHealthSyncFailure(now, message)
+                    Log.e(TAG, "Health sync failed", error)
                     eventLogger?.logSettingsChanged(
                         key = "health_sync",
                         properties =
                             mapOf(
                                 "status" to "error",
-                                "failedDays" to summary.failures.size,
+                                "exception" to error.javaClass.simpleName,
                             ),
                     )
                 }
-            } catch (error: Throwable) {
-                if (error is CancellationException) {
-                    throw error
-                }
-                val now = clock.instant().toEpochMilli()
-                val message = error.message ?: "Unknown error"
-                preferences.markHealthSyncFailure(now, message)
-                Log.e(TAG, "Health sync failed", error)
-                eventLogger?.logSettingsChanged(
-                    key = "health_sync",
-                    properties =
-                        mapOf(
-                            "status" to "error",
-                            "exception" to error.javaClass.simpleName,
-                        ),
-                )
-            }
         }
     }
 
