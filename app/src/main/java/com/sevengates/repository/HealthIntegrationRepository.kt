@@ -1,5 +1,6 @@
 package com.sevengates.repository
 
+import android.util.Log
 import com.sevengates.data.HealthIntegrationPreferences
 import com.sevengates.data.HealthIntegrationSettings
 import com.sevengates.data.HealthSyncStatusValue
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.coroutines.cancellation.CancellationException
 import java.time.Clock
 
 interface HealthIntegrationRepository {
@@ -100,7 +102,9 @@ class DefaultHealthIntegrationRepository(
         val now = clock.instant().toEpochMilli()
         val last = settings.lastSyncEpochMillis
         val stale = last == null || now - last >= STALE_THRESHOLD_MILLIS
-        if (stale || settings.syncStatus == HealthSyncStatusValue.Error) {
+        val pendingNeedsRetry =
+            settings.syncStatus == HealthSyncStatusValue.Pending && !syncMutex.isLocked
+        if (stale || settings.syncStatus == HealthSyncStatusValue.Error || pendingNeedsRetry) {
             performSync(settings)
         }
     }
@@ -108,31 +112,49 @@ class DefaultHealthIntegrationRepository(
     private suspend fun performSync(settings: HealthIntegrationSettings) {
         syncMutex.withLock {
             preferences.markHealthSyncInProgress()
-            val summary =
-                synchronizer.sync(
-                    scopes =
-                        HealthDataScopes(
-                            steps = true,
-                            sleep = settings.sleepScopeGranted,
-                            restingHeartRate = settings.restingHeartRateScopeGranted,
-                        ),
-                )
-            val now = clock.instant().toEpochMilli()
-            if (summary.failures.isEmpty()) {
-                preferences.markHealthSyncSuccess(now)
-                eventLogger?.logSettingsChanged(
-                    key = "health_sync",
-                    properties = mapOf("status" to "success", "daysSynced" to summary.syncedDates.size),
-                )
-            } else {
-                val message = summary.failures.values.first().message ?: "Unknown error"
+            try {
+                val summary =
+                    synchronizer.sync(
+                        scopes =
+                            HealthDataScopes(
+                                steps = true,
+                                sleep = settings.sleepScopeGranted,
+                                restingHeartRate = settings.restingHeartRateScopeGranted,
+                            ),
+                    )
+                val now = clock.instant().toEpochMilli()
+                if (summary.failures.isEmpty()) {
+                    preferences.markHealthSyncSuccess(now)
+                    eventLogger?.logSettingsChanged(
+                        key = "health_sync",
+                        properties = mapOf("status" to "success", "daysSynced" to summary.syncedDates.size),
+                    )
+                } else {
+                    val message = summary.failures.values.first().message ?: "Unknown error"
+                    preferences.markHealthSyncFailure(now, message)
+                    eventLogger?.logSettingsChanged(
+                        key = "health_sync",
+                        properties =
+                            mapOf(
+                                "status" to "error",
+                                "failedDays" to summary.failures.size,
+                            ),
+                    )
+                }
+            } catch (error: Throwable) {
+                if (error is CancellationException) {
+                    throw error
+                }
+                val now = clock.instant().toEpochMilli()
+                val message = error.message ?: "Unknown error"
                 preferences.markHealthSyncFailure(now, message)
+                Log.e(TAG, "Health sync failed", error)
                 eventLogger?.logSettingsChanged(
                     key = "health_sync",
                     properties =
                         mapOf(
                             "status" to "error",
-                            "failedDays" to summary.failures.size,
+                            "exception" to error.javaClass.simpleName,
                         ),
                 )
             }
@@ -173,5 +195,6 @@ class DefaultHealthIntegrationRepository(
 
     companion object {
         private const val STALE_THRESHOLD_MILLIS = 20 * 60 * 60 * 1000L
+        private const val TAG = "HealthIntegrationRepository"
     }
 }
