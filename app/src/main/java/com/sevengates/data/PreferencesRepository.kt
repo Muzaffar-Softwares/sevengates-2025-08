@@ -40,6 +40,7 @@ interface HealthIntegrationPreferences {
     )
 }
 
+@Suppress("TooManyFunctions")
 class PreferencesRepository(private val context: Context) : HealthIntegrationPreferences {
     private val dataStore = context.appPreferencesDataStore
 

@@ -1,12 +1,10 @@
 package com.sevengates.repository
 
-import com.sevengates.data.HealthIntegrationSettings
 import com.sevengates.data.HealthIntegrationPreferences
+import com.sevengates.data.HealthIntegrationSettings
 import com.sevengates.data.HealthSyncStatusValue
-import com.sevengates.health.HealthDataScopes
 import com.sevengates.health.HealthSnapshot
 import com.sevengates.health.HealthSnapshotStore
-import com.sevengates.health.HealthSyncState
 import com.sevengates.health.StubHealthConnectAdapter
 import com.sevengates.metrics.EventLogger
 import com.sevengates.metrics.SetLogEvent
@@ -63,61 +61,89 @@ class HealthIntegrationRepositoryTest {
     }
 
     @Test
-    fun enableIntegrationTriggersInitialSync() = runTest(dispatcher) {
-        repository.enableIntegration(sleepScopeGranted = true, restingHeartRateScopeGranted = false)
-        advanceUntilIdle()
+    fun enableIntegrationTriggersInitialSync() =
+        runTest(dispatcher) {
+            repository.enableIntegration(sleepScopeGranted = true, restingHeartRateScopeGranted = false)
+            advanceUntilIdle()
 
-        val settings = preferences.currentSettings
-        assertTrue(settings.connected)
-        assertTrue(settings.sleepScopeGranted)
-        assertEquals(HealthSyncStatusValue.Success, settings.syncStatus)
-        assertEquals(7, snapshotStore.upserts.size)
-        assertTrue(eventLogger.settingsEvents.any { it.first == "health_integration" && it.second["connected"] == true })
-        assertTrue(eventLogger.settingsEvents.any { it.first == "health_sync" && it.second["status"] == "success" })
-    }
-
-    @Test
-    fun requestSyncRecordsFailure() = runTest(dispatcher) {
-        val failingRepository =
-            DefaultHealthIntegrationRepository(
-                preferences = preferences,
-                snapshotStore = snapshotStore,
-                adapter = FailingHealthConnectAdapter(),
-                clock = clock,
-                eventLogger = eventLogger,
+            val settings = preferences.currentSettings
+            assertTrue(settings.connected)
+            assertTrue(settings.sleepScopeGranted)
+            assertEquals(HealthSyncStatusValue.Success, settings.syncStatus)
+            assertEquals(7, snapshotStore.upserts.size)
+            assertTrue(
+                eventLogger.settingsEvents.any { event ->
+                    event.first == "health_integration" && event.second["connected"] == true
+                },
             )
-        preferences.setHealthIntegrationConnected(true, sleepScopeGranted = false, restingHeartRateScopeGranted = false)
-
-        failingRepository.requestSync()
-        advanceUntilIdle()
-
-        val settings = preferences.currentSettings
-        assertEquals(HealthSyncStatusValue.Error, settings.syncStatus)
-        assertNotNull(settings.lastErrorMessage)
-        assertTrue(eventLogger.settingsEvents.any { it.first == "health_sync" && it.second["status"] == "error" })
-    }
+            assertTrue(
+                eventLogger.settingsEvents.any { event ->
+                    event.first == "health_sync" && event.second["status"] == "success"
+                },
+            )
+        }
 
     @Test
-    fun refreshIfNeededSkipsWhenRecent() = runTest(dispatcher) {
-        preferences.setHealthIntegrationConnected(true, sleepScopeGranted = false, restingHeartRateScopeGranted = false)
-        preferences.markHealthSyncSuccess(clock.instant().toEpochMilli())
+    fun requestSyncRecordsFailure() =
+        runTest(dispatcher) {
+            val failingRepository =
+                DefaultHealthIntegrationRepository(
+                    preferences = preferences,
+                    snapshotStore = snapshotStore,
+                    adapter = FailingHealthConnectAdapter(),
+                    clock = clock,
+                    eventLogger = eventLogger,
+                )
+            preferences.setHealthIntegrationConnected(
+                true,
+                sleepScopeGranted = false,
+                restingHeartRateScopeGranted = false,
+            )
 
-        repository.refreshIfNeeded()
-        advanceUntilIdle()
+            failingRepository.requestSync()
+            advanceUntilIdle()
 
-        assertTrue(snapshotStore.upserts.isEmpty())
-    }
+            val settings = preferences.currentSettings
+            assertEquals(HealthSyncStatusValue.Error, settings.syncStatus)
+            assertNotNull(settings.lastErrorMessage)
+            assertTrue(
+                eventLogger.settingsEvents.any { event ->
+                    event.first == "health_sync" && event.second["status"] == "error"
+                },
+            )
+        }
 
     @Test
-    fun refreshIfNeededSyncsWhenStale() = runTest(dispatcher) {
-        preferences.setHealthIntegrationConnected(true, sleepScopeGranted = false, restingHeartRateScopeGranted = false)
-        preferences.markHealthSyncSuccess(clock.instant().minusSeconds(60 * 60 * 24).toEpochMilli())
+    fun refreshIfNeededSkipsWhenRecent() =
+        runTest(dispatcher) {
+            preferences.setHealthIntegrationConnected(
+                true,
+                sleepScopeGranted = false,
+                restingHeartRateScopeGranted = false,
+            )
+            preferences.markHealthSyncSuccess(clock.instant().toEpochMilli())
 
-        repository.refreshIfNeeded()
-        advanceUntilIdle()
+            repository.refreshIfNeeded()
+            advanceUntilIdle()
 
-        assertTrue(snapshotStore.upserts.isNotEmpty())
-    }
+            assertTrue(snapshotStore.upserts.isEmpty())
+        }
+
+    @Test
+    fun refreshIfNeededSyncsWhenStale() =
+        runTest(dispatcher) {
+            preferences.setHealthIntegrationConnected(
+                true,
+                sleepScopeGranted = false,
+                restingHeartRateScopeGranted = false,
+            )
+            preferences.markHealthSyncSuccess(clock.instant().minusSeconds(60 * 60 * 24).toEpochMilli())
+
+            repository.refreshIfNeeded()
+            advanceUntilIdle()
+
+            assertTrue(snapshotStore.upserts.isNotEmpty())
+        }
 
     private fun buildStepFixtures(): Map<LocalDate, Int> {
         val today = LocalDate.now(clock)
@@ -221,30 +247,52 @@ private class FailingHealthConnectAdapter : com.sevengates.health.HealthConnectA
 
     override suspend fun sleepMinutes(date: LocalDate): Int? = null
 
-    override suspend fun steps(date: LocalDate): Int? = throw IllegalStateException("boom")
+    override suspend fun steps(date: LocalDate): Int? = error("boom")
 }
 
 private class CapturingEventLogger : EventLogger {
     override val deviceId: String = "test-device"
     val settingsEvents = mutableListOf<Pair<String, Map<String, Any?>>>()
 
-    override fun logActivation() {}
+    override fun logActivation() {
+        // no-op for tests
+    }
 
-    override fun logSession(durationMinutes: Int) {}
+    override fun logSession(durationMinutes: Int) {
+        // no-op for tests
+    }
 
-    override fun logGreenWeek(weekIndex: Int, sustained: Boolean) {}
+    override fun logGreenWeek(
+        weekIndex: Int,
+        sustained: Boolean,
+    ) {
+        // no-op for tests
+    }
 
-    override fun logTabView(tabId: String) {}
+    override fun logTabView(tabId: String) {
+        // no-op for tests
+    }
 
-    override fun logSetLogged(event: SetLogEvent) {}
+    override fun logSetLogged(event: SetLogEvent) {
+        // no-op for tests
+    }
 
-    override fun logLessonCompleted(lessonId: String) {}
+    override fun logLessonCompleted(lessonId: String) {
+        // no-op for tests
+    }
 
-    override fun logSwapOpened(filterIds: List<String>) {}
+    override fun logSwapOpened(filterIds: List<String>) {
+        // no-op for tests
+    }
 
-    override fun logProgressViewed(summary: ProgressKpiSummary) {}
+    override fun logProgressViewed(summary: ProgressKpiSummary) {
+        // no-op for tests
+    }
 
-    override fun logSettingsChanged(key: String, properties: Map<String, Any?>) {
+    override fun logSettingsChanged(
+        key: String,
+        properties: Map<String, Any?>,
+    ) {
         settingsEvents += key to properties
     }
 }

@@ -78,21 +78,22 @@ class HealthDataSynchronizer(
         val failures = mutableMapOf<LocalDate, Throwable>()
         for (offset in 0 until daysBack) {
             val date = today.minusDays(offset.toLong())
-            try {
-                val snapshot =
-                    HealthSnapshot(
-                        date = date,
-                        steps = if (scopes.steps) adapter.steps(date) else null,
-                        sleepMinutes = if (scopes.sleep) adapter.sleepMinutes(date) else null,
-                        restingHeartRateBpm =
-                            if (scopes.restingHeartRate) adapter.restingHeartRate(date) else null,
-                        syncedAtEpochMillis = clock.instant().toEpochMilli(),
-                    )
-                store.upsert(snapshot)
-                synced += date
-            } catch (t: Throwable) {
-                failures[date] = t
-            }
+            val syncResult =
+                runCatching {
+                    val snapshot =
+                        HealthSnapshot(
+                            date = date,
+                            steps = if (scopes.steps) adapter.steps(date) else null,
+                            sleepMinutes = if (scopes.sleep) adapter.sleepMinutes(date) else null,
+                            restingHeartRateBpm =
+                                if (scopes.restingHeartRate) adapter.restingHeartRate(date) else null,
+                            syncedAtEpochMillis = clock.instant().toEpochMilli(),
+                        )
+                    store.upsert(snapshot)
+                }
+            syncResult
+                .onSuccess { synced += date }
+                .onFailure { exception -> failures[date] = exception }
         }
         store.prune(today.minusDays(daysBack.toLong()))
         return HealthSyncSummary(syncedDates = synced, failures = failures)

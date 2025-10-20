@@ -6,29 +6,25 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sevengates.data.TextScalePreference
 import com.sevengates.data.ThemePreference
 import com.sevengates.data.UnitSystem
+import com.sevengates.ui.components.SettingsRadioRow
+import com.sevengates.ui.components.SettingsRowMetadata
+import com.sevengates.ui.components.SettingsToggleRow
 import kotlin.math.roundToInt
 
 @Suppress("FunctionName")
@@ -145,11 +141,14 @@ private fun UnitSystemSection(
         val unitLabel = if (option == UnitSystem.Metric) "Metric" else "Imperial"
         val unitDescription = if (option == UnitSystem.Metric) "Kilograms, centimeters" else "Pounds, inches"
         SettingsRadioRow(
-            label = unitLabel,
-            description = unitDescription,
+            metadata =
+                SettingsRowMetadata(
+                    label = unitLabel,
+                    description = unitDescription,
+                    testTag = "ProfileSettings-Units-${option.storageValue}",
+                ),
             selected = option == settings.unitSystem,
             onClick = { callbacks.onSelectUnitSystem(option) },
-            testTag = "ProfileSettings-Units-${option.storageValue}",
         )
     }
 }
@@ -169,11 +168,13 @@ private fun ThemeSection(
                 ThemePreference.Dark -> "Dark"
             }
         SettingsRadioRow(
-            label = themeLabel,
-            description = null,
+            metadata =
+                SettingsRowMetadata(
+                    label = themeLabel,
+                    testTag = "ProfileSettings-Theme-${option.storageValue}",
+                ),
             selected = option == settings.theme,
             onClick = { callbacks.onSelectTheme(option) },
-            testTag = "ProfileSettings-Theme-${option.storageValue}",
         )
     }
 }
@@ -202,11 +203,14 @@ private fun TextScaleSection(
                 TextScalePreference.ExtraLarge -> "Highest contrast with reflow allowances."
             }
         SettingsRadioRow(
-            label = label,
-            description = description,
+            metadata =
+                SettingsRowMetadata(
+                    label = label,
+                    description = description,
+                    testTag = "ProfileSettings-TextScale-${option.storageValue}",
+                ),
             selected = option == settings.textScale,
             onClick = { callbacks.onSelectTextScale(option) },
-            testTag = "ProfileSettings-TextScale-${option.storageValue}",
         )
     }
 }
@@ -219,25 +223,34 @@ private fun AccessibilitySettingsSection(
 ) {
     SettingsSection(title = "Accessibility") {
         SettingsToggleRow(
-            label = "High contrast",
-            description = "Increase contrast for improved legibility.",
+            metadata =
+                SettingsRowMetadata(
+                    label = "High contrast",
+                    description = "Increase contrast for improved legibility.",
+                    testTag = "ProfileSettings-HighContrast",
+                ),
             checked = settings.highContrast,
             onCheckedChange = callbacks.onToggleHighContrast,
-            testTag = "ProfileSettings-HighContrast",
         )
         SettingsToggleRow(
-            label = "Reduce motion",
-            description = "Limit animations for sensitive users.",
+            metadata =
+                SettingsRowMetadata(
+                    label = "Reduce motion",
+                    description = "Limit animations for sensitive users.",
+                    testTag = "ProfileSettings-ReduceMotion",
+                ),
             checked = settings.reduceMotion,
             onCheckedChange = callbacks.onToggleReduceMotion,
-            testTag = "ProfileSettings-ReduceMotion",
         )
         SettingsToggleRow(
-            label = "Haptics",
-            description = "Vibration feedback during key actions.",
+            metadata =
+                SettingsRowMetadata(
+                    label = "Haptics",
+                    description = "Vibration feedback during key actions.",
+                    testTag = "ProfileSettings-Haptics",
+                ),
             checked = settings.hapticsEnabled,
             onCheckedChange = callbacks.onToggleHaptics,
-            testTag = "ProfileSettings-Haptics",
         )
     }
 }
@@ -257,27 +270,36 @@ private fun IntegrationsSettingsSection(
                 "Connect to import steps automatically."
             }
         SettingsToggleRow(
-            label = integration.providerLabel,
-            description = providerDescription,
+            metadata =
+                SettingsRowMetadata(
+                    label = integration.providerLabel,
+                    description = providerDescription,
+                    testTag = "ProfileSettings-HealthProvider",
+                ),
             checked = integration.connected,
             onCheckedChange = callbacks.onToggleHealthIntegration,
-            testTag = "ProfileSettings-HealthProvider",
         )
         SettingsToggleRow(
-            label = "Sleep data",
-            description = "Use nightly sleep duration for readiness.",
+            metadata =
+                SettingsRowMetadata(
+                    label = "Sleep data",
+                    description = "Use nightly sleep duration for readiness.",
+                    testTag = "ProfileSettings-HealthSleep",
+                ),
             checked = integration.sleepGranted,
             onCheckedChange = callbacks.onToggleHealthSleep,
             enabled = integration.connected,
-            testTag = "ProfileSettings-HealthSleep",
         )
         SettingsToggleRow(
-            label = "Resting heart rate",
-            description = "Track resting HR trends to flag fatigue.",
+            metadata =
+                SettingsRowMetadata(
+                    label = "Resting heart rate",
+                    description = "Track resting HR trends to flag fatigue.",
+                    testTag = "ProfileSettings-HealthRestingHr",
+                ),
             checked = integration.restingHeartRateGranted,
             onCheckedChange = callbacks.onToggleHealthRestingHeartRate,
             enabled = integration.connected,
-            testTag = "ProfileSettings-HealthRestingHr",
         )
         HealthSyncStatusRow(
             integration = integration,
@@ -300,22 +322,28 @@ private fun RestSettingsSection(
         )
         settings.restPresetOptions.forEach { option ->
             SettingsRadioRow(
-                label = option.label,
-                description = option.description,
+                metadata =
+                    SettingsRowMetadata(
+                        label = option.label,
+                        description = option.description,
+                        testTag = "ProfileSettings-RestPreset-${option.id}",
+                    ),
                 selected = option.id == settings.selectedRestPresetId,
                 onClick = { callbacks.onSelectRestPreset(option) },
-                testTag = "ProfileSettings-RestPreset-${option.id}",
             )
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         SettingsToggleRow(
-            label = "Auto-start rest",
-            description = "Start rest timers automatically after completing a set.",
+            metadata =
+                SettingsRowMetadata(
+                    label = "Auto-start rest",
+                    description = "Start rest timers automatically after completing a set.",
+                    testTag = "ProfileSettings-AutoStartRest",
+                ),
             checked = settings.autoStartRest,
             onCheckedChange = callbacks.onToggleAutoStartRest,
-            testTag = "ProfileSettings-AutoStartRest",
         )
     }
 }
@@ -349,80 +377,5 @@ private fun SettingsSection(
             modifier = Modifier.testTag("ProfileSettings-Section-${title.replace(' ', '-')}"),
         )
         content()
-    }
-}
-
-@Suppress("FunctionName")
-@Composable
-private fun SettingsRadioRow(
-    label: String,
-    description: String?,
-    selected: Boolean,
-    onClick: () -> Unit,
-    testTag: String,
-) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .testTag(testTag)
-                .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
-                .padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(selected = selected, onClick = null)
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(start = 12.dp),
-            )
-        }
-        description?.let {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 52.dp),
-            )
-        }
-    }
-}
-
-@Suppress("FunctionName")
-@Composable
-private fun SettingsToggleRow(
-    label: String,
-    description: String?,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    testTag: String,
-    enabled: Boolean = true,
-) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .testTag(testTag)
-                .toggleable(
-                    value = checked,
-                    onValueChange = onCheckedChange,
-                    role = Role.Switch,
-                    enabled = enabled,
-                )
-                .padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Switch(checked = checked, onCheckedChange = null, enabled = enabled)
-        }
-        description?.let {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }

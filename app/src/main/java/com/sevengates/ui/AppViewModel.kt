@@ -617,7 +617,6 @@ class AppViewModel(
     fun onHealthSleepScopeToggled(enabled: Boolean) {
         viewModelScope.launch(ioDispatcher) {
             val state = lastHealthIntegration
-            if (!state.connected) return@launch
             healthIntegrationRepository.updateOptionalScopes(
                 sleepScopeGranted = enabled,
                 restingHeartRateScopeGranted = state.scopes.restingHeartRate,
@@ -628,7 +627,6 @@ class AppViewModel(
     fun onHealthRestingHeartRateToggled(enabled: Boolean) {
         viewModelScope.launch(ioDispatcher) {
             val state = lastHealthIntegration
-            if (!state.connected) return@launch
             healthIntegrationRepository.updateOptionalScopes(
                 sleepScopeGranted = state.scopes.sleep,
                 restingHeartRateScopeGranted = enabled,

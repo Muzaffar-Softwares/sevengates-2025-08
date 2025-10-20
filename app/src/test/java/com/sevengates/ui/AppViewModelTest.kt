@@ -18,20 +18,20 @@ import com.sevengates.db.Session
 import com.sevengates.db.SessionDao
 import com.sevengates.db.StrengthSet
 import com.sevengates.db.StrengthSetDao
+import com.sevengates.health.HealthDataScopes
+import com.sevengates.health.HealthIntegrationState
+import com.sevengates.health.HealthSyncState
+import com.sevengates.health.HealthSyncStatus
 import com.sevengates.metrics.EventLogger
 import com.sevengates.metrics.SetLogEvent
 import com.sevengates.progress.ProgressKpiSummary
 import com.sevengates.progress.ProgressRepository
-import com.sevengates.health.HealthIntegrationState
-import com.sevengates.health.HealthSyncState
-import com.sevengates.health.HealthSyncStatus
-import com.sevengates.health.HealthDataScopes
 import com.sevengates.recommendation.TimeBoxedSessionPlanner
 import com.sevengates.repository.EquipmentRepository
+import com.sevengates.repository.HealthIntegrationRepository
 import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.SessionRepository
 import com.sevengates.repository.StrengthSetInput
-import com.sevengates.repository.HealthIntegrationRepository
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -43,6 +43,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestCoroutineDispatcher
 import kotlinx.coroutines.test.TestCoroutineScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -665,9 +666,9 @@ class AppViewModelTest {
         private const val TEN_MINUTES_MILLIS = 10 * 60 * 1000L
     }
 
-private fun advanceUntilIdle() {
-    testScope.advanceUntilIdle()
-}
+    private fun advanceUntilIdle() {
+        testScope.advanceUntilIdle()
+    }
 }
 
 private class FakeHealthIntegrationRepository : HealthIntegrationRepository {

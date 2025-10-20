@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 12,
-    "identityHash": "manual_health_snapshots_v12",
+    "identityHash": "b83428344ea32e37adba293f3887eb8e",
     "entities": [
       {
         "tableName": "day_logs",
@@ -267,17 +267,7 @@
             "id"
           ]
         },
-        "indices": [
-          {
-            "name": "index_sharpness_date",
-            "unique": false,
-            "columnNames": [
-              "dateEpochDay"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_sharpness_date` ON `${TABLE_NAME}` (`dateEpochDay`)"
-          }
-        ],
+        "indices": [],
         "foreignKeys": []
       },
       {
@@ -554,13 +544,13 @@
         },
         "indices": [
           {
-            "name": "index_health_snapshots_date",
+            "name": "index_health_snapshots_dateEpochDay",
             "unique": false,
             "columnNames": [
               "dateEpochDay"
             ],
             "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_health_snapshots_date` ON `${TABLE_NAME}` (`dateEpochDay`)"
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_health_snapshots_dateEpochDay` ON `${TABLE_NAME}` (`dateEpochDay`)"
           }
         ],
         "foreignKeys": []
@@ -569,7 +559,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'manual_health_snapshots_v12')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b83428344ea32e37adba293f3887eb8e')"
     ]
   }
 }
