@@ -450,7 +450,7 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
   - Scope: Expand settings for units, theme, text scale, contrast, reduce motion, haptics, and rest presets with auto-start toggle.
   - Rationale: Keeps settings parity with spec and accessibility commitments.
   - Acceptance: UI tests validate toggles and persistence; accessibility audit updates checklist.
-- [ ] **TASK-INTEG-001: Health data ingestion + sync status**
+- [x] **TASK-INTEG-001: Health data ingestion + sync status**
   - Scope: Implement Health Connect/HealthKit read-only scopes (steps mandatory, sleep/HR optional), sync cadence, and status surfacing.
   - Rationale: Enables activity readiness inputs and transparency.
   - Acceptance: Integration tests cover connect flow, nightly sync, error states; analytics emit `settings_changed` + sync props.

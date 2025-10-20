@@ -30,6 +30,8 @@ import com.sevengates.domain.progression.WeightedProgressionResult
 import com.sevengates.experiments.FeatureToggleRegistry
 import com.sevengates.gates.GateTestEvent
 import com.sevengates.gates.GateTestTracker
+import com.sevengates.health.HealthIntegrationState
+import com.sevengates.health.HealthSyncState
 import com.sevengates.metrics.EventLogger
 import com.sevengates.metrics.SetLogEvent
 import com.sevengates.progress.ProgressDashboardData
@@ -41,6 +43,7 @@ import com.sevengates.recommendation.WarmupSet
 import com.sevengates.repository.EquipmentProfile
 import com.sevengates.repository.EquipmentRepository
 import com.sevengates.repository.EquipmentTag
+import com.sevengates.repository.HealthIntegrationRepository
 import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.LessonTrack
 import com.sevengates.repository.LessonWithProgress
@@ -58,7 +61,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.abs
@@ -84,6 +90,7 @@ class AppViewModel(
     private val equipmentRepository: EquipmentRepository,
     private val lessonRepository: LessonRepository,
     private val progressRepository: ProgressRepository,
+    private val healthIntegrationRepository: HealthIntegrationRepository,
     private val planner: TimeBoxedSessionPlanner = TimeBoxedSessionPlanner(),
     private val clock: Clock = Clock.systemUTC(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -162,6 +169,14 @@ class AppViewModel(
             ),
         )
 
+    private var lastUserSettings: UserSettings? = null
+    private var lastHealthIntegration: HealthIntegrationState = HealthIntegrationState()
+    private val syncStatusFormatter =
+        DateTimeFormatter
+            .ofPattern("MMM d, HH:mm")
+            .withLocale(Locale.getDefault())
+            .withZone(ZoneId.systemDefault())
+
     init {
         eventLogger.logActivation()
         _uiState.value = _uiState.value.copy(featureFlags = stagedFlags)
@@ -169,7 +184,9 @@ class AppViewModel(
         observeSettings()
         observeEquipmentProfiles()
         observeLessons()
+        observeHealthIntegration()
         refreshSnackCount()
+        refreshHealthSync()
     }
 
     private fun observeProfile() {
@@ -205,9 +222,8 @@ class AppViewModel(
     private fun observeSettings() {
         viewModelScope.launch {
             preferencesRepository.settingsFlow.collectLatest { settings ->
-                _uiState.update { state ->
-                    state.copy(profileUi = buildProfileUi(settings))
-                }
+                lastUserSettings = settings
+                updateProfileUi()
             }
         }
     }
@@ -237,6 +253,28 @@ class AppViewModel(
                     _uiState.value = _uiState.value.copy(learn = ui)
                 }
             }
+        }
+    }
+
+    private fun observeHealthIntegration() {
+        viewModelScope.launch {
+            healthIntegrationRepository.state.collectLatest { integration ->
+                lastHealthIntegration = integration
+                updateProfileUi()
+            }
+        }
+    }
+
+    private fun refreshHealthSync() {
+        viewModelScope.launch(ioDispatcher) {
+            healthIntegrationRepository.refreshIfNeeded()
+        }
+    }
+
+    private fun updateProfileUi() {
+        val settings = lastUserSettings ?: return
+        _uiState.update { state ->
+            state.copy(profileUi = buildProfileUi(settings, lastHealthIntegration))
         }
     }
 
@@ -506,48 +544,99 @@ class AppViewModel(
     fun onUnitSystemSelected(system: UnitSystem) {
         viewModelScope.launch(ioDispatcher) {
             preferencesRepository.updateUnitSystem(system)
+            eventLogger.logSettingsChanged("unit_system", mapOf("value" to system.storageValue))
         }
     }
 
     fun onThemeSelected(theme: ThemePreference) {
         viewModelScope.launch(ioDispatcher) {
             preferencesRepository.updateTheme(theme)
+            eventLogger.logSettingsChanged("theme", mapOf("value" to theme.storageValue))
         }
     }
 
     fun onTextScaleSelected(textScale: TextScalePreference) {
         viewModelScope.launch(ioDispatcher) {
             preferencesRepository.updateTextScale(textScale)
+            eventLogger.logSettingsChanged("text_scale", mapOf("value" to textScale.storageValue))
         }
     }
 
     fun onReduceMotionToggled(enabled: Boolean) {
         viewModelScope.launch(ioDispatcher) {
             preferencesRepository.setReduceMotion(enabled)
+            eventLogger.logSettingsChanged("reduce_motion", mapOf("enabled" to enabled))
         }
     }
 
     fun onHighContrastToggled(enabled: Boolean) {
         viewModelScope.launch(ioDispatcher) {
             preferencesRepository.setHighContrast(enabled)
+            eventLogger.logSettingsChanged("high_contrast", mapOf("enabled" to enabled))
         }
     }
 
     fun onHapticsToggled(enabled: Boolean) {
         viewModelScope.launch(ioDispatcher) {
             preferencesRepository.setHapticsEnabled(enabled)
+            eventLogger.logSettingsChanged("haptics", mapOf("enabled" to enabled))
         }
     }
 
     fun onRestPresetSelected(option: RestPresetOption) {
         viewModelScope.launch(ioDispatcher) {
             preferencesRepository.updateRestPreset(option.preset)
+            eventLogger.logSettingsChanged(
+                key = "rest_preset",
+                properties = mapOf("preset" to option.id),
+            )
         }
     }
 
     fun onAutoStartRestToggled(enabled: Boolean) {
         viewModelScope.launch(ioDispatcher) {
             preferencesRepository.setAutoStartRest(enabled)
+            eventLogger.logSettingsChanged("auto_start_rest", mapOf("enabled" to enabled))
+        }
+    }
+
+    fun onHealthIntegrationToggled(enabled: Boolean) {
+        viewModelScope.launch(ioDispatcher) {
+            if (enabled) {
+                val state = lastHealthIntegration
+                healthIntegrationRepository.enableIntegration(
+                    sleepScopeGranted = state.scopes.sleep,
+                    restingHeartRateScopeGranted = state.scopes.restingHeartRate,
+                )
+            } else {
+                healthIntegrationRepository.disableIntegration()
+            }
+        }
+    }
+
+    fun onHealthSleepScopeToggled(enabled: Boolean) {
+        viewModelScope.launch(ioDispatcher) {
+            val state = lastHealthIntegration
+            healthIntegrationRepository.updateOptionalScopes(
+                sleepScopeGranted = enabled,
+                restingHeartRateScopeGranted = state.scopes.restingHeartRate,
+            )
+        }
+    }
+
+    fun onHealthRestingHeartRateToggled(enabled: Boolean) {
+        viewModelScope.launch(ioDispatcher) {
+            val state = lastHealthIntegration
+            healthIntegrationRepository.updateOptionalScopes(
+                sleepScopeGranted = state.scopes.sleep,
+                restingHeartRateScopeGranted = enabled,
+            )
+        }
+    }
+
+    fun onHealthSyncRequested() {
+        viewModelScope.launch(ioDispatcher) {
+            healthIntegrationRepository.requestSync()
         }
     }
 
@@ -1266,7 +1355,10 @@ class AppViewModel(
         )
     }
 
-    private fun buildProfileUi(settings: UserSettings): ProfileUiState {
+    private fun buildProfileUi(
+        settings: UserSettings,
+        integration: HealthIntegrationState,
+    ): ProfileUiState {
         val options =
             restPresetBlueprints
                 .map { blueprint ->
@@ -1306,8 +1398,59 @@ class AppViewModel(
                     restPresetOptions = options,
                     selectedRestPresetId = selectedOption.id,
                     autoStartRest = settings.autoStartRest,
+                    healthIntegration = buildHealthIntegrationUi(integration),
                 ),
         )
+    }
+
+    private fun buildHealthIntegrationUi(state: HealthIntegrationState): HealthIntegrationUi {
+        val syncUi = buildSyncStatusUi(state.syncStatus)
+        val manualSyncEnabled = state.connected && state.syncStatus.state != HealthSyncState.Pending
+        val providerLabel =
+            when (state.provider) {
+                com.sevengates.health.HealthDataProvider.HealthConnect -> "Health Connect"
+                com.sevengates.health.HealthDataProvider.HealthKit -> "HealthKit"
+            }
+        return HealthIntegrationUi(
+            providerLabel = providerLabel,
+            connected = state.connected,
+            sleepGranted = state.scopes.sleep,
+            restingHeartRateGranted = state.scopes.restingHeartRate,
+            syncStatus = syncUi,
+            manualSyncEnabled = manualSyncEnabled,
+        )
+    }
+
+    private fun buildSyncStatusUi(status: com.sevengates.health.HealthSyncStatus): HealthSyncStatusUi {
+        val label:
+            String
+        val detail: String?
+        val isError = status.state == HealthSyncState.Error
+        val isSyncing = status.state == HealthSyncState.Pending
+        when (status.state) {
+            HealthSyncState.Never -> {
+                label = "Not synced"
+                detail = "Connect to import steps and sleep."
+            }
+            HealthSyncState.Pending -> {
+                label = "Syncing…"
+                detail = "Fetching latest health data."
+            }
+            HealthSyncState.Success -> {
+                label = "Up to date"
+                detail = status.lastSyncEpochMillis?.let { "Last sync ${formatSyncTimestamp(it)}" }
+            }
+            HealthSyncState.Error -> {
+                label = "Sync failed"
+                detail = status.errorMessage ?: "Check permissions and retry."
+            }
+        }
+        return HealthSyncStatusUi(label = label, detail = detail, isError = isError, isSyncing = isSyncing)
+    }
+
+    private fun formatSyncTimestamp(epochMillis: Long): String {
+        val instant = Instant.ofEpochMilli(epochMillis)
+        return syncStatusFormatter.format(instant)
     }
 
     private fun formatRestPresetDescription(preset: RestPreset): String {
