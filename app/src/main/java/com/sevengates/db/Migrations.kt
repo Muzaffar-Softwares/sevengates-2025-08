@@ -240,7 +240,7 @@ val MIGRATION_11_12 =
                 """.trimIndent(),
             )
             database.execSQL(
-                "CREATE INDEX IF NOT EXISTS index_health_snapshots_date ON health_snapshots(dateEpochDay)",
+                "CREATE INDEX IF NOT EXISTS index_health_snapshots_dateEpochDay ON health_snapshots(dateEpochDay)",
             )
         }
     }
