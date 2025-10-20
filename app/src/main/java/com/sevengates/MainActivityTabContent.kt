@@ -1,0 +1,107 @@
+package com.sevengates
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.sevengates.ui.AppTab
+import com.sevengates.ui.AppUiState
+import com.sevengates.ui.DailyLogEntry
+import com.sevengates.ui.LearnScreen
+import com.sevengates.ui.ProfileScreen
+import com.sevengates.ui.ProfileScreenCallbacks
+import com.sevengates.ui.ProgressScreen
+import com.sevengates.ui.TodayScreen
+import com.sevengates.ui.TrainScreen
+
+@Suppress("FunctionName")
+@Composable
+fun DailyTabContent(
+    uiState: AppUiState,
+    onDailyLogChange: (DailyLogEntry) -> Unit,
+    onStartSession: () -> Unit,
+    onScheduleSnack: () -> Unit,
+) {
+    val today = uiState.today
+    if (today != null) {
+        TodayScreen(
+            state = today,
+            onDailyLogChange = onDailyLogChange,
+            onStartSession = onStartSession,
+            onScheduleSnack = onScheduleSnack,
+        )
+    } else {
+        loadingScreen()
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+fun TrainTabContent(uiState: AppUiState) {
+    val train = uiState.train
+    if (train != null) {
+        TrainScreen(state = train)
+    } else {
+        loadingScreen()
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+fun ProgressTabContent(
+    uiState: AppUiState,
+    currentTab: AppTab,
+) {
+    val progress = uiState.progress
+    if (progress != null) {
+        ProgressScreen(state = progress)
+    } else {
+        TabPlaceholder(name = currentTab.label)
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+fun LearnTabContent(
+    uiState: AppUiState,
+    onCompleteLesson: (String) -> Unit,
+    currentTab: AppTab,
+) {
+    val learn = uiState.learn
+    if (learn != null) {
+        LearnScreen(state = learn, onCompleteLesson = onCompleteLesson)
+    } else {
+        TabPlaceholder(name = currentTab.label)
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+fun ProfileTabContent(
+    uiState: AppUiState,
+    profileCallbacks: ProfileScreenCallbacks,
+) {
+    val profileUi = uiState.profileUi
+    if (profileUi != null) {
+        ProfileScreen(state = profileUi, callbacks = profileCallbacks)
+    } else {
+        loadingScreen()
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+fun TabPlaceholder(name: String) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(text = "$name surface coming soon")
+    }
+}
+
+@Composable
+fun loadingScreen() {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(text = "Loading...")
+    }
+}

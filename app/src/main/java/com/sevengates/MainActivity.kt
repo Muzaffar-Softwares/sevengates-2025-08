@@ -17,14 +17,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -47,15 +45,12 @@ import com.sevengates.ui.AppViewModel
 import com.sevengates.ui.AppViewModelDependencies
 import com.sevengates.ui.AppViewModelFactory
 import com.sevengates.ui.DailyLogEntry
-import com.sevengates.ui.LearnScreen
 import com.sevengates.ui.LogSessionScreen
 import com.sevengates.ui.OnboardingScreen
 import com.sevengates.ui.OnboardingUiState
-import com.sevengates.ui.ProgressScreen
+import com.sevengates.ui.ProfileScreenCallbacks
 import com.sevengates.ui.SessionSummaryScreen
 import com.sevengates.ui.SnackScheduleInfo
-import com.sevengates.ui.TodayScreen
-import com.sevengates.ui.TrainScreen
 import com.sevengates.ui.UserProfile
 
 class MainActivity : ComponentActivity() {
@@ -101,6 +96,18 @@ class MainActivity : ComponentActivity() {
 
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
+                    val profileCallbacks =
+                        ProfileScreenCallbacks(
+                            onSelectUnitSystem = { viewModel.onUnitSystemSelected(it) },
+                            onSelectTheme = { viewModel.onThemeSelected(it) },
+                            onSelectTextScale = { viewModel.onTextScaleSelected(it) },
+                            onToggleReduceMotion = { viewModel.onReduceMotionToggled(it) },
+                            onToggleHighContrast = { viewModel.onHighContrastToggled(it) },
+                            onToggleHaptics = { viewModel.onHapticsToggled(it) },
+                            onToggleAutoStartRest = { viewModel.onAutoStartRestToggled(it) },
+                            onSelectRestPreset = { viewModel.onRestPresetSelected(it) },
+                        )
+
                     renderAppState(
                         uiState = uiState,
                         onboardingState = onboardingState,
@@ -143,6 +150,7 @@ class MainActivity : ComponentActivity() {
                         onUpdateRpe = { viewModel.updateSessionRpe(it) },
                         onSelectTab = { viewModel.selectTab(it) },
                         onCompleteLesson = { viewModel.completeLesson(it) },
+                        profileCallbacks = profileCallbacks,
                     )
                 }
             }
@@ -222,6 +230,7 @@ private fun renderAppState(
     onUpdateRpe: (Int) -> Unit,
     onSelectTab: (AppTab) -> Unit,
     onCompleteLesson: (String) -> Unit,
+    profileCallbacks: ProfileScreenCallbacks,
 ) {
     when (val route = uiState.route) {
         AppRoute.Loading -> loadingScreen()
@@ -241,6 +250,7 @@ private fun renderAppState(
                 onStartSession = onStartSession,
                 onScheduleSnack = onScheduleSnack,
                 onCompleteLesson = onCompleteLesson,
+                profileCallbacks = profileCallbacks,
             )
         AppRoute.LogSession ->
             LogSessionRoute(
@@ -309,6 +319,7 @@ private fun TabRoute(
     onStartSession: () -> Unit,
     onScheduleSnack: () -> Unit,
     onCompleteLesson: (String) -> Unit,
+    profileCallbacks: ProfileScreenCallbacks,
 ) {
     MainScaffold(
         uiState = uiState,
@@ -318,6 +329,7 @@ private fun TabRoute(
         onStartSession = onStartSession,
         onScheduleSnack = onScheduleSnack,
         onCompleteLesson = onCompleteLesson,
+        profileCallbacks = profileCallbacks,
     )
 }
 
@@ -376,6 +388,7 @@ private fun MainScaffold(
     onStartSession: () -> Unit,
     onScheduleSnack: () -> Unit,
     onCompleteLesson: (String) -> Unit,
+    profileCallbacks: ProfileScreenCallbacks,
 ) {
     Scaffold(
         bottomBar = {
@@ -389,45 +402,12 @@ private fun MainScaffold(
                     .padding(paddingValues),
         ) {
             when (currentTab) {
-                AppTab.Daily ->
-                    uiState.today?.let {
-                        TodayScreen(
-                            state = it,
-                            onDailyLogChange = onDailyLogChange,
-                            onStartSession = onStartSession,
-                            onScheduleSnack = onScheduleSnack,
-                        )
-                    } ?: loadingScreen()
-                AppTab.Train ->
-                    uiState.train?.let {
-                        TrainScreen(state = it)
-                    } ?: loadingScreen()
-                AppTab.Progress,
-                ->
-                    uiState.progress?.let {
-                        ProgressScreen(state = it)
-                    } ?: TabPlaceholder(name = currentTab.label)
-                AppTab.Learn ->
-                    uiState.learn?.let {
-                        LearnScreen(state = it, onCompleteLesson = onCompleteLesson)
-                    } ?: TabPlaceholder(name = currentTab.label)
-                AppTab.Profile -> TabPlaceholder(name = currentTab.label)
+                AppTab.Daily -> DailyTabContent(uiState, onDailyLogChange, onStartSession, onScheduleSnack)
+                AppTab.Train -> TrainTabContent(uiState)
+                AppTab.Progress -> ProgressTabContent(uiState, currentTab)
+                AppTab.Learn -> LearnTabContent(uiState, onCompleteLesson, currentTab)
+                AppTab.Profile -> ProfileTabContent(uiState, profileCallbacks)
             }
         }
-    }
-}
-
-@Suppress("FunctionName")
-@Composable
-private fun TabPlaceholder(name: String) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = "$name surface coming soon")
-    }
-}
-
-@Composable
-private fun loadingScreen() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = "Loading...")
     }
 }

@@ -3,6 +3,11 @@ package com.sevengates.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sevengates.data.PreferencesRepository
+import com.sevengates.data.RestPreset
+import com.sevengates.data.TextScalePreference
+import com.sevengates.data.ThemePreference
+import com.sevengates.data.UnitSystem
+import com.sevengates.data.UserSettings
 import com.sevengates.db.DayLog
 import com.sevengates.db.DayLogDao
 import com.sevengates.db.MovementSnack
@@ -94,6 +99,24 @@ class AppViewModel(
     private val deloadHeuristic = DeloadHeuristic()
     private val equipmentProfiles = MutableStateFlow<List<EquipmentProfile>>(emptyList())
     private val lessonProgress = MutableStateFlow<List<LessonWithProgress>>(emptyList())
+    private val restPresetBlueprints =
+        listOf(
+            RestPresetBlueprint(
+                id = "standard",
+                label = "Standard",
+                preset = RestPreset(mainSeconds = 120, accessorySeconds = 60),
+            ),
+            RestPresetBlueprint(
+                id = "power",
+                label = "Power focus",
+                preset = RestPreset(mainSeconds = 180, accessorySeconds = 90),
+            ),
+            RestPresetBlueprint(
+                id = "density",
+                label = "Density",
+                preset = RestPreset(mainSeconds = 90, accessorySeconds = 45),
+            ),
+        )
 
     private val strengthTemplate: List<BlockRecipe> =
         listOf(
@@ -143,6 +166,7 @@ class AppViewModel(
         eventLogger.logActivation()
         _uiState.value = _uiState.value.copy(featureFlags = stagedFlags)
         observeProfile()
+        observeSettings()
         observeEquipmentProfiles()
         observeLessons()
         refreshSnackCount()
@@ -173,6 +197,16 @@ class AppViewModel(
                     (previousState.route !is AppRoute.Tab || previousState.currentTab != targetTab)
                 ) {
                     eventLogger.logTabView(targetTab.analyticsId)
+                }
+            }
+        }
+    }
+
+    private fun observeSettings() {
+        viewModelScope.launch {
+            preferencesRepository.settingsFlow.collectLatest { settings ->
+                _uiState.update { state ->
+                    state.copy(profileUi = buildProfileUi(settings))
                 }
             }
         }
@@ -467,6 +501,54 @@ class AppViewModel(
                 today = buildTodayState(profile),
                 train = buildTrainState(profile),
             )
+    }
+
+    fun onUnitSystemSelected(system: UnitSystem) {
+        viewModelScope.launch(ioDispatcher) {
+            preferencesRepository.updateUnitSystem(system)
+        }
+    }
+
+    fun onThemeSelected(theme: ThemePreference) {
+        viewModelScope.launch(ioDispatcher) {
+            preferencesRepository.updateTheme(theme)
+        }
+    }
+
+    fun onTextScaleSelected(textScale: TextScalePreference) {
+        viewModelScope.launch(ioDispatcher) {
+            preferencesRepository.updateTextScale(textScale)
+        }
+    }
+
+    fun onReduceMotionToggled(enabled: Boolean) {
+        viewModelScope.launch(ioDispatcher) {
+            preferencesRepository.setReduceMotion(enabled)
+        }
+    }
+
+    fun onHighContrastToggled(enabled: Boolean) {
+        viewModelScope.launch(ioDispatcher) {
+            preferencesRepository.setHighContrast(enabled)
+        }
+    }
+
+    fun onHapticsToggled(enabled: Boolean) {
+        viewModelScope.launch(ioDispatcher) {
+            preferencesRepository.setHapticsEnabled(enabled)
+        }
+    }
+
+    fun onRestPresetSelected(option: RestPresetOption) {
+        viewModelScope.launch(ioDispatcher) {
+            preferencesRepository.updateRestPreset(option.preset)
+        }
+    }
+
+    fun onAutoStartRestToggled(enabled: Boolean) {
+        viewModelScope.launch(ioDispatcher) {
+            preferencesRepository.setAutoStartRest(enabled)
+        }
     }
 
     fun selectTab(tab: AppTab) {
@@ -1184,6 +1266,66 @@ class AppViewModel(
         )
     }
 
+    private fun buildProfileUi(settings: UserSettings): ProfileUiState {
+        val options =
+            restPresetBlueprints
+                .map { blueprint ->
+                    RestPresetOption(
+                        id = blueprint.id,
+                        label = blueprint.label,
+                        description = formatRestPresetDescription(blueprint.preset),
+                        preset = blueprint.preset,
+                    )
+                }
+                .toMutableList()
+        val match = options.firstOrNull { it.preset == settings.restPreset }
+        if (match == null) {
+            options +=
+                RestPresetOption(
+                    id = "custom",
+                    label = "Custom",
+                    description = formatRestPresetDescription(settings.restPreset),
+                    preset = settings.restPreset,
+                )
+        }
+        val selectedOption =
+            match ?: options.firstOrNull { it.preset == settings.restPreset } ?: options.first()
+
+        return ProfileUiState(
+            settings =
+                SettingsUiState(
+                    unitSystem = settings.unitSystem,
+                    theme = settings.theme,
+                    textScale = settings.textScale,
+                    unitOptions = UnitSystem.values().toList(),
+                    themeOptions = ThemePreference.values().toList(),
+                    textScaleOptions = TextScalePreference.values().toList(),
+                    reduceMotion = settings.reduceMotion,
+                    highContrast = settings.highContrast,
+                    hapticsEnabled = settings.hapticsEnabled,
+                    restPresetOptions = options,
+                    selectedRestPresetId = selectedOption.id,
+                    autoStartRest = settings.autoStartRest,
+                ),
+        )
+    }
+
+    private fun formatRestPresetDescription(preset: RestPreset): String {
+        val mainLabel = formatDuration(preset.mainSeconds)
+        val accessoryLabel = formatDuration(preset.accessorySeconds)
+        return "Main $mainLabel / Accessory $accessoryLabel"
+    }
+
+    private fun formatDuration(seconds: Int): String {
+        val minutes = seconds / 60
+        val remainder = seconds % 60
+        return when {
+            remainder == 0 -> "$minutes min"
+            minutes == 0 -> "${remainder}s"
+            else -> "${minutes}m ${remainder}s"
+        }
+    }
+
     private fun loadCurrentDayLog(): DailyLogEntry {
         val today = LocalDate.now(clock)
         val existing = dayLogDao.getByDate(today.toEpochDay())
@@ -1461,6 +1603,12 @@ class AppViewModel(
             "bodyweight" -> "Travel"
             else -> null
         }
+
+    private data class RestPresetBlueprint(
+        val id: String,
+        val label: String,
+        val preset: RestPreset,
+    )
 
     companion object {
         private const val TEN_MINUTES_MILLIS = 10 * 60 * 1000L

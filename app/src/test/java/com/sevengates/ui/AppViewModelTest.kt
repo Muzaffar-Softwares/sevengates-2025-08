@@ -1,6 +1,11 @@
 package com.sevengates.ui
 
 import com.sevengates.data.PreferencesRepository
+import com.sevengates.data.RestPreset
+import com.sevengates.data.TextScalePreference
+import com.sevengates.data.ThemePreference
+import com.sevengates.data.UnitSystem
+import com.sevengates.data.UserSettings
 import com.sevengates.db.DayLog
 import com.sevengates.db.DayLogDao
 import com.sevengates.db.EquipmentProfileDao
@@ -63,6 +68,7 @@ class AppViewModelTest {
     private lateinit var eventLogger: RecordingEventLogger
 
     private lateinit var profileFlow: MutableStateFlow<UserProfile?>
+    private lateinit var settingsFlow: MutableStateFlow<UserSettings>
     private lateinit var dispatcher: TestCoroutineDispatcher
     private lateinit var testScope: TestCoroutineScope
     private val clock = Clock.fixed(Instant.parse("2024-10-01T12:00:00Z"), ZoneOffset.UTC)
@@ -79,11 +85,33 @@ class AppViewModelTest {
         eventLogger = RecordingEventLogger()
 
         profileFlow = MutableStateFlow(null)
+        settingsFlow =
+            MutableStateFlow(
+                UserSettings(
+                    unitSystem = UnitSystem.Metric,
+                    theme = ThemePreference.System,
+                    textScale = TextScalePreference.Normal,
+                    reduceMotion = false,
+                    highContrast = false,
+                    hapticsEnabled = true,
+                    restPreset = RestPreset(mainSeconds = 120, accessorySeconds = 60),
+                    autoStartRest = false,
+                ),
+            )
         every { preferencesRepository.profileFlow } returns profileFlow
+        every { preferencesRepository.settingsFlow } returns settingsFlow
         coEvery { preferencesRepository.saveProfile(any()) } coAnswers {
             profileFlow.value = arg(0)
             Unit
         }
+        coEvery { preferencesRepository.updateUnitSystem(any()) } returns Unit
+        coEvery { preferencesRepository.updateTheme(any()) } returns Unit
+        coEvery { preferencesRepository.updateTextScale(any()) } returns Unit
+        coEvery { preferencesRepository.setReduceMotion(any()) } returns Unit
+        coEvery { preferencesRepository.setHighContrast(any()) } returns Unit
+        coEvery { preferencesRepository.setHapticsEnabled(any()) } returns Unit
+        coEvery { preferencesRepository.updateRestPreset(any()) } returns Unit
+        coEvery { preferencesRepository.setAutoStartRest(any()) } returns Unit
         every { sessionRepository.latestSetForExercise(any()) } returns null
         every { sessionRepository.pendingDraftEntries(any()) } returns emptyList()
     }
@@ -120,10 +148,38 @@ class AppViewModelTest {
         assertEquals(AppRoute.Tab(AppTab.Daily), uiState.route)
         assertNotNull(uiState.today)
         assertNotNull(uiState.train)
+        assertNotNull(uiState.profileUi)
         assertTrue(eventLogger.tabViews.contains("daily"))
         assertTrue(eventLogger.activationCount > 0)
         assertTrue(uiState.train!!.safetyFlags.contains("NO_STACK_L4_L5_MAXSPEED"))
         assertEquals("Low-impact strength - 30 min", uiState.today!!.sessionPreview.headline)
+    }
+
+    @Test
+    fun settingsEmissionUpdatesProfileUi() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = true,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        val initial = requireNotNull(viewModel.uiState.value.profileUi)
+        assertEquals("standard", initial.settings.selectedRestPresetId)
+
+        settingsFlow.value =
+            settingsFlow.value.copy(
+                restPreset = RestPreset(mainSeconds = 180, accessorySeconds = 90),
+                highContrast = true,
+            )
+
+        advanceUntilIdle()
+
+        val updated = requireNotNull(viewModel.uiState.value.profileUi)
+        assertEquals("power", updated.settings.selectedRestPresetId)
+        assertTrue(updated.settings.highContrast)
     }
 
     @Test
@@ -484,6 +540,23 @@ class AppViewModelTest {
         assertEquals(dueSnackId + 1, snackInfo.snackId)
         assertEquals(now + TEN_MINUTES_MILLIS, snackInfo.showAtEpochMillis)
         assertEquals(TEN_MINUTES_MILLIS, snackInfo.followUpDelayMillis)
+    }
+
+    @Test
+    fun onUnitSystemSelectedPersistsSetting() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.DUMBBELLS,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.onUnitSystemSelected(UnitSystem.Imperial)
+        advanceUntilIdle()
+
+        coVerify { preferencesRepository.updateUnitSystem(UnitSystem.Imperial) }
     }
 
     private fun buildViewModel(): AppViewModel {

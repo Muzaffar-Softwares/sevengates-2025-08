@@ -31,6 +31,38 @@ class PreferencesRepository(private val context: Context) {
             UserProfile(sessionMinutes = minutes, caution = caution, equipment = equipment)
         }
 
+    val settingsFlow: Flow<UserSettings> =
+        dataStore.data.map { prefs ->
+            val unitSystem =
+                UnitSystem
+                    .values()
+                    .firstOrNull { it.storageValue == prefs[KEY_UNIT_SYSTEM] }
+                    ?: DEFAULT_UNIT_SYSTEM
+            val theme =
+                ThemePreference
+                    .values()
+                    .firstOrNull { it.storageValue == prefs[KEY_THEME] }
+                    ?: DEFAULT_THEME
+            val textScale =
+                TextScalePreference
+                    .values()
+                    .firstOrNull { it.storageValue == prefs[KEY_TEXT_SCALE] }
+                    ?: DEFAULT_TEXT_SCALE
+            val restMain = prefs[KEY_REST_MAIN_SECONDS] ?: DEFAULT_REST_MAIN_SECONDS
+            val restAccessory = prefs[KEY_REST_ACCESSORY_SECONDS] ?: DEFAULT_REST_ACCESSORY_SECONDS
+            val autoStartRest = prefs[KEY_AUTO_START_REST] ?: DEFAULT_AUTO_START_REST
+            UserSettings(
+                unitSystem = unitSystem,
+                theme = theme,
+                textScale = textScale,
+                reduceMotion = prefs[KEY_REDUCE_MOTION] ?: DEFAULT_REDUCE_MOTION,
+                highContrast = prefs[KEY_HIGH_CONTRAST] ?: DEFAULT_HIGH_CONTRAST,
+                hapticsEnabled = prefs[KEY_HAPTICS_ENABLED] ?: DEFAULT_HAPTICS_ENABLED,
+                restPreset = RestPreset(mainSeconds = restMain, accessorySeconds = restAccessory),
+                autoStartRest = autoStartRest,
+            )
+        }
+
     suspend fun saveProfile(profile: UserProfile) {
         dataStore.edit { prefs ->
             prefs[KEY_ONBOARDING_COMPLETE] = true
@@ -40,12 +72,99 @@ class PreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun updateUnitSystem(system: UnitSystem) {
+        dataStore.edit { prefs -> prefs[KEY_UNIT_SYSTEM] = system.storageValue }
+    }
+
+    suspend fun updateTheme(theme: ThemePreference) {
+        dataStore.edit { prefs -> prefs[KEY_THEME] = theme.storageValue }
+    }
+
+    suspend fun updateTextScale(textScale: TextScalePreference) {
+        dataStore.edit { prefs -> prefs[KEY_TEXT_SCALE] = textScale.storageValue }
+    }
+
+    suspend fun setReduceMotion(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[KEY_REDUCE_MOTION] = enabled }
+    }
+
+    suspend fun setHighContrast(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[KEY_HIGH_CONTRAST] = enabled }
+    }
+
+    suspend fun setHapticsEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[KEY_HAPTICS_ENABLED] = enabled }
+    }
+
+    suspend fun updateRestPreset(preset: RestPreset) {
+        dataStore.edit { prefs ->
+            prefs[KEY_REST_MAIN_SECONDS] = preset.mainSeconds
+            prefs[KEY_REST_ACCESSORY_SECONDS] = preset.accessorySeconds
+        }
+    }
+
+    suspend fun setAutoStartRest(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[KEY_AUTO_START_REST] = enabled }
+    }
+
     companion object {
         private val KEY_ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
         private val KEY_SESSION_MINUTES = intPreferencesKey("session_minutes")
         private val KEY_RISK_FLAG = booleanPreferencesKey("risk_flag")
         private val KEY_EQUIPMENT = stringPreferencesKey("equipment")
+        private val KEY_UNIT_SYSTEM = stringPreferencesKey("unit_system")
+        private val KEY_THEME = stringPreferencesKey("theme_preference")
+        private val KEY_TEXT_SCALE = stringPreferencesKey("text_scale")
+        private val KEY_REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
+        private val KEY_HIGH_CONTRAST = booleanPreferencesKey("high_contrast")
+        private val KEY_HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
+        private val KEY_REST_MAIN_SECONDS = intPreferencesKey("rest_main_seconds")
+        private val KEY_REST_ACCESSORY_SECONDS = intPreferencesKey("rest_accessory_seconds")
+        private val KEY_AUTO_START_REST = booleanPreferencesKey("auto_start_rest")
 
         private const val DEFAULT_SESSION_MINUTES = 30
+        private val DEFAULT_UNIT_SYSTEM = UnitSystem.Metric
+        private val DEFAULT_THEME = ThemePreference.System
+        private val DEFAULT_TEXT_SCALE = TextScalePreference.Normal
+        private const val DEFAULT_REDUCE_MOTION = false
+        private const val DEFAULT_HIGH_CONTRAST = false
+        private const val DEFAULT_HAPTICS_ENABLED = true
+        private const val DEFAULT_REST_MAIN_SECONDS = 120
+        private const val DEFAULT_REST_ACCESSORY_SECONDS = 60
+        private const val DEFAULT_AUTO_START_REST = false
     }
 }
+
+enum class UnitSystem(val storageValue: String) {
+    Metric("metric"),
+    Imperial("imperial"),
+}
+
+enum class ThemePreference(val storageValue: String) {
+    System("system"),
+    Light("light"),
+    Dark("dark"),
+}
+
+enum class TextScalePreference(val storageValue: String, val scaleMultiplier: Float) {
+    Small("small", 0.9f),
+    Normal("normal", 1.0f),
+    Large("large", 1.15f),
+    ExtraLarge("extra_large", 1.3f),
+}
+
+data class RestPreset(
+    val mainSeconds: Int,
+    val accessorySeconds: Int,
+)
+
+data class UserSettings(
+    val unitSystem: UnitSystem,
+    val theme: ThemePreference,
+    val textScale: TextScalePreference,
+    val reduceMotion: Boolean,
+    val highContrast: Boolean,
+    val hapticsEnabled: Boolean,
+    val restPreset: RestPreset,
+    val autoStartRest: Boolean,
+)

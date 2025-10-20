@@ -446,7 +446,7 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - Spec: [Settings](seven_gates_bws_inspired_feature_spec_v_0.md#9-settings) · [Integrations](seven_gates_bws_inspired_feature_spec_v_0.md#10-integrations) · [Referral](seven_gates_bws_inspired_feature_spec_v_0.md#11-growth-referral) · [Rollout & Flags](seven_gates_bws_inspired_feature_spec_v_0.md#19-rollout--flags)
 - Flags to stage: `integrations`, `referrals`
 
-- [ ] **TASK-SET-001: Accessibility & rest preset surfaces**
+- [x] **TASK-SET-001: Accessibility & rest preset surfaces**
   - Scope: Expand settings for units, theme, text scale, contrast, reduce motion, haptics, and rest presets with auto-start toggle.
   - Rationale: Keeps settings parity with spec and accessibility commitments.
   - Acceptance: UI tests validate toggles and persistence; accessibility audit updates checklist.
