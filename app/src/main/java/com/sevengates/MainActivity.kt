@@ -33,9 +33,12 @@ import com.sevengates.db.DatabaseProvider
 import com.sevengates.metrics.RoomEventLogger
 import com.sevengates.notifications.MovementSnackNotificationManager
 import com.sevengates.progress.ProgressRepository
+import com.sevengates.health.StubHealthConnectAdapter
 import com.sevengates.repository.EquipmentRepository
+import com.sevengates.repository.DefaultHealthIntegrationRepository
 import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.SessionRepository
+import com.sevengates.repository.RoomHealthSnapshotStore
 import com.sevengates.snacks.MovementSnackScheduler
 import com.sevengates.ui.AppBottomNavigation
 import com.sevengates.ui.AppRoute
@@ -70,6 +73,15 @@ class MainActivity : ComponentActivity() {
         val equipmentRepository = EquipmentRepository(db.equipmentProfileDao())
         val lessonRepository = LessonRepository(db.lessonProgressDao(), eventLogger = eventLogger)
         val progressRepository = ProgressRepository(db.sessionDao(), db.strengthSetDao())
+        val healthSnapshotStore = RoomHealthSnapshotStore(db.healthSnapshotDao())
+        val healthAdapter = StubHealthConnectAdapter()
+        val healthIntegrationRepository =
+            DefaultHealthIntegrationRepository(
+                preferences = preferencesRepository,
+                snapshotStore = healthSnapshotStore,
+                adapter = healthAdapter,
+                eventLogger = eventLogger,
+            )
         val viewModelDependencies =
             AppViewModelDependencies(
                 preferencesRepository = preferencesRepository,
@@ -80,6 +92,7 @@ class MainActivity : ComponentActivity() {
                 equipmentRepository = equipmentRepository,
                 lessonRepository = lessonRepository,
                 progressRepository = progressRepository,
+                healthIntegrationRepository = healthIntegrationRepository,
             )
 
         setContent {
@@ -106,6 +119,10 @@ class MainActivity : ComponentActivity() {
                             onToggleHaptics = { viewModel.onHapticsToggled(it) },
                             onToggleAutoStartRest = { viewModel.onAutoStartRestToggled(it) },
                             onSelectRestPreset = { viewModel.onRestPresetSelected(it) },
+                            onToggleHealthIntegration = { viewModel.onHealthIntegrationToggled(it) },
+                            onToggleHealthSleep = { viewModel.onHealthSleepScopeToggled(it) },
+                            onToggleHealthRestingHeartRate = { viewModel.onHealthRestingHeartRateToggled(it) },
+                            onRequestHealthSync = { viewModel.onHealthSyncRequested() },
                         )
 
                     renderAppState(

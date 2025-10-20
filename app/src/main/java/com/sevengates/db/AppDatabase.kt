@@ -18,8 +18,9 @@ import com.sevengates.db.analytics.AnalyticsEventEntity
             SetLogWalEntry::class,
             EquipmentProfileEntity::class,
             LessonProgressEntity::class,
+            HealthSnapshotEntity::class,
         ],
-    version = 11,
+    version = 12,
     exportSchema = true,
 )
 @TypeConverters(
@@ -46,6 +47,8 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun lessonProgressDao(): LessonProgressDao
 
+    abstract fun healthSnapshotDao(): HealthSnapshotDao
+
     companion object {
         val ALL_MIGRATIONS =
             arrayOf(
@@ -59,6 +62,7 @@ abstract class AppDatabase : RoomDatabase() {
                 MIGRATION_8_9,
                 MIGRATION_9_10,
                 MIGRATION_10_11,
+                MIGRATION_11_12,
             )
     }
 }

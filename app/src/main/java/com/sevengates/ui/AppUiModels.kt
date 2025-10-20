@@ -45,6 +45,23 @@ data class SettingsUiState(
     val restPresetOptions: List<RestPresetOption>,
     val selectedRestPresetId: String,
     val autoStartRest: Boolean,
+    val healthIntegration: HealthIntegrationUi,
+)
+
+data class HealthIntegrationUi(
+    val providerLabel: String,
+    val connected: Boolean,
+    val sleepGranted: Boolean,
+    val restingHeartRateGranted: Boolean,
+    val syncStatus: HealthSyncStatusUi,
+    val manualSyncEnabled: Boolean,
+)
+
+data class HealthSyncStatusUi(
+    val label: String,
+    val detail: String?,
+    val isError: Boolean,
+    val isSyncing: Boolean,
 )
 
 data class RestPresetOption(

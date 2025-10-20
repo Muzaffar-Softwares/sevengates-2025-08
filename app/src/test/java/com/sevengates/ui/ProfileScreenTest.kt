@@ -37,6 +37,9 @@ class ProfileScreenTest {
                 "ProfileSettings-Theme-dark",
                 "ProfileSettings-TextScale-extra_large",
                 "ProfileSettings-ReduceMotion",
+                "ProfileSettings-HealthProvider",
+                "ProfileSettings-HealthSleep",
+                "ProfileSettings-HealthRestingHr",
                 "ProfileSettings-AutoStartRest",
             )
         val list = composeRule.onNodeWithTag("ProfileSettingsList")
@@ -76,6 +79,21 @@ class ProfileScreenTest {
                         ),
                     selectedRestPresetId = "standard",
                     autoStartRest = false,
+                    healthIntegration =
+                        HealthIntegrationUi(
+                            providerLabel = "Health Connect",
+                            connected = false,
+                            sleepGranted = false,
+                            restingHeartRateGranted = false,
+                            syncStatus =
+                                HealthSyncStatusUi(
+                                    label = "Not synced",
+                                    detail = "Connect to import steps automatically.",
+                                    isError = false,
+                                    isSyncing = false,
+                                ),
+                            manualSyncEnabled = false,
+                        ),
                 ),
         )
 
@@ -89,6 +107,10 @@ class ProfileScreenTest {
             onToggleHaptics = {},
             onToggleAutoStartRest = {},
             onSelectRestPreset = {},
+            onToggleHealthIntegration = {},
+            onToggleHealthSleep = {},
+            onToggleHealthRestingHeartRate = {},
+            onRequestHealthSync = {},
         )
 
     private fun SemanticsNodeInteraction.assertExists(): SemanticsNodeInteraction = apply { fetchSemanticsNode() }

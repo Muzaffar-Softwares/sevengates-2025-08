@@ -22,11 +22,16 @@ import com.sevengates.metrics.EventLogger
 import com.sevengates.metrics.SetLogEvent
 import com.sevengates.progress.ProgressKpiSummary
 import com.sevengates.progress.ProgressRepository
+import com.sevengates.health.HealthIntegrationState
+import com.sevengates.health.HealthSyncState
+import com.sevengates.health.HealthSyncStatus
+import com.sevengates.health.HealthDataScopes
 import com.sevengates.recommendation.TimeBoxedSessionPlanner
 import com.sevengates.repository.EquipmentRepository
 import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.SessionRepository
 import com.sevengates.repository.StrengthSetInput
+import com.sevengates.repository.HealthIntegrationRepository
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -66,6 +71,7 @@ class AppViewModelTest {
     private lateinit var movementSnackDao: FakeMovementSnackDao
     private lateinit var dayLogDao: FakeDayLogDao
     private lateinit var eventLogger: RecordingEventLogger
+    private lateinit var healthIntegrationRepository: FakeHealthIntegrationRepository
 
     private lateinit var profileFlow: MutableStateFlow<UserProfile?>
     private lateinit var settingsFlow: MutableStateFlow<UserSettings>
@@ -83,6 +89,7 @@ class AppViewModelTest {
         movementSnackDao = FakeMovementSnackDao()
         dayLogDao = FakeDayLogDao()
         eventLogger = RecordingEventLogger()
+        healthIntegrationRepository = FakeHealthIntegrationRepository()
 
         profileFlow = MutableStateFlow(null)
         settingsFlow =
@@ -180,6 +187,78 @@ class AppViewModelTest {
         val updated = requireNotNull(viewModel.uiState.value.profileUi)
         assertEquals("power", updated.settings.selectedRestPresetId)
         assertTrue(updated.settings.highContrast)
+    }
+
+    @Test
+    fun healthIntegrationStateUpdatesProfileUi() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        testScope.launch {
+            healthIntegrationRepository.emit(
+                HealthIntegrationState(
+                    connected = true,
+                    scopes = HealthDataScopes(sleep = true, restingHeartRate = true),
+                    syncStatus = HealthSyncStatus(state = HealthSyncState.Success, lastSyncEpochMillis = 1_000L),
+                ),
+            )
+        }
+
+        advanceUntilIdle()
+
+        val integration = requireNotNull(viewModel.uiState.value.profileUi).settings.healthIntegration
+        assertTrue(integration.connected)
+        assertTrue(integration.sleepGranted)
+        assertTrue(integration.restingHeartRateGranted)
+    }
+
+    @Test
+    fun healthIntegrationToggleDelegatesToRepository() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.onHealthIntegrationToggled(true)
+        advanceUntilIdle()
+        assertEquals(1, healthIntegrationRepository.enableCalls.size)
+
+        viewModel.onHealthIntegrationToggled(false)
+        advanceUntilIdle()
+        assertEquals(1, healthIntegrationRepository.disableCount)
+
+        viewModel.onHealthSleepScopeToggled(true)
+        advanceUntilIdle()
+        viewModel.onHealthRestingHeartRateToggled(true)
+        advanceUntilIdle()
+        assertEquals(2, healthIntegrationRepository.optionalScopeCalls.size)
+    }
+
+    @Test
+    fun manualHealthSyncDelegatesToRepository() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.onHealthSyncRequested()
+        advanceUntilIdle()
+
+        assertEquals(1, healthIntegrationRepository.requestSyncCount)
     }
 
     @Test
@@ -573,6 +652,7 @@ class AppViewModelTest {
                 equipmentRepository = equipmentRepository,
                 lessonRepository = lessonRepository,
                 progressRepository = progressRepository,
+                healthIntegrationRepository = healthIntegrationRepository,
                 planner = TimeBoxedSessionPlanner(),
                 clock = clock,
                 ioDispatcher = dispatcher,
@@ -585,8 +665,69 @@ class AppViewModelTest {
         private const val TEN_MINUTES_MILLIS = 10 * 60 * 1000L
     }
 
-    private fun advanceUntilIdle() {
-        testScope.advanceUntilIdle()
+private fun advanceUntilIdle() {
+    testScope.advanceUntilIdle()
+}
+}
+
+private class FakeHealthIntegrationRepository : HealthIntegrationRepository {
+    private val stateFlow = MutableStateFlow(HealthIntegrationState())
+    val enableCalls = mutableListOf<Pair<Boolean, Boolean>>()
+    val optionalScopeCalls = mutableListOf<Pair<Boolean, Boolean>>()
+    var disableCount = 0
+    var requestSyncCount = 0
+    var refreshCount = 0
+
+    override val state = stateFlow
+
+    override suspend fun enableIntegration(
+        sleepScopeGranted: Boolean,
+        restingHeartRateScopeGranted: Boolean,
+    ) {
+        enableCalls += sleepScopeGranted to restingHeartRateScopeGranted
+        stateFlow.value =
+            stateFlow.value.copy(
+                connected = true,
+                scopes =
+                    HealthDataScopes(
+                        steps = true,
+                        sleep = sleepScopeGranted,
+                        restingHeartRate = restingHeartRateScopeGranted,
+                    ),
+            )
+    }
+
+    override suspend fun disableIntegration() {
+        disableCount++
+        stateFlow.value = stateFlow.value.copy(connected = false)
+    }
+
+    override suspend fun updateOptionalScopes(
+        sleepScopeGranted: Boolean,
+        restingHeartRateScopeGranted: Boolean,
+    ) {
+        optionalScopeCalls += sleepScopeGranted to restingHeartRateScopeGranted
+        stateFlow.value =
+            stateFlow.value.copy(
+                scopes =
+                    HealthDataScopes(
+                        steps = true,
+                        sleep = sleepScopeGranted,
+                        restingHeartRate = restingHeartRateScopeGranted,
+                    ),
+            )
+    }
+
+    override suspend fun requestSync() {
+        requestSyncCount++
+    }
+
+    override suspend fun refreshIfNeeded() {
+        refreshCount++
+    }
+
+    suspend fun emit(state: HealthIntegrationState) {
+        stateFlow.emit(state)
     }
 }
 
@@ -599,6 +740,7 @@ private class RecordingEventLogger : EventLogger {
     val lessonCompletions = mutableListOf<String>()
     val swapOpens = mutableListOf<List<String>>()
     val progressSummaries = mutableListOf<ProgressKpiSummary>()
+    val settingsEvents = mutableListOf<Pair<String, Map<String, Any?>>>()
 
     override fun logActivation() {
         activationCount++
@@ -633,6 +775,13 @@ private class RecordingEventLogger : EventLogger {
 
     override fun logProgressViewed(summary: ProgressKpiSummary) {
         progressSummaries += summary
+    }
+
+    override fun logSettingsChanged(
+        key: String,
+        properties: Map<String, Any?>,
+    ) {
+        settingsEvents += key to properties
     }
 }
 

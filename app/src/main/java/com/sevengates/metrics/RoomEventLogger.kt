@@ -101,6 +101,16 @@ class RoomEventLogger(
         )
     }
 
+    override fun logSettingsChanged(
+        key: String,
+        properties: Map<String, Any?>,
+    ) {
+        val payload = LinkedHashMap<String, Any?>(properties.size + 1)
+        payload.putAll(properties)
+        payload["key"] = key
+        record(type = "settings_changed", properties = payload)
+    }
+
     private fun record(
         type: String,
         properties: Map<String, Any?> = emptyMap(),

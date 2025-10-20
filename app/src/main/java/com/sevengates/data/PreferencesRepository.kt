@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.sevengates.ui.EquipmentOption
@@ -15,7 +16,31 @@ import kotlinx.coroutines.flow.map
 
 private val Context.appPreferencesDataStore: DataStore<Preferences> by preferencesDataStore(name = "sevengates_prefs")
 
-class PreferencesRepository(private val context: Context) {
+interface HealthIntegrationPreferences {
+    val healthIntegrationFlow: Flow<HealthIntegrationSettings>
+
+    suspend fun setHealthIntegrationConnected(
+        connected: Boolean,
+        sleepScopeGranted: Boolean,
+        restingHeartRateScopeGranted: Boolean,
+    )
+
+    suspend fun updateHealthOptionalScopes(
+        sleepScopeGranted: Boolean,
+        restingHeartRateScopeGranted: Boolean,
+    )
+
+    suspend fun markHealthSyncInProgress()
+
+    suspend fun markHealthSyncSuccess(timestampEpochMillis: Long)
+
+    suspend fun markHealthSyncFailure(
+        timestampEpochMillis: Long,
+        errorMessage: String?,
+    )
+}
+
+class PreferencesRepository(private val context: Context) : HealthIntegrationPreferences {
     private val dataStore = context.appPreferencesDataStore
 
     // TODO(satria): persist notification/program settings for Profile tab (docs/PROGRESS_PROFILE_DATA_CONTRACT.md).
@@ -63,6 +88,23 @@ class PreferencesRepository(private val context: Context) {
             )
         }
 
+    override val healthIntegrationFlow: Flow<HealthIntegrationSettings> =
+        dataStore.data.map { prefs ->
+            val connected = prefs[KEY_HEALTH_CONNECTED] ?: false
+            HealthIntegrationSettings(
+                connected = connected,
+                sleepScopeGranted = prefs[KEY_HEALTH_SLEEP_SCOPE] ?: false,
+                restingHeartRateScopeGranted = prefs[KEY_HEALTH_RESTING_HEART_RATE_SCOPE] ?: false,
+                lastSyncEpochMillis = prefs[KEY_HEALTH_LAST_SYNC_AT],
+                syncStatus =
+                    HealthSyncStatusValue
+                        .values()
+                        .firstOrNull { it.storageValue == prefs[KEY_HEALTH_SYNC_STATUS] }
+                        ?: HealthSyncStatusValue.Never,
+                lastErrorMessage = prefs[KEY_HEALTH_LAST_ERROR],
+            )
+        }
+
     suspend fun saveProfile(profile: UserProfile) {
         dataStore.edit { prefs ->
             prefs[KEY_ONBOARDING_COMPLETE] = true
@@ -107,6 +149,69 @@ class PreferencesRepository(private val context: Context) {
         dataStore.edit { prefs -> prefs[KEY_AUTO_START_REST] = enabled }
     }
 
+    override suspend fun setHealthIntegrationConnected(
+        connected: Boolean,
+        sleepScopeGranted: Boolean,
+        restingHeartRateScopeGranted: Boolean,
+    ) {
+        dataStore.edit { prefs ->
+            prefs[KEY_HEALTH_CONNECTED] = connected
+            if (connected) {
+                prefs[KEY_HEALTH_SLEEP_SCOPE] = sleepScopeGranted
+                prefs[KEY_HEALTH_RESTING_HEART_RATE_SCOPE] = restingHeartRateScopeGranted
+                prefs[KEY_HEALTH_SYNC_STATUS] = HealthSyncStatusValue.Pending.storageValue
+            } else {
+                prefs[KEY_HEALTH_SLEEP_SCOPE] = false
+                prefs[KEY_HEALTH_RESTING_HEART_RATE_SCOPE] = false
+                prefs.remove(KEY_HEALTH_LAST_SYNC_AT)
+                prefs[KEY_HEALTH_SYNC_STATUS] = HealthSyncStatusValue.Never.storageValue
+                prefs.remove(KEY_HEALTH_LAST_ERROR)
+            }
+        }
+    }
+
+    override suspend fun updateHealthOptionalScopes(
+        sleepScopeGranted: Boolean,
+        restingHeartRateScopeGranted: Boolean,
+    ) {
+        dataStore.edit { prefs ->
+            if (prefs[KEY_HEALTH_CONNECTED] == true) {
+                prefs[KEY_HEALTH_SLEEP_SCOPE] = sleepScopeGranted
+                prefs[KEY_HEALTH_RESTING_HEART_RATE_SCOPE] = restingHeartRateScopeGranted
+            }
+        }
+    }
+
+    override suspend fun markHealthSyncInProgress() {
+        dataStore.edit { prefs ->
+            prefs[KEY_HEALTH_SYNC_STATUS] = HealthSyncStatusValue.Pending.storageValue
+            prefs.remove(KEY_HEALTH_LAST_ERROR)
+        }
+    }
+
+    override suspend fun markHealthSyncSuccess(timestampEpochMillis: Long) {
+        dataStore.edit { prefs ->
+            prefs[KEY_HEALTH_LAST_SYNC_AT] = timestampEpochMillis
+            prefs[KEY_HEALTH_SYNC_STATUS] = HealthSyncStatusValue.Success.storageValue
+            prefs.remove(KEY_HEALTH_LAST_ERROR)
+        }
+    }
+
+    override suspend fun markHealthSyncFailure(
+        timestampEpochMillis: Long,
+        errorMessage: String?,
+    ) {
+        dataStore.edit { prefs ->
+            prefs[KEY_HEALTH_LAST_SYNC_AT] = timestampEpochMillis
+            prefs[KEY_HEALTH_SYNC_STATUS] = HealthSyncStatusValue.Error.storageValue
+            if (errorMessage.isNullOrBlank()) {
+                prefs.remove(KEY_HEALTH_LAST_ERROR)
+            } else {
+                prefs[KEY_HEALTH_LAST_ERROR] = errorMessage
+            }
+        }
+    }
+
     companion object {
         private val KEY_ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
         private val KEY_SESSION_MINUTES = intPreferencesKey("session_minutes")
@@ -121,6 +226,13 @@ class PreferencesRepository(private val context: Context) {
         private val KEY_REST_MAIN_SECONDS = intPreferencesKey("rest_main_seconds")
         private val KEY_REST_ACCESSORY_SECONDS = intPreferencesKey("rest_accessory_seconds")
         private val KEY_AUTO_START_REST = booleanPreferencesKey("auto_start_rest")
+        private val KEY_HEALTH_CONNECTED = booleanPreferencesKey("health_connected")
+        private val KEY_HEALTH_SLEEP_SCOPE = booleanPreferencesKey("health_sleep_scope")
+        private val KEY_HEALTH_RESTING_HEART_RATE_SCOPE =
+            booleanPreferencesKey("health_resting_hr_scope")
+        private val KEY_HEALTH_LAST_SYNC_AT = longPreferencesKey("health_last_sync_at")
+        private val KEY_HEALTH_SYNC_STATUS = stringPreferencesKey("health_sync_status")
+        private val KEY_HEALTH_LAST_ERROR = stringPreferencesKey("health_last_error")
 
         private const val DEFAULT_SESSION_MINUTES = 30
         private val DEFAULT_UNIT_SYSTEM = UnitSystem.Metric
@@ -167,4 +279,20 @@ data class UserSettings(
     val hapticsEnabled: Boolean,
     val restPreset: RestPreset,
     val autoStartRest: Boolean,
+)
+
+enum class HealthSyncStatusValue(val storageValue: String) {
+    Never("never"),
+    Pending("pending"),
+    Success("success"),
+    Error("error"),
+}
+
+data class HealthIntegrationSettings(
+    val connected: Boolean,
+    val sleepScopeGranted: Boolean,
+    val restingHeartRateScopeGranted: Boolean,
+    val lastSyncEpochMillis: Long?,
+    val syncStatus: HealthSyncStatusValue,
+    val lastErrorMessage: String?,
 )

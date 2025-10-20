@@ -1,5 +1,6 @@
 package com.sevengates.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,8 +54,67 @@ fun ProfileScreen(
             }
 
             item {
+                IntegrationsSettingsSection(settings = settings, callbacks = callbacks)
+            }
+
+            item {
                 RestSettingsSection(settings = settings, callbacks = callbacks)
             }
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun HealthSyncStatusRow(
+    integration: HealthIntegrationUi,
+    onSyncNow: () -> Unit,
+) {
+    val status = integration.syncStatus
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("ProfileSettings-HealthSyncStatus")
+                .padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val statusColor =
+            if (status.isError) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
+        Text(
+            text = status.label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = statusColor,
+            fontWeight = FontWeight.Medium,
+        )
+        status.detail?.let { detail ->
+            Text(
+                text = detail,
+                style = MaterialTheme.typography.bodySmall,
+                color =
+                    if (status.isError) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+            )
+        }
+        if (integration.manualSyncEnabled && !status.isSyncing) {
+            Text(
+                text = "Sync now",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Medium,
+                modifier =
+                    Modifier
+                        .padding(top = 4.dp)
+                        .clickable(onClick = onSyncNow)
+                        .testTag("ProfileSettings-HealthSyncNow"),
+            )
         }
     }
 }
@@ -184,6 +244,50 @@ private fun AccessibilitySettingsSection(
 
 @Suppress("FunctionName")
 @Composable
+private fun IntegrationsSettingsSection(
+    settings: SettingsUiState,
+    callbacks: ProfileScreenCallbacks,
+) {
+    val integration = settings.healthIntegration
+    SettingsSection(title = "Integrations") {
+        val providerDescription =
+            if (integration.connected) {
+                "Connected to ${integration.providerLabel}."
+            } else {
+                "Connect to import steps automatically."
+            }
+        SettingsToggleRow(
+            label = integration.providerLabel,
+            description = providerDescription,
+            checked = integration.connected,
+            onCheckedChange = callbacks.onToggleHealthIntegration,
+            testTag = "ProfileSettings-HealthProvider",
+        )
+        SettingsToggleRow(
+            label = "Sleep data",
+            description = "Use nightly sleep duration for readiness.",
+            checked = integration.sleepGranted,
+            onCheckedChange = callbacks.onToggleHealthSleep,
+            enabled = integration.connected,
+            testTag = "ProfileSettings-HealthSleep",
+        )
+        SettingsToggleRow(
+            label = "Resting heart rate",
+            description = "Track resting HR trends to flag fatigue.",
+            checked = integration.restingHeartRateGranted,
+            onCheckedChange = callbacks.onToggleHealthRestingHeartRate,
+            enabled = integration.connected,
+            testTag = "ProfileSettings-HealthRestingHr",
+        )
+        HealthSyncStatusRow(
+            integration = integration,
+            onSyncNow = callbacks.onRequestHealthSync,
+        )
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
 private fun RestSettingsSection(
     settings: SettingsUiState,
     callbacks: ProfileScreenCallbacks,
@@ -225,6 +329,10 @@ data class ProfileScreenCallbacks(
     val onToggleHaptics: (Boolean) -> Unit,
     val onToggleAutoStartRest: (Boolean) -> Unit,
     val onSelectRestPreset: (RestPresetOption) -> Unit,
+    val onToggleHealthIntegration: (Boolean) -> Unit,
+    val onToggleHealthSleep: (Boolean) -> Unit,
+    val onToggleHealthRestingHeartRate: (Boolean) -> Unit,
+    val onRequestHealthSync: () -> Unit,
 )
 
 @Suppress("FunctionName")
@@ -289,19 +397,25 @@ private fun SettingsToggleRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     testTag: String,
+    enabled: Boolean = true,
 ) {
     Column(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .testTag(testTag)
-                .toggleable(value = checked, onValueChange = onCheckedChange, role = Role.Switch)
+                .toggleable(
+                    value = checked,
+                    onValueChange = onCheckedChange,
+                    role = Role.Switch,
+                    enabled = enabled,
+                )
                 .padding(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(text = label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Switch(checked = checked, onCheckedChange = null)
+            Switch(checked = checked, onCheckedChange = null, enabled = enabled)
         }
         description?.let {
             Text(
