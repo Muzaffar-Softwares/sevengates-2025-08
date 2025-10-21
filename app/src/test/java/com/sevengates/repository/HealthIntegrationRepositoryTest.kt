@@ -114,6 +114,38 @@ class HealthIntegrationRepositoryTest {
         }
 
     @Test
+    fun requestSyncRecordsFailureWhenPersistingSuccessThrows() =
+        runTest(dispatcher) {
+            val throwingPreferences = ThrowingSuccessPreferences()
+            val repository =
+                DefaultHealthIntegrationRepository(
+                    preferences = throwingPreferences,
+                    snapshotStore = snapshotStore,
+                    adapter = StubHealthConnectAdapter(stepsFixtures = buildStepFixtures()),
+                    clock = clock,
+                    eventLogger = eventLogger,
+                )
+            throwingPreferences.setHealthIntegrationConnected(
+                true,
+                sleepScopeGranted = false,
+                restingHeartRateScopeGranted = false,
+            )
+
+            repository.requestSync()
+            advanceUntilIdle()
+
+            val settings = throwingPreferences.currentSettings
+            assertEquals(HealthSyncStatusValue.Error, settings.syncStatus)
+            assertEquals("Persistence failure", throwingPreferences.lastFailureMessage)
+            assertEquals(1, throwingPreferences.failureCalls)
+            assertTrue(
+                eventLogger.settingsEvents.any { event ->
+                    event.first == "health_sync" && event.second["status"] == "error"
+                },
+            )
+        }
+
+    @Test
     fun refreshIfNeededSkipsWhenRecent() =
         runTest(dispatcher) {
             preferences.setHealthIntegrationConnected(
@@ -155,7 +187,7 @@ class HealthIntegrationRepositoryTest {
     }
 }
 
-private class FakeHealthIntegrationPreferences : HealthIntegrationPreferences {
+private open class FakeHealthIntegrationPreferences : HealthIntegrationPreferences {
     private val stateFlow =
         MutableStateFlow(
             HealthIntegrationSettings(
@@ -204,7 +236,7 @@ private class FakeHealthIntegrationPreferences : HealthIntegrationPreferences {
         stateFlow.value = stateFlow.value.copy(syncStatus = HealthSyncStatusValue.Pending, lastErrorMessage = null)
     }
 
-    override suspend fun markHealthSyncSuccess(timestampEpochMillis: Long) {
+    open override suspend fun markHealthSyncSuccess(timestampEpochMillis: Long) {
         stateFlow.value =
             stateFlow.value.copy(
                 syncStatus = HealthSyncStatusValue.Success,
@@ -213,7 +245,7 @@ private class FakeHealthIntegrationPreferences : HealthIntegrationPreferences {
             )
     }
 
-    override suspend fun markHealthSyncFailure(
+    open override suspend fun markHealthSyncFailure(
         timestampEpochMillis: Long,
         errorMessage: String?,
     ) {
@@ -227,6 +259,24 @@ private class FakeHealthIntegrationPreferences : HealthIntegrationPreferences {
 
     val currentSettings: HealthIntegrationSettings
         get() = stateFlow.value
+}
+
+private class ThrowingSuccessPreferences : FakeHealthIntegrationPreferences() {
+    var failureCalls = 0
+    var lastFailureMessage: String? = null
+
+    override suspend fun markHealthSyncSuccess(timestampEpochMillis: Long) {
+        error("Persistence failure")
+    }
+
+    override suspend fun markHealthSyncFailure(
+        timestampEpochMillis: Long,
+        errorMessage: String?,
+    ) {
+        failureCalls++
+        lastFailureMessage = errorMessage
+        super.markHealthSyncFailure(timestampEpochMillis, errorMessage)
+    }
 }
 
 private class RecordingHealthSnapshotStore : HealthSnapshotStore {

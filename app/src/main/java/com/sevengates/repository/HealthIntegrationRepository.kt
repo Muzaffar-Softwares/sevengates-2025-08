@@ -109,11 +109,12 @@ class DefaultHealthIntegrationRepository(
         }
     }
 
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun performSync(settings: HealthIntegrationSettings) {
         syncMutex.withLock {
-            preferences.markHealthSyncInProgress()
-            val summaryResult =
-                runCatching {
+            markSyncInProgressSafely()
+            try {
+                val summary =
                     synchronizer.sync(
                         scopes =
                             HealthDataScopes(
@@ -122,82 +123,138 @@ class DefaultHealthIntegrationRepository(
                                 restingHeartRate = settings.restingHeartRateScopeGranted,
                             ),
                     )
-                }
-            summaryResult
-                .onSuccess { summary ->
-                    val now = clock.instant().toEpochMilli()
-                    if (summary.failures.isEmpty()) {
-                        preferences.markHealthSyncSuccess(now)
-                        eventLogger?.logSettingsChanged(
-                            key = "health_sync",
-                            properties = mapOf("status" to "success", "daysSynced" to summary.syncedDates.size),
-                        )
-                    } else {
-                        val message = summary.failures.values.first().message ?: "Unknown error"
-                        preferences.markHealthSyncFailure(now, message)
-                        eventLogger?.logSettingsChanged(
-                            key = "health_sync",
-                            properties =
-                                mapOf(
-                                    "status" to "error",
-                                    "failedDays" to summary.failures.size,
-                                ),
-                        )
-                    }
-                }.onFailure { error ->
-                    if (error is CancellationException) {
-                        throw error
-                    }
-                    val now = clock.instant().toEpochMilli()
-                    val message = error.message ?: "Unknown error"
-                    preferences.markHealthSyncFailure(now, message)
-                    Log.e(TAG, "Health sync failed", error)
-                    eventLogger?.logSettingsChanged(
-                        key = "health_sync",
-                        properties =
-                            mapOf(
-                                "status" to "error",
-                                "exception" to error.javaClass.simpleName,
-                            ),
+                val now = clock.instant().toEpochMilli()
+                if (summary.failures.isEmpty()) {
+                    recordSyncSuccess(now, summary.syncedDates.size)
+                } else {
+                    val firstFailure = summary.failures.values.first()
+                    recordSyncFailure(
+                        timestamp = now,
+                        message = firstFailure.message ?: UNKNOWN_ERROR_MESSAGE,
+                        exception = firstFailure,
+                        failureCount = summary.failures.size,
                     )
                 }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                val now = clock.instant().toEpochMilli()
+                recordSyncFailure(now, error.message ?: UNKNOWN_ERROR_MESSAGE, error)
+            }
         }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun markSyncInProgressSafely() {
+        try {
+            preferences.markHealthSyncInProgress()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            logError(TAG, "Failed to mark health sync in progress", error)
+        }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun recordSyncSuccess(
+        timestamp: Long,
+        syncedDays: Int,
+    ) {
+        try {
+            preferences.markHealthSyncSuccess(timestamp)
+            eventLogger?.logSettingsChanged(
+                key = "health_sync",
+                properties =
+                    mapOf(
+                        "status" to "success",
+                        "daysSynced" to syncedDays,
+                    ),
+            )
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            recordSyncFailure(timestamp, error.message ?: UNKNOWN_ERROR_MESSAGE, error)
+        }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun recordSyncFailure(
+        timestamp: Long,
+        message: String,
+        exception: Throwable? = null,
+        failureCount: Int? = null,
+    ) {
+        try {
+            preferences.markHealthSyncFailure(timestamp, message)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            logError(TAG, "Failed to record health sync failure state", error)
+        }
+
+        val properties = mutableMapOf<String, Any?>("status" to "error")
+        failureCount?.let { properties["failedDays"] = it }
+        exception?.let { properties["exception"] = it.javaClass.simpleName }
+
+        if (exception != null) {
+            logError(TAG, "Health sync failed", exception)
+        } else {
+            logError(TAG, "Health sync failed: $message")
+        }
+        eventLogger?.logSettingsChanged("health_sync", properties)
     }
 
     private suspend fun logIntegrationChange(properties: Map<String, Any?>) {
         eventLogger?.logSettingsChanged("health_integration", properties)
     }
 
-    private fun HealthIntegrationSettings.toDomain(): HealthIntegrationState {
-        val syncStatus =
-            HealthSyncStatus(
-                state = syncStatus.toDomainState(),
-                lastSyncEpochMillis = lastSyncEpochMillis,
-                errorMessage = lastErrorMessage,
-            )
-        return HealthIntegrationState(
-            provider = HealthDataProvider.HealthConnect,
-            connected = connected,
-            scopes =
-                HealthDataScopes(
-                    steps = true,
-                    sleep = sleepScopeGranted,
-                    restingHeartRate = restingHeartRateScopeGranted,
-                ),
-            syncStatus = syncStatus,
-        )
-    }
-
-    private fun HealthSyncStatusValue.toDomainState(): HealthSyncState =
-        when (this) {
-            HealthSyncStatusValue.Never -> HealthSyncState.Never
-            HealthSyncStatusValue.Pending -> HealthSyncState.Pending
-            HealthSyncStatusValue.Success -> HealthSyncState.Success
-            HealthSyncStatusValue.Error -> HealthSyncState.Error
-        }
-
     companion object {
         private const val STALE_THRESHOLD_MILLIS = 20 * 60 * 60 * 1000L
+        private const val UNKNOWN_ERROR_MESSAGE = "Unknown error"
         private const val TAG = "HealthIntegrationRepository"
+    }
+}
+
+private fun HealthIntegrationSettings.toDomain(): HealthIntegrationState {
+    val syncStatus =
+        HealthSyncStatus(
+            state = syncStatus.toDomainState(),
+            lastSyncEpochMillis = lastSyncEpochMillis,
+            errorMessage = lastErrorMessage,
+        )
+    return HealthIntegrationState(
+        provider = HealthDataProvider.HealthConnect,
+        connected = connected,
+        scopes =
+            HealthDataScopes(
+                steps = true,
+                sleep = sleepScopeGranted,
+                restingHeartRate = restingHeartRateScopeGranted,
+            ),
+        syncStatus = syncStatus,
+    )
+}
+
+private fun HealthSyncStatusValue.toDomainState(): HealthSyncState =
+    when (this) {
+        HealthSyncStatusValue.Never -> HealthSyncState.Never
+        HealthSyncStatusValue.Pending -> HealthSyncState.Pending
+        HealthSyncStatusValue.Success -> HealthSyncState.Success
+        HealthSyncStatusValue.Error -> HealthSyncState.Error
+    }
+
+private fun logError(
+    tag: String,
+    message: String,
+    throwable: Throwable? = null,
+) {
+    try {
+        if (throwable != null) {
+            Log.e(tag, message, throwable)
+        } else {
+            Log.e(tag, message)
+        }
+    } catch (_: Throwable) {
+        // Ignore logging failures in tests or non-Android environments
     }
 }
