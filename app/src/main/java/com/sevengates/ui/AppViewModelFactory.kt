@@ -8,6 +8,7 @@ import com.sevengates.db.MovementSnackDao
 import com.sevengates.metrics.EventLogger
 import com.sevengates.progress.ProgressRepository
 import com.sevengates.repository.EquipmentRepository
+import com.sevengates.repository.HealthIntegrationRepository
 import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.SessionRepository
 
@@ -20,6 +21,7 @@ data class AppViewModelDependencies(
     val equipmentRepository: EquipmentRepository,
     val lessonRepository: LessonRepository,
     val progressRepository: ProgressRepository,
+    val healthIntegrationRepository: HealthIntegrationRepository,
 )
 
 class AppViewModelFactory(
@@ -38,6 +40,7 @@ class AppViewModelFactory(
                     equipmentRepository = equipmentRepository,
                     lessonRepository = lessonRepository,
                     progressRepository = progressRepository,
+                    healthIntegrationRepository = healthIntegrationRepository,
                 )
             } as T
         }

@@ -24,6 +24,11 @@ interface EventLogger {
     fun logSwapOpened(filterIds: List<String>)
 
     fun logProgressViewed(summary: ProgressKpiSummary)
+
+    fun logSettingsChanged(
+        key: String,
+        properties: Map<String, Any?> = emptyMap(),
+    )
 }
 
 data class SetLogEvent(

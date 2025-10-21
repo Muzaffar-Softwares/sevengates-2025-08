@@ -225,6 +225,26 @@ val MIGRATION_10_11 =
         }
     }
 
+val MIGRATION_11_12 =
+    object : Migration(11, 12) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS health_snapshots (
+                    dateEpochDay INTEGER PRIMARY KEY NOT NULL,
+                    steps INTEGER,
+                    sleepMinutes INTEGER,
+                    restingHeartRateBpm INTEGER,
+                    syncedAtEpochMillis INTEGER NOT NULL
+                )
+                """.trimIndent(),
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_health_snapshots_dateEpochDay ON health_snapshots(dateEpochDay)",
+            )
+        }
+    }
+
 private fun SupportSQLiteDatabase.ensureSetLogWalTable() {
     val tableName = "set_log_wal"
     if (hasTable(tableName)) {

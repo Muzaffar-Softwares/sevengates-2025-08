@@ -27,6 +27,9 @@ The format is based on Keep a Changelog.
 - TASK-UX-009A: Edge & recovery spec
   - Added `docs/UX_EDGE_RECOVERY_SPEC.md` detailing offline queueing, permission declines, safety flag deloads/swaps, escalation triggers, analytics markers, and scenario matrix.
   - Captured persona-aligned microcopy variants in `docs/UX_CONTENT_CATALOG.md` for reuse across edge-state surfaces.
+- TASK-INTEG-001: Health data ingestion + sync status
+  - Added Profile integrations section with Health Connect toggle, optional sleep/resting HR scopes, manual sync action, and live status messaging.
+  - Introduced Room `health_snapshots` table, synchronizer, analytics logging, and repository/tests covering connect flow, nightly refresh, and error handling.
 - TASK-LOG-002/TASK-LOG-003/TASK-LOG-004: Workout logger 2.0 slice A
   - Refreshed strength logging table with weight quick chips, RIR chips, unilateral toggles, previous-set bubbles, and save gating logic.
   - Added deterministic coach toast advice wired to analytics `set_log` events and stored alongside session history.
