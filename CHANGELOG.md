@@ -6,6 +6,9 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Added
+- TASK-UI-001: Enable vertical scrolling in TodayScreen
+  - Added `verticalScroll` modifier to TodayScreen to enable scrolling when content exceeds screen height
+  - Maintained backward compatibility with existing test overloads
 - TASK-SET-001: Accessibility & rest preset surfaces
   - Added Profile settings surface with units, theme, text scale, accessibility toggles, rest presets, and auto-start rest controls backed by DataStore.
   - Covered settings persistence in `AppViewModelTest` and Profile Compose interactions with new UI tests.
