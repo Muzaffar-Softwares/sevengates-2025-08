@@ -3,70 +3,132 @@ name: CI
 on:
   pull_request:
     branches: [ main ]
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
 
 jobs:
-  build:
-    runs-on: ubuntu-22.04 # emulator runner more stable on 22.04; 24.04 timed out (run 18599642565)
-    timeout-minutes: 120
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.docs_only.outputs.value }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Filter changed files
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          filters: |
+            docs:
+              - 'docs/**'
+              - '**/*.md'
+            non_docs:
+              - '**'
+              - '!docs/**'
+              - '!**/*.md'
+
+      - name: Set docs-only output
+        id: docs_only
+        env:
+          DOCS: ${{ steps.filter.outputs.docs }}
+          NON_DOCS: ${{ steps.filter.outputs.non_docs }}
+        run: |
+          if [[ "$NON_DOCS" == 'true' ]]; then
+            echo "value=false" >> "$GITHUB_OUTPUT"
+          elif [[ "$DOCS" == 'true' ]]; then
+            echo "value=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: detect-changes
+    runs-on: ubuntu-22.04 # emulator runner more stable on 22.04; 24.04 timed out (run 18599642565)
+    timeout-minutes: 120
+    steps:
+      - name: Docs-only change detected
+        if: needs.detect-changes.outputs.docs_only == 'true'
+        run: |
+          echo "Docs-only changes detected; skipping Gradle checks." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Checkout
+        if: needs.detect-changes.outputs.docs_only != 'true'
+        uses: actions/checkout@v4
 
       - name: Set up JDK 17
+        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
       - name: Set up Gradle (use project wrapper)
+        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: gradle/actions/setup-gradle@v3
         with:
           cache-disabled: false
          
       - name: Cache Android build tools
+        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: android-actions/setup-android@v3
 
       - name: Accept Android SDK licenses
+        if: needs.detect-changes.outputs.docs_only != 'true'
         run: yes | sdkmanager --licenses
 
       - name: Install Android SDK Platform 34
+        if: needs.detect-changes.outputs.docs_only != 'true'
         run: sdkmanager "platforms;android-34" "platform-tools" "build-tools;34.0.0"
 
       - name: Ensure gradlew executable
+        if: needs.detect-changes.outputs.docs_only != 'true'
         run: chmod +x ./gradlew
 
       - name: Quality gates
+        if: needs.detect-changes.outputs.docs_only != 'true'
         run: ./gradlew check --stacktrace --no-daemon --max-workers=2 --console=plain --info
 
       - name: Assemble debug
+        if: needs.detect-changes.outputs.docs_only != 'true'
         run: ./gradlew assembleDebug --stacktrace --no-daemon --max-workers=2 --console=plain --info
 
       - name: Coverage report
+        if: needs.detect-changes.outputs.docs_only != 'true'
         run: ./gradlew jacocoTestReport --stacktrace --no-daemon --max-workers=2 --console=plain --info
 
   instrumented-tests:
-    needs: build
+    needs:
+      - detect-changes
+      - build
     runs-on: ubuntu-22.04 # keep emulator booting reliably
     timeout-minutes: 120
     steps:
+      - name: Docs-only change detected
+        if: needs.detect-changes.outputs.docs_only == 'true'
+        run: |
+          echo "Docs-only changes detected; skipping connected Android tests." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Checkout
+        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
+        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
       - name: Set up Gradle (use project wrapper)
+        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: gradle/actions/setup-gradle@v3
         with:
           cache-disabled: false
 
       - name: Launch emulator and run connected tests
+        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
