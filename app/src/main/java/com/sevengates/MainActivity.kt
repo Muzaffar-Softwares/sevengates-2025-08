@@ -122,6 +122,11 @@ class MainActivity : ComponentActivity() {
                             onToggleHealthSleep = { viewModel.onHealthSleepScopeToggled(it) },
                             onToggleHealthRestingHeartRate = { viewModel.onHealthRestingHeartRateToggled(it) },
                             onRequestHealthSync = { viewModel.onHealthSyncRequested() },
+                            onToggleMovementSnacks = { viewModel.onToggleMovementSnacks(it) },
+                            onSelectSnackDaysMask = { viewModel.onMovementSnacksDaysMaskSelected(it) },
+                            onSelectSnackWindow = { start, end ->
+                                viewModel.onMovementSnacksWindowSelected(start, end)
+                            },
                         )
 
                     renderAppState(

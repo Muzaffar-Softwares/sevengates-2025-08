@@ -171,6 +171,7 @@ class AppViewModel(
 
     private var lastUserSettings: UserSettings? = null
     private var lastHealthIntegration: HealthIntegrationState = HealthIntegrationState()
+    private var lastSnackConfig: com.sevengates.data.MovementSnackConfig? = null
     private val syncStatusFormatter =
         DateTimeFormatter
             .ofPattern("MMM d, HH:mm")
@@ -182,6 +183,7 @@ class AppViewModel(
         _uiState.value = _uiState.value.copy(featureFlags = stagedFlags)
         observeProfile()
         observeSettings()
+        observeSnackConfig()
         observeEquipmentProfiles()
         observeLessons()
         observeHealthIntegration()
@@ -223,6 +225,15 @@ class AppViewModel(
         viewModelScope.launch {
             preferencesRepository.settingsFlow.collectLatest { settings ->
                 lastUserSettings = settings
+                updateProfileUi()
+            }
+        }
+    }
+
+    private fun observeSnackConfig() {
+        viewModelScope.launch {
+            preferencesRepository.movementSnackConfigFlow.collectLatest { config ->
+                lastSnackConfig = config
                 updateProfileUi()
             }
         }
@@ -274,7 +285,7 @@ class AppViewModel(
     private fun updateProfileUi() {
         val settings = lastUserSettings ?: return
         _uiState.update { state ->
-            state.copy(profileUi = buildProfileUi(settings, lastHealthIntegration))
+            state.copy(profileUi = buildProfileUi(settings, lastHealthIntegration, lastSnackConfig))
         }
     }
 
@@ -582,6 +593,8 @@ class AppViewModel(
             eventLogger.logSettingsChanged("haptics", mapOf("enabled" to enabled))
         }
     }
+
+    fun onToggleMovementSnacks(enabled: Boolean) = onMovementSnacksToggled(enabled)
 
     fun onRestPresetSelected(option: RestPresetOption) {
         viewModelScope.launch(ioDispatcher) {
@@ -1358,6 +1371,7 @@ class AppViewModel(
     private fun buildProfileUi(
         settings: UserSettings,
         integration: HealthIntegrationState,
+        snack: com.sevengates.data.MovementSnackConfig?,
     ): ProfileUiState {
         val options =
             restPresetBlueprints
@@ -1383,6 +1397,14 @@ class AppViewModel(
         val selectedOption =
             match ?: options.firstOrNull { it.preset == settings.restPreset } ?: options.first()
 
+        val snackConfig =
+            snack
+                ?: com.sevengates.data.MovementSnackConfig(
+                    enabled = true,
+                    activeDaysBitmask = 0b1111111,
+                    startHour = 9,
+                    endHour = 18,
+                )
         return ProfileUiState(
             settings =
                 SettingsUiState(
@@ -1399,8 +1421,40 @@ class AppViewModel(
                     selectedRestPresetId = selectedOption.id,
                     autoStartRest = settings.autoStartRest,
                     healthIntegration = buildHealthIntegrationUi(integration),
+                    movementSnackConfig = snackConfig,
                 ),
         )
+    }
+
+    fun onMovementSnacksToggled(enabled: Boolean) {
+        val current =
+            lastSnackConfig ?: com.sevengates.data.MovementSnackConfig(true, 0b1111111, 9, 18)
+        viewModelScope.launch(ioDispatcher) {
+            preferencesRepository.updateMovementSnackConfig(current.copy(enabled = enabled))
+            eventLogger.logSettingsChanged("movement_snacks_enabled", mapOf("enabled" to enabled))
+        }
+    }
+
+    fun onMovementSnacksDaysMaskSelected(mask: Int) {
+        val current = lastSnackConfig ?: com.sevengates.data.MovementSnackConfig(true, 0b1111111, 9, 18)
+        viewModelScope.launch(ioDispatcher) {
+            preferencesRepository.updateMovementSnackConfig(current.copy(activeDaysBitmask = mask))
+            eventLogger.logSettingsChanged("movement_snacks_days", mapOf("mask" to mask))
+        }
+    }
+
+    fun onMovementSnacksWindowSelected(
+        startHour: Int,
+        endHour: Int,
+    ) {
+        val current = lastSnackConfig ?: com.sevengates.data.MovementSnackConfig(true, 0b1111111, 9, 18)
+        viewModelScope.launch(ioDispatcher) {
+            preferencesRepository.updateMovementSnackConfig(current.copy(startHour = startHour, endHour = endHour))
+            eventLogger.logSettingsChanged(
+                key = "movement_snacks_window",
+                properties = mapOf("start" to startHour, "end" to endHour),
+            )
+        }
     }
 
     private fun buildHealthIntegrationUi(state: HealthIntegrationState): HealthIntegrationUi {

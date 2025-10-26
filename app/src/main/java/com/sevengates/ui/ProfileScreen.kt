@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package com.sevengates.ui
 
 import androidx.compose.foundation.clickable
@@ -51,6 +53,10 @@ fun ProfileScreen(
 
             item {
                 IntegrationsSettingsSection(settings = settings, callbacks = callbacks)
+            }
+
+            item {
+                MovementSnacksSettingsSection(settings = settings, callbacks = callbacks)
             }
 
             item {
@@ -310,6 +316,71 @@ private fun IntegrationsSettingsSection(
 
 @Suppress("FunctionName")
 @Composable
+internal fun MovementSnacksSettingsSection(
+    settings: SettingsUiState,
+    callbacks: ProfileScreenCallbacks,
+) {
+    SettingsSection(title = "Movement snacks") {
+        SettingsToggleRow(
+            metadata =
+                SettingsRowMetadata(
+                    label = "Enable movement snacks",
+                    description = "Gentle reminders to get up and move during active hours.",
+                    testTag = "ProfileSettings-Snacks-Enabled",
+                ),
+            checked = settings.movementSnackConfig.enabled,
+            onCheckedChange = callbacks.onToggleMovementSnacks,
+        )
+
+        Text(
+            text = "Active days",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium,
+        )
+        SettingsRadioRow(
+            metadata =
+                SettingsRowMetadata(
+                    label = "All days (Mon–Sun)",
+                    description = null,
+                    testTag = "ProfileSettings-Snacks-Days-All",
+                ),
+            selected = settings.movementSnackConfig.activeDaysBitmask == 0b1111111,
+            onClick = { callbacks.onSelectSnackDaysMask(0b1111111) },
+        )
+        SettingsRadioRow(
+            metadata =
+                SettingsRowMetadata(
+                    label = "Weekdays only (Mon–Fri)",
+                    description = null,
+                    testTag = "ProfileSettings-Snacks-Days-Weekdays",
+                ),
+            selected = settings.movementSnackConfig.activeDaysBitmask == 0b0111110,
+            onClick = { callbacks.onSelectSnackDaysMask(0b0111110) },
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = "Active hours",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium,
+        )
+        val current = settings.movementSnackConfig
+        val windows = listOf(9 to 18, 8 to 20, 7 to 21)
+        windows.forEach { (start, end) ->
+            val tag = "ProfileSettings-Snacks-Window-$start-$end"
+            val label = "%02d:00–%02d:00".format(java.util.Locale.US, start, end)
+            SettingsRadioRow(
+                metadata = SettingsRowMetadata(label = label, testTag = tag),
+                selected = current.startHour == start && current.endHour == end,
+                onClick = { callbacks.onSelectSnackWindow(start, end) },
+            )
+        }
+    }
+}
+
+@Suppress("FunctionName", "TooManyFunctions")
+@Composable
 private fun RestSettingsSection(
     settings: SettingsUiState,
     callbacks: ProfileScreenCallbacks,
@@ -361,6 +432,9 @@ data class ProfileScreenCallbacks(
     val onToggleHealthSleep: (Boolean) -> Unit,
     val onToggleHealthRestingHeartRate: (Boolean) -> Unit,
     val onRequestHealthSync: () -> Unit,
+    val onToggleMovementSnacks: (Boolean) -> Unit,
+    val onSelectSnackDaysMask: (Int) -> Unit,
+    val onSelectSnackWindow: (Int, Int) -> Unit,
 )
 
 @Suppress("FunctionName")
