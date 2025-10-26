@@ -309,7 +309,7 @@ class AppViewModel(
         }
     }
 
-    fun startSession() {
+    fun startSession(onSnacksPaused: (List<SnackScheduleInfo>) -> Unit = {}) {
         val profile = _uiState.value.profile ?: return
         val today = _uiState.value.today ?: return
         val draftId = resolveDraftId()
@@ -321,12 +321,10 @@ class AppViewModel(
                 )
         } else {
             viewModelScope.launch(ioDispatcher) {
+                val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
+                val pausedSnacks = pauseMovementSnacks(pauseUntil)
                 val draft = buildSessionDraft(profile, draftId)
                 val snackCount = loadSnackCount()
-                // Pause movement snacks during session + initial 90‑minute buffer
-                preferencesRepository.updateMovementSnackPauseUntil(
-                    clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS,
-                )
                 withContext(Dispatchers.Main) {
                     activeDraftId = draftId
                     _uiState.value =
@@ -336,6 +334,7 @@ class AppViewModel(
                             today = today.copy(snackDueCount = snackCount),
                             summary = null,
                         )
+                    onSnacksPaused(pausedSnacks)
                 }
             }
         }
@@ -496,16 +495,17 @@ class AppViewModel(
         _uiState.value = _uiState.value.copy(sessionDraft = draft.copy(perceivedExertion = newRpe.coerceIn(1, 10)))
     }
 
-    fun saveSession(onSaved: (Long) -> Unit = {}) {
+    fun saveSession(
+        onSaved: (Long) -> Unit = {},
+        onSnacksPaused: (List<SnackScheduleInfo>) -> Unit = {},
+    ) {
         val draft = _uiState.value.sessionDraft ?: return
         val profile = _uiState.value.profile ?: return
         if (!showMissingRirToast(draft)) {
             viewModelScope.launch(ioDispatcher) {
                 val sessionId = persistSession(draft)
-                // Extend pause window to 90 minutes after session completion
-                preferencesRepository.updateMovementSnackPauseUntil(
-                    clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS,
-                )
+                val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
+                val pausedSnacks = pauseMovementSnacks(pauseUntil)
                 val summary = createSummary(sessionId = sessionId, draft = draft)
                 val updatedToday = buildTodayState(profile)
                 val updatedTrain = buildTrainState(profile)
@@ -519,6 +519,7 @@ class AppViewModel(
                             train = updatedTrain,
                         )
                     activeDraftId = null
+                    onSnacksPaused(pausedSnacks)
                 }
                 onSaved(sessionId)
             }
@@ -1785,6 +1786,33 @@ class AppViewModel(
                 }
             }
         }
+    }
+
+    private suspend fun pauseMovementSnacks(
+        pauseUntilEpochMillis: Long,
+    ): List<SnackScheduleInfo> {
+        preferencesRepository.updateMovementSnackPauseUntil(pauseUntilEpochMillis)
+        val scheduledBeforePause = movementSnackDao.getActiveScheduledBefore(pauseUntilEpochMillis)
+        if (scheduledBeforePause.isEmpty()) return emptyList()
+
+        val config = preferencesRepository.movementSnackConfigFlow.first()
+        val nextInstant =
+            computeNextSnackTime(
+                now = Instant.ofEpochMilli(pauseUntilEpochMillis),
+                config = config,
+                pauseUntilEpochMillis = pauseUntilEpochMillis,
+            )
+        val nextEpochMillis = nextInstant.toEpochMilli()
+        val rescheduled =
+            scheduledBeforePause.map { snack ->
+                movementSnackDao.markSnoozed(snack.id, nextEpochMillis)
+                SnackScheduleInfo(
+                    snackId = snack.id,
+                    showAtEpochMillis = nextEpochMillis,
+                    followUpDelayMillis = THIRTY_MINUTES_MILLIS,
+                )
+            }
+        return rescheduled
     }
 
     private fun loadSnackCount(): Int {

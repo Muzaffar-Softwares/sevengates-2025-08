@@ -140,10 +140,22 @@ class MainActivity : ComponentActivity() {
                         onToggleAdvancedEquipment = { expanded ->
                             onboardingState = onboardingState.copy(showAdvancedEquipment = expanded)
                         },
-                        onStartSession = { viewModel.startSession() },
+                        onStartSession = {
+                            viewModel.startSession { pausedSnacks ->
+                                pausedSnacks.forEach { info ->
+                                    handleSnackScheduling(info)
+                                }
+                            }
+                        },
                         onDailyLogChange = { viewModel.onDailyLogChange(it) },
                         onSaveSession = {
-                            viewModel.saveSession()
+                            viewModel.saveSession(
+                                onSnacksPaused = { pausedSnacks ->
+                                    pausedSnacks.forEach { info ->
+                                        handleSnackScheduling(info)
+                                    }
+                                },
+                            )
                             Toast.makeText(this, "Session saved", Toast.LENGTH_SHORT).show()
                         },
                         onDismissSummary = { viewModel.dismissSummary() },

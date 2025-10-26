@@ -457,6 +457,43 @@ class AppViewModelTest {
     }
 
     @Test
+    fun startSessionReschedulesPendingSnacksBeforePause() {
+        val now = clock.instant().toEpochMilli()
+        val pendingId =
+            movementSnackDao.insert(
+                MovementSnack(scheduledAtEpochMillis = now + 15 * 60 * 1000L),
+            )
+        val untouchedId =
+            movementSnackDao.insert(
+                MovementSnack(scheduledAtEpochMillis = now + 4 * 60 * 60 * 1000L),
+            )
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        var paused: List<SnackScheduleInfo>? = null
+        viewModel.startSession { paused = it }
+        advanceUntilIdle()
+
+        val pausedInfos = requireNotNull(paused)
+        val expectedEpoch = now + 120 * 60 * 1000L
+        val rescheduled = pausedInfos.firstOrNull { it.snackId == pendingId }
+        assertNotNull(rescheduled)
+        assertEquals(expectedEpoch, rescheduled!!.showAtEpochMillis)
+        val updatedSnack = movementSnackDao.getById(pendingId)
+        assertNotNull(updatedSnack)
+        assertEquals(expectedEpoch, updatedSnack!!.scheduledAtEpochMillis)
+        val untouchedSnack = movementSnackDao.getById(untouchedId)
+        assertNotNull(untouchedSnack)
+        assertEquals(now + 4 * 60 * 60 * 1000L, untouchedSnack!!.scheduledAtEpochMillis)
+    }
+
+    @Test
     fun scheduleSnackOutsideHoursBumpsToNextStart() {
         // 2024-10-01 is Tuesday; set time to 20:05 UTC, outside 9-18 window
         val lateClock = Clock.fixed(Instant.parse("2024-10-01T20:05:00Z"), ZoneOffset.UTC)
@@ -1054,6 +1091,16 @@ private class FakeMovementSnackDao : MovementSnackDao {
 
     override fun countDue(now: Long): Int =
         snacks.values.count { it.doneAtEpochMillis == null && it.scheduledAtEpochMillis <= now }
+
+    override fun getActiveScheduledBefore(threshold: Long): List<MovementSnack> =
+        snacks
+            .values
+            .filter {
+                it.doneAtEpochMillis == null &&
+                    it.missedAtEpochMillis == null &&
+                    it.dismissedAtEpochMillis == null &&
+                    it.scheduledAtEpochMillis < threshold
+            }
 
     override fun markDone(
         id: Long,
