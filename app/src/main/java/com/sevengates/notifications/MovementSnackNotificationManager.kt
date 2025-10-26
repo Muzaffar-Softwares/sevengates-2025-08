@@ -54,12 +54,17 @@ object MovementSnackNotificationManager {
                 action = MovementSnackActionsReceiver.ACTION_DONE,
                 requestCode = (snackId shl 1).toInt(),
             )
+        val snoozeIntent =
+            Intent(context, SnoozePickerActivity::class.java).apply {
+                putExtra(EXTRA_SNACK_ID, snackId)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
         val snoozePending =
-            actionPending(
-                context = context,
-                snackId = snackId,
-                action = MovementSnackActionsReceiver.ACTION_SNOOZE,
-                requestCode = (snackId.toInt() shl 1) or 1,
+            PendingIntent.getActivity(
+                context,
+                (snackId.toInt() shl 1) or 1,
+                snoozeIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
         val dismissPending =
             actionPending(
