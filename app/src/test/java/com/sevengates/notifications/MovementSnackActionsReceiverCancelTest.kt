@@ -33,7 +33,7 @@ class MovementSnackActionsReceiverCancelTest {
     }
 
     @Test
-    fun `DONE cancels scheduled follow-up work`() {
+    fun `DONE schedules next snack (follow-up replaced)`() {
         val dao = DatabaseProvider.get(context).movementSnackDao()
         val now = 1_700_000_000_000L
         val id = dao.insert(MovementSnack(id = 0, scheduledAtEpochMillis = now))
@@ -65,7 +65,7 @@ class MovementSnackActionsReceiverCancelTest {
             workManager
                 .getWorkInfosForUniqueWork(workName)
                 .get(10, TimeUnit.SECONDS)
-        // All cancelled or completed; no ENQUEUED work remains
-        assert(after.all { it.state != WorkInfo.State.ENQUEUED })
+        // Next snack should be enqueued after marking done
+        assert(after.any { it.state == WorkInfo.State.ENQUEUED })
     }
 }

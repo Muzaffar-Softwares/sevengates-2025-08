@@ -93,7 +93,16 @@ class FollowUpSnackWorker(
         val dao: MovementSnackDao = db.movementSnackDao()
         val snack = dao.getById(snackId)
         if (snack != null && snack.doneAtEpochMillis == null && snack.missedAtEpochMillis == null) {
-            dao.markMissed(snackId, System.currentTimeMillis())
+            val now = System.currentTimeMillis()
+            dao.markMissed(snackId, now)
+            val nextAt = now + 30 * 60 * 1000L
+            MovementSnackScheduler.enqueueSnack(
+                context = applicationContext,
+                snackId = snackId,
+                showAtEpochMillis = nextAt,
+                followUpDelayMillis = 30 * 60 * 1000L,
+                existingPolicy = androidx.work.ExistingWorkPolicy.REPLACE,
+            )
         }
         return Result.success()
     }

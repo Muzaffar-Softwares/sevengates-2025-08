@@ -11,6 +11,25 @@ object MovementSnackNotificationManager {
     const val CHANNEL_ID = "movement_snacks"
     const val EXTRA_SNACK_ID = "extra_snack_id"
 
+    private fun actionPending(
+        context: Context,
+        snackId: Long,
+        action: String,
+        requestCode: Int,
+    ): PendingIntent {
+        val intent =
+            Intent(context, MovementSnackActionsReceiver::class.java).apply {
+                this.action = action
+                putExtra(EXTRA_SNACK_ID, snackId)
+            }
+        return PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
     fun build(
         context: Context,
         snackId: Long,
@@ -28,43 +47,26 @@ object MovementSnackNotificationManager {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
 
-        val doneIntent =
-            Intent(context, MovementSnackActionsReceiver::class.java).apply {
-                action = MovementSnackActionsReceiver.ACTION_DONE
-                putExtra(EXTRA_SNACK_ID, snackId)
-            }
         val donePending =
-            PendingIntent.getBroadcast(
-                context,
-                (snackId shl 1).toInt(),
-                doneIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            actionPending(
+                context = context,
+                snackId = snackId,
+                action = MovementSnackActionsReceiver.ACTION_DONE,
+                requestCode = (snackId shl 1).toInt(),
             )
-
-        val snoozeIntent =
-            Intent(context, MovementSnackActionsReceiver::class.java).apply {
-                action = MovementSnackActionsReceiver.ACTION_SNOOZE
-                putExtra(EXTRA_SNACK_ID, snackId)
-            }
         val snoozePending =
-            PendingIntent.getBroadcast(
-                context,
-                (snackId shl 1 or 1).toInt(),
-                snoozeIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            actionPending(
+                context = context,
+                snackId = snackId,
+                action = MovementSnackActionsReceiver.ACTION_SNOOZE,
+                requestCode = (snackId.toInt() shl 1) or 1,
             )
-
-        val dismissIntent =
-            Intent(context, MovementSnackActionsReceiver::class.java).apply {
-                action = MovementSnackActionsReceiver.ACTION_DISMISS
-                putExtra(EXTRA_SNACK_ID, snackId)
-            }
         val dismissPending =
-            PendingIntent.getBroadcast(
-                context,
-                (snackId shl 2).toInt(),
-                dismissIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            actionPending(
+                context = context,
+                snackId = snackId,
+                action = MovementSnackActionsReceiver.ACTION_DISMISS,
+                requestCode = (snackId shl 2).toInt(),
             )
 
         return NotificationCompat.Builder(context, CHANNEL_ID)

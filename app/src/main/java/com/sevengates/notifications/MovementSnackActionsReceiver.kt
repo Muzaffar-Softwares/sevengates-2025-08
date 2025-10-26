@@ -25,6 +25,14 @@ class MovementSnackActionsReceiver : BroadcastReceiver() {
                 dao.markDone(snackId, now)
                 WorkManager.getInstance(context)
                     .cancelUniqueWork(MovementSnackScheduler.uniqueWorkNameFor(snackId))
+                val nextAt = now + THIRTY_MINUTES_MILLIS
+                MovementSnackScheduler.enqueueSnack(
+                    context = context,
+                    snackId = snackId,
+                    showAtEpochMillis = nextAt,
+                    followUpDelayMillis = THIRTY_MINUTES_MILLIS,
+                    existingPolicy = androidx.work.ExistingWorkPolicy.REPLACE,
+                )
             }
             ACTION_SNOOZE -> {
                 val current = dao.getById(snackId)
