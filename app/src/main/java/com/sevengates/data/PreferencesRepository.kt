@@ -41,9 +41,10 @@ interface HealthIntegrationPreferences {
 }
 
 @Suppress("TooManyFunctions")
-class PreferencesRepository(private val context: Context) : HealthIntegrationPreferences {
-    private val dataStore = context.appPreferencesDataStore
-
+class PreferencesRepository(
+    private val context: Context,
+    private val dataStore: DataStore<Preferences> = context.appPreferencesDataStore,
+) : HealthIntegrationPreferences {
     // TODO(satria): persist notification/program settings for Profile tab (docs/PROGRESS_PROFILE_DATA_CONTRACT.md).
     val profileFlow: Flow<UserProfile?> =
         dataStore.data.map { prefs ->
@@ -105,6 +106,26 @@ class PreferencesRepository(private val context: Context) : HealthIntegrationPre
                 lastErrorMessage = prefs[KEY_HEALTH_LAST_ERROR],
             )
         }
+
+    // Movement snack configuration
+    val movementSnackConfigFlow: Flow<MovementSnackConfig> =
+        dataStore.data.map { prefs ->
+            MovementSnackConfig(
+                enabled = prefs[KEY_SNACK_ENABLED] ?: DEFAULT_SNACK_ENABLED,
+                activeDaysBitmask = prefs[KEY_SNACK_DAYS_MASK] ?: DEFAULT_SNACK_DAYS_MASK,
+                startHour = prefs[KEY_SNACK_START_HOUR] ?: DEFAULT_SNACK_START_HOUR,
+                endHour = prefs[KEY_SNACK_END_HOUR] ?: DEFAULT_SNACK_END_HOUR,
+            )
+        }
+
+    suspend fun updateMovementSnackConfig(config: MovementSnackConfig) {
+        dataStore.edit { prefs ->
+            prefs[KEY_SNACK_ENABLED] = config.enabled
+            prefs[KEY_SNACK_DAYS_MASK] = config.activeDaysBitmask
+            prefs[KEY_SNACK_START_HOUR] = config.startHour
+            prefs[KEY_SNACK_END_HOUR] = config.endHour
+        }
+    }
 
     suspend fun saveProfile(profile: UserProfile) {
         dataStore.edit { prefs ->
@@ -235,6 +256,11 @@ class PreferencesRepository(private val context: Context) : HealthIntegrationPre
         private val KEY_HEALTH_SYNC_STATUS = stringPreferencesKey("health_sync_status")
         private val KEY_HEALTH_LAST_ERROR = stringPreferencesKey("health_last_error")
 
+        private val KEY_SNACK_ENABLED = booleanPreferencesKey("snack_enabled")
+        private val KEY_SNACK_DAYS_MASK = intPreferencesKey("snack_days_mask")
+        private val KEY_SNACK_START_HOUR = intPreferencesKey("snack_start_hour")
+        private val KEY_SNACK_END_HOUR = intPreferencesKey("snack_end_hour")
+
         private const val DEFAULT_SESSION_MINUTES = 30
         private val DEFAULT_UNIT_SYSTEM = UnitSystem.Metric
         private val DEFAULT_THEME = ThemePreference.System
@@ -245,6 +271,13 @@ class PreferencesRepository(private val context: Context) : HealthIntegrationPre
         private const val DEFAULT_REST_MAIN_SECONDS = 120
         private const val DEFAULT_REST_ACCESSORY_SECONDS = 60
         private const val DEFAULT_AUTO_START_REST = false
+
+        private const val DEFAULT_SNACK_ENABLED = true
+
+        // Mon..Sun bits 0..6 set
+        private const val DEFAULT_SNACK_DAYS_MASK = 0b1111111
+        private const val DEFAULT_SNACK_START_HOUR = 9
+        private const val DEFAULT_SNACK_END_HOUR = 18
     }
 }
 
@@ -296,4 +329,11 @@ data class HealthIntegrationSettings(
     val lastSyncEpochMillis: Long?,
     val syncStatus: HealthSyncStatusValue,
     val lastErrorMessage: String?,
+)
+
+data class MovementSnackConfig(
+    val enabled: Boolean,
+    val activeDaysBitmask: Int,
+    val startHour: Int,
+    val endHour: Int,
 )
