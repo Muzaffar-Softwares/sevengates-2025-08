@@ -65,7 +65,18 @@ class MovementSnackActionsReceiverCancelTest {
             workManager
                 .getWorkInfosForUniqueWork(workName)
                 .get(10, TimeUnit.SECONDS)
+        // Original work should be cancelled or finished
+        assert(after.none { it.state == WorkInfo.State.ENQUEUED })
+
+        val nextSnack = dao.getLatest()!!
+        assert(nextSnack.id != id)
+
+        val nextWorkName = MovementSnackScheduler.uniqueWorkNameFor(nextSnack.id)
+        val nextInfos =
+            workManager
+                .getWorkInfosForUniqueWork(nextWorkName)
+                .get(10, TimeUnit.SECONDS)
         // Next snack should be enqueued after marking done
-        assert(after.any { it.state == WorkInfo.State.ENQUEUED })
+        assert(nextInfos.any { it.state == WorkInfo.State.ENQUEUED })
     }
 }
