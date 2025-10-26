@@ -9,4 +9,5 @@ data class MovementSnack(
     val scheduledAtEpochMillis: Long,
     val doneAtEpochMillis: Long? = null,
     val missedAtEpochMillis: Long? = null,
+    val dismissedAtEpochMillis: Long? = null,
 )

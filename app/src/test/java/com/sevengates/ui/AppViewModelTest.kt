@@ -922,4 +922,11 @@ private class FakeMovementSnackDao : MovementSnackDao {
     ) {
         snacks[id] = snacks[id]?.copy(missedAtEpochMillis = missedAtEpochMillis) ?: return
     }
+
+    override fun markDismissed(
+        id: Long,
+        dismissedAtEpochMillis: Long,
+    ) {
+        snacks[id] = snacks[id]?.copy(dismissedAtEpochMillis = dismissedAtEpochMillis) ?: return
+    }
 }
