@@ -676,8 +676,8 @@ class AppViewModel(
 
     fun scheduleSnack(onPrepared: (SnackScheduleInfo) -> Unit) {
         val now = clock.instant().toEpochMilli()
-        val showAt = now + TEN_MINUTES_MILLIS
-        val followUp = TEN_MINUTES_MILLIS
+        val showAt = now + THIRTY_MINUTES_MILLIS
+        val followUp = THIRTY_MINUTES_MILLIS
         viewModelScope.launch(ioDispatcher) {
             val snackId = movementSnackDao.insert(MovementSnack(scheduledAtEpochMillis = showAt))
             refreshSnackCount()
@@ -1754,7 +1754,7 @@ class AppViewModel(
     )
 
     companion object {
-        private const val TEN_MINUTES_MILLIS = 10 * 60 * 1000L
+        private const val THIRTY_MINUTES_MILLIS = 30 * 60 * 1000L
         private const val FIELD_COMPLETED_REPS = "completedReps"
         private const val FIELD_WEIGHT_KG = "weightKg"
         private const val FIELD_RIR = "rir"

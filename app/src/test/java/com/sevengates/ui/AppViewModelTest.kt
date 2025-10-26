@@ -367,8 +367,8 @@ class AppViewModelTest {
         val info = requireNotNull(preparedInfo)
         val now = clock.instant().toEpochMilli()
         assertEquals(1L, info.snackId)
-        assertEquals(now + TEN_MINUTES_MILLIS, info.showAtEpochMillis)
-        assertEquals(TEN_MINUTES_MILLIS, info.followUpDelayMillis)
+        assertEquals(now + THIRTY_MINUTES_MILLIS, info.showAtEpochMillis)
+        assertEquals(THIRTY_MINUTES_MILLIS, info.followUpDelayMillis)
     }
 
     @Test
@@ -597,7 +597,7 @@ class AppViewModelTest {
     @Test
     fun scheduleSnackRefreshesSnackCountAndProvidesTimingInfo() {
         val now = clock.instant().toEpochMilli()
-        val dueSnackId = movementSnackDao.insert(MovementSnack(scheduledAtEpochMillis = now - TEN_MINUTES_MILLIS))
+        val dueSnackId = movementSnackDao.insert(MovementSnack(scheduledAtEpochMillis = now - THIRTY_MINUTES_MILLIS))
         profileFlow.value =
             UserProfile(
                 sessionMinutes = 30,
@@ -618,8 +618,8 @@ class AppViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(0, requireNotNull(state.today).snackDueCount)
         assertEquals(dueSnackId + 1, snackInfo.snackId)
-        assertEquals(now + TEN_MINUTES_MILLIS, snackInfo.showAtEpochMillis)
-        assertEquals(TEN_MINUTES_MILLIS, snackInfo.followUpDelayMillis)
+        assertEquals(now + THIRTY_MINUTES_MILLIS, snackInfo.showAtEpochMillis)
+        assertEquals(THIRTY_MINUTES_MILLIS, snackInfo.followUpDelayMillis)
     }
 
     @Test
@@ -663,7 +663,7 @@ class AppViewModelTest {
     }
 
     private companion object {
-        private const val TEN_MINUTES_MILLIS = 10 * 60 * 1000L
+        private const val THIRTY_MINUTES_MILLIS = 30 * 60 * 1000L
     }
 
     private fun advanceUntilIdle() {

@@ -24,7 +24,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.work.ExistingWorkPolicy
@@ -216,10 +215,6 @@ class MainActivity : ComponentActivity() {
             followUpDelayMillis = info.followUpDelayMillis,
             existingPolicy = ExistingWorkPolicy.REPLACE,
         )
-        if (canPostNotifications()) {
-            val notification = MovementSnackNotificationManager.build(this, info.snackId)
-            NotificationManagerCompat.from(this).notify(info.snackId.toInt(), notification)
-        }
     }
 }
 

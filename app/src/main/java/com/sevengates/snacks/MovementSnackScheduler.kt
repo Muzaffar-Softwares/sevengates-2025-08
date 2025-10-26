@@ -1,6 +1,11 @@
 package com.sevengates.snacks
 
+import android.Manifest
+import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.content.ContextCompat
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
@@ -30,16 +35,17 @@ object MovementSnackScheduler {
         val input: Data = workDataOf(KEY_SNACK_ID to snackId)
 
         val now = System.currentTimeMillis()
-        val initialDelay = (showAtEpochMillis - now).coerceAtLeast(1L)
+        val showInitialDelayMillis = (showAtEpochMillis - now).coerceAtLeast(1L)
+        val followUpInitialDelayMillis = (showInitialDelayMillis + followUpDelayMillis).coerceAtLeast(1L)
         val showRequest: OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<ShowSnackWorker>()
-                .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
+                .setInitialDelay(showInitialDelayMillis, TimeUnit.MILLISECONDS)
                 .setInputData(input)
                 .build()
 
         val followUpRequest: OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<FollowUpSnackWorker>()
-                .setInitialDelay(followUpDelayMillis, TimeUnit.MILLISECONDS)
+                .setInitialDelay(followUpInitialDelayMillis, TimeUnit.MILLISECONDS)
                 .setInputData(input)
                 .build()
 
@@ -59,8 +65,20 @@ class ShowSnackWorker(
     override fun doWork(): Result {
         val snackId = inputData.getLong(MovementSnackScheduler.KEY_SNACK_ID, -1L)
         if (snackId <= 0) return Result.failure()
-        // Build notification (posting handled by app or NotificationManager injection in future)
-        MovementSnackNotificationManager.build(applicationContext, snackId)
+        val notification = MovementSnackNotificationManager.build(applicationContext, snackId)
+        val canPost =
+            if (Build.VERSION.SDK_INT >= 33) {
+                ContextCompat.checkSelfPermission(
+                    applicationContext,
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ) == PackageManager.PERMISSION_GRANTED
+            } else {
+                true
+            }
+        if (canPost) {
+            val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            nm.notify(snackId.toInt(), notification)
+        }
         return Result.success()
     }
 }
