@@ -3,6 +3,11 @@ package com.sevengates.notifications
 import android.content.Context
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.Configuration
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.testing.SynchronousExecutor
+import androidx.work.testing.WorkManagerTestInitHelper
 import com.sevengates.db.DatabaseProvider
 import com.sevengates.db.MovementSnack
 import org.junit.Assert.assertEquals
@@ -21,6 +26,12 @@ class MovementSnackActionsReceiverTest {
     fun setup() {
         context = ApplicationProvider.getApplicationContext()
         receiver = MovementSnackActionsReceiver()
+        val config =
+            Configuration.Builder()
+                .setMinimumLoggingLevel(android.util.Log.DEBUG)
+                .setExecutor(SynchronousExecutor())
+                .build()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
     }
 
     @Test
@@ -62,5 +73,34 @@ class MovementSnackActionsReceiverTest {
         receiver.onReceive(context, done)
         val afterDone = dao.getById(id2)!!
         assertNotNull(afterDone.doneAtEpochMillis)
+    }
+
+    @Test
+    fun `DISMISS marks dismissed and schedules next snack`() {
+        val config =
+            Configuration.Builder()
+                .setMinimumLoggingLevel(android.util.Log.DEBUG)
+                .setExecutor(SynchronousExecutor())
+                .build()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
+
+        val dao = DatabaseProvider.get(context).movementSnackDao()
+        val now = 1_700_000_000_000L
+        val id = dao.insert(MovementSnack(id = 0, scheduledAtEpochMillis = now - 60_000))
+
+        val dismiss =
+            Intent(context, MovementSnackActionsReceiver::class.java).apply {
+                action = MovementSnackActionsReceiver.ACTION_DISMISS
+                putExtra(MovementSnackNotificationManager.EXTRA_SNACK_ID, id)
+            }
+        receiver.onReceive(context, dismiss)
+
+        val after = dao.getById(id)!!
+        assertNotNull(after.dismissedAtEpochMillis)
+
+        val workManager = WorkManager.getInstance(context)
+        val workName = com.sevengates.snacks.MovementSnackScheduler.uniqueWorkNameFor(id)
+        val infos = workManager.getWorkInfosForUniqueWork(workName).get()
+        assert(infos.any { it.state == WorkInfo.State.ENQUEUED })
     }
 }

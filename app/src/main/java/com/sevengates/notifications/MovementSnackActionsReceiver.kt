@@ -44,6 +44,17 @@ class MovementSnackActionsReceiver : BroadcastReceiver() {
                     }
                 }
             }
+            ACTION_DISMISS -> {
+                dao.markDismissed(snackId, now)
+                val nextAt = now + THIRTY_MINUTES_MILLIS
+                MovementSnackScheduler.enqueueSnack(
+                    context = context,
+                    snackId = snackId,
+                    showAtEpochMillis = nextAt,
+                    followUpDelayMillis = THIRTY_MINUTES_MILLIS,
+                    existingPolicy = androidx.work.ExistingWorkPolicy.REPLACE,
+                )
+            }
         }
     }
 
@@ -52,5 +63,7 @@ class MovementSnackActionsReceiver : BroadcastReceiver() {
         const val ACTION_SNOOZE = "com.sevengates.ACTION_SNACK_SNOOZE"
         const val SNOOZE_DELAY_MILLIS = 5 * 60 * 1000L // 5 minutes
         const val FOLLOW_UP_DELAY_MILLIS = 10 * 60 * 1000L // 10 minutes
+        const val ACTION_DISMISS = "com.sevengates.ACTION_SNACK_DISMISS"
+        const val THIRTY_MINUTES_MILLIS = 30 * 60 * 1000L
     }
 }

@@ -54,6 +54,19 @@ object MovementSnackNotificationManager {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
 
+        val dismissIntent =
+            Intent(context, MovementSnackActionsReceiver::class.java).apply {
+                action = MovementSnackActionsReceiver.ACTION_DISMISS
+                putExtra(EXTRA_SNACK_ID, snackId)
+            }
+        val dismissPending =
+            PendingIntent.getBroadcast(
+                context,
+                (snackId shl 2).toInt(),
+                dismissIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+
         return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("Time to move")
@@ -61,6 +74,7 @@ object MovementSnackNotificationManager {
             .setContentIntent(pending)
             .addAction(0, "Done", donePending)
             .addAction(0, "Snooze", snoozePending)
+            .addAction(0, "Dismiss", dismissPending)
             .setAutoCancel(true)
             .build()
     }
