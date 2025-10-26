@@ -14,6 +14,9 @@ interface MovementSnackDao {
     @Query("SELECT * FROM movement_snacks WHERE id = :id LIMIT 1")
     fun getById(id: Long): MovementSnack?
 
+    @Query("SELECT * FROM movement_snacks ORDER BY id DESC LIMIT 1")
+    fun getLatest(): MovementSnack?
+
     @Query(
         "SELECT COUNT(*) FROM movement_snacks " +
             "WHERE doneAtEpochMillis IS NULL AND dismissedAtEpochMillis IS NULL " +

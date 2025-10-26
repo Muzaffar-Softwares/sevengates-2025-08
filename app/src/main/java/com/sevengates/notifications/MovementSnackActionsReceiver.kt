@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import androidx.work.WorkManager
 import com.sevengates.db.DatabaseProvider
+import com.sevengates.db.MovementSnack
+import com.sevengates.db.MovementSnackDao
 import com.sevengates.snacks.MovementSnackScheduler
 
 class MovementSnackActionsReceiver : BroadcastReceiver() {
@@ -25,6 +27,12 @@ class MovementSnackActionsReceiver : BroadcastReceiver() {
                 dao.markDone(snackId, now)
                 WorkManager.getInstance(context)
                     .cancelUniqueWork(MovementSnackScheduler.uniqueWorkNameFor(snackId))
+                val nextAt = now + THIRTY_MINUTES_MILLIS
+                enqueueNextCycle(
+                    context = context,
+                    dao = dao,
+                    scheduledAtEpochMillis = nextAt,
+                )
             }
             ACTION_SNOOZE -> {
                 val current = dao.getById(snackId)
@@ -44,7 +52,38 @@ class MovementSnackActionsReceiver : BroadcastReceiver() {
                     }
                 }
             }
+            ACTION_DISMISS -> {
+                dao.markDismissed(snackId, now)
+                WorkManager.getInstance(context)
+                    .cancelUniqueWork(MovementSnackScheduler.uniqueWorkNameFor(snackId))
+                val nextAt = now + THIRTY_MINUTES_MILLIS
+                enqueueNextCycle(
+                    context = context,
+                    dao = dao,
+                    scheduledAtEpochMillis = nextAt,
+                )
+            }
         }
+    }
+
+    private fun enqueueNextCycle(
+        context: Context,
+        dao: MovementSnackDao,
+        scheduledAtEpochMillis: Long,
+    ) {
+        val nextSnackId =
+            dao.insert(
+                MovementSnack(
+                    scheduledAtEpochMillis = scheduledAtEpochMillis,
+                ),
+            )
+        MovementSnackScheduler.enqueueSnack(
+            context = context,
+            snackId = nextSnackId,
+            showAtEpochMillis = scheduledAtEpochMillis,
+            followUpDelayMillis = THIRTY_MINUTES_MILLIS,
+            existingPolicy = androidx.work.ExistingWorkPolicy.REPLACE,
+        )
     }
 
     companion object {
@@ -52,5 +91,7 @@ class MovementSnackActionsReceiver : BroadcastReceiver() {
         const val ACTION_SNOOZE = "com.sevengates.ACTION_SNACK_SNOOZE"
         const val SNOOZE_DELAY_MILLIS = 5 * 60 * 1000L // 5 minutes
         const val FOLLOW_UP_DELAY_MILLIS = 10 * 60 * 1000L // 10 minutes
+        const val ACTION_DISMISS = "com.sevengates.ACTION_SNACK_DISMISS"
+        const val THIRTY_MINUTES_MILLIS = 30 * 60 * 1000L
     }
 }

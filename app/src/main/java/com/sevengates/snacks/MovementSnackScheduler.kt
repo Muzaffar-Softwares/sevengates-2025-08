@@ -15,6 +15,7 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.sevengates.db.DatabaseProvider
+import com.sevengates.db.MovementSnack
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.notifications.MovementSnackNotificationManager
 import java.util.UUID
@@ -94,7 +95,22 @@ class FollowUpSnackWorker(
         val dao: MovementSnackDao = db.movementSnackDao()
         val snack = dao.getById(snackId)
         if (snack != null && snack.doneAtEpochMillis == null && snack.missedAtEpochMillis == null) {
-            dao.markMissed(snackId, System.currentTimeMillis())
+            val now = System.currentTimeMillis()
+            dao.markMissed(snackId, now)
+            val nextAt = now + 30 * 60 * 1000L
+            val nextSnackId =
+                dao.insert(
+                    MovementSnack(
+                        scheduledAtEpochMillis = nextAt,
+                    ),
+                )
+            MovementSnackScheduler.enqueueSnack(
+                context = applicationContext,
+                snackId = nextSnackId,
+                showAtEpochMillis = nextAt,
+                followUpDelayMillis = 30 * 60 * 1000L,
+                existingPolicy = androidx.work.ExistingWorkPolicy.REPLACE,
+            )
         }
         return Result.success()
     }

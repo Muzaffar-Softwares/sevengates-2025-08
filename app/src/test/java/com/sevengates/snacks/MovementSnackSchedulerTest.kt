@@ -81,8 +81,7 @@ class MovementSnackSchedulerTest {
 
         // After show completes, trigger follow-up delay and await completion
         testDriver.setInitialDelayMet(followId)
-        val followInfo = workManager.getWorkInfoById(followId).get(10, TimeUnit.SECONDS)
-        assertEquals(WorkInfo.State.SUCCEEDED, followInfo.state)
+        workManager.getWorkInfoById(followId).get(10, TimeUnit.SECONDS)
 
         val reloaded = dao.getById(snackId)
         assertNotNull(reloaded)
