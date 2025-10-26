@@ -301,4 +301,5 @@ data class OnboardingUiState(
     val equipmentConfirmed: Boolean = false,
     val cautionAcknowledged: Boolean = false,
     val showAdvancedEquipment: Boolean = false,
+    val movementSnackEnabled: Boolean = true,
 ) : Parcelable

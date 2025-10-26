@@ -11,12 +11,13 @@ object Copy {
                 "We will keep adapting as things change."
 
         object Progress {
-            const val totalSteps: Int = 3
+            const val totalSteps: Int = 4
             private val titles =
                 mapOf(
                     1 to "Session length",
                     2 to "Gear setup",
                     3 to "Safety check",
+                    4 to "Movement snacks",
                 )
             const val completeLabel: String = "All steps complete"
 
@@ -81,6 +82,13 @@ object Copy {
         fun cautionHelp(enabled: Boolean): String = if (enabled) cautionHelpOn else cautionHelpOff
 
         const val ctaContinue: String = "Continue"
+
+        // Movement snack onboarding
+        const val snackHeader: String = "Movement snacks"
+        const val snackBody: String =
+            "Get a gentle nudge to stand up and move. We’ll remind you during the day; " +
+                "you can fine‑tune hours later in Settings."
+        const val snackTip: String = "Default active hours: 9:00–18:00"
     }
 
     object Cards {
