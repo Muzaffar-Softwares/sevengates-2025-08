@@ -20,7 +20,7 @@ import com.sevengates.db.analytics.AnalyticsEventEntity
             LessonProgressEntity::class,
             HealthSnapshotEntity::class,
         ],
-    version = 12,
+    version = 13,
     exportSchema = true,
 )
 @TypeConverters(
@@ -63,6 +63,7 @@ abstract class AppDatabase : RoomDatabase() {
                 MIGRATION_9_10,
                 MIGRATION_10_11,
                 MIGRATION_11_12,
+                MIGRATION_12_13,
             )
     }
 }

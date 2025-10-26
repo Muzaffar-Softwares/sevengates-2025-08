@@ -245,6 +245,17 @@ val MIGRATION_11_12 =
         }
     }
 
+val MIGRATION_12_13 =
+    object : Migration(12, 13) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL(
+                """
+                ALTER TABLE movement_snacks ADD COLUMN dismissedAtEpochMillis INTEGER
+                """.trimIndent(),
+            )
+        }
+    }
+
 private fun SupportSQLiteDatabase.ensureSetLogWalTable() {
     val tableName = "set_log_wal"
     if (hasTable(tableName)) {

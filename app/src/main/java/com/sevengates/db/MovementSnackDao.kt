@@ -14,7 +14,11 @@ interface MovementSnackDao {
     @Query("SELECT * FROM movement_snacks WHERE id = :id LIMIT 1")
     fun getById(id: Long): MovementSnack?
 
-    @Query("SELECT COUNT(*) FROM movement_snacks WHERE doneAtEpochMillis IS NULL AND scheduledAtEpochMillis <= :now")
+    @Query(
+        "SELECT COUNT(*) FROM movement_snacks " +
+            "WHERE doneAtEpochMillis IS NULL AND dismissedAtEpochMillis IS NULL " +
+            "AND scheduledAtEpochMillis <= :now",
+    )
     fun countDue(now: Long): Int
 
     @Transaction
@@ -36,5 +40,12 @@ interface MovementSnackDao {
     fun markMissed(
         id: Long,
         missedAtEpochMillis: Long,
+    )
+
+    @Transaction
+    @Query("UPDATE movement_snacks SET dismissedAtEpochMillis = :dismissedAtEpochMillis WHERE id = :id")
+    fun markDismissed(
+        id: Long,
+        dismissedAtEpochMillis: Long,
     )
 }
