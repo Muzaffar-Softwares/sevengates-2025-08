@@ -8,6 +8,7 @@ import androidx.work.Configuration
 import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import androidx.work.impl.WorkManagerImpl
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.TestDriver
 import androidx.work.testing.TestListenableWorkerBuilder
@@ -86,6 +87,40 @@ class MovementSnackSchedulerTest {
         val reloaded = dao.getById(snackId)
         assertNotNull(reloaded)
         assertNotNull(reloaded!!.missedAtEpochMillis)
+    }
+
+    @Test
+    fun `follow-up delay waits for show delay`() {
+        val db = DatabaseProvider.get(context)
+        val dao = db.movementSnackDao()
+        val now = 1_700_000_000_000L
+        val showAt = now + TimeUnit.MINUTES.toMillis(30)
+        val snackId =
+            dao.insert(
+                MovementSnack(
+                    id = 0,
+                    scheduledAtEpochMillis = now,
+                    doneAtEpochMillis = null,
+                    missedAtEpochMillis = null,
+                ),
+            )
+
+        val followUpDelayMillis = TimeUnit.MINUTES.toMillis(30)
+
+        val (_, followId) =
+            MovementSnackScheduler.enqueueSnack(
+                context = context,
+                snackId = snackId,
+                showAtEpochMillis = showAt,
+                followUpDelayMillis = followUpDelayMillis,
+                existingPolicy = ExistingWorkPolicy.REPLACE,
+            )
+
+        val impl = workManager as WorkManagerImpl
+        val workSpec = impl.workDatabase.workSpecDao().getWorkSpec(followId.toString())
+
+        val expectedDelay = TimeUnit.MINUTES.toMillis(60)
+        assertEquals(expectedDelay, workSpec?.initialDelay)
     }
 
     @Test
