@@ -42,9 +42,10 @@ object MovementSnackScheduler {
                 .setInputData(input)
                 .build()
 
+        val followUpInitialDelay = initialDelay + followUpDelayMillis
         val followUpRequest: OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<FollowUpSnackWorker>()
-                .setInitialDelay(followUpDelayMillis, TimeUnit.MILLISECONDS)
+                .setInitialDelay(followUpInitialDelay, TimeUnit.MILLISECONDS)
                 .setInputData(input)
                 .build()
 
