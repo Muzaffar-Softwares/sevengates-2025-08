@@ -323,6 +323,10 @@ class AppViewModel(
             viewModelScope.launch(ioDispatcher) {
                 val draft = buildSessionDraft(profile, draftId)
                 val snackCount = loadSnackCount()
+                // Pause movement snacks during session + initial 90‑minute buffer
+                preferencesRepository.updateMovementSnackPauseUntil(
+                    clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS,
+                )
                 withContext(Dispatchers.Main) {
                     activeDraftId = draftId
                     _uiState.value =
@@ -498,6 +502,10 @@ class AppViewModel(
         if (!showMissingRirToast(draft)) {
             viewModelScope.launch(ioDispatcher) {
                 val sessionId = persistSession(draft)
+                // Extend pause window to 90 minutes after session completion
+                preferencesRepository.updateMovementSnackPauseUntil(
+                    clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS,
+                )
                 val summary = createSummary(sessionId = sessionId, draft = draft)
                 val updatedToday = buildTodayState(profile)
                 val updatedTrain = buildTrainState(profile)
@@ -680,7 +688,8 @@ class AppViewModel(
         val followUp = THIRTY_MINUTES_MILLIS
         viewModelScope.launch(ioDispatcher) {
             val config = preferencesRepository.movementSnackConfigFlow.first()
-            val showAtInstant = computeNextSnackTime(now, config)
+            val pauseUntil = preferencesRepository.movementSnackPauseUntilFlow.first()
+            val showAtInstant = computeNextSnackTime(now, config, pauseUntil)
             val snackId =
                 movementSnackDao.insert(
                     MovementSnack(scheduledAtEpochMillis = showAtInstant.toEpochMilli()),
@@ -701,9 +710,13 @@ class AppViewModel(
     private fun computeNextSnackTime(
         now: java.time.Instant,
         config: MovementSnackConfig,
+        pauseUntilEpochMillis: Long?,
     ): java.time.Instant {
         val zone: ZoneId = clock.zone
-        val nowZdt = now.atZone(zone)
+        val effectiveNow =
+            pauseUntilEpochMillis?.let { java.time.Instant.ofEpochMilli(it) }?.takeIf { it.isAfter(now) }
+                ?: now
+        val nowZdt = effectiveNow.atZone(zone)
         val startHour = config.startHour
         val endHour = config.endHour
 
@@ -1814,6 +1827,7 @@ class AppViewModel(
 
     companion object {
         private const val THIRTY_MINUTES_MILLIS = 30 * 60 * 1000L
+        private const val NINETY_MINUTES_MILLIS = 90 * 60 * 1000L
         private const val FIELD_COMPLETED_REPS = "completedReps"
         private const val FIELD_WEIGHT_KG = "weightKg"
         private const val FIELD_RIR = "rir"

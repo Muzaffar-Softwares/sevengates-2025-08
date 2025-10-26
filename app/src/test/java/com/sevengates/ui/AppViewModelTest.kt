@@ -63,6 +63,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("LargeClass")
 class AppViewModelTest {
     @RelaxedMockK
     private lateinit var preferencesRepository: PreferencesRepository
@@ -78,6 +79,7 @@ class AppViewModelTest {
     private lateinit var profileFlow: MutableStateFlow<UserProfile?>
     private lateinit var settingsFlow: MutableStateFlow<UserSettings>
     private lateinit var snackConfigFlow: MutableStateFlow<MovementSnackConfig>
+    private lateinit var snackPauseUntilFlow: MutableStateFlow<Long?>
     private lateinit var dispatcher: TestCoroutineDispatcher
     private lateinit var testScope: TestCoroutineScope
     private val clock = Clock.fixed(Instant.parse("2024-10-01T12:00:00Z"), ZoneOffset.UTC)
@@ -117,9 +119,11 @@ class AppViewModelTest {
                     endHour = 18,
                 ),
             )
+        snackPauseUntilFlow = MutableStateFlow(null)
         every { preferencesRepository.profileFlow } returns profileFlow
         every { preferencesRepository.settingsFlow } returns settingsFlow
         every { preferencesRepository.movementSnackConfigFlow } returns snackConfigFlow
+        every { preferencesRepository.movementSnackPauseUntilFlow } returns snackPauseUntilFlow
         coEvery { preferencesRepository.saveProfile(any()) } coAnswers {
             profileFlow.value = arg(0)
             Unit
@@ -381,6 +385,75 @@ class AppViewModelTest {
         assertEquals(1L, info.snackId)
         assertEquals(now + THIRTY_MINUTES_MILLIS, info.showAtEpochMillis)
         assertEquals(THIRTY_MINUTES_MILLIS, info.followUpDelayMillis)
+    }
+
+    @Test
+    fun scheduleSnackRespectsPauseWithinWindow() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        val now = clock.instant().toEpochMilli()
+        snackPauseUntilFlow.value = now + 45 * 60 * 1000L
+
+        var preparedInfo: SnackScheduleInfo? = null
+        viewModel.scheduleSnack { info -> preparedInfo = info }
+        advanceUntilIdle()
+
+        val info = requireNotNull(preparedInfo)
+        assertEquals(now + 75 * 60 * 1000L, info.showAtEpochMillis)
+    }
+
+    @Test
+    fun scheduleSnackPauseAfterEndGoesNextDayStart() {
+        val lateClock = Clock.fixed(Instant.parse("2024-10-01T17:40:00Z"), ZoneOffset.UTC)
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModelWithClock(lateClock)
+        advanceUntilIdle()
+
+        snackPauseUntilFlow.value = lateClock.instant().toEpochMilli() + 30 * 60 * 1000L
+
+        var preparedInfo: SnackScheduleInfo? = null
+        viewModel.scheduleSnack { info -> preparedInfo = info }
+        advanceUntilIdle()
+
+        val info = requireNotNull(preparedInfo)
+        val expected = Instant.parse("2024-10-02T09:00:00Z").toEpochMilli()
+        assertEquals(expected, info.showAtEpochMillis)
+    }
+
+    @Test
+    fun startSessionSetsPauseUntil() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        coEvery { preferencesRepository.updateMovementSnackPauseUntil(any()) } returns Unit
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.startSession()
+        advanceUntilIdle()
+
+        coVerify {
+            preferencesRepository.updateMovementSnackPauseUntil(
+                match {
+                    it >= clock.instant().toEpochMilli() + 90 * 60 * 1000L - 1000
+                },
+            )
+        }
     }
 
     @Test
