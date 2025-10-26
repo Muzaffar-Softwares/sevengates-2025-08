@@ -64,9 +64,21 @@ class SnoozePickerActivity : ComponentActivity() {
         snackId: Long,
         durationMillis: Long,
     ) {
+        val dao = DatabaseProvider.get(this).movementSnackDao()
+        val current = dao.getById(snackId)
+        if (
+            current == null ||
+            current.doneAtEpochMillis != null ||
+            current.missedAtEpochMillis != null ||
+            current.dismissedAtEpochMillis != null
+        ) {
+            setResult(Activity.RESULT_CANCELED)
+            finish()
+            return
+        }
+
         val now = System.currentTimeMillis()
         val newWhen = now + durationMillis
-        val dao = DatabaseProvider.get(this).movementSnackDao()
         dao.markSnoozed(snackId, newWhen)
         MovementSnackScheduler.enqueueSnack(
             context = this,
