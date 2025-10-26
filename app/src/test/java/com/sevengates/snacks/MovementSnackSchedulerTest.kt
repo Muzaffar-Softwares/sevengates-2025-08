@@ -93,34 +93,38 @@ class MovementSnackSchedulerTest {
     fun `follow-up delay waits for show delay`() {
         val db = DatabaseProvider.get(context)
         val dao = db.movementSnackDao()
-        val now = 1_700_000_000_000L
-        val showAt = now + TimeUnit.MINUTES.toMillis(30)
+        val base = System.currentTimeMillis()
+        val showDelayMillis = TimeUnit.MINUTES.toMillis(30)
+        val followUpDelayMillis = TimeUnit.MINUTES.toMillis(30)
         val snackId =
             dao.insert(
                 MovementSnack(
                     id = 0,
-                    scheduledAtEpochMillis = now,
+                    scheduledAtEpochMillis = base,
                     doneAtEpochMillis = null,
                     missedAtEpochMillis = null,
                 ),
             )
 
-        val followUpDelayMillis = TimeUnit.MINUTES.toMillis(30)
-
-        val (_, followId) =
+        val (showId, followId) =
             MovementSnackScheduler.enqueueSnack(
                 context = context,
                 snackId = snackId,
-                showAtEpochMillis = showAt,
+                showAtEpochMillis = base + showDelayMillis,
                 followUpDelayMillis = followUpDelayMillis,
                 existingPolicy = ExistingWorkPolicy.REPLACE,
             )
 
         val impl = workManager as WorkManagerImpl
-        val workSpec = impl.workDatabase.workSpecDao().getWorkSpec(followId.toString())
+        val workDao = impl.workDatabase.workSpecDao()
+        val showSpec = workDao.getWorkSpec(showId.toString())
+        val followSpec = workDao.getWorkSpec(followId.toString())
 
-        val expectedDelay = TimeUnit.MINUTES.toMillis(60)
-        assertEquals(expectedDelay, workSpec?.initialDelay)
+        assertNotNull(showSpec)
+        assertNotNull(followSpec)
+
+        val expectedFollowInitialDelay = showSpec!!.initialDelay + followUpDelayMillis
+        assertEquals(expectedFollowInitialDelay, followSpec!!.initialDelay)
     }
 
     @Test

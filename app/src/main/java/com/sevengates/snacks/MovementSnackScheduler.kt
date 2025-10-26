@@ -35,17 +35,17 @@ object MovementSnackScheduler {
         val input: Data = workDataOf(KEY_SNACK_ID to snackId)
 
         val now = System.currentTimeMillis()
-        val initialDelay = (showAtEpochMillis - now).coerceAtLeast(1L)
+        val showInitialDelayMillis = (showAtEpochMillis - now).coerceAtLeast(1L)
+        val followUpInitialDelayMillis = (showInitialDelayMillis + followUpDelayMillis).coerceAtLeast(1L)
         val showRequest: OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<ShowSnackWorker>()
-                .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
+                .setInitialDelay(showInitialDelayMillis, TimeUnit.MILLISECONDS)
                 .setInputData(input)
                 .build()
 
-        val followUpInitialDelay = initialDelay + followUpDelayMillis
         val followUpRequest: OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<FollowUpSnackWorker>()
-                .setInitialDelay(followUpInitialDelay, TimeUnit.MILLISECONDS)
+                .setInitialDelay(followUpInitialDelayMillis, TimeUnit.MILLISECONDS)
                 .setInputData(input)
                 .build()
 
