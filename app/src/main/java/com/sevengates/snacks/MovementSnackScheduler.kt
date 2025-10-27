@@ -15,6 +15,7 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.sevengates.db.DatabaseProvider
+import com.sevengates.db.MovementSnack
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.notifications.MovementSnackNotificationManager
 import java.util.UUID
@@ -35,16 +36,17 @@ object MovementSnackScheduler {
         val input: Data = workDataOf(KEY_SNACK_ID to snackId)
 
         val now = System.currentTimeMillis()
-        val initialDelay = (showAtEpochMillis - now).coerceAtLeast(1L)
+        val showInitialDelayMillis = (showAtEpochMillis - now).coerceAtLeast(1L)
+        val followUpInitialDelayMillis = (showInitialDelayMillis + followUpDelayMillis).coerceAtLeast(1L)
         val showRequest: OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<ShowSnackWorker>()
-                .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
+                .setInitialDelay(showInitialDelayMillis, TimeUnit.MILLISECONDS)
                 .setInputData(input)
                 .build()
 
         val followUpRequest: OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<FollowUpSnackWorker>()
-                .setInitialDelay(followUpDelayMillis, TimeUnit.MILLISECONDS)
+                .setInitialDelay(followUpInitialDelayMillis, TimeUnit.MILLISECONDS)
                 .setInputData(input)
                 .build()
 
@@ -96,9 +98,15 @@ class FollowUpSnackWorker(
             val now = System.currentTimeMillis()
             dao.markMissed(snackId, now)
             val nextAt = now + 30 * 60 * 1000L
+            val nextSnackId =
+                dao.insert(
+                    MovementSnack(
+                        scheduledAtEpochMillis = nextAt,
+                    ),
+                )
             MovementSnackScheduler.enqueueSnack(
                 context = applicationContext,
-                snackId = snackId,
+                snackId = nextSnackId,
                 showAtEpochMillis = nextAt,
                 followUpDelayMillis = 30 * 60 * 1000L,
                 existingPolicy = androidx.work.ExistingWorkPolicy.REPLACE,
