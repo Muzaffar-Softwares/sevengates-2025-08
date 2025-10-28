@@ -98,8 +98,14 @@ class MovementSnackActionsReceiverTest {
         val after = dao.getById(id)!!
         assertNotNull(after.dismissedAtEpochMillis)
 
+        val nextSnack = dao.getLatest()!!
+        assert(nextSnack.id != id)
+        assertEquals(null, nextSnack.doneAtEpochMillis)
+        assertEquals(null, nextSnack.missedAtEpochMillis)
+        assertEquals(null, nextSnack.dismissedAtEpochMillis)
+
         val workManager = WorkManager.getInstance(context)
-        val workName = com.sevengates.snacks.MovementSnackScheduler.uniqueWorkNameFor(id)
+        val workName = com.sevengates.snacks.MovementSnackScheduler.uniqueWorkNameFor(nextSnack.id)
         val infos = workManager.getWorkInfosForUniqueWork(workName).get()
         assert(infos.any { it.state == WorkInfo.State.ENQUEUED })
     }

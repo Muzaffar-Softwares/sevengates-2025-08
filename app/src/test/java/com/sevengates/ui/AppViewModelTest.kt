@@ -1089,6 +1089,8 @@ private class FakeMovementSnackDao : MovementSnackDao {
 
     override fun getById(id: Long): MovementSnack? = snacks[id]
 
+    override fun getLatest(): MovementSnack? = snacks.values.lastOrNull()
+
     override fun countDue(now: Long): Int =
         snacks.values.count { it.doneAtEpochMillis == null && it.scheduledAtEpochMillis <= now }
 

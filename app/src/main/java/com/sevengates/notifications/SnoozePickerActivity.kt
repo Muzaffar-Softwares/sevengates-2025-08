@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.sevengates.db.DatabaseProvider
+import com.sevengates.db.MovementSnack
 import com.sevengates.snacks.MovementSnackScheduler
 
 class SnoozePickerActivity : ComponentActivity() {
@@ -64,9 +65,16 @@ class SnoozePickerActivity : ComponentActivity() {
         snackId: Long,
         durationMillis: Long,
     ) {
+        val dao = DatabaseProvider.get(this).movementSnackDao()
+        val current = dao.getById(snackId)
+        if (!current.canSnooze()) {
+            setResult(Activity.RESULT_CANCELED)
+            finish()
+            return
+        }
+
         val now = System.currentTimeMillis()
         val newWhen = now + durationMillis
-        val dao = DatabaseProvider.get(this).movementSnackDao()
         dao.markSnoozed(snackId, newWhen)
         MovementSnackScheduler.enqueueSnack(
             context = this,
@@ -87,3 +95,9 @@ class SnoozePickerActivity : ComponentActivity() {
         private const val FOUR_HOURS = 4 * 60 * 60 * 1000L
     }
 }
+
+private fun MovementSnack?.canSnooze(): Boolean =
+    this != null &&
+        doneAtEpochMillis == null &&
+        missedAtEpochMillis == null &&
+        dismissedAtEpochMillis == null
