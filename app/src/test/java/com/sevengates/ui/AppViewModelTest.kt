@@ -1,5 +1,6 @@
 package com.sevengates.ui
 
+import com.sevengates.data.MovementSnackConfig
 import com.sevengates.data.PreferencesRepository
 import com.sevengates.data.RestPreset
 import com.sevengates.data.TextScalePreference
@@ -76,6 +77,7 @@ class AppViewModelTest {
 
     private lateinit var profileFlow: MutableStateFlow<UserProfile?>
     private lateinit var settingsFlow: MutableStateFlow<UserSettings>
+    private lateinit var snackConfigFlow: MutableStateFlow<MovementSnackConfig>
     private lateinit var dispatcher: TestCoroutineDispatcher
     private lateinit var testScope: TestCoroutineScope
     private val clock = Clock.fixed(Instant.parse("2024-10-01T12:00:00Z"), ZoneOffset.UTC)
@@ -106,8 +108,18 @@ class AppViewModelTest {
                     autoStartRest = false,
                 ),
             )
+        snackConfigFlow =
+            MutableStateFlow(
+                MovementSnackConfig(
+                    enabled = true,
+                    activeDaysBitmask = 0b1111111,
+                    startHour = 9,
+                    endHour = 18,
+                ),
+            )
         every { preferencesRepository.profileFlow } returns profileFlow
         every { preferencesRepository.settingsFlow } returns settingsFlow
+        every { preferencesRepository.movementSnackConfigFlow } returns snackConfigFlow
         coEvery { preferencesRepository.saveProfile(any()) } coAnswers {
             profileFlow.value = arg(0)
             Unit
@@ -369,6 +381,51 @@ class AppViewModelTest {
         assertEquals(1L, info.snackId)
         assertEquals(now + THIRTY_MINUTES_MILLIS, info.showAtEpochMillis)
         assertEquals(THIRTY_MINUTES_MILLIS, info.followUpDelayMillis)
+    }
+
+    @Test
+    fun scheduleSnackOutsideHoursBumpsToNextStart() {
+        // 2024-10-01 is Tuesday; set time to 20:05 UTC, outside 9-18 window
+        val lateClock = Clock.fixed(Instant.parse("2024-10-01T20:05:00Z"), ZoneOffset.UTC)
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModelWithClock(lateClock)
+        advanceUntilIdle()
+
+        var preparedInfo: SnackScheduleInfo? = null
+        viewModel.scheduleSnack { info -> preparedInfo = info }
+        advanceUntilIdle()
+
+        val info = requireNotNull(preparedInfo)
+        val expected = Instant.parse("2024-10-02T09:00:00Z").toEpochMilli()
+        assertEquals(expected, info.showAtEpochMillis)
+    }
+
+    @Test
+    fun scheduleSnackOnInactiveDaySkipsToNextActiveDay() {
+        // Make Sunday inactive; set clock to Sunday 2024-09-29 12:00 UTC
+        snackConfigFlow.value = snackConfigFlow.value.copy(activeDaysBitmask = 0b0111111)
+        val sundayClock = Clock.fixed(Instant.parse("2024-09-29T12:00:00Z"), ZoneOffset.UTC)
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModelWithClock(sundayClock)
+        advanceUntilIdle()
+
+        var preparedInfo: SnackScheduleInfo? = null
+        viewModel.scheduleSnack { info -> preparedInfo = info }
+        advanceUntilIdle()
+
+        val info = requireNotNull(preparedInfo)
+        val expected = Instant.parse("2024-09-30T09:00:00Z").toEpochMilli() // Monday 9am UTC
+        assertEquals(expected, info.showAtEpochMillis)
     }
 
     @Test
@@ -656,6 +713,29 @@ class AppViewModelTest {
                 healthIntegrationRepository = healthIntegrationRepository,
                 planner = TimeBoxedSessionPlanner(),
                 clock = clock,
+                ioDispatcher = dispatcher,
+            )
+        advanceUntilIdle()
+        return viewModel
+    }
+
+    private fun buildViewModelWithClock(customClock: Clock): AppViewModel {
+        val equipmentRepository = EquipmentRepository(FakeEquipmentProfileDao())
+        val lessonRepository = LessonRepository(FakeLessonProgressDao(), clock = customClock, eventLogger = eventLogger)
+        val progressRepository = ProgressRepository(FakeProgressSessionDao(), FakeProgressStrengthSetDao(), customClock)
+        val viewModel =
+            AppViewModel(
+                preferencesRepository = preferencesRepository,
+                sessionRepository = sessionRepository,
+                dayLogDao = dayLogDao,
+                movementSnackDao = movementSnackDao,
+                eventLogger = eventLogger,
+                equipmentRepository = equipmentRepository,
+                lessonRepository = lessonRepository,
+                progressRepository = progressRepository,
+                healthIntegrationRepository = healthIntegrationRepository,
+                planner = TimeBoxedSessionPlanner(),
+                clock = customClock,
                 ioDispatcher = dispatcher,
             )
         advanceUntilIdle()
