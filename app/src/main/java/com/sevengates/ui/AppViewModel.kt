@@ -51,6 +51,7 @@ import com.sevengates.repository.LessonWithProgress
 import com.sevengates.repository.SessionRepository
 import com.sevengates.repository.StrengthSetInput
 import com.sevengates.repository.SwapFilterCalculator
+import com.sevengates.snacks.MovementSnackWorkController
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -96,6 +97,7 @@ class AppViewModel(
     private val clock: Clock = Clock.systemUTC(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val swapFilterCalculator: SwapFilterCalculator = SwapFilterCalculator(),
+    private val snackWorkController: MovementSnackWorkController = MovementSnackWorkController.Noop,
 ) : ViewModel() {
     private val stagedFlags: Map<String, String> = FeatureToggleRegistry.stagedFlags()
     private val _uiState = MutableStateFlow(AppUiState())
@@ -1806,6 +1808,11 @@ class AppViewModel(
         val rescheduled =
             scheduledBeforePause.map { snack ->
                 movementSnackDao.markSnoozed(snack.id, nextEpochMillis)
+                snackWorkController.rescheduleSnack(
+                    snackId = snack.id,
+                    showAtEpochMillis = nextEpochMillis,
+                    followUpDelayMillis = THIRTY_MINUTES_MILLIS,
+                )
                 SnackScheduleInfo(
                     snackId = snack.id,
                     showAtEpochMillis = nextEpochMillis,

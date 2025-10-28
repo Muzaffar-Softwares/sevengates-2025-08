@@ -11,6 +11,7 @@ import com.sevengates.repository.EquipmentRepository
 import com.sevengates.repository.HealthIntegrationRepository
 import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.SessionRepository
+import com.sevengates.snacks.MovementSnackWorkController
 
 data class AppViewModelDependencies(
     val preferencesRepository: PreferencesRepository,
@@ -22,6 +23,7 @@ data class AppViewModelDependencies(
     val lessonRepository: LessonRepository,
     val progressRepository: ProgressRepository,
     val healthIntegrationRepository: HealthIntegrationRepository,
+    val snackWorkController: MovementSnackWorkController,
 )
 
 class AppViewModelFactory(
@@ -41,6 +43,7 @@ class AppViewModelFactory(
                     lessonRepository = lessonRepository,
                     progressRepository = progressRepository,
                     healthIntegrationRepository = healthIntegrationRepository,
+                    snackWorkController = snackWorkController,
                 )
             } as T
         }

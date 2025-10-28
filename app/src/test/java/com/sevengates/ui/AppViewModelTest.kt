@@ -33,6 +33,7 @@ import com.sevengates.repository.HealthIntegrationRepository
 import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.SessionRepository
 import com.sevengates.repository.StrengthSetInput
+import com.sevengates.snacks.MovementSnackWorkController
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -70,6 +71,9 @@ class AppViewModelTest {
 
     @RelaxedMockK
     private lateinit var sessionRepository: SessionRepository
+
+    @RelaxedMockK
+    private lateinit var snackWorkController: MovementSnackWorkController
 
     private lateinit var movementSnackDao: FakeMovementSnackDao
     private lateinit var dayLogDao: FakeDayLogDao
@@ -491,6 +495,13 @@ class AppViewModelTest {
         val untouchedSnack = movementSnackDao.getById(untouchedId)
         assertNotNull(untouchedSnack)
         assertEquals(now + 4 * 60 * 60 * 1000L, untouchedSnack!!.scheduledAtEpochMillis)
+        verify(exactly = 1) {
+            snackWorkController.rescheduleSnack(
+                pendingId,
+                expectedEpoch,
+                THIRTY_MINUTES_MILLIS,
+            )
+        }
     }
 
     @Test
@@ -824,6 +835,7 @@ class AppViewModelTest {
                 planner = TimeBoxedSessionPlanner(),
                 clock = clock,
                 ioDispatcher = dispatcher,
+                snackWorkController = snackWorkController,
             )
         advanceUntilIdle()
         return viewModel
@@ -847,6 +859,7 @@ class AppViewModelTest {
                 planner = TimeBoxedSessionPlanner(),
                 clock = customClock,
                 ioDispatcher = dispatcher,
+                snackWorkController = snackWorkController,
             )
         advanceUntilIdle()
         return viewModel
