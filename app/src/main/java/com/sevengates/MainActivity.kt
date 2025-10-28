@@ -38,8 +38,8 @@ import com.sevengates.repository.EquipmentRepository
 import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.RoomHealthSnapshotStore
 import com.sevengates.repository.SessionRepository
-import com.sevengates.snacks.MovementSnackScheduler
 import com.sevengates.snacks.AndroidMovementSnackWorkController
+import com.sevengates.snacks.MovementSnackScheduler
 import com.sevengates.ui.AppBottomNavigation
 import com.sevengates.ui.AppRoute
 import com.sevengates.ui.AppTab

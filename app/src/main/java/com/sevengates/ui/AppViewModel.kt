@@ -1790,9 +1790,7 @@ class AppViewModel(
         }
     }
 
-    private suspend fun pauseMovementSnacks(
-        pauseUntilEpochMillis: Long,
-    ): List<SnackScheduleInfo> {
+    private suspend fun pauseMovementSnacks(pauseUntilEpochMillis: Long): List<SnackScheduleInfo> {
         preferencesRepository.updateMovementSnackPauseUntil(pauseUntilEpochMillis)
         val scheduledBeforePause = movementSnackDao.getActiveScheduledBefore(pauseUntilEpochMillis)
         if (scheduledBeforePause.isEmpty()) return emptyList()

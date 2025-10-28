@@ -351,7 +351,7 @@ class AppViewModelTest {
         advanceUntilIdle()
 
         var savedSessionId: Long? = null
-        viewModel.saveSession { savedSessionId = it }
+        viewModel.saveSession(onSaved = { savedSessionId = it })
         advanceUntilIdle()
 
         verify(exactly = 1) { sessionRepository.saveSessionWithSets(any(), any(), any()) }
