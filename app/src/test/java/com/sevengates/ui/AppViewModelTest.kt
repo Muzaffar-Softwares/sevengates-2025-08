@@ -35,6 +35,7 @@ import com.sevengates.repository.SessionRepository
 import com.sevengates.repository.StrengthSetInput
 import com.sevengates.snacks.MovementSnackWorkController
 import io.mockk.MockKAnnotations
+import io.mockk.any
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -501,6 +502,54 @@ class AppViewModelTest {
                 expectedEpoch,
                 THIRTY_MINUTES_MILLIS,
             )
+        }
+    }
+
+    @Test
+    fun startSessionReschedulesAllPendingSnacksBeforePause() {
+        val now = clock.instant().toEpochMilli()
+        val earlySnackId =
+            movementSnackDao.insert(
+                MovementSnack(scheduledAtEpochMillis = now + 5 * 60 * 1000L),
+            )
+        val secondSnackId =
+            movementSnackDao.insert(
+                MovementSnack(scheduledAtEpochMillis = now + 20 * 60 * 1000L),
+            )
+        val untouchedId =
+            movementSnackDao.insert(
+                MovementSnack(scheduledAtEpochMillis = now + 3 * 60 * 60 * 1000L),
+            )
+
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.startSession()
+        advanceUntilIdle()
+
+        val expectedEpoch = now + 120 * 60 * 1000L
+        verify(exactly = 1) {
+            snackWorkController.rescheduleSnack(
+                earlySnackId,
+                expectedEpoch,
+                THIRTY_MINUTES_MILLIS,
+            )
+        }
+        verify(exactly = 1) {
+            snackWorkController.rescheduleSnack(
+                secondSnackId,
+                expectedEpoch,
+                THIRTY_MINUTES_MILLIS,
+            )
+        }
+        verify(exactly = 0) {
+            snackWorkController.rescheduleSnack(untouchedId, any(), any())
         }
     }
 
