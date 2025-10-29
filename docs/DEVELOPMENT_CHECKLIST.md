@@ -2,7 +2,10 @@
 
 Use this checklist for every task/PR. Keep PRs atomic (<300 LOC) and TDD-first.
 
+Windows contributors run all commands from WSL 2 (Ubuntu 24.04) so the tooling can assume a POSIX shell.
+
 ## 0) One-time setup
+- [ ] (Windows) Enable WSL 2 and install the Ubuntu 24.04 distro; execute all tooling inside that shell.
 - [ ] JDK 17 installed
 - [ ] Android SDK Platform 34 installed
 - [ ] Generate Gradle wrapper (if missing):
