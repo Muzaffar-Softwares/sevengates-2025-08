@@ -50,6 +50,17 @@ fun TodayScreen(
         titleStyle = SevenTextStyle.HeadlineMedium,
         verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
     ) {
+        state.focusCard?.let { focusCard ->
+            HeroFocusCard(
+                focus = focusCard,
+                onAction = onStartSession,
+            )
+        }
+
+        if (state.readinessSignals.isNotEmpty()) {
+            ExpandableReadinessSection(signals = state.readinessSignals)
+        }
+
         ReadinessCard(state)
         SessionPreviewCard(
             preview = state.sessionPreview,
