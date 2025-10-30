@@ -1357,6 +1357,8 @@ class AppViewModel(
         dailyLogEntry: DailyLogEntry? = null,
     ): TodayUiState {
         val log = dailyLogEntry ?: loadCurrentDayLog()
+        val streak = calculateWeeklyStreak()
+        val logWithStreak = log.copy(weeklyStreak = streak)
         val readiness = computeReadiness(log, profile)
         val sessionPreview = buildSessionPreview(profile)
         val snacks = _uiState.value.today?.snackDueCount ?: loadSnackCount()
@@ -1366,7 +1368,7 @@ class AppViewModel(
             readiness = readiness,
             sessionPreview = sessionPreview,
             snackDueCount = snacks,
-            dailyLog = log,
+            dailyLog = logWithStreak,
             focusCard = focusCard,
             readinessSignals = signals,
         )
@@ -1669,6 +1671,29 @@ class AppViewModel(
                     .thenBy { it.id },
             )
             .take(4)
+    }
+
+    private fun calculateWeeklyStreak(): Int {
+        val today = LocalDate.now(clock)
+        val logs = dayLogDao.getLastNDays(14)
+        if (logs.isEmpty()) return 0
+
+        var streak = 0
+        var currentDay = today
+
+        while (streak < 7) {
+            val expectedEpochDay = currentDay.toEpochDay()
+            val hasLog = logs.any { it.dateEpochDay == expectedEpochDay }
+
+            if (hasLog) {
+                streak++
+                currentDay = currentDay.minusDays(1)
+            } else {
+                break
+            }
+        }
+
+        return streak
     }
 
     private fun buildSessionPreview(profile: UserProfile): SessionPlanPreview {

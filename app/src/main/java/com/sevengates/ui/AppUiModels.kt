@@ -84,6 +84,7 @@ data class DailyLogEntry(
     val proteinMet: Boolean = false,
     val creatineTaken: Boolean = false,
     val sleepHours: Float = 7.0f,
+    val weeklyStreak: Int = 0,
 )
 
 data class ReadinessSummary(

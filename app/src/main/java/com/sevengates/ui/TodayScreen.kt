@@ -246,7 +246,34 @@ private fun DailyLogCard(
             modifier = Modifier.padding(SevenTheme.spacing.md),
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
-            SevenText(text = "Daily log", sevenStyle = SevenTextStyle.TitleMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SevenText(text = "Daily log", sevenStyle = SevenTextStyle.TitleMedium)
+                if (state.weeklyStreak > 0) {
+                    Row(
+                        modifier =
+                            Modifier
+                                .testTag("DailyLog-StreakBadge")
+                                .clip(RoundedCornerShape(SevenTheme.spacing.xs))
+                                .background(SevenTheme.colors.primary.copy(alpha = 0.12f))
+                                .padding(
+                                    horizontal = SevenTheme.spacing.sm,
+                                    vertical = SevenTheme.spacing.xs,
+                                ),
+                        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SevenText(
+                            text = "🔥 ${state.weeklyStreak} day streak",
+                            sevenStyle = SevenTextStyle.LabelMedium,
+                            color = SevenTheme.colors.primary,
+                        )
+                    }
+                }
+            }
             DailyLogScreen(
                 proteinMet = state.proteinMet,
                 creatineTaken = state.creatineTaken,
