@@ -84,6 +84,50 @@ internal fun HeroFocusCard(
 
 @Suppress("FunctionName")
 @Composable
+internal fun ReadinessBadge(
+    readiness: ReadinessSummary,
+    modifier: Modifier = Modifier,
+) {
+    val (badge, color) =
+        when {
+            readiness.headline.contains("optimal", ignoreCase = true) ||
+                readiness.headline.contains("ready", ignoreCase = true) ->
+                "🟢 Optimal" to SevenTheme.colors.success
+
+            readiness.headline.contains("caution", ignoreCase = true) ||
+                readiness.headline.contains("advisory", ignoreCase = true) ||
+                readiness.headline.contains("trim", ignoreCase = true) ->
+                "🟡 Adjusted" to SevenTheme.colors.warning
+
+            else -> "🔴 Recovery" to SevenTheme.colors.error
+        }
+
+    val summary = readiness.details.firstOrNull() ?: "All signals green"
+
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(SevenTheme.spacing.xs))
+                .background(color.copy(alpha = 0.12f))
+                .androidx.compose.foundation.layout.padding(
+                    horizontal = SevenTheme.spacing.sm,
+                    vertical = SevenTheme.spacing.xs,
+                ),
+        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SevenText(text = badge, sevenStyle = SevenTextStyle.LabelMedium)
+        SevenText(
+            text = "• $summary",
+            sevenStyle = SevenTextStyle.LabelSmall,
+            color = SevenTheme.colors.onSurfaceVariant,
+        )
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
 internal fun SessionPreviewBulletList(bullets: List<String>) {
     bullets.forEachIndexed { index, bullet ->
         Row(

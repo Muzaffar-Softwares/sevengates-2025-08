@@ -53,6 +53,7 @@ fun TodayScreen(
         ReadinessCard(state)
         SessionPreviewCard(
             preview = state.sessionPreview,
+            readiness = state.readiness,
             onStartSession = onStartSession,
             onSwapSession = onSwapSession,
         )
@@ -174,6 +175,7 @@ private fun ReadinessDetailChip(
 @Composable
 private fun SessionPreviewCard(
     preview: SessionPlanPreview,
+    readiness: ReadinessSummary,
     onStartSession: () -> Unit,
     onSwapSession: () -> Unit,
 ) {
@@ -188,6 +190,7 @@ private fun SessionPreviewCard(
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
             SevenText(text = preview.headline, sevenStyle = SevenTextStyle.TitleMedium)
+            ReadinessBadge(readiness = readiness)
             SessionPreviewBulletList(preview.bulletPoints)
             if (preview.swapFilters.isNotEmpty()) {
                 SwapFilterChips(preview.swapFilters)
