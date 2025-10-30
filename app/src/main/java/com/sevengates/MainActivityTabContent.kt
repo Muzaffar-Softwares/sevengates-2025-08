@@ -23,6 +23,10 @@ fun DailyTabContent(
     onDailyLogChange: (DailyLogEntry) -> Unit,
     onStartSession: () -> Unit,
     onScheduleSnack: () -> Unit,
+    onViewSession: () -> Unit = onStartSession,
+    onStartTest: () -> Unit = {},
+    onScrollToLog: () -> Unit = {},
+    onViewWeek: () -> Unit = {},
 ) {
     val today = uiState.today
     if (today != null) {
@@ -31,6 +35,10 @@ fun DailyTabContent(
             onDailyLogChange = onDailyLogChange,
             onStartSession = onStartSession,
             onScheduleSnack = onScheduleSnack,
+            onViewSession = onViewSession,
+            onStartTest = onStartTest,
+            onScrollToLog = onScrollToLog,
+            onViewWeek = onViewWeek,
         )
     } else {
         loadingScreen()

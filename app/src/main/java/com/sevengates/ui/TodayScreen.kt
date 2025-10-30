@@ -42,6 +42,10 @@ fun TodayScreen(
     onStartSession: () -> Unit,
     onScheduleSnack: () -> Unit,
     onSwapSession: () -> Unit = {},
+    onViewSession: () -> Unit = onStartSession,
+    onStartTest: () -> Unit = {},
+    onScrollToLog: () -> Unit = {},
+    onViewWeek: () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
     SevenSection(
@@ -51,9 +55,17 @@ fun TodayScreen(
         verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
     ) {
         state.focusCard?.let { focusCard ->
+            val heroAction =
+                when (focusCard.primaryCtaAction) {
+                    CtaAction.StartSession -> onStartSession
+                    CtaAction.ViewSession -> onViewSession
+                    CtaAction.StartTest -> onStartTest
+                    CtaAction.ScrollToLog -> onScrollToLog
+                    CtaAction.ViewWeek -> onViewWeek
+                }
             HeroFocusCard(
                 focus = focusCard,
-                onAction = onStartSession,
+                onAction = heroAction,
             )
         }
 
@@ -94,6 +106,7 @@ fun TodayScreen(onStartSession: () -> Unit) {
         onDailyLogChange = {},
         onStartSession = onStartSession,
         onScheduleSnack = {},
+        onViewSession = onStartSession,
     )
 }
 
