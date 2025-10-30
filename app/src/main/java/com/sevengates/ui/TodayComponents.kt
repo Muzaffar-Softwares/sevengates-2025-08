@@ -1,14 +1,20 @@
 package com.sevengates.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredHeightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -17,6 +23,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -123,6 +133,109 @@ internal fun ReadinessBadge(
             sevenStyle = SevenTextStyle.LabelSmall,
             color = SevenTheme.colors.onSurfaceVariant,
         )
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+internal fun ExpandableReadinessSection(
+    signals: List<ReadinessSignal>,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+
+    SevenCard(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .testTag("Today-ReadinessSection"),
+    ) {
+        Column(modifier = androidx.compose.foundation.layout.padding(SevenTheme.spacing.md)) {
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { expanded = !expanded },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SevenText(
+                    text = "🔋 Readiness Snapshot",
+                    sevenStyle = SevenTextStyle.TitleMedium,
+                )
+                Icon(
+                    imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = if (expanded) "Collapse" else "Expand",
+                )
+            }
+
+            if (!expanded) {
+                Spacer(modifier = Modifier.height(SevenTheme.spacing.xs))
+                val summary =
+                    when {
+                        signals.all { it.status == SignalStatus.GREEN } -> "🟢 All signals green"
+                        signals.any { it.status == SignalStatus.RED } -> "🔴 Recovery recommended"
+                        else -> "🟡 Some signals cautionary"
+                    }
+                SevenText(
+                    text = summary,
+                    sevenStyle = SevenTextStyle.BodyMedium,
+                    color = SevenTheme.colors.onSurfaceVariant,
+                )
+            } else {
+                Spacer(modifier = Modifier.height(SevenTheme.spacing.sm))
+                signals.forEach { signal ->
+                    ReadinessSignalCard(signal = signal)
+                    Spacer(modifier = Modifier.height(SevenTheme.spacing.xs))
+                }
+            }
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun ReadinessSignalCard(signal: ReadinessSignal) {
+    val tintColor =
+        when (signal.status) {
+            SignalStatus.GREEN -> SevenTheme.colors.success
+            SignalStatus.YELLOW -> SevenTheme.colors.warning
+            SignalStatus.RED -> SevenTheme.colors.error
+        }
+
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(SevenTheme.spacing.sm))
+                .background(tintColor.copy(alpha = 0.12f))
+                .androidx.compose.foundation.layout.padding(SevenTheme.spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(TodayTokens.readinessMonogramSize)
+                    .clip(CircleShape)
+                    .background(tintColor),
+            contentAlignment = Alignment.Center,
+        ) {
+            SevenText(
+                text = signal.monogram,
+                sevenStyle = SevenTextStyle.LabelMedium,
+                color = SevenTheme.colors.onPrimary,
+            )
+        }
+
+        Column {
+            SevenText(text = signal.label, sevenStyle = SevenTextStyle.BodyMedium)
+            SevenText(
+                text = signal.value,
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+        }
     }
 }
 
