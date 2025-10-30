@@ -1,4 +1,6 @@
-﻿package com.sevengates.ui
+@file:Suppress("TooManyFunctions")
+
+package com.sevengates.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -39,7 +41,7 @@ import com.sevengates.designsystem.components.SevenSection
 import com.sevengates.designsystem.components.SevenText
 import com.sevengates.designsystem.components.SevenTextStyle
 
-@Suppress("FunctionName", "LongParameterList")
+@Suppress("FunctionName", "LongParameterList", "LongMethod")
 @Composable
 fun OnboardingScreen(
     state: OnboardingUiState,
@@ -47,6 +49,7 @@ fun OnboardingScreen(
     onCautionToggle: (Boolean) -> Unit,
     onEquipmentSelected: (EquipmentOption) -> Unit,
     onToggleAdvancedEquipment: (Boolean) -> Unit,
+    onSnackToggle: (Boolean) -> Unit = {},
     onContinue: () -> Unit,
 ) {
     val totalSteps = Copy.Onboarding.Progress.totalSteps
@@ -85,26 +88,12 @@ fun OnboardingScreen(
             acknowledged = state.cautionAcknowledged,
             onToggle = onCautionToggle,
         )
+        MovementSnackCard(
+            enabled = state.movementSnackEnabled,
+            onToggle = onSnackToggle,
+        )
         Spacer(modifier = Modifier.height(SevenTheme.spacing.md))
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .requiredHeightIn(min = 48.dp)
-                    .semantics(mergeDescendants = true) {}
-                    .testTag("Onboarding-Continue"),
-        ) {
-            SevenButton(
-                onClick = onContinue,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                SevenText(
-                    text = Copy.Onboarding.ctaContinue,
-                    sevenStyle = SevenTextStyle.LabelLarge,
-                    color = SevenTheme.colors.onPrimary,
-                )
-            }
-        }
+        ContinueCta(onContinue = onContinue)
     }
 }
 
@@ -316,6 +305,62 @@ private fun CautionCard(
     }
 }
 
+@Suppress("FunctionName")
+@Composable
+private fun MovementSnackCard(
+    enabled: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
+    SevenCard(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("Onboarding-MovementSnack"),
+    ) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        ) {
+            SevenText(
+                text = Copy.Onboarding.Progress.stepLabel(step = 4),
+                sevenStyle = SevenTextStyle.LabelSmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+                    SevenText(
+                        text = Copy.Onboarding.snackHeader,
+                        sevenStyle = SevenTextStyle.TitleMedium,
+                    )
+                    SevenText(
+                        text = Copy.Onboarding.snackBody,
+                        sevenStyle = SevenTextStyle.BodySmall,
+                        color = SevenTheme.colors.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = enabled,
+                    onCheckedChange = onToggle,
+                    modifier =
+                        Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("Onboarding-MovementSnackToggle")
+                            .semantics { contentDescription = "Toggle movement snacks" },
+                )
+            }
+            SevenText(
+                text = Copy.Onboarding.snackTip,
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 private fun EquipmentOption.displayName(): String =
     when (this) {
         EquipmentOption.BODYWEIGHT -> "Bodyweight only"
@@ -390,4 +435,28 @@ private fun SafetyModeSupport(caution: Boolean) {
         sevenStyle = SevenTextStyle.BodySmall,
         color = SevenTheme.colors.onSurfaceVariant,
     )
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun ContinueCta(onContinue: () -> Unit) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .requiredHeightIn(min = 48.dp)
+                .semantics(mergeDescendants = true) {}
+                .testTag("Onboarding-Continue"),
+    ) {
+        SevenButton(
+            onClick = onContinue,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            SevenText(
+                text = Copy.Onboarding.ctaContinue,
+                sevenStyle = SevenTextStyle.LabelLarge,
+                color = SevenTheme.colors.onPrimary,
+            )
+        }
+    }
 }
