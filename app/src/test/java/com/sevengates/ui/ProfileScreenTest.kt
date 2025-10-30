@@ -94,6 +94,13 @@ class ProfileScreenTest {
                                 ),
                             manualSyncEnabled = false,
                         ),
+                    movementSnackConfig =
+                        com.sevengates.data.MovementSnackConfig(
+                            enabled = true,
+                            activeDaysBitmask = 0b1111111,
+                            startHour = 9,
+                            endHour = 18,
+                        ),
                 ),
         )
 
@@ -111,6 +118,9 @@ class ProfileScreenTest {
             onToggleHealthSleep = {},
             onToggleHealthRestingHeartRate = {},
             onRequestHealthSync = {},
+            onToggleMovementSnacks = {},
+            onSelectSnackDaysMask = {},
+            onSelectSnackWindow = { _, _ -> },
         )
 
     private fun SemanticsNodeInteraction.assertExists(): SemanticsNodeInteraction = apply { fetchSemanticsNode() }

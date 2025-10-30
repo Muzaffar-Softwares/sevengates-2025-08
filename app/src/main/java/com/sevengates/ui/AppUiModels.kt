@@ -46,6 +46,7 @@ data class SettingsUiState(
     val selectedRestPresetId: String,
     val autoStartRest: Boolean,
     val healthIntegration: HealthIntegrationUi,
+    val movementSnackConfig: com.sevengates.data.MovementSnackConfig,
 )
 
 data class HealthIntegrationUi(
