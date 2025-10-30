@@ -643,7 +643,9 @@ class AppViewModelTest {
         assertTrue(stored.creatineTaken)
         assertEquals(8.5f, stored.sleepHours!!, 0.001f)
         val today = requireNotNull(viewModel.uiState.value.today)
-        assertEquals(entry, today.dailyLog)
+        assertEquals(entry.proteinMet, today.dailyLog.proteinMet)
+        assertEquals(entry.creatineTaken, today.dailyLog.creatineTaken)
+        assertEquals(entry.sleepHours, today.dailyLog.sleepHours)
     }
 
     @Test
@@ -683,7 +685,9 @@ class AppViewModelTest {
         assertTrue(stored.creatineTaken)
         assertEquals(9.0f, stored.sleepHours!!, 0.001f)
         val today = requireNotNull(viewModel.uiState.value.today)
-        assertEquals(entry, today.dailyLog)
+        assertEquals(entry.proteinMet, today.dailyLog.proteinMet)
+        assertEquals(entry.creatineTaken, today.dailyLog.creatineTaken)
+        assertEquals(entry.sleepHours, today.dailyLog.sleepHours)
     }
 
     @Test

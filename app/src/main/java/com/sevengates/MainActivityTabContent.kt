@@ -16,13 +16,17 @@ import com.sevengates.ui.ProgressScreen
 import com.sevengates.ui.TodayScreen
 import com.sevengates.ui.TrainScreen
 
-@Suppress("FunctionName")
+@Suppress("FunctionName", "LongParameterList")
 @Composable
 fun DailyTabContent(
     uiState: AppUiState,
     onDailyLogChange: (DailyLogEntry) -> Unit,
     onStartSession: () -> Unit,
     onScheduleSnack: () -> Unit,
+    onViewSession: () -> Unit = onStartSession,
+    onStartTest: () -> Unit = {},
+    onScrollToLog: () -> Unit = {},
+    onViewWeek: () -> Unit = {},
 ) {
     val today = uiState.today
     if (today != null) {
@@ -31,6 +35,10 @@ fun DailyTabContent(
             onDailyLogChange = onDailyLogChange,
             onStartSession = onStartSession,
             onScheduleSnack = onScheduleSnack,
+            onViewSession = onViewSession,
+            onStartTest = onStartTest,
+            onScrollToLog = onScrollToLog,
+            onViewWeek = onViewWeek,
         )
     } else {
         loadingScreen()

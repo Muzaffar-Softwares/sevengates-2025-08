@@ -34,7 +34,7 @@ import com.sevengates.designsystem.components.SevenTextStyle
 
 private const val SNACK_TARGET = 3
 
-@Suppress("FunctionName")
+@Suppress("FunctionName", "LongParameterList")
 @Composable
 fun TodayScreen(
     state: TodayUiState,
@@ -42,6 +42,10 @@ fun TodayScreen(
     onStartSession: () -> Unit,
     onScheduleSnack: () -> Unit,
     onSwapSession: () -> Unit = {},
+    onViewSession: () -> Unit = onStartSession,
+    onStartTest: () -> Unit = {},
+    onScrollToLog: () -> Unit = {},
+    onViewWeek: () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
     SevenSection(
@@ -50,9 +54,33 @@ fun TodayScreen(
         titleStyle = SevenTextStyle.HeadlineMedium,
         verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
     ) {
+        state.focusCard?.let { focusCard ->
+            val heroAction =
+                focusCard.resolvePrimaryAction(
+                    onStartSession = onStartSession,
+                    onViewSession = onViewSession,
+                    onStartTest = onStartTest,
+                    onScrollToLog = onScrollToLog,
+                    onViewWeek = onViewWeek,
+                )
+            HeroFocusCard(
+                focus = focusCard,
+                onAction = heroAction,
+            )
+        }
+
+        if (state.readinessSignals.isNotEmpty()) {
+            ExpandableReadinessSection(signals = state.readinessSignals)
+        }
+
+        state.weekSummary?.let { weekSummary ->
+            WeekAtAGlanceCard(weekSummary = weekSummary)
+        }
+
         ReadinessCard(state)
         SessionPreviewCard(
             preview = state.sessionPreview,
+            readiness = state.readiness,
             onStartSession = onStartSession,
             onSwapSession = onSwapSession,
         )
@@ -82,8 +110,24 @@ fun TodayScreen(onStartSession: () -> Unit) {
         onDailyLogChange = {},
         onStartSession = onStartSession,
         onScheduleSnack = {},
+        onViewSession = onStartSession,
     )
 }
+
+private fun DailyFocusCard.resolvePrimaryAction(
+    onStartSession: () -> Unit,
+    onViewSession: () -> Unit,
+    onStartTest: () -> Unit,
+    onScrollToLog: () -> Unit,
+    onViewWeek: () -> Unit,
+): () -> Unit =
+    when (primaryCtaAction) {
+        CtaAction.StartSession -> onStartSession
+        CtaAction.ViewSession -> onViewSession
+        CtaAction.StartTest -> onStartTest
+        CtaAction.ScrollToLog -> onScrollToLog
+        CtaAction.ViewWeek -> onViewWeek
+    }
 
 @Suppress("FunctionName")
 @Composable
@@ -174,6 +218,7 @@ private fun ReadinessDetailChip(
 @Composable
 private fun SessionPreviewCard(
     preview: SessionPlanPreview,
+    readiness: ReadinessSummary,
     onStartSession: () -> Unit,
     onSwapSession: () -> Unit,
 ) {
@@ -188,6 +233,7 @@ private fun SessionPreviewCard(
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
             SevenText(text = preview.headline, sevenStyle = SevenTextStyle.TitleMedium)
+            ReadinessBadge(readiness = readiness)
             SessionPreviewBulletList(preview.bulletPoints)
             if (preview.swapFilters.isNotEmpty()) {
                 SwapFilterChips(preview.swapFilters)
@@ -219,7 +265,34 @@ private fun DailyLogCard(
             modifier = Modifier.padding(SevenTheme.spacing.md),
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
-            SevenText(text = "Daily log", sevenStyle = SevenTextStyle.TitleMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SevenText(text = "Daily log", sevenStyle = SevenTextStyle.TitleMedium)
+                if (state.weeklyStreak > 0) {
+                    Row(
+                        modifier =
+                            Modifier
+                                .testTag("DailyLog-StreakBadge")
+                                .clip(RoundedCornerShape(SevenTheme.spacing.xs))
+                                .background(SevenTheme.colors.primary.copy(alpha = 0.12f))
+                                .padding(
+                                    horizontal = SevenTheme.spacing.sm,
+                                    vertical = SevenTheme.spacing.xs,
+                                ),
+                        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SevenText(
+                            text = "🔥 ${state.weeklyStreak} day streak",
+                            sevenStyle = SevenTextStyle.LabelMedium,
+                            color = SevenTheme.colors.primary,
+                        )
+                    }
+                }
+            }
             DailyLogScreen(
                 proteinMet = state.proteinMet,
                 creatineTaken = state.creatineTaken,

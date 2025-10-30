@@ -1432,14 +1432,22 @@ class AppViewModel(
         dailyLogEntry: DailyLogEntry? = null,
     ): TodayUiState {
         val log = dailyLogEntry ?: loadCurrentDayLog()
+        val streak = calculateWeeklyStreak()
+        val logWithStreak = log.copy(weeklyStreak = streak)
         val readiness = computeReadiness(log, profile)
         val sessionPreview = buildSessionPreview(profile)
         val snacks = _uiState.value.today?.snackDueCount ?: loadSnackCount()
+        val focusCard = calculateHeroFocus(log, profile)
+        val signals = prioritizeReadinessSignals(log)
+        val weekSummary = calculateWeekSummary()
         return TodayUiState(
             readiness = readiness,
             sessionPreview = sessionPreview,
             snackDueCount = snacks,
-            dailyLog = log,
+            dailyLog = logWithStreak,
+            focusCard = focusCard,
+            readinessSignals = signals,
+            weekSummary = weekSummary,
         )
     }
 
@@ -1629,6 +1637,170 @@ class AppViewModel(
                 else -> "Ready for strength"
             }
         return ReadinessSummary(headline = headline, details = details)
+    }
+
+    private fun calculateHeroFocus(
+        log: DailyLogEntry,
+        profile: UserProfile,
+    ): DailyFocusCard {
+        val hasRecentLogs = log.proteinMet || log.creatineTaken
+        val gateTestDue = false
+        val today = LocalDate.now(clock)
+        val isWeekend = today.dayOfWeek.value in 6..7
+
+        return when {
+            profile.caution || log.sleepHours < 6f ->
+                DailyFocusCard(
+                    type = FocusType.RECOVERY_FOCUS,
+                    headline = "Your body needs recovery today",
+                    description = "We've adjusted to gentle alternatives",
+                    icon = "🛡️",
+                    primaryCtaLabel = "View Plan",
+                    primaryCtaAction = CtaAction.ViewSession,
+                )
+
+            gateTestDue ->
+                DailyFocusCard(
+                    type = FocusType.MILESTONE_READY,
+                    headline = "Time to test your progress",
+                    description = "Complete your gate test to unlock new training",
+                    icon = "🎯",
+                    primaryCtaLabel = "Take Test",
+                    primaryCtaAction = CtaAction.StartTest,
+                )
+
+            !hasRecentLogs ->
+                DailyFocusCard(
+                    type = FocusType.HABIT_REMINDER,
+                    headline = "Log your sleep and nutrition",
+                    description = "Keep your plan accurate with daily habits",
+                    icon = "✅",
+                    primaryCtaLabel = "Quick Log",
+                    primaryCtaAction = CtaAction.ScrollToLog,
+                )
+
+            isWeekend ->
+                DailyFocusCard(
+                    type = FocusType.WEEKLY_WIN,
+                    headline = "Keep the momentum going",
+                    description = "Another training day closer to your goals",
+                    icon = "🎉",
+                    primaryCtaLabel = "View Week",
+                    primaryCtaAction = CtaAction.ViewWeek,
+                )
+
+            else ->
+                DailyFocusCard(
+                    type = FocusType.GREEN_DAY,
+                    headline = "You're primed for training",
+                    description = "Let's build on last week's gains",
+                    icon = "💪",
+                    primaryCtaLabel = "Start Session",
+                    primaryCtaAction = CtaAction.StartSession,
+                )
+        }
+    }
+
+    private fun prioritizeReadinessSignals(log: DailyLogEntry): List<ReadinessSignal> {
+        val signals = mutableListOf<ReadinessSignal>()
+
+        signals.add(
+            ReadinessSignal(
+                id = "sleep",
+                label = "Sleep",
+                value = "${String.format(Locale.US, "%.1f", log.sleepHours)}h (target 7-9h)",
+                status =
+                    when {
+                        log.sleepHours >= 7f -> SignalStatus.GREEN
+                        log.sleepHours >= 6f -> SignalStatus.YELLOW
+                        else -> SignalStatus.RED
+                    },
+                monogram = "Z",
+                explanation = "Sleep impacts recovery and readiness",
+            ),
+        )
+
+        signals.add(
+            ReadinessSignal(
+                id = "protein",
+                label = "Protein",
+                value = if (log.proteinMet) "Target met" else "Not logged",
+                status = if (log.proteinMet) SignalStatus.GREEN else SignalStatus.YELLOW,
+                monogram = "P",
+                explanation = "Protein supports muscle recovery and growth",
+            ),
+        )
+
+        signals.add(
+            ReadinessSignal(
+                id = "creatine",
+                label = "Creatine",
+                value = if (log.creatineTaken) "Taken" else "Not logged",
+                status = if (log.creatineTaken) SignalStatus.GREEN else SignalStatus.YELLOW,
+                monogram = "C",
+                explanation = "Creatine enhances power and strength",
+            ),
+        )
+
+        return signals
+            .sortedWith(
+                compareByDescending<ReadinessSignal> { it.status.ordinal }
+                    .thenBy { it.id },
+            )
+            .take(4)
+    }
+
+    private fun calculateWeeklyStreak(): Int {
+        val today = LocalDate.now(clock)
+        val logs = dayLogDao.getLastNDays(14)
+        if (logs.isEmpty()) return 0
+
+        var streak = 0
+        var currentDay = today
+
+        while (streak < 7) {
+            val expectedEpochDay = currentDay.toEpochDay()
+            val hasLog = logs.any { it.dateEpochDay == expectedEpochDay }
+
+            if (hasLog) {
+                streak++
+                currentDay = currentDay.minusDays(1)
+            } else {
+                break
+            }
+        }
+
+        return streak
+    }
+
+    private fun calculateWeekSummary(): WeekSummary {
+        val today = LocalDate.now(clock)
+        val monday = today.with(java.time.DayOfWeek.MONDAY)
+        val sunday = monday.plusDays(6)
+
+        val logs = dayLogDao.getLastNDays(14)
+
+        val days =
+            (0..6).map { offset ->
+                val date = monday.plusDays(offset.toLong())
+                val hasTrained = logs.any { it.dateEpochDay == date.toEpochDay() }
+                DaySummary(
+                    dayOfWeek = date.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() },
+                    dayOfMonth = date.dayOfMonth,
+                    hasTrained = hasTrained,
+                    isToday = date == today,
+                )
+            }
+
+        val trainingDaysCount = days.count { it.hasTrained }
+
+        val weekLabel = "${monday.monthValue}/${monday.dayOfMonth} - ${sunday.monthValue}/${sunday.dayOfMonth}"
+
+        return WeekSummary(
+            days = days,
+            trainingDaysCount = trainingDaysCount,
+            weekLabel = weekLabel,
+        )
     }
 
     private fun buildSessionPreview(profile: UserProfile): SessionPlanPreview {

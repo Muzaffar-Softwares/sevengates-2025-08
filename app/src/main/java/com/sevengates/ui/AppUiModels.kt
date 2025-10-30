@@ -84,6 +84,7 @@ data class DailyLogEntry(
     val proteinMet: Boolean = false,
     val creatineTaken: Boolean = false,
     val sleepHours: Float = 7.0f,
+    val weeklyStreak: Int = 0,
 )
 
 data class ReadinessSummary(
@@ -105,11 +106,71 @@ data class SwapFilterUi(
     val count: Int,
 )
 
+enum class FocusType {
+    GREEN_DAY,
+    RECOVERY_FOCUS,
+    MILESTONE_READY,
+    HABIT_REMINDER,
+    WEEKLY_WIN,
+}
+
+sealed interface CtaAction {
+    object StartSession : CtaAction
+
+    object ViewSession : CtaAction
+
+    object StartTest : CtaAction
+
+    object ScrollToLog : CtaAction
+
+    object ViewWeek : CtaAction
+}
+
+data class DailyFocusCard(
+    val type: FocusType,
+    val headline: String,
+    val description: String,
+    val icon: String,
+    val primaryCtaLabel: String,
+    val primaryCtaAction: CtaAction,
+)
+
+enum class SignalStatus {
+    GREEN,
+    YELLOW,
+    RED,
+}
+
+data class ReadinessSignal(
+    val id: String,
+    val label: String,
+    val value: String,
+    val status: SignalStatus,
+    val monogram: String,
+    val explanation: String,
+)
+
 data class TodayUiState(
     val readiness: ReadinessSummary,
     val sessionPreview: SessionPlanPreview,
     val snackDueCount: Int,
     val dailyLog: DailyLogEntry,
+    val focusCard: DailyFocusCard? = null,
+    val readinessSignals: List<ReadinessSignal> = emptyList(),
+    val weekSummary: WeekSummary? = null,
+)
+
+data class WeekSummary(
+    val days: List<DaySummary>,
+    val trainingDaysCount: Int,
+    val weekLabel: String,
+)
+
+data class DaySummary(
+    val dayOfWeek: String,
+    val dayOfMonth: Int,
+    val hasTrained: Boolean,
+    val isToday: Boolean,
 )
 
 data class LessonTeaserUi(
