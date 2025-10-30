@@ -1669,10 +1669,8 @@ class AppViewModel(
 
         return signals
             .sortedWith(
-                compareBy(
-                    { it.status.ordinal },
-                    { it.id },
-                ),
+                compareByDescending<ReadinessSignal> { it.status.ordinal }
+                    .thenBy { it.id },
             )
             .take(4)
     }
