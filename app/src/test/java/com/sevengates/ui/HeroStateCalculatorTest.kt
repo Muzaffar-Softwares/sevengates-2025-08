@@ -1,14 +1,5 @@
 package com.sevengates.ui
 
-import com.sevengates.data.PreferencesRepository
-import com.sevengates.db.DayLogDao
-import com.sevengates.db.MovementSnackDao
-import com.sevengates.metrics.EventLogger
-import com.sevengates.progress.ProgressRepository
-import com.sevengates.repository.EquipmentRepository
-import com.sevengates.repository.HealthIntegrationRepository
-import com.sevengates.repository.LessonRepository
-import com.sevengates.repository.SessionRepository
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -56,11 +47,10 @@ class HeroStateCalculatorTest {
     @Test
     @DisplayName("GREEN_DAY when all signals optimal")
     fun `returns GREEN_DAY when all signals optimal`() {
-        val readiness = ReadinessSummary(headline = "Ready for strength", details = listOf("Sleep good"))
         val log = DailyLogEntry(proteinMet = true, creatineTaken = true, sleepHours = 8.0f)
         val profile = UserProfile(sessionMinutes = 30, caution = false, equipment = EquipmentOption.BODYWEIGHT)
 
-        val result = viewModel.testCalculateHeroFocus(readiness, log, profile)
+        val result = viewModel.testCalculateHeroFocus(log, profile)
 
         assertEquals(FocusType.GREEN_DAY, result.type)
         assertEquals("You're primed for training", result.headline)
@@ -71,11 +61,10 @@ class HeroStateCalculatorTest {
     @Test
     @DisplayName("RECOVERY_FOCUS when caution mode enabled")
     fun `returns RECOVERY_FOCUS when caution mode enabled`() {
-        val readiness = ReadinessSummary(headline = "Safety mode", details = emptyList())
         val log = DailyLogEntry(sleepHours = 7.0f)
         val profile = UserProfile(sessionMinutes = 30, caution = true, equipment = EquipmentOption.BODYWEIGHT)
 
-        val result = viewModel.testCalculateHeroFocus(readiness, log, profile)
+        val result = viewModel.testCalculateHeroFocus(log, profile)
 
         assertEquals(FocusType.RECOVERY_FOCUS, result.type)
         assertEquals("Your body needs recovery today", result.headline)
@@ -86,11 +75,10 @@ class HeroStateCalculatorTest {
     @Test
     @DisplayName("RECOVERY_FOCUS when sleep below 6 hours")
     fun `returns RECOVERY_FOCUS when sleep below 6 hours`() {
-        val readiness = ReadinessSummary(headline = "Advisory", details = emptyList())
         val log = DailyLogEntry(sleepHours = 5.5f)
         val profile = UserProfile(sessionMinutes = 30, caution = false, equipment = EquipmentOption.BODYWEIGHT)
 
-        val result = viewModel.testCalculateHeroFocus(readiness, log, profile)
+        val result = viewModel.testCalculateHeroFocus(log, profile)
 
         assertEquals(FocusType.RECOVERY_FOCUS, result.type)
         assertEquals("Your body needs recovery today", result.headline)
@@ -99,11 +87,10 @@ class HeroStateCalculatorTest {
     @Test
     @DisplayName("HABIT_REMINDER when no recent logs")
     fun `returns HABIT_REMINDER when no recent logs`() {
-        val readiness = ReadinessSummary(headline = "Ready", details = emptyList())
         val log = DailyLogEntry(proteinMet = false, creatineTaken = false, sleepHours = 7.0f)
         val profile = UserProfile(sessionMinutes = 30, caution = false, equipment = EquipmentOption.BODYWEIGHT)
 
-        val result = viewModel.testCalculateHeroFocus(readiness, log, profile)
+        val result = viewModel.testCalculateHeroFocus(log, profile)
 
         assertEquals(FocusType.HABIT_REMINDER, result.type)
         assertEquals("Log your sleep and nutrition", result.headline)
@@ -129,11 +116,10 @@ class HeroStateCalculatorTest {
                 clock = saturdayClock,
             )
 
-        val readiness = ReadinessSummary(headline = "Ready", details = emptyList())
         val log = DailyLogEntry(proteinMet = true, creatineTaken = true, sleepHours = 8.0f)
         val profile = UserProfile(sessionMinutes = 30, caution = false, equipment = EquipmentOption.BODYWEIGHT)
 
-        val result = weekendViewModel.testCalculateHeroFocus(readiness, log, profile)
+        val result = weekendViewModel.testCalculateHeroFocus(log, profile)
 
         assertEquals(FocusType.WEEKLY_WIN, result.type)
         assertEquals("Keep the momentum going", result.headline)
@@ -142,18 +128,16 @@ class HeroStateCalculatorTest {
 }
 
 private fun AppViewModel.testCalculateHeroFocus(
-    readiness: ReadinessSummary,
     log: DailyLogEntry,
     profile: UserProfile,
 ): DailyFocusCard {
     val method =
         AppViewModel::class.java.getDeclaredMethod(
             "calculateHeroFocus",
-            ReadinessSummary::class.java,
             DailyLogEntry::class.java,
             UserProfile::class.java,
         )
     method.isAccessible = true
     @Suppress("UNCHECKED_CAST")
-    return method.invoke(this, readiness, log, profile) as DailyFocusCard
+    return method.invoke(this, log, profile) as DailyFocusCard
 }

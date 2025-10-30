@@ -1360,8 +1360,8 @@ class AppViewModel(
         val readiness = computeReadiness(log, profile)
         val sessionPreview = buildSessionPreview(profile)
         val snacks = _uiState.value.today?.snackDueCount ?: loadSnackCount()
-        val focusCard = calculateHeroFocus(readiness, log, profile)
-        val signals = prioritizeReadinessSignals(readiness, log)
+        val focusCard = calculateHeroFocus(log, profile)
+        val signals = prioritizeReadinessSignals(log)
         return TodayUiState(
             readiness = readiness,
             sessionPreview = sessionPreview,
@@ -1561,7 +1561,6 @@ class AppViewModel(
     }
 
     private fun calculateHeroFocus(
-        readiness: ReadinessSummary,
         log: DailyLogEntry,
         profile: UserProfile,
     ): DailyFocusCard {
@@ -1623,10 +1622,7 @@ class AppViewModel(
         }
     }
 
-    private fun prioritizeReadinessSignals(
-        readiness: ReadinessSummary,
-        log: DailyLogEntry,
-    ): List<ReadinessSignal> {
+    private fun prioritizeReadinessSignals(log: DailyLogEntry): List<ReadinessSignal> {
         val signals = mutableListOf<ReadinessSignal>()
 
         signals.add(

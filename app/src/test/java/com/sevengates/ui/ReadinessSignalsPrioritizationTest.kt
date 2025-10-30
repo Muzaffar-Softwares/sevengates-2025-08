@@ -1,14 +1,5 @@
 package com.sevengates.ui
 
-import com.sevengates.data.PreferencesRepository
-import com.sevengates.db.DayLogDao
-import com.sevengates.db.MovementSnackDao
-import com.sevengates.metrics.EventLogger
-import com.sevengates.progress.ProgressRepository
-import com.sevengates.repository.EquipmentRepository
-import com.sevengates.repository.HealthIntegrationRepository
-import com.sevengates.repository.LessonRepository
-import com.sevengates.repository.SessionRepository
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -57,10 +48,9 @@ class ReadinessSignalsPrioritizationTest {
     @Test
     @DisplayName("Returns all three signals for basic log")
     fun `returns all three signals for basic log`() {
-        val readiness = ReadinessSummary(headline = "Ready", details = emptyList())
         val log = DailyLogEntry(proteinMet = true, creatineTaken = false, sleepHours = 7.5f)
 
-        val result = viewModel.testPrioritizeReadinessSignals(readiness, log)
+        val result = viewModel.testPrioritizeReadinessSignals(log)
 
         assertEquals(3, result.size)
         assertTrue(result.any { it.id == "sleep" })
@@ -71,10 +61,9 @@ class ReadinessSignalsPrioritizationTest {
     @Test
     @DisplayName("Sleep signal is GREEN when >= 7 hours")
     fun `sleep signal is GREEN when 7 or more hours`() {
-        val readiness = ReadinessSummary(headline = "Ready", details = emptyList())
         val log = DailyLogEntry(sleepHours = 8.0f)
 
-        val result = viewModel.testPrioritizeReadinessSignals(readiness, log)
+        val result = viewModel.testPrioritizeReadinessSignals(log)
 
         val sleepSignal = result.first { it.id == "sleep" }
         assertEquals(SignalStatus.GREEN, sleepSignal.status)
@@ -84,10 +73,9 @@ class ReadinessSignalsPrioritizationTest {
     @Test
     @DisplayName("Sleep signal is YELLOW when 6-7 hours")
     fun `sleep signal is YELLOW when between 6 and 7 hours`() {
-        val readiness = ReadinessSummary(headline = "Advisory", details = emptyList())
         val log = DailyLogEntry(sleepHours = 6.5f)
 
-        val result = viewModel.testPrioritizeReadinessSignals(readiness, log)
+        val result = viewModel.testPrioritizeReadinessSignals(log)
 
         val sleepSignal = result.first { it.id == "sleep" }
         assertEquals(SignalStatus.YELLOW, sleepSignal.status)
@@ -96,10 +84,9 @@ class ReadinessSignalsPrioritizationTest {
     @Test
     @DisplayName("Sleep signal is RED when < 6 hours")
     fun `sleep signal is RED when less than 6 hours`() {
-        val readiness = ReadinessSummary(headline = "Recovery", details = emptyList())
         val log = DailyLogEntry(sleepHours = 5.5f)
 
-        val result = viewModel.testPrioritizeReadinessSignals(readiness, log)
+        val result = viewModel.testPrioritizeReadinessSignals(log)
 
         val sleepSignal = result.first { it.id == "sleep" }
         assertEquals(SignalStatus.RED, sleepSignal.status)
@@ -108,10 +95,9 @@ class ReadinessSignalsPrioritizationTest {
     @Test
     @DisplayName("Protein signal is GREEN when met")
     fun `protein signal is GREEN when target met`() {
-        val readiness = ReadinessSummary(headline = "Ready", details = emptyList())
         val log = DailyLogEntry(proteinMet = true)
 
-        val result = viewModel.testPrioritizeReadinessSignals(readiness, log)
+        val result = viewModel.testPrioritizeReadinessSignals(log)
 
         val proteinSignal = result.first { it.id == "protein" }
         assertEquals(SignalStatus.GREEN, proteinSignal.status)
@@ -122,34 +108,29 @@ class ReadinessSignalsPrioritizationTest {
     @Test
     @DisplayName("Signals are sorted by status (RED > YELLOW > GREEN)")
     fun `signals are sorted by status priority`() {
-        val readiness = ReadinessSummary(headline = "Mixed", details = emptyList())
         val log = DailyLogEntry(proteinMet = true, creatineTaken = false, sleepHours = 5.0f)
 
-        val result = viewModel.testPrioritizeReadinessSignals(readiness, log)
+        val result = viewModel.testPrioritizeReadinessSignals(log)
 
         val sleepSignal = result.first { it.id == "sleep" }
         assertEquals(SignalStatus.RED, sleepSignal.status)
-        
+
         val greenSignal = result.first { it.id == "protein" }
         assertEquals(SignalStatus.GREEN, greenSignal.status)
-        
+
         val sleepIndex = result.indexOf(sleepSignal)
         val greenIndex = result.indexOf(greenSignal)
         assertTrue(sleepIndex < greenIndex, "RED signal should come before GREEN signal")
     }
 }
 
-private fun AppViewModel.testPrioritizeReadinessSignals(
-    readiness: ReadinessSummary,
-    log: DailyLogEntry,
-): List<ReadinessSignal> {
+private fun AppViewModel.testPrioritizeReadinessSignals(log: DailyLogEntry): List<ReadinessSignal> {
     val method =
         AppViewModel::class.java.getDeclaredMethod(
             "prioritizeReadinessSignals",
-            ReadinessSummary::class.java,
             DailyLogEntry::class.java,
         )
     method.isAccessible = true
     @Suppress("UNCHECKED_CAST")
-    return method.invoke(this, readiness, log) as List<ReadinessSignal>
+    return method.invoke(this, log) as List<ReadinessSignal>
 }
