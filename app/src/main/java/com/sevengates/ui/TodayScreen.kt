@@ -56,13 +56,13 @@ fun TodayScreen(
     ) {
         state.focusCard?.let { focusCard ->
             val heroAction =
-                when (focusCard.primaryCtaAction) {
-                    CtaAction.StartSession -> onStartSession
-                    CtaAction.ViewSession -> onViewSession
-                    CtaAction.StartTest -> onStartTest
-                    CtaAction.ScrollToLog -> onScrollToLog
-                    CtaAction.ViewWeek -> onViewWeek
-                }
+                focusCard.resolvePrimaryAction(
+                    onStartSession = onStartSession,
+                    onViewSession = onViewSession,
+                    onStartTest = onStartTest,
+                    onScrollToLog = onScrollToLog,
+                    onViewWeek = onViewWeek,
+                )
             HeroFocusCard(
                 focus = focusCard,
                 onAction = heroAction,
@@ -109,6 +109,21 @@ fun TodayScreen(onStartSession: () -> Unit) {
         onViewSession = onStartSession,
     )
 }
+
+private fun DailyFocusCard.resolvePrimaryAction(
+    onStartSession: () -> Unit,
+    onViewSession: () -> Unit,
+    onStartTest: () -> Unit,
+    onScrollToLog: () -> Unit,
+    onViewWeek: () -> Unit,
+): () -> Unit =
+    when (primaryCtaAction) {
+        CtaAction.StartSession -> onStartSession
+        CtaAction.ViewSession -> onViewSession
+        CtaAction.StartTest -> onStartTest
+        CtaAction.ScrollToLog -> onScrollToLog
+        CtaAction.ViewWeek -> onViewWeek
+    }
 
 @Suppress("FunctionName")
 @Composable

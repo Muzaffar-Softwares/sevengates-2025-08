@@ -4,10 +4,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
 class TodayScreenTest {
@@ -112,6 +114,49 @@ class TodayScreenTest {
         composeTestRule.onNodeWithTag("Today-HeroCard").assertIsDisplayed()
         composeTestRule.onNodeWithText("You're primed for training").assertIsDisplayed()
         composeTestRule.onNodeWithText("Let's build on last week's gains").assertIsDisplayed()
+    }
+
+    @Test
+    fun `hero card triggers mapped primary action`() {
+        var triggered: CtaAction? = null
+        val state =
+            TodayUiState(
+                readiness = ReadinessSummary(headline = "Ready", details = emptyList()),
+                sessionPreview =
+                    SessionPlanPreview(
+                        headline = "Strength",
+                        bulletPoints = emptyList(),
+                        primaryActionLabel = "Start",
+                    ),
+                snackDueCount = 0,
+                dailyLog = DailyLogEntry(),
+                focusCard =
+                    DailyFocusCard(
+                        type = FocusType.HABIT_REMINDER,
+                        headline = "Log your sleep and nutrition",
+                        description = "Keep your plan accurate with daily habits",
+                        icon = "✅",
+                        primaryCtaLabel = "Quick Log",
+                        primaryCtaAction = CtaAction.ScrollToLog,
+                    ),
+            )
+
+        composeTestRule.setContent {
+            TodayScreen(
+                state = state,
+                onDailyLogChange = {},
+                onStartSession = { triggered = CtaAction.StartSession },
+                onScheduleSnack = {},
+                onViewSession = { triggered = CtaAction.ViewSession },
+                onStartTest = { triggered = CtaAction.StartTest },
+                onScrollToLog = { triggered = CtaAction.ScrollToLog },
+                onViewWeek = { triggered = CtaAction.ViewWeek },
+            )
+        }
+
+        composeTestRule.onNodeWithText("Quick Log").performClick()
+
+        assertEquals(CtaAction.ScrollToLog, triggered)
     }
 
     @Test
