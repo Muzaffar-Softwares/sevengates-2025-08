@@ -9,12 +9,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -57,7 +56,7 @@ internal fun HeroFocusCard(
                 .testTag("Today-HeroCard"),
     ) {
         Column(
-            modifier = androidx.compose.foundation.layout.padding(SevenTheme.spacing.lg),
+            modifier = Modifier.padding(SevenTheme.spacing.lg),
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
         ) {
             Row(
@@ -102,12 +101,12 @@ internal fun ReadinessBadge(
         when {
             readiness.headline.contains("optimal", ignoreCase = true) ||
                 readiness.headline.contains("ready", ignoreCase = true) ->
-                "🟢 Optimal" to SevenTheme.colors.success
+                "🟢 Optimal" to SevenTheme.colors.primary
 
             readiness.headline.contains("caution", ignoreCase = true) ||
                 readiness.headline.contains("advisory", ignoreCase = true) ||
                 readiness.headline.contains("trim", ignoreCase = true) ->
-                "🟡 Adjusted" to SevenTheme.colors.warning
+                "🟡 Adjusted" to SevenTheme.colors.tertiary
 
             else -> "🔴 Recovery" to SevenTheme.colors.error
         }
@@ -118,9 +117,9 @@ internal fun ReadinessBadge(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(SevenTheme.spacing.xs))
+                .clip(RoundedCornerShape(SevenTheme.spacing.xs))
                 .background(color.copy(alpha = 0.12f))
-                .androidx.compose.foundation.layout.padding(
+                .padding(
                     horizontal = SevenTheme.spacing.sm,
                     vertical = SevenTheme.spacing.xs,
                 ),
@@ -150,7 +149,7 @@ internal fun ExpandableReadinessSection(
                 .fillMaxWidth()
                 .testTag("Today-ReadinessSection"),
     ) {
-        Column(modifier = androidx.compose.foundation.layout.padding(SevenTheme.spacing.md)) {
+        Column(modifier = Modifier.padding(SevenTheme.spacing.md)) {
             Row(
                 modifier =
                     Modifier
@@ -163,9 +162,9 @@ internal fun ExpandableReadinessSection(
                     text = "🔋 Readiness Snapshot",
                     sevenStyle = SevenTextStyle.TitleMedium,
                 )
-                Icon(
-                    imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (expanded) "Collapse" else "Expand",
+                SevenText(
+                    text = if (expanded) "▲" else "▼",
+                    sevenStyle = SevenTextStyle.TitleMedium,
                 )
             }
 
@@ -198,8 +197,8 @@ internal fun ExpandableReadinessSection(
 private fun ReadinessSignalCard(signal: ReadinessSignal) {
     val tintColor =
         when (signal.status) {
-            SignalStatus.GREEN -> SevenTheme.colors.success
-            SignalStatus.YELLOW -> SevenTheme.colors.warning
+            SignalStatus.GREEN -> SevenTheme.colors.primary
+            SignalStatus.YELLOW -> SevenTheme.colors.tertiary
             SignalStatus.RED -> SevenTheme.colors.error
         }
 
@@ -207,9 +206,9 @@ private fun ReadinessSignalCard(signal: ReadinessSignal) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(SevenTheme.spacing.sm))
+                .clip(RoundedCornerShape(SevenTheme.spacing.sm))
                 .background(tintColor.copy(alpha = 0.12f))
-                .androidx.compose.foundation.layout.padding(SevenTheme.spacing.sm),
+                .padding(SevenTheme.spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
