@@ -7,6 +7,7 @@
 - Consult `docs/` for conventions, checklists, and ADRs; automation scripts, including `scripts/sync-roadmap.mjs`, live in `scripts/`.
 
 ## Build, Test, and Development Commands
+- Windows hosts run the project inside WSL 2 (Ubuntu 24.04) so the shell, scripts, and tooling match CI.
 - Toolchain: JDK 17, Gradle 8.9, Android SDK Platform 34, Build Tools 34.0.0.
 - `./gradlew ktlintCheck` enforces Kotlin formatting rules.
 - `./gradlew detekt` runs static analysis and architectural linting.
