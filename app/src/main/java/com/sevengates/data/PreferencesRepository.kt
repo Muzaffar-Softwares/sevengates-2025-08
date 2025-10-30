@@ -127,6 +127,20 @@ class PreferencesRepository(
         }
     }
 
+    // Movement snack pause (e.g., during/after sessions)
+    val movementSnackPauseUntilFlow: Flow<Long?> =
+        dataStore.data.map { prefs -> prefs[KEY_SNACK_PAUSE_UNTIL] }
+
+    suspend fun updateMovementSnackPauseUntil(pauseUntilEpochMillis: Long?) {
+        dataStore.edit { prefs ->
+            if (pauseUntilEpochMillis == null) {
+                prefs.remove(KEY_SNACK_PAUSE_UNTIL)
+            } else {
+                prefs[KEY_SNACK_PAUSE_UNTIL] = pauseUntilEpochMillis
+            }
+        }
+    }
+
     suspend fun saveProfile(profile: UserProfile) {
         dataStore.edit { prefs ->
             prefs[KEY_ONBOARDING_COMPLETE] = true
@@ -260,6 +274,7 @@ class PreferencesRepository(
         private val KEY_SNACK_DAYS_MASK = intPreferencesKey("snack_days_mask")
         private val KEY_SNACK_START_HOUR = intPreferencesKey("snack_start_hour")
         private val KEY_SNACK_END_HOUR = intPreferencesKey("snack_end_hour")
+        private val KEY_SNACK_PAUSE_UNTIL = longPreferencesKey("snack_pause_until")
 
         private const val DEFAULT_SESSION_MINUTES = 30
         private val DEFAULT_UNIT_SYSTEM = UnitSystem.Metric
