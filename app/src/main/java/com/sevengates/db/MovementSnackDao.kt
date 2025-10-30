@@ -24,6 +24,15 @@ interface MovementSnackDao {
     )
     fun countDue(now: Long): Int
 
+    @Query(
+        "SELECT * FROM movement_snacks " +
+            "WHERE doneAtEpochMillis IS NULL " +
+            "AND missedAtEpochMillis IS NULL " +
+            "AND dismissedAtEpochMillis IS NULL " +
+            "AND scheduledAtEpochMillis < :threshold",
+    )
+    fun getActiveScheduledBefore(threshold: Long): List<MovementSnack>
+
     @Transaction
     @Query("UPDATE movement_snacks SET doneAtEpochMillis = :doneAtEpochMillis WHERE id = :id")
     fun markDone(

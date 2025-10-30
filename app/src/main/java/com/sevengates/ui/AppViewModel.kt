@@ -51,6 +51,7 @@ import com.sevengates.repository.LessonWithProgress
 import com.sevengates.repository.SessionRepository
 import com.sevengates.repository.StrengthSetInput
 import com.sevengates.repository.SwapFilterCalculator
+import com.sevengates.snacks.MovementSnackWorkController
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -96,6 +97,7 @@ class AppViewModel(
     private val clock: Clock = Clock.systemUTC(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val swapFilterCalculator: SwapFilterCalculator = SwapFilterCalculator(),
+    private val snackWorkController: MovementSnackWorkController = MovementSnackWorkController.Noop,
 ) : ViewModel() {
     private val stagedFlags: Map<String, String> = FeatureToggleRegistry.stagedFlags()
     private val _uiState = MutableStateFlow(AppUiState())
@@ -309,7 +311,7 @@ class AppViewModel(
         }
     }
 
-    fun startSession() {
+    fun startSession(onSnacksPaused: (List<SnackScheduleInfo>) -> Unit = {}) {
         val profile = _uiState.value.profile ?: return
         val today = _uiState.value.today ?: return
         val draftId = resolveDraftId()
@@ -321,6 +323,8 @@ class AppViewModel(
                 )
         } else {
             viewModelScope.launch(ioDispatcher) {
+                val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
+                val pausedSnacks = pauseMovementSnacks(pauseUntil)
                 val draft = buildSessionDraft(profile, draftId)
                 val snackCount = loadSnackCount()
                 withContext(Dispatchers.Main) {
@@ -332,6 +336,7 @@ class AppViewModel(
                             today = today.copy(snackDueCount = snackCount),
                             summary = null,
                         )
+                    onSnacksPaused(pausedSnacks)
                 }
             }
         }
@@ -492,12 +497,17 @@ class AppViewModel(
         _uiState.value = _uiState.value.copy(sessionDraft = draft.copy(perceivedExertion = newRpe.coerceIn(1, 10)))
     }
 
-    fun saveSession(onSaved: (Long) -> Unit = {}) {
+    fun saveSession(
+        onSaved: (Long) -> Unit = {},
+        onSnacksPaused: (List<SnackScheduleInfo>) -> Unit = {},
+    ) {
         val draft = _uiState.value.sessionDraft ?: return
         val profile = _uiState.value.profile ?: return
         if (!showMissingRirToast(draft)) {
             viewModelScope.launch(ioDispatcher) {
                 val sessionId = persistSession(draft)
+                val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
+                val pausedSnacks = pauseMovementSnacks(pauseUntil)
                 val summary = createSummary(sessionId = sessionId, draft = draft)
                 val updatedToday = buildTodayState(profile)
                 val updatedTrain = buildTrainState(profile)
@@ -511,6 +521,7 @@ class AppViewModel(
                             train = updatedTrain,
                         )
                     activeDraftId = null
+                    onSnacksPaused(pausedSnacks)
                 }
                 onSaved(sessionId)
             }
@@ -680,7 +691,8 @@ class AppViewModel(
         val followUp = THIRTY_MINUTES_MILLIS
         viewModelScope.launch(ioDispatcher) {
             val config = preferencesRepository.movementSnackConfigFlow.first()
-            val showAtInstant = computeNextSnackTime(now, config)
+            val pauseUntil = preferencesRepository.movementSnackPauseUntilFlow.first()
+            val showAtInstant = computeNextSnackTime(now, config, pauseUntil)
             val snackId =
                 movementSnackDao.insert(
                     MovementSnack(scheduledAtEpochMillis = showAtInstant.toEpochMilli()),
@@ -701,9 +713,13 @@ class AppViewModel(
     private fun computeNextSnackTime(
         now: java.time.Instant,
         config: MovementSnackConfig,
+        pauseUntilEpochMillis: Long?,
     ): java.time.Instant {
         val zone: ZoneId = clock.zone
-        val nowZdt = now.atZone(zone)
+        val effectiveNow =
+            pauseUntilEpochMillis?.let { java.time.Instant.ofEpochMilli(it) }?.takeIf { it.isAfter(now) }
+                ?: now
+        val nowZdt = effectiveNow.atZone(zone)
         val startHour = config.startHour
         val endHour = config.endHour
 
@@ -1774,6 +1790,36 @@ class AppViewModel(
         }
     }
 
+    private suspend fun pauseMovementSnacks(pauseUntilEpochMillis: Long): List<SnackScheduleInfo> {
+        preferencesRepository.updateMovementSnackPauseUntil(pauseUntilEpochMillis)
+        val scheduledBeforePause = movementSnackDao.getActiveScheduledBefore(pauseUntilEpochMillis)
+        if (scheduledBeforePause.isEmpty()) return emptyList()
+
+        val config = preferencesRepository.movementSnackConfigFlow.first()
+        val nextInstant =
+            computeNextSnackTime(
+                now = Instant.ofEpochMilli(pauseUntilEpochMillis),
+                config = config,
+                pauseUntilEpochMillis = pauseUntilEpochMillis,
+            )
+        val nextEpochMillis = nextInstant.toEpochMilli()
+        val rescheduled =
+            scheduledBeforePause.map { snack ->
+                movementSnackDao.markSnoozed(snack.id, nextEpochMillis)
+                snackWorkController.rescheduleSnack(
+                    snackId = snack.id,
+                    showAtEpochMillis = nextEpochMillis,
+                    followUpDelayMillis = THIRTY_MINUTES_MILLIS,
+                )
+                SnackScheduleInfo(
+                    snackId = snack.id,
+                    showAtEpochMillis = nextEpochMillis,
+                    followUpDelayMillis = THIRTY_MINUTES_MILLIS,
+                )
+            }
+        return rescheduled
+    }
+
     private fun loadSnackCount(): Int {
         val now = clock.instant().toEpochMilli()
         return movementSnackDao.countDue(now)
@@ -1814,6 +1860,7 @@ class AppViewModel(
 
     companion object {
         private const val THIRTY_MINUTES_MILLIS = 30 * 60 * 1000L
+        private const val NINETY_MINUTES_MILLIS = 90 * 60 * 1000L
         private const val FIELD_COMPLETED_REPS = "completedReps"
         private const val FIELD_WEIGHT_KG = "weightKg"
         private const val FIELD_RIR = "rir"

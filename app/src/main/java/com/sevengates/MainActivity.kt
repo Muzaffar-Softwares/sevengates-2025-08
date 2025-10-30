@@ -38,6 +38,7 @@ import com.sevengates.repository.EquipmentRepository
 import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.RoomHealthSnapshotStore
 import com.sevengates.repository.SessionRepository
+import com.sevengates.snacks.AndroidMovementSnackWorkController
 import com.sevengates.snacks.MovementSnackScheduler
 import com.sevengates.ui.AppBottomNavigation
 import com.sevengates.ui.AppRoute
@@ -92,6 +93,7 @@ class MainActivity : ComponentActivity() {
                 lessonRepository = lessonRepository,
                 progressRepository = progressRepository,
                 healthIntegrationRepository = healthIntegrationRepository,
+                snackWorkController = AndroidMovementSnackWorkController(applicationContext),
             )
 
         setContent {
@@ -140,10 +142,22 @@ class MainActivity : ComponentActivity() {
                         onToggleAdvancedEquipment = { expanded ->
                             onboardingState = onboardingState.copy(showAdvancedEquipment = expanded)
                         },
-                        onStartSession = { viewModel.startSession() },
+                        onStartSession = {
+                            viewModel.startSession { pausedSnacks ->
+                                pausedSnacks.forEach { info ->
+                                    handleSnackScheduling(info)
+                                }
+                            }
+                        },
                         onDailyLogChange = { viewModel.onDailyLogChange(it) },
                         onSaveSession = {
-                            viewModel.saveSession()
+                            viewModel.saveSession(
+                                onSnacksPaused = { pausedSnacks ->
+                                    pausedSnacks.forEach { info ->
+                                        handleSnackScheduling(info)
+                                    }
+                                },
+                            )
                             Toast.makeText(this, "Session saved", Toast.LENGTH_SHORT).show()
                         },
                         onDismissSummary = { viewModel.dismissSummary() },

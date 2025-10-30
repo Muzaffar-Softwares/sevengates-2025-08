@@ -33,6 +33,7 @@ import com.sevengates.repository.HealthIntegrationRepository
 import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.SessionRepository
 import com.sevengates.repository.StrengthSetInput
+import com.sevengates.snacks.MovementSnackWorkController
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -63,12 +64,16 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("LargeClass")
 class AppViewModelTest {
     @RelaxedMockK
     private lateinit var preferencesRepository: PreferencesRepository
 
     @RelaxedMockK
     private lateinit var sessionRepository: SessionRepository
+
+    @RelaxedMockK
+    private lateinit var snackWorkController: MovementSnackWorkController
 
     private lateinit var movementSnackDao: FakeMovementSnackDao
     private lateinit var dayLogDao: FakeDayLogDao
@@ -78,6 +83,7 @@ class AppViewModelTest {
     private lateinit var profileFlow: MutableStateFlow<UserProfile?>
     private lateinit var settingsFlow: MutableStateFlow<UserSettings>
     private lateinit var snackConfigFlow: MutableStateFlow<MovementSnackConfig>
+    private lateinit var snackPauseUntilFlow: MutableStateFlow<Long?>
     private lateinit var dispatcher: TestCoroutineDispatcher
     private lateinit var testScope: TestCoroutineScope
     private val clock = Clock.fixed(Instant.parse("2024-10-01T12:00:00Z"), ZoneOffset.UTC)
@@ -117,9 +123,11 @@ class AppViewModelTest {
                     endHour = 18,
                 ),
             )
+        snackPauseUntilFlow = MutableStateFlow(null)
         every { preferencesRepository.profileFlow } returns profileFlow
         every { preferencesRepository.settingsFlow } returns settingsFlow
         every { preferencesRepository.movementSnackConfigFlow } returns snackConfigFlow
+        every { preferencesRepository.movementSnackPauseUntilFlow } returns snackPauseUntilFlow
         coEvery { preferencesRepository.saveProfile(any()) } coAnswers {
             profileFlow.value = arg(0)
             Unit
@@ -343,7 +351,7 @@ class AppViewModelTest {
         advanceUntilIdle()
 
         var savedSessionId: Long? = null
-        viewModel.saveSession { savedSessionId = it }
+        viewModel.saveSession(onSaved = { savedSessionId = it })
         advanceUntilIdle()
 
         verify(exactly = 1) { sessionRepository.saveSessionWithSets(any(), any(), any()) }
@@ -381,6 +389,167 @@ class AppViewModelTest {
         assertEquals(1L, info.snackId)
         assertEquals(now + THIRTY_MINUTES_MILLIS, info.showAtEpochMillis)
         assertEquals(THIRTY_MINUTES_MILLIS, info.followUpDelayMillis)
+    }
+
+    @Test
+    fun scheduleSnackRespectsPauseWithinWindow() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        val now = clock.instant().toEpochMilli()
+        snackPauseUntilFlow.value = now + 45 * 60 * 1000L
+
+        var preparedInfo: SnackScheduleInfo? = null
+        viewModel.scheduleSnack { info -> preparedInfo = info }
+        advanceUntilIdle()
+
+        val info = requireNotNull(preparedInfo)
+        assertEquals(now + 75 * 60 * 1000L, info.showAtEpochMillis)
+    }
+
+    @Test
+    fun scheduleSnackPauseAfterEndGoesNextDayStart() {
+        val lateClock = Clock.fixed(Instant.parse("2024-10-01T17:40:00Z"), ZoneOffset.UTC)
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModelWithClock(lateClock)
+        advanceUntilIdle()
+
+        snackPauseUntilFlow.value = lateClock.instant().toEpochMilli() + 30 * 60 * 1000L
+
+        var preparedInfo: SnackScheduleInfo? = null
+        viewModel.scheduleSnack { info -> preparedInfo = info }
+        advanceUntilIdle()
+
+        val info = requireNotNull(preparedInfo)
+        val expected = Instant.parse("2024-10-02T09:00:00Z").toEpochMilli()
+        assertEquals(expected, info.showAtEpochMillis)
+    }
+
+    @Test
+    fun startSessionSetsPauseUntil() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        coEvery { preferencesRepository.updateMovementSnackPauseUntil(any()) } returns Unit
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.startSession()
+        advanceUntilIdle()
+
+        coVerify {
+            preferencesRepository.updateMovementSnackPauseUntil(
+                match {
+                    it >= clock.instant().toEpochMilli() + 90 * 60 * 1000L - 1000
+                },
+            )
+        }
+    }
+
+    @Test
+    fun startSessionReschedulesPendingSnacksBeforePause() {
+        val now = clock.instant().toEpochMilli()
+        val pendingId =
+            movementSnackDao.insert(
+                MovementSnack(scheduledAtEpochMillis = now + 15 * 60 * 1000L),
+            )
+        val untouchedId =
+            movementSnackDao.insert(
+                MovementSnack(scheduledAtEpochMillis = now + 4 * 60 * 60 * 1000L),
+            )
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        var paused: List<SnackScheduleInfo>? = null
+        viewModel.startSession { paused = it }
+        advanceUntilIdle()
+
+        val pausedInfos = requireNotNull(paused)
+        val expectedEpoch = now + 120 * 60 * 1000L
+        val rescheduled = pausedInfos.firstOrNull { it.snackId == pendingId }
+        assertNotNull(rescheduled)
+        assertEquals(expectedEpoch, rescheduled!!.showAtEpochMillis)
+        val updatedSnack = movementSnackDao.getById(pendingId)
+        assertNotNull(updatedSnack)
+        assertEquals(expectedEpoch, updatedSnack!!.scheduledAtEpochMillis)
+        val untouchedSnack = movementSnackDao.getById(untouchedId)
+        assertNotNull(untouchedSnack)
+        assertEquals(now + 4 * 60 * 60 * 1000L, untouchedSnack!!.scheduledAtEpochMillis)
+        verify(exactly = 1) {
+            snackWorkController.rescheduleSnack(
+                pendingId,
+                expectedEpoch,
+                THIRTY_MINUTES_MILLIS,
+            )
+        }
+    }
+
+    @Test
+    fun startSessionReschedulesAllPendingSnacksBeforePause() {
+        val now = clock.instant().toEpochMilli()
+        val earlySnackId =
+            movementSnackDao.insert(
+                MovementSnack(scheduledAtEpochMillis = now + 5 * 60 * 1000L),
+            )
+        val secondSnackId =
+            movementSnackDao.insert(
+                MovementSnack(scheduledAtEpochMillis = now + 20 * 60 * 1000L),
+            )
+        val untouchedId =
+            movementSnackDao.insert(
+                MovementSnack(scheduledAtEpochMillis = now + 3 * 60 * 60 * 1000L),
+            )
+
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.BODYWEIGHT,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.startSession()
+        advanceUntilIdle()
+
+        val expectedEpoch = now + 120 * 60 * 1000L
+        verify(exactly = 1) {
+            snackWorkController.rescheduleSnack(
+                earlySnackId,
+                expectedEpoch,
+                THIRTY_MINUTES_MILLIS,
+            )
+        }
+        verify(exactly = 1) {
+            snackWorkController.rescheduleSnack(
+                secondSnackId,
+                expectedEpoch,
+                THIRTY_MINUTES_MILLIS,
+            )
+        }
+        verify(exactly = 0) {
+            snackWorkController.rescheduleSnack(untouchedId, any(), any())
+        }
     }
 
     @Test
@@ -714,6 +883,7 @@ class AppViewModelTest {
                 planner = TimeBoxedSessionPlanner(),
                 clock = clock,
                 ioDispatcher = dispatcher,
+                snackWorkController = snackWorkController,
             )
         advanceUntilIdle()
         return viewModel
@@ -737,6 +907,7 @@ class AppViewModelTest {
                 planner = TimeBoxedSessionPlanner(),
                 clock = customClock,
                 ioDispatcher = dispatcher,
+                snackWorkController = snackWorkController,
             )
         advanceUntilIdle()
         return viewModel
@@ -983,6 +1154,16 @@ private class FakeMovementSnackDao : MovementSnackDao {
 
     override fun countDue(now: Long): Int =
         snacks.values.count { it.doneAtEpochMillis == null && it.scheduledAtEpochMillis <= now }
+
+    override fun getActiveScheduledBefore(threshold: Long): List<MovementSnack> =
+        snacks
+            .values
+            .filter {
+                it.doneAtEpochMillis == null &&
+                    it.missedAtEpochMillis == null &&
+                    it.dismissedAtEpochMillis == null &&
+                    it.scheduledAtEpochMillis < threshold
+            }
 
     override fun markDone(
         id: Long,
