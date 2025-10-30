@@ -40,6 +40,7 @@ The format is based on Keep a Changelog.
 
 ### Fixed
 - TASK-IA-002: Prevent Train surface crash by disabling nested scorecard scrolling and keeping Lesson Teaser reachable for Compose tests.
+- CI: Update Robolectric test dependencies to 4.13 to resolve upstream SHA-512 mismatch failures in unit tests.
 
 ## [0.1.0] - 2025-09-30
 ### Added

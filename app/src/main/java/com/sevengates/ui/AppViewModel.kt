@@ -2,6 +2,7 @@ package com.sevengates.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sevengates.data.MovementSnackConfig
 import com.sevengates.data.PreferencesRepository
 import com.sevengates.data.RestPreset
 import com.sevengates.data.TextScalePreference
@@ -50,6 +51,7 @@ import com.sevengates.repository.LessonWithProgress
 import com.sevengates.repository.SessionRepository
 import com.sevengates.repository.StrengthSetInput
 import com.sevengates.repository.SwapFilterCalculator
+import com.sevengates.snacks.MovementSnackWorkController
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -95,6 +97,7 @@ class AppViewModel(
     private val clock: Clock = Clock.systemUTC(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val swapFilterCalculator: SwapFilterCalculator = SwapFilterCalculator(),
+    private val snackWorkController: MovementSnackWorkController = MovementSnackWorkController.Noop,
 ) : ViewModel() {
     private val stagedFlags: Map<String, String> = FeatureToggleRegistry.stagedFlags()
     private val _uiState = MutableStateFlow(AppUiState())
@@ -319,7 +322,7 @@ class AppViewModel(
         }
     }
 
-    fun startSession() {
+    fun startSession(onSnacksPaused: (List<SnackScheduleInfo>) -> Unit = {}) {
         val profile = _uiState.value.profile ?: return
         val today = _uiState.value.today ?: return
         val draftId = resolveDraftId()
@@ -331,6 +334,8 @@ class AppViewModel(
                 )
         } else {
             viewModelScope.launch(ioDispatcher) {
+                val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
+                val pausedSnacks = pauseMovementSnacks(pauseUntil)
                 val draft = buildSessionDraft(profile, draftId)
                 val snackCount = loadSnackCount()
                 withContext(Dispatchers.Main) {
@@ -342,6 +347,7 @@ class AppViewModel(
                             today = today.copy(snackDueCount = snackCount),
                             summary = null,
                         )
+                    onSnacksPaused(pausedSnacks)
                 }
             }
         }
@@ -502,12 +508,17 @@ class AppViewModel(
         _uiState.value = _uiState.value.copy(sessionDraft = draft.copy(perceivedExertion = newRpe.coerceIn(1, 10)))
     }
 
-    fun saveSession(onSaved: (Long) -> Unit = {}) {
+    fun saveSession(
+        onSaved: (Long) -> Unit = {},
+        onSnacksPaused: (List<SnackScheduleInfo>) -> Unit = {},
+    ) {
         val draft = _uiState.value.sessionDraft ?: return
         val profile = _uiState.value.profile ?: return
         if (!showMissingRirToast(draft)) {
             viewModelScope.launch(ioDispatcher) {
                 val sessionId = persistSession(draft)
+                val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
+                val pausedSnacks = pauseMovementSnacks(pauseUntil)
                 val summary = createSummary(sessionId = sessionId, draft = draft)
                 val updatedToday = buildTodayState(profile)
                 val updatedTrain = buildTrainState(profile)
@@ -521,6 +532,7 @@ class AppViewModel(
                             train = updatedTrain,
                         )
                     activeDraftId = null
+                    onSnacksPaused(pausedSnacks)
                 }
                 onSaved(sessionId)
             }
@@ -688,22 +700,85 @@ class AppViewModel(
     }
 
     fun scheduleSnack(onPrepared: (SnackScheduleInfo) -> Unit) {
-        val now = clock.instant().toEpochMilli()
-        val showAt = now + THIRTY_MINUTES_MILLIS
+        val now = clock.instant()
         val followUp = THIRTY_MINUTES_MILLIS
         viewModelScope.launch(ioDispatcher) {
-            val snackId = movementSnackDao.insert(MovementSnack(scheduledAtEpochMillis = showAt))
+            val config = preferencesRepository.movementSnackConfigFlow.first()
+            val pauseUntil = preferencesRepository.movementSnackPauseUntilFlow.first()
+            val showAtInstant = computeNextSnackTime(now, config, pauseUntil)
+            val snackId =
+                movementSnackDao.insert(
+                    MovementSnack(scheduledAtEpochMillis = showAtInstant.toEpochMilli()),
+                )
             refreshSnackCount()
             withContext(Dispatchers.Main) {
                 onPrepared(
                     SnackScheduleInfo(
                         snackId = snackId,
-                        showAtEpochMillis = showAt,
+                        showAtEpochMillis = showAtInstant.toEpochMilli(),
                         followUpDelayMillis = followUp,
                     ),
                 )
             }
         }
+    }
+
+    private fun computeNextSnackTime(
+        now: java.time.Instant,
+        config: MovementSnackConfig,
+        pauseUntilEpochMillis: Long?,
+    ): java.time.Instant {
+        val zone: ZoneId = clock.zone
+        val effectiveNow =
+            pauseUntilEpochMillis?.let { java.time.Instant.ofEpochMilli(it) }?.takeIf { it.isAfter(now) }
+                ?: now
+        val nowZdt = effectiveNow.atZone(zone)
+        val startHour = config.startHour
+        val endHour = config.endHour
+
+        fun isActiveDay(dowIndex: Int): Boolean {
+            // Mon..Sun mapped to bits 0..6
+            return (config.activeDaysBitmask and (1 shl dowIndex)) != 0
+        }
+
+        fun nextActiveDayStart(fromDate: java.time.LocalDate): java.time.ZonedDateTime {
+            var d = fromDate
+            repeat(8) {
+                val dowIndex = d.dayOfWeek.value - 1 // MON=1..SUN=7 -> 0..6
+                if (isActiveDay(dowIndex)) {
+                    return d.atTime(startHour, 0).atZone(zone)
+                }
+                d = d.plusDays(1)
+            }
+            // Fallback: today start
+            return fromDate.atTime(startHour, 0).atZone(zone)
+        }
+
+        val todayDowIndex = nowZdt.dayOfWeek.value - 1
+        val minutesOfDay = nowZdt.hour * 60 + nowZdt.minute
+        val startMinutes = startHour * 60
+        val endMinutes = endHour * 60 // end exclusive
+
+        val result: java.time.ZonedDateTime =
+            when {
+                // If today inactive -> next active day start
+                !isActiveDay(todayDowIndex) -> nextActiveDayStart(nowZdt.toLocalDate())
+                // If before start -> today at start
+                minutesOfDay < startMinutes -> nowZdt.toLocalDate().atTime(startHour, 0).atZone(zone)
+                // If after or at end -> next active day start
+                minutesOfDay >= endMinutes -> nextActiveDayStart(nowZdt.toLocalDate().plusDays(1))
+                else -> {
+                    // Within window: try now + 30m; if it crosses the end, go to next active day start
+                    val candidate = nowZdt.plusMinutes(30)
+                    val candidateMinutes = candidate.hour * 60 + candidate.minute
+                    if (candidateMinutes < endMinutes) {
+                        candidate
+                    } else {
+                        nextActiveDayStart(nowZdt.toLocalDate().plusDays(1))
+                    }
+                }
+            }
+        return result.toInstant()
     }
 
     private fun createSummary(
@@ -1769,6 +1844,36 @@ class AppViewModel(
         }
     }
 
+    private suspend fun pauseMovementSnacks(pauseUntilEpochMillis: Long): List<SnackScheduleInfo> {
+        preferencesRepository.updateMovementSnackPauseUntil(pauseUntilEpochMillis)
+        val scheduledBeforePause = movementSnackDao.getActiveScheduledBefore(pauseUntilEpochMillis)
+        if (scheduledBeforePause.isEmpty()) return emptyList()
+
+        val config = preferencesRepository.movementSnackConfigFlow.first()
+        val nextInstant =
+            computeNextSnackTime(
+                now = Instant.ofEpochMilli(pauseUntilEpochMillis),
+                config = config,
+                pauseUntilEpochMillis = pauseUntilEpochMillis,
+            )
+        val nextEpochMillis = nextInstant.toEpochMilli()
+        val rescheduled =
+            scheduledBeforePause.map { snack ->
+                movementSnackDao.markSnoozed(snack.id, nextEpochMillis)
+                snackWorkController.rescheduleSnack(
+                    snackId = snack.id,
+                    showAtEpochMillis = nextEpochMillis,
+                    followUpDelayMillis = THIRTY_MINUTES_MILLIS,
+                )
+                SnackScheduleInfo(
+                    snackId = snack.id,
+                    showAtEpochMillis = nextEpochMillis,
+                    followUpDelayMillis = THIRTY_MINUTES_MILLIS,
+                )
+            }
+        return rescheduled
+    }
+
     private fun loadSnackCount(): Int {
         val now = clock.instant().toEpochMilli()
         return movementSnackDao.countDue(now)
@@ -1809,6 +1914,7 @@ class AppViewModel(
 
     companion object {
         private const val THIRTY_MINUTES_MILLIS = 30 * 60 * 1000L
+        private const val NINETY_MINUTES_MILLIS = 90 * 60 * 1000L
         private const val FIELD_COMPLETED_REPS = "completedReps"
         private const val FIELD_WEIGHT_KG = "weightKg"
         private const val FIELD_RIR = "rir"
