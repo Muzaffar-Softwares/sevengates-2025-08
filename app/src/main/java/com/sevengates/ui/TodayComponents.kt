@@ -29,8 +29,58 @@ import androidx.compose.ui.semantics.semantics
 import com.sevengates.R
 import com.sevengates.designsystem.SevenTheme
 import com.sevengates.designsystem.components.SevenButton
+import com.sevengates.designsystem.components.SevenCard
 import com.sevengates.designsystem.components.SevenText
 import com.sevengates.designsystem.components.SevenTextStyle
+
+@Suppress("FunctionName")
+@Composable
+internal fun HeroFocusCard(
+    focus: DailyFocusCard,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SevenCard(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .testTag("Today-HeroCard"),
+    ) {
+        Column(
+            modifier = androidx.compose.foundation.layout.padding(SevenTheme.spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SevenText(
+                    text = focus.icon,
+                    sevenStyle = SevenTextStyle.DisplaySmall,
+                )
+                SevenText(
+                    text = focus.headline,
+                    sevenStyle = SevenTextStyle.TitleLarge,
+                )
+            }
+            SevenText(
+                text = focus.description,
+                sevenStyle = SevenTextStyle.BodyMedium,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+            SevenButton(
+                onClick = onAction,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                SevenText(
+                    text = focus.primaryCtaLabel,
+                    sevenStyle = SevenTextStyle.LabelLarge,
+                    color = SevenTheme.colors.onPrimary,
+                )
+            }
+        }
+    }
+}
 
 @Suppress("FunctionName")
 @Composable
