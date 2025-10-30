@@ -105,11 +105,57 @@ data class SwapFilterUi(
     val count: Int,
 )
 
+enum class FocusType {
+    GREEN_DAY,
+    RECOVERY_FOCUS,
+    MILESTONE_READY,
+    HABIT_REMINDER,
+    WEEKLY_WIN,
+}
+
+sealed interface CtaAction {
+    object StartSession : CtaAction
+
+    object ViewSession : CtaAction
+
+    object StartTest : CtaAction
+
+    object ScrollToLog : CtaAction
+
+    object ViewWeek : CtaAction
+}
+
+data class DailyFocusCard(
+    val type: FocusType,
+    val headline: String,
+    val description: String,
+    val icon: String,
+    val primaryCtaLabel: String,
+    val primaryCtaAction: CtaAction,
+)
+
+enum class SignalStatus {
+    GREEN,
+    YELLOW,
+    RED,
+}
+
+data class ReadinessSignal(
+    val id: String,
+    val label: String,
+    val value: String,
+    val status: SignalStatus,
+    val monogram: String,
+    val explanation: String,
+)
+
 data class TodayUiState(
     val readiness: ReadinessSummary,
     val sessionPreview: SessionPlanPreview,
     val snackDueCount: Int,
     val dailyLog: DailyLogEntry,
+    val focusCard: DailyFocusCard? = null,
+    val readinessSignals: List<ReadinessSignal> = emptyList(),
 )
 
 data class LessonTeaserUi(
