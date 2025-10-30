@@ -3,13 +3,18 @@ package com.sevengates.ui
 import com.sevengates.data.PreferencesRepository
 import com.sevengates.db.DayLogDao
 import com.sevengates.db.MovementSnackDao
-import com.sevengates.health.HealthIntegrationRepository
 import com.sevengates.metrics.EventLogger
 import com.sevengates.progress.ProgressRepository
 import com.sevengates.repository.EquipmentRepository
+import com.sevengates.repository.HealthIntegrationRepository
 import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.SessionRepository
 import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
@@ -22,9 +27,11 @@ import java.time.ZoneId
 class HeroStateCalculatorTest {
     private lateinit var viewModel: AppViewModel
     private val fixedClock = Clock.fixed(Instant.parse("2025-10-28T12:00:00Z"), ZoneId.of("UTC"))
+    private val testDispatcher = StandardTestDispatcher()
 
     @BeforeEach
     fun setup() {
+        Dispatchers.setMain(testDispatcher)
         viewModel =
             AppViewModel(
                 preferencesRepository = mockk(relaxed = true),
@@ -37,7 +44,13 @@ class HeroStateCalculatorTest {
                 progressRepository = mockk(relaxed = true),
                 healthIntegrationRepository = mockk(relaxed = true),
                 clock = fixedClock,
+                ioDispatcher = testDispatcher,
             )
+    }
+
+    @AfterEach
+    fun tearDown() {
+        Dispatchers.resetMain()
     }
 
     @Test
