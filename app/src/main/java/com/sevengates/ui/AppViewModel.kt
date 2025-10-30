@@ -1360,11 +1360,15 @@ class AppViewModel(
         val readiness = computeReadiness(log, profile)
         val sessionPreview = buildSessionPreview(profile)
         val snacks = _uiState.value.today?.snackDueCount ?: loadSnackCount()
+        val focusCard = calculateHeroFocus(readiness, log, profile)
+        val signals = prioritizeReadinessSignals(readiness, log)
         return TodayUiState(
             readiness = readiness,
             sessionPreview = sessionPreview,
             snackDueCount = snacks,
             dailyLog = log,
+            focusCard = focusCard,
+            readinessSignals = signals,
         )
     }
 
@@ -1554,6 +1558,123 @@ class AppViewModel(
                 else -> "Ready for strength"
             }
         return ReadinessSummary(headline = headline, details = details)
+    }
+
+    private fun calculateHeroFocus(
+        readiness: ReadinessSummary,
+        log: DailyLogEntry,
+        profile: UserProfile,
+    ): DailyFocusCard {
+        val hasRecentLogs = log.proteinMet || log.creatineTaken
+        val gateTestDue = false
+        val today = LocalDate.now(clock)
+        val isWeekend = today.dayOfWeek.value in 6..7
+
+        return when {
+            profile.caution || log.sleepHours < 6f ->
+                DailyFocusCard(
+                    type = FocusType.RECOVERY_FOCUS,
+                    headline = "Your body needs recovery today",
+                    description = "We've adjusted to gentle alternatives",
+                    icon = "🛡️",
+                    primaryCtaLabel = "View Plan",
+                    primaryCtaAction = CtaAction.ViewSession,
+                )
+
+            gateTestDue ->
+                DailyFocusCard(
+                    type = FocusType.MILESTONE_READY,
+                    headline = "Time to test your progress",
+                    description = "Complete your gate test to unlock new training",
+                    icon = "🎯",
+                    primaryCtaLabel = "Take Test",
+                    primaryCtaAction = CtaAction.StartTest,
+                )
+
+            !hasRecentLogs ->
+                DailyFocusCard(
+                    type = FocusType.HABIT_REMINDER,
+                    headline = "Log your sleep and nutrition",
+                    description = "Keep your plan accurate with daily habits",
+                    icon = "✅",
+                    primaryCtaLabel = "Quick Log",
+                    primaryCtaAction = CtaAction.ScrollToLog,
+                )
+
+            isWeekend ->
+                DailyFocusCard(
+                    type = FocusType.WEEKLY_WIN,
+                    headline = "Keep the momentum going",
+                    description = "Another training day closer to your goals",
+                    icon = "🎉",
+                    primaryCtaLabel = "View Week",
+                    primaryCtaAction = CtaAction.ViewWeek,
+                )
+
+            else ->
+                DailyFocusCard(
+                    type = FocusType.GREEN_DAY,
+                    headline = "You're primed for training",
+                    description = "Let's build on last week's gains",
+                    icon = "💪",
+                    primaryCtaLabel = "Start Session",
+                    primaryCtaAction = CtaAction.StartSession,
+                )
+        }
+    }
+
+    private fun prioritizeReadinessSignals(
+        readiness: ReadinessSummary,
+        log: DailyLogEntry,
+    ): List<ReadinessSignal> {
+        val signals = mutableListOf<ReadinessSignal>()
+
+        signals.add(
+            ReadinessSignal(
+                id = "sleep",
+                label = "Sleep",
+                value = "${String.format(Locale.US, "%.1f", log.sleepHours)}h (target 7-9h)",
+                status =
+                    when {
+                        log.sleepHours >= 7f -> SignalStatus.GREEN
+                        log.sleepHours >= 6f -> SignalStatus.YELLOW
+                        else -> SignalStatus.RED
+                    },
+                monogram = "Z",
+                explanation = "Sleep impacts recovery and readiness",
+            ),
+        )
+
+        signals.add(
+            ReadinessSignal(
+                id = "protein",
+                label = "Protein",
+                value = if (log.proteinMet) "Target met" else "Not logged",
+                status = if (log.proteinMet) SignalStatus.GREEN else SignalStatus.YELLOW,
+                monogram = "P",
+                explanation = "Protein supports muscle recovery and growth",
+            ),
+        )
+
+        signals.add(
+            ReadinessSignal(
+                id = "creatine",
+                label = "Creatine",
+                value = if (log.creatineTaken) "Taken" else "Not logged",
+                status = if (log.creatineTaken) SignalStatus.GREEN else SignalStatus.YELLOW,
+                monogram = "C",
+                explanation = "Creatine enhances power and strength",
+            ),
+        )
+
+        return signals
+            .sortedWith(
+                compareBy(
+                    { it.status.ordinal },
+                    { it.id },
+                ),
+            )
+            .take(4)
     }
 
     private fun buildSessionPreview(profile: UserProfile): SessionPlanPreview {
