@@ -34,7 +34,7 @@ import com.sevengates.designsystem.components.SevenTextStyle
 
 private const val SNACK_TARGET = 3
 
-@Suppress("FunctionName")
+@Suppress("FunctionName", "LongParameterList")
 @Composable
 fun TodayScreen(
     state: TodayUiState,
@@ -71,6 +71,10 @@ fun TodayScreen(
 
         if (state.readinessSignals.isNotEmpty()) {
             ExpandableReadinessSection(signals = state.readinessSignals)
+        }
+
+        state.weekSummary?.let { weekSummary ->
+            WeekAtAGlanceCard(weekSummary = weekSummary)
         }
 
         ReadinessCard(state)

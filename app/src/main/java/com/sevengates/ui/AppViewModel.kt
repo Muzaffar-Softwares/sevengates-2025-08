@@ -1439,6 +1439,7 @@ class AppViewModel(
         val snacks = _uiState.value.today?.snackDueCount ?: loadSnackCount()
         val focusCard = calculateHeroFocus(log, profile)
         val signals = prioritizeReadinessSignals(log)
+        val weekSummary = calculateWeekSummary()
         return TodayUiState(
             readiness = readiness,
             sessionPreview = sessionPreview,
@@ -1446,6 +1447,7 @@ class AppViewModel(
             dailyLog = logWithStreak,
             focusCard = focusCard,
             readinessSignals = signals,
+            weekSummary = weekSummary,
         )
     }
 
@@ -1769,6 +1771,36 @@ class AppViewModel(
         }
 
         return streak
+    }
+
+    private fun calculateWeekSummary(): WeekSummary {
+        val today = LocalDate.now(clock)
+        val monday = today.with(java.time.DayOfWeek.MONDAY)
+        val sunday = monday.plusDays(6)
+
+        val logs = dayLogDao.getLastNDays(14)
+
+        val days =
+            (0..6).map { offset ->
+                val date = monday.plusDays(offset.toLong())
+                val hasTrained = logs.any { it.dateEpochDay == date.toEpochDay() }
+                DaySummary(
+                    dayOfWeek = date.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() },
+                    dayOfMonth = date.dayOfMonth,
+                    hasTrained = hasTrained,
+                    isToday = date == today,
+                )
+            }
+
+        val trainingDaysCount = days.count { it.hasTrained }
+
+        val weekLabel = "${monday.monthValue}/${monday.dayOfMonth} - ${sunday.monthValue}/${sunday.dayOfMonth}"
+
+        return WeekSummary(
+            days = days,
+            trainingDaysCount = trainingDaysCount,
+            weekLabel = weekLabel,
+        )
     }
 
     private fun buildSessionPreview(profile: UserProfile): SessionPlanPreview {

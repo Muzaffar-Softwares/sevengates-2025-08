@@ -16,7 +16,7 @@ import com.sevengates.ui.ProgressScreen
 import com.sevengates.ui.TodayScreen
 import com.sevengates.ui.TrainScreen
 
-@Suppress("FunctionName")
+@Suppress("FunctionName", "LongParameterList")
 @Composable
 fun DailyTabContent(
     uiState: AppUiState,

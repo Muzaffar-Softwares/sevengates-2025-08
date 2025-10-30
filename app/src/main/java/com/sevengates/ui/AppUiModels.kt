@@ -157,6 +157,20 @@ data class TodayUiState(
     val dailyLog: DailyLogEntry,
     val focusCard: DailyFocusCard? = null,
     val readinessSignals: List<ReadinessSignal> = emptyList(),
+    val weekSummary: WeekSummary? = null,
+)
+
+data class WeekSummary(
+    val days: List<DaySummary>,
+    val trainingDaysCount: Int,
+    val weekLabel: String,
+)
+
+data class DaySummary(
+    val dayOfWeek: String,
+    val dayOfMonth: Int,
+    val hasTrained: Boolean,
+    val isToday: Boolean,
 )
 
 data class LessonTeaserUi(

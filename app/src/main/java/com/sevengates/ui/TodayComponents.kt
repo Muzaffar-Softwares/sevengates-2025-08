@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package com.sevengates.ui
 
 import androidx.compose.foundation.background
@@ -35,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.sevengates.R
 import com.sevengates.designsystem.SevenTheme
 import com.sevengates.designsystem.components.SevenButton
@@ -392,5 +395,90 @@ internal fun SnackScheduleButton(
             sevenStyle = SevenTextStyle.LabelLarge,
             color = SevenTheme.colors.onPrimary,
         )
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+fun WeekAtAGlanceCard(weekSummary: WeekSummary) {
+    SevenCard(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("Today-WeekAtAGlance"),
+    ) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SevenText(text = "Week at a glance", sevenStyle = SevenTextStyle.TitleMedium)
+                SevenText(
+                    text = weekSummary.weekLabel,
+                    sevenStyle = SevenTextStyle.BodySmall,
+                    color = SevenTheme.colors.onSurfaceVariant,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                weekSummary.days.forEach { day ->
+                    WeekDayIndicator(day = day)
+                }
+            }
+            SevenText(
+                text = "${weekSummary.trainingDaysCount}/7 training days this week",
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun WeekDayIndicator(day: DaySummary) {
+    val backgroundColor =
+        when {
+            day.isToday && day.hasTrained -> SevenTheme.colors.primary
+            day.isToday -> SevenTheme.colors.secondary
+            day.hasTrained -> SevenTheme.colors.primary.copy(alpha = 0.6f)
+            else -> SevenTheme.colors.surfaceVariant
+        }
+    val textColor =
+        if (day.hasTrained || day.isToday) {
+            SevenTheme.colors.onPrimary
+        } else {
+            SevenTheme.colors.onSurfaceVariant
+        }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+    ) {
+        SevenText(
+            text = day.dayOfWeek,
+            sevenStyle = SevenTextStyle.LabelSmall,
+            color = SevenTheme.colors.onSurfaceVariant,
+        )
+        Box(
+            modifier =
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(backgroundColor),
+            contentAlignment = Alignment.Center,
+        ) {
+            SevenText(
+                text = day.dayOfMonth.toString(),
+                sevenStyle = SevenTextStyle.LabelMedium,
+                color = textColor,
+            )
+        }
     }
 }
