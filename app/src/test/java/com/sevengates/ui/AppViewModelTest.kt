@@ -35,7 +35,6 @@ import com.sevengates.repository.SessionRepository
 import com.sevengates.repository.StrengthSetInput
 import com.sevengates.snacks.MovementSnackWorkController
 import io.mockk.MockKAnnotations
-import io.mockk.any
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
