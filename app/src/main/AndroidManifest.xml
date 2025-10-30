@@ -26,7 +26,12 @@
             <intent-filter>
                 <action android:name="com.sevengates.ACTION_SNACK_DONE" />
                 <action android:name="com.sevengates.ACTION_SNACK_SNOOZE" />
+                <action android:name="com.sevengates.ACTION_SNACK_DISMISS" />
             </intent-filter>
         </receiver>
+
+        <activity
+            android:name=".notifications.SnoozePickerActivity"
+            android:exported="false" />
     </application>
 </manifest>
