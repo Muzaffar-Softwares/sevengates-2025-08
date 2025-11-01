@@ -55,6 +55,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -850,6 +851,72 @@ class AppViewModelTest {
         assertEquals(dueSnackId + 1, snackInfo.snackId)
         assertEquals(now + THIRTY_MINUTES_MILLIS, snackInfo.showAtEpochMillis)
         assertEquals(THIRTY_MINUTES_MILLIS, snackInfo.followUpDelayMillis)
+    }
+
+    @Test
+    fun cancelSessionClearsDraftAndReturnsToCurrentTab() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.DUMBBELLS,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.startSession()
+        advanceUntilIdle()
+        val draftBeforeCancel = requireNotNull(viewModel.uiState.value.sessionDraft)
+        assertNotNull(draftBeforeCancel)
+        assertEquals(AppRoute.LogSession, viewModel.uiState.value.route)
+        assertEquals(AppTab.Daily, viewModel.uiState.value.currentTab)
+
+        viewModel.cancelSession()
+        advanceUntilIdle()
+
+        val stateAfterCancel = viewModel.uiState.value
+        assertEquals(AppRoute.Tab(AppTab.Daily), stateAfterCancel.route)
+        assertNull(stateAfterCancel.sessionDraft)
+        assertEquals(AppTab.Daily, stateAfterCancel.currentTab)
+    }
+
+    @Test
+    fun cancelSessionPreservesCurrentTabState() {
+        profileFlow.value =
+            UserProfile(
+                sessionMinutes = 30,
+                caution = false,
+                equipment = EquipmentOption.DUMBBELLS,
+            )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.selectTab(AppTab.Train)
+        advanceUntilIdle()
+        assertEquals(AppTab.Train, viewModel.uiState.value.currentTab)
+
+        viewModel.startSession()
+        advanceUntilIdle()
+
+        viewModel.cancelSession()
+        advanceUntilIdle()
+
+        val stateAfterCancel = viewModel.uiState.value
+        assertEquals(AppRoute.Tab(AppTab.Train), stateAfterCancel.route)
+        assertEquals(AppTab.Train, stateAfterCancel.currentTab)
+    }
+
+    @Test
+    fun cancelSessionWhenProfileNullIsNoOp() {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+        val initialState = viewModel.uiState.value
+
+        viewModel.cancelSession()
+        advanceUntilIdle()
+
+        assertEquals(initialState.route, viewModel.uiState.value.route)
+        assertEquals(initialState.currentTab, viewModel.uiState.value.currentTab)
     }
 
     @Test
