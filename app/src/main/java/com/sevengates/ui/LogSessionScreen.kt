@@ -8,9 +8,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -34,6 +40,7 @@ import com.sevengates.designsystem.components.SevenTextStyle
 import kotlin.math.roundToInt
 
 @Suppress("LongParameterList", "FunctionName")
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LogSessionScreen(
     draft: SessionLogDraft,
@@ -48,39 +55,60 @@ fun LogSessionScreen(
     onRpeChange: (Int) -> Unit,
     onSave: () -> Unit,
     onScheduleSnack: () -> Unit,
+    onBack: () -> Unit,
 ) {
     val groupedSets = draft.sets.groupBy { it.exercise }
     val expansionState = remember { mutableStateMapOf<String, Boolean>() }
 
-    SevenSection(
-        title = "Log strength session",
-        titleStyle = SevenTextStyle.HeadlineMedium,
-        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
-    ) {
-        draft.activeToast?.let { CoachToastCard(it) }
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { SevenText(text = "Log strength session", sevenStyle = SevenTextStyle.HeadlineMedium) },
+                navigationIcon = {
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier.testTag("LogSession-Back"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                        )
+                    }
+                },
+            )
+        },
+    ) { paddingValues ->
+        SevenSection(
+            title = "",
+            titleStyle = SevenTextStyle.HeadlineMedium,
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+            modifier = Modifier.padding(paddingValues),
+        ) {
+            draft.activeToast?.let { CoachToastCard(it) }
 
-        LogSessionExercises(
-            groupedSets = groupedSets,
-            expansionState = expansionState,
-            missingRirIds = draft.missingRirSetIds,
-            onRepsChange = onRepsChange,
-            onWeightChange = onWeightChange,
-            onWeightDelta = onWeightDelta,
-            onRirChange = onRirChange,
-            onSecondsChange = onSecondsChange,
-            onToggleSide = onToggleSide,
-            onAddSet = onAddSet,
-            onCompleteExercise = onCompleteExercise,
-        )
-        RpeCard(perceivedExertion = draft.perceivedExertion, onRpeChange = onRpeChange)
+            LogSessionExercises(
+                groupedSets = groupedSets,
+                expansionState = expansionState,
+                missingRirIds = draft.missingRirSetIds,
+                onRepsChange = onRepsChange,
+                onWeightChange = onWeightChange,
+                onWeightDelta = onWeightDelta,
+                onRirChange = onRirChange,
+                onSecondsChange = onSecondsChange,
+                onToggleSide = onToggleSide,
+                onAddSet = onAddSet,
+                onCompleteExercise = onCompleteExercise,
+            )
+            RpeCard(perceivedExertion = draft.perceivedExertion, onRpeChange = onRpeChange)
 
-        MissingRirReminder(hasMissingRir = draft.missingRirSetIds.isNotEmpty())
+            MissingRirReminder(hasMissingRir = draft.missingRirSetIds.isNotEmpty())
 
-        LogSessionActions(
-            hasMissingRir = draft.missingRirSetIds.isNotEmpty(),
-            onSave = onSave,
-            onScheduleSnack = onScheduleSnack,
-        )
+            LogSessionActions(
+                hasMissingRir = draft.missingRirSetIds.isNotEmpty(),
+                onSave = onSave,
+                onScheduleSnack = onScheduleSnack,
+            )
+        }
     }
 }
 

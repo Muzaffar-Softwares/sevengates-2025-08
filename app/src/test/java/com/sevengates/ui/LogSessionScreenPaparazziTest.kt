@@ -29,6 +29,7 @@ class LogSessionScreenPaparazziTest {
                     onRpeChange = {},
                     onSave = {},
                     onScheduleSnack = {},
+                    onBack = {},
                 )
             }
         }
@@ -51,6 +52,7 @@ class LogSessionScreenPaparazziTest {
                     onRpeChange = {},
                     onSave = {},
                     onScheduleSnack = {},
+                    onBack = {},
                 )
             }
         }

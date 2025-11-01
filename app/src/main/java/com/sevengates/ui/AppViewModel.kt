@@ -564,6 +564,16 @@ class AppViewModel(
             )
     }
 
+    fun cancelSession() {
+        val currentRoute = _uiState.value.route
+        if (currentRoute !is AppRoute.LogSession) return
+        _uiState.value =
+            _uiState.value.copy(
+                route = AppRoute.Tab(_uiState.value.currentTab),
+                sessionDraft = null,
+            )
+    }
+
     fun onUnitSystemSelected(system: UnitSystem) {
         viewModelScope.launch(ioDispatcher) {
             preferencesRepository.updateUnitSystem(system)

@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
@@ -186,6 +187,7 @@ class MainActivity : ComponentActivity() {
                         onSelectTab = { viewModel.selectTab(it) },
                         onCompleteLesson = { viewModel.completeLesson(it) },
                         profileCallbacks = profileCallbacks,
+                        onCancelSession = { viewModel.cancelSession() },
                     )
                 }
             }
@@ -262,6 +264,7 @@ private fun renderAppState(
     onSelectTab: (AppTab) -> Unit,
     onCompleteLesson: (String) -> Unit,
     profileCallbacks: ProfileScreenCallbacks,
+    onCancelSession: () -> Unit,
 ) {
     when (val route = uiState.route) {
         AppRoute.Loading -> loadingScreen()
@@ -297,6 +300,7 @@ private fun renderAppState(
                 onUpdateRpe = onUpdateRpe,
                 onSaveSession = onSaveSession,
                 onScheduleSnack = onScheduleSnack,
+                onBack = onCancelSession,
             )
         AppRoute.SessionSummary ->
             SessionSummaryRoute(
@@ -379,7 +383,9 @@ private fun LogSessionRoute(
     onUpdateRpe: (Int) -> Unit,
     onSaveSession: () -> Unit,
     onScheduleSnack: () -> Unit,
+    onBack: () -> Unit,
 ) {
+    BackHandler(onBack = onBack)
     uiState.sessionDraft?.let {
         LogSessionScreen(
             draft = it,
@@ -394,6 +400,7 @@ private fun LogSessionRoute(
             onRpeChange = onUpdateRpe,
             onSave = onSaveSession,
             onScheduleSnack = onScheduleSnack,
+            onBack = onBack,
         )
     } ?: loadingScreen()
 }
@@ -404,6 +411,7 @@ private fun SessionSummaryRoute(
     uiState: AppUiState,
     onDismissSummary: () -> Unit,
 ) {
+    BackHandler(onBack = onDismissSummary)
     uiState.summary?.let {
         SessionSummaryScreen(summary = it, onDone = onDismissSummary)
     } ?: loadingScreen()

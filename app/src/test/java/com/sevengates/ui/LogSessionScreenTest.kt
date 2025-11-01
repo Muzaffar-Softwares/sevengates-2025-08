@@ -5,7 +5,9 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.sevengates.designsystem.SevenTheme
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,6 +56,7 @@ class LogSessionScreenTest {
                     onRpeChange = {},
                     onSave = {},
                     onScheduleSnack = {},
+                    onBack = {},
                 )
             }
         }
@@ -100,10 +103,102 @@ class LogSessionScreenTest {
                     onRpeChange = {},
                     onSave = {},
                     onScheduleSnack = {},
+                    onBack = {},
                 )
             }
         }
 
         composeTestRule.onNodeWithTag("LogSession-Save").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `shows back button and invokes callback`() {
+        var backPressed = false
+        composeTestRule.setContent {
+            SevenTheme {
+                LogSessionScreen(
+                    draft =
+                        SessionLogDraft(
+                            draftId = "strength-2025-01-01",
+                            sets =
+                                listOf(
+                                    SetLogDraft(
+                                        id = "set-deadlift",
+                                        exercise = "Trap-bar Deadlift",
+                                        setNumber = 1,
+                                        targetRepsLow = 5,
+                                        targetRepsHigh = 8,
+                                        targetWeightKg = 40f,
+                                        completedReps = 5,
+                                        weightKg = 40f,
+                                        rir = 2,
+                                    ),
+                                ),
+                            durationMinutes = 30,
+                            perceivedExertion = 6,
+                        ),
+                    onRepsChange = { _, _ -> },
+                    onWeightChange = { _, _ -> },
+                    onWeightDelta = { _, _ -> },
+                    onRirChange = { _, _ -> },
+                    onSecondsChange = { _, _ -> },
+                    onToggleSide = {},
+                    onAddSet = {},
+                    onCompleteExercise = {},
+                    onRpeChange = {},
+                    onSave = {},
+                    onScheduleSnack = {},
+                    onBack = { backPressed = true },
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("LogSession-Back").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("LogSession-Back").performClick()
+        assertTrue(backPressed)
+    }
+
+    @Test
+    fun `shows screen title in TopAppBar`() {
+        composeTestRule.setContent {
+            SevenTheme {
+                LogSessionScreen(
+                    draft =
+                        SessionLogDraft(
+                            draftId = "strength-2025-01-01",
+                            sets =
+                                listOf(
+                                    SetLogDraft(
+                                        id = "set-deadlift",
+                                        exercise = "Trap-bar Deadlift",
+                                        setNumber = 1,
+                                        targetRepsLow = 5,
+                                        targetRepsHigh = 8,
+                                        targetWeightKg = 40f,
+                                        completedReps = 5,
+                                        weightKg = 40f,
+                                        rir = 2,
+                                    ),
+                                ),
+                            durationMinutes = 30,
+                            perceivedExertion = 6,
+                        ),
+                    onRepsChange = { _, _ -> },
+                    onWeightChange = { _, _ -> },
+                    onWeightDelta = { _, _ -> },
+                    onRirChange = { _, _ -> },
+                    onSecondsChange = { _, _ -> },
+                    onToggleSide = {},
+                    onAddSet = {},
+                    onCompleteExercise = {},
+                    onRpeChange = {},
+                    onSave = {},
+                    onScheduleSnack = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Log strength session").assertIsDisplayed()
     }
 }
