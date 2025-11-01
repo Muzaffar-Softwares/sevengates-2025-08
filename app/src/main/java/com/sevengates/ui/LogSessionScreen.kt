@@ -8,14 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -37,6 +33,7 @@ import com.sevengates.designsystem.components.SevenCard
 import com.sevengates.designsystem.components.SevenSection
 import com.sevengates.designsystem.components.SevenText
 import com.sevengates.designsystem.components.SevenTextStyle
+import com.sevengates.ui.components.BackTopAppBar
 import kotlin.math.roundToInt
 
 @Suppress("LongParameterList", "FunctionName")
@@ -62,24 +59,15 @@ fun LogSessionScreen(
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                title = { SevenText(text = "Log strength session", sevenStyle = SevenTextStyle.HeadlineMedium) },
-                navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.testTag("LogSession-Back"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                        )
-                    }
-                },
+            BackTopAppBar(
+                title = "Log strength session",
+                onBack = onBack,
+                navigationTestTag = "LogSession-Back",
             )
         },
     ) { paddingValues ->
         SevenSection(
-            title = "",
+            title = null,
             titleStyle = SevenTextStyle.HeadlineMedium,
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
             modifier = Modifier.padding(paddingValues),

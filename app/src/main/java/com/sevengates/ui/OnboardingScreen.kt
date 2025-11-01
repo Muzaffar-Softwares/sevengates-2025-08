@@ -18,6 +18,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -40,6 +41,7 @@ import com.sevengates.designsystem.components.SevenCard
 import com.sevengates.designsystem.components.SevenSection
 import com.sevengates.designsystem.components.SevenText
 import com.sevengates.designsystem.components.SevenTextStyle
+import com.sevengates.ui.components.BackTopAppBar
 
 @Suppress("FunctionName", "LongParameterList", "LongMethod")
 @Composable
@@ -51,6 +53,7 @@ fun OnboardingScreen(
     onToggleAdvancedEquipment: (Boolean) -> Unit,
     onSnackToggle: (Boolean) -> Unit = {},
     onContinue: () -> Unit,
+    onBack: () -> Unit = {},
 ) {
     val totalSteps = Copy.Onboarding.Progress.totalSteps
     val stepsComplete =
@@ -67,33 +70,44 @@ fun OnboardingScreen(
             totalSteps,
         )
 
-    SevenSection(
-        title = Copy.Onboarding.title,
-        titleStyle = SevenTextStyle.HeadlineMedium,
-        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
-    ) {
-        OnboardingIntro(progress = progress, stepLabel = stepLabel)
-        SessionMinutesCard(
-            selectedMinutes = state.sessionMinutes,
-            onMinutesSelected = onMinutesSelected,
-        )
-        EquipmentCard(
-            selected = state.equipment,
-            showAdvanced = state.showAdvancedEquipment,
-            onEquipmentSelected = onEquipmentSelected,
-            onToggleAdvancedEquipment = onToggleAdvancedEquipment,
-        )
-        CautionCard(
-            caution = state.caution,
-            acknowledged = state.cautionAcknowledged,
-            onToggle = onCautionToggle,
-        )
-        MovementSnackCard(
-            enabled = state.movementSnackEnabled,
-            onToggle = onSnackToggle,
-        )
-        Spacer(modifier = Modifier.height(SevenTheme.spacing.md))
-        ContinueCta(onContinue = onContinue)
+    Scaffold(
+        topBar = {
+            BackTopAppBar(
+                title = Copy.Onboarding.title,
+                onBack = onBack,
+                navigationTestTag = "Onboarding-Back",
+            )
+        },
+    ) { paddingValues ->
+        SevenSection(
+            modifier = Modifier.padding(paddingValues),
+            title = null,
+            titleStyle = SevenTextStyle.HeadlineMedium,
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+        ) {
+            OnboardingIntro(progress = progress, stepLabel = stepLabel)
+            SessionMinutesCard(
+                selectedMinutes = state.sessionMinutes,
+                onMinutesSelected = onMinutesSelected,
+            )
+            EquipmentCard(
+                selected = state.equipment,
+                showAdvanced = state.showAdvancedEquipment,
+                onEquipmentSelected = onEquipmentSelected,
+                onToggleAdvancedEquipment = onToggleAdvancedEquipment,
+            )
+            CautionCard(
+                caution = state.caution,
+                acknowledged = state.cautionAcknowledged,
+                onToggle = onCautionToggle,
+            )
+            MovementSnackCard(
+                enabled = state.movementSnackEnabled,
+                onToggle = onSnackToggle,
+            )
+            Spacer(modifier = Modifier.height(SevenTheme.spacing.md))
+            ContinueCta(onContinue = onContinue)
+        }
     }
 }
 

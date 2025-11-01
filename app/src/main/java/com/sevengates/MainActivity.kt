@@ -56,6 +56,7 @@ import com.sevengates.ui.ProfileScreenCallbacks
 import com.sevengates.ui.SessionSummaryScreen
 import com.sevengates.ui.SnackScheduleInfo
 import com.sevengates.ui.UserProfile
+import com.sevengates.ui.components.BackTopAppBar
 
 class MainActivity : ComponentActivity() {
     private val requestNotifPermission =
@@ -187,6 +188,7 @@ class MainActivity : ComponentActivity() {
                         onSelectTab = { viewModel.selectTab(it) },
                         onCompleteLesson = { viewModel.completeLesson(it) },
                         profileCallbacks = profileCallbacks,
+                        onNavigateBack = { onBackPressedDispatcher.onBackPressed() },
                         onCancelSession = { viewModel.cancelSession() },
                     )
                 }
@@ -264,6 +266,7 @@ private fun renderAppState(
     onSelectTab: (AppTab) -> Unit,
     onCompleteLesson: (String) -> Unit,
     profileCallbacks: ProfileScreenCallbacks,
+    onNavigateBack: () -> Unit,
     onCancelSession: () -> Unit,
 ) {
     when (val route = uiState.route) {
@@ -274,6 +277,7 @@ private fun renderAppState(
                 onUpdateOnboarding = onUpdateOnboarding,
                 onToggleAdvancedEquipment = onToggleAdvancedEquipment,
                 onCompleteOnboarding = onCompleteOnboarding,
+                onBack = onNavigateBack,
             )
         is AppRoute.Tab ->
             TabRoute(
@@ -285,6 +289,7 @@ private fun renderAppState(
                 onScheduleSnack = onScheduleSnack,
                 onCompleteLesson = onCompleteLesson,
                 profileCallbacks = profileCallbacks,
+                onBack = onNavigateBack,
             )
         AppRoute.LogSession ->
             LogSessionRoute(
@@ -306,6 +311,7 @@ private fun renderAppState(
             SessionSummaryRoute(
                 uiState = uiState,
                 onDismissSummary = onDismissSummary,
+                onBack = onDismissSummary,
             )
     }
 }
@@ -317,6 +323,7 @@ private fun OnboardingRoute(
     onUpdateOnboarding: (OnboardingUiState) -> Unit,
     onToggleAdvancedEquipment: (Boolean) -> Unit,
     onCompleteOnboarding: () -> Unit,
+    onBack: () -> Unit,
 ) {
     OnboardingScreen(
         state = onboardingState,
@@ -341,6 +348,7 @@ private fun OnboardingRoute(
         },
         onToggleAdvancedEquipment = onToggleAdvancedEquipment,
         onContinue = onCompleteOnboarding,
+        onBack = onBack,
     )
 }
 
@@ -355,6 +363,7 @@ private fun TabRoute(
     onScheduleSnack: () -> Unit,
     onCompleteLesson: (String) -> Unit,
     profileCallbacks: ProfileScreenCallbacks,
+    onBack: () -> Unit,
 ) {
     MainScaffold(
         uiState = uiState,
@@ -365,6 +374,7 @@ private fun TabRoute(
         onScheduleSnack = onScheduleSnack,
         onCompleteLesson = onCompleteLesson,
         profileCallbacks = profileCallbacks,
+        onBack = onBack,
     )
 }
 
@@ -410,10 +420,11 @@ private fun LogSessionRoute(
 private fun SessionSummaryRoute(
     uiState: AppUiState,
     onDismissSummary: () -> Unit,
+    onBack: () -> Unit,
 ) {
     BackHandler(onBack = onDismissSummary)
     uiState.summary?.let {
-        SessionSummaryScreen(summary = it, onDone = onDismissSummary)
+        SessionSummaryScreen(summary = it, onDone = onDismissSummary, onBack = onBack)
     } ?: loadingScreen()
 }
 
@@ -428,8 +439,12 @@ private fun MainScaffold(
     onScheduleSnack: () -> Unit,
     onCompleteLesson: (String) -> Unit,
     profileCallbacks: ProfileScreenCallbacks,
+    onBack: () -> Unit,
 ) {
     Scaffold(
+        topBar = {
+            BackTopAppBar(title = currentTab.label, onBack = onBack)
+        },
         bottomBar = {
             AppBottomNavigation(currentTab = currentTab, onSelectTab = onSelectTab)
         },
