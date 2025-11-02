@@ -1,5 +1,6 @@
 package com.sevengates.ui
 
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -247,4 +248,6 @@ class LogSessionScreenTest {
             .onNodeWithTag("LogSession-Back-Icon", useUnmergedTree = true)
             .assertExists()
     }
+
+    private fun SemanticsNodeInteraction.assertExists(): SemanticsNodeInteraction = apply { fetchSemanticsNode() }
 }
