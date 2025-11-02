@@ -54,6 +54,3 @@ Attach relevant screenshots or test logs.
 - [ ] No secrets or credentials committed
 - [ ] PR size kept ≤ 300 LOC where possible
 
----
-
-Roadmap sync runs weekly (Mon 06:00 UTC), after merges, and on non-docs pushes to `main`.
