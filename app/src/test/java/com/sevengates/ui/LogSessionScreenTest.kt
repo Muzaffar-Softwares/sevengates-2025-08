@@ -1,5 +1,6 @@
 package com.sevengates.ui
 
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -201,4 +202,52 @@ class LogSessionScreenTest {
 
         composeTestRule.onNodeWithText("Log strength session").assertIsDisplayed()
     }
+
+    @Test
+    fun `back icon exposes icon semantics`() {
+        composeTestRule.setContent {
+            SevenTheme {
+                LogSessionScreen(
+                    draft =
+                        SessionLogDraft(
+                            draftId = "strength-2025-01-01",
+                            sets =
+                                listOf(
+                                    SetLogDraft(
+                                        id = "set-deadlift",
+                                        exercise = "Trap-bar Deadlift",
+                                        setNumber = 1,
+                                        targetRepsLow = 5,
+                                        targetRepsHigh = 8,
+                                        targetWeightKg = 40f,
+                                        completedReps = 5,
+                                        weightKg = 40f,
+                                        rir = 2,
+                                    ),
+                                ),
+                            durationMinutes = 30,
+                            perceivedExertion = 6,
+                        ),
+                    onRepsChange = { _, _ -> },
+                    onWeightChange = { _, _ -> },
+                    onWeightDelta = { _, _ -> },
+                    onRirChange = { _, _ -> },
+                    onSecondsChange = { _, _ -> },
+                    onToggleSide = {},
+                    onAddSet = {},
+                    onCompleteExercise = {},
+                    onRpeChange = {},
+                    onSave = {},
+                    onScheduleSnack = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        composeTestRule
+            .onNodeWithTag("LogSession-Back-Icon", useUnmergedTree = true)
+            .assertExists()
+    }
+
+    private fun SemanticsNodeInteraction.assertExists(): SemanticsNodeInteraction = apply { fetchSemanticsNode() }
 }
