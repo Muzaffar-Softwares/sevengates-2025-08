@@ -13,7 +13,7 @@
 - `./gradlew detekt` runs static analysis and architectural linting.
 - `./gradlew testDebugUnitTest` executes the JUnit 5/Robolectric suite.
 - `./gradlew jacocoTestCoverageVerification` keeps domain coverage at or above 70%.
-- `./gradlew assembleDebug` builds a debuggable APK; add `./gradlew connectedAndroidTest` for device checks.
+- `./gradlew assembleDebug` builds a debuggable APK; add `./gradlew connectedDebugAndroidTest` for device checks (same instrumentation suite as `connectedAndroidTest`, standardized on the debug variant).
 
 ## Development Workflow
 1. **Create a feature branch** from `main` using the `feature/<TASK-ID>-short-description` pattern.

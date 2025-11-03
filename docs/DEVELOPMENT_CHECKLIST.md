@@ -18,7 +18,7 @@ git config core.hooksPath .githooks
 ```
 
 ## 1) Before you start a task
-- [ ] Create feature branch: `feature/<TASK-ID>-short-desc`
+- [ ] Create feature branch: `feature/<TASK-ID>-short-description`
 - [ ] Re-read task acceptance criteria and fixtures
 - [ ] Decide test type(s): unit, Robolectric, androidTest, migration
 - [ ] Write failing tests first (place under `app/src/test` or `app/src/androidTest`)

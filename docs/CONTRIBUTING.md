@@ -34,11 +34,9 @@ Run the full gate before every commit and again before requesting review:
 ./gradlew testDebugUnitTest
 ./gradlew jacocoTestCoverageVerification
 ./gradlew assembleDebug
+./gradlew connectedDebugAndroidTest
 ```
-Optional instrumentation:
-```bash
-./gradlew connectedAndroidTest
-```
+The debug-variant instrumentation task invokes the same suite as `connectedAndroidTest` and is required for every PR.
 Capture command output for the PR Test Plan.
 
 ## Commits & Branch Hygiene

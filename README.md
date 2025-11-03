@@ -141,6 +141,7 @@ We follow a Test-Driven Development (TDD) approach. Keep pull requests small and
     -   **Unit Tests:** `./gradlew testDebugUnitTest`
     -   **Code Coverage:** `./gradlew jacocoTestCoverageVerification` (must be >= 70% for the domain layer)
     -   **Build:** `./gradlew assembleDebug`
+    -   **Instrumentation Tests:** `./gradlew connectedDebugAndroidTest` (same suite invoked by `connectedAndroidTest`; required on every PR and runs on CI)
 
 5.  **Commit Your Changes:**
     -   Use the Conventional Commits format (see section 5).
@@ -204,13 +205,13 @@ The project enforces quality through both local and remote checks.
 
 -   **Local (Pre-commit Hook):**
     -   `ktlintCheck`
+    -   `detekt`
     -   `testDebugUnitTest`
     -   Jacoco code coverage verification (>= 70% for domain)
 
 -   **CI (GitHub Actions):**
-    -   Runs `ktlint`, `detekt`, and all unit tests.
+    -   Runs `ktlint`, `detekt`, all unit tests, and `connectedDebugAndroidTest` on an emulator for every PR (same instrumentation suite exposed by `connectedAndroidTest`).
     -   Verifies code coverage.
-    -   An optional job runs Robolectric/Emulator tests.
 
 ---
 
