@@ -17,7 +17,7 @@ Master checklist to complete SevenGates from scaffold to 0.1 release. Each item 
 - [x] TASK-CI-001: Code coverage (Jacoco) ≥ 70% for domain
   - [x] Gate wired into `check`
 - [x] TASK-CI-002: Integration test flow
-  - [x] Add Robolectric job (or emulator `connectedAndroidTest`)
+  - [x] Add Robolectric job (or emulator `connectedDebugAndroidTest`)
 
 - [x] TASK-OPS-003: Roadmap sync + PR task-id validation
   - [x] Scheduled workflow updates roadmap checkboxes based on merged PRs/issues with task IDs
