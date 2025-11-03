@@ -54,12 +54,14 @@ class TodayScreenInstrumentedTest {
                 onViewWeek = { triggeredAction = CtaAction.ViewWeek },
             )
         }
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("Today-HeroCard").assertIsDisplayed()
         composeRule.onNodeWithText("Hit your plyo target").assertIsDisplayed()
         composeRule.onNodeWithText("Contacts remaining: 60").assertIsDisplayed()
 
         composeRule.onNodeWithText("Start Session").performClick()
+        composeRule.waitForIdle()
 
         assertEquals(CtaAction.StartSession, triggeredAction)
     }
