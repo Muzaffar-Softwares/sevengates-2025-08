@@ -130,6 +130,23 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
         with:
           cache-disabled: false
+      - name: Restore Android SDK cache
+        if: needs.detect-changes.outputs.docs_only != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.android/sdk
+            ~/.android/avd
+          key: android-sdk-${{ runner.os }}-api34-google-apis
+
+      - name: Set up Android SDK packages (emulator image)
+        if: needs.detect-changes.outputs.docs_only != 'true'
+        uses: android-actions/setup-android@v3
+        with:
+          packages: >
+            tools platform-tools build-tools;34.0.0 platforms;android-34 emulator
+            system-images;android-34;google_apis;x86_64
+
 
       - name: Launch emulator and run connected tests
         if: needs.detect-changes.outputs.docs_only != 'true'
