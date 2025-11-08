@@ -131,8 +131,22 @@ jobs:
         with:
           cache-disabled: false
 
-      - name: Launch emulator and run connected tests
+      - name: Detect androidTest presence
+        id: android_tests
         if: needs.detect-changes.outputs.docs_only != 'true'
+        shell: bash
+        run: |
+          has_tests=false
+          if [ -d app/src/androidTest ] && find app/src/androidTest -type f \( -name "*Test.kt" -o -name "*Test.java" \) | grep -q .; then
+            has_tests=true
+          fi
+          echo "has_tests=${has_tests}" >> "$GITHUB_OUTPUT"
+          if [ "${has_tests}" != "true" ]; then
+            echo "No instrumented tests found under app/src/androidTest; skipping emulator run." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Launch emulator and run connected tests
+        if: needs.detect-changes.outputs.docs_only != 'true' && steps.android_tests.outputs.has_tests == 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -145,5 +159,20 @@ jobs:
           emulator-boot-timeout: 1200
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics
           disable-animations: true
-          script: ./gradlew connectedDebugAndroidTest --stacktrace --no-daemon --max-workers=2 --console=plain --info
+          script: |
+            adb wait-for-device
+            # Wait for Android to fully boot
+            until adb shell getprop sys.boot_completed | grep -m 1 "1"; do sleep 2; done
+            # Ensure package manager is ready (avoid "Can't find service: package")
+            for i in {1..30}; do adb shell pm list packages >/dev/null 2>&1 && break; sleep 2; done
+            ./gradlew connectedDebugAndroidTest --stacktrace --no-daemon --max-workers=2 --console=plain --info
+
+      - name: Upload instrumented test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-connected-tests-report
+          path: |
+            app/build/reports/androidTests/connected/debug
+            app/build/outputs/androidTest-results/connected
 
