@@ -34,6 +34,7 @@ import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.SessionRepository
 import com.sevengates.repository.StrengthSetInput
 import com.sevengates.snacks.MovementSnackWorkController
+import com.sevengates.testing.MainDispatcherExtension
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -41,16 +42,12 @@ import io.mockk.every
 import io.mockk.impl.annotations.RelaxedMockK
 import io.mockk.unmockkAll
 import io.mockk.verify
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestCoroutineDispatcher
-import kotlinx.coroutines.test.TestCoroutineScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -59,10 +56,12 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlin.jvm.JvmField
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @Suppress("LargeClass")
@@ -81,20 +80,21 @@ class AppViewModelTest {
     private lateinit var eventLogger: RecordingEventLogger
     private lateinit var healthIntegrationRepository: FakeHealthIntegrationRepository
 
+    @JvmField
+    @RegisterExtension
+    val dispatcherExtension = MainDispatcherExtension()
+
+    private val dispatcher get() = dispatcherExtension.dispatcher
+
     private lateinit var profileFlow: MutableStateFlow<UserProfile?>
     private lateinit var settingsFlow: MutableStateFlow<UserSettings>
     private lateinit var snackConfigFlow: MutableStateFlow<MovementSnackConfig>
     private lateinit var snackPauseUntilFlow: MutableStateFlow<Long?>
-    private lateinit var dispatcher: TestCoroutineDispatcher
-    private lateinit var testScope: TestCoroutineScope
     private val clock = Clock.fixed(Instant.parse("2024-10-01T12:00:00Z"), ZoneOffset.UTC)
 
     @BeforeEach
     fun setUp() {
         MockKAnnotations.init(this, relaxUnitFun = true)
-        dispatcher = TestCoroutineDispatcher()
-        testScope = TestCoroutineScope(dispatcher)
-        Dispatchers.setMain(dispatcher)
 
         movementSnackDao = FakeMovementSnackDao()
         dayLogDao = FakeDayLogDao()
@@ -147,799 +147,839 @@ class AppViewModelTest {
 
     @AfterEach
     fun tearDown() {
-        Dispatchers.resetMain()
         unmockkAll()
     }
 
     @Test
-    fun profileEmissionPopulatesTodayAndTrainState() {
-        val todayEpochDay = LocalDate.now(clock).toEpochDay()
-        dayLogDao.upsert(
-            DayLog(
-                dateEpochDay = todayEpochDay,
-                workload = 12.0,
-                proteinMet = true,
-                creatineTaken = false,
-                sleepHours = 7.5f,
-            ),
-        )
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = true,
-                equipment = EquipmentOption.BODYWEIGHT,
-            )
-        val viewModel = buildViewModel()
-
-        advanceUntilIdle()
-
-        val uiState = viewModel.uiState.value
-        assertEquals(AppRoute.Tab(AppTab.Daily), uiState.route)
-        assertNotNull(uiState.today)
-        assertNotNull(uiState.train)
-        assertNotNull(uiState.profileUi)
-        assertTrue(eventLogger.tabViews.contains("daily"))
-        assertTrue(eventLogger.activationCount > 0)
-        assertTrue(uiState.train!!.safetyFlags.contains("NO_STACK_L4_L5_MAXSPEED"))
-        assertEquals("Low-impact strength - 30 min", uiState.today!!.sessionPreview.headline)
-    }
-
-    @Test
-    fun settingsEmissionUpdatesProfileUi() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = true,
-                equipment = EquipmentOption.BODYWEIGHT,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-
-        val initial = requireNotNull(viewModel.uiState.value.profileUi)
-        assertEquals("standard", initial.settings.selectedRestPresetId)
-
-        settingsFlow.value =
-            settingsFlow.value.copy(
-                restPreset = RestPreset(mainSeconds = 180, accessorySeconds = 90),
-                highContrast = true,
-            )
-
-        advanceUntilIdle()
-
-        val updated = requireNotNull(viewModel.uiState.value.profileUi)
-        assertEquals("power", updated.settings.selectedRestPresetId)
-        assertTrue(updated.settings.highContrast)
-    }
-
-    @Test
-    fun healthIntegrationStateUpdatesProfileUi() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.BODYWEIGHT,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-
-        testScope.launch {
-            healthIntegrationRepository.emit(
-                HealthIntegrationState(
-                    connected = true,
-                    scopes = HealthDataScopes(sleep = true, restingHeartRate = true),
-                    syncStatus = HealthSyncStatus(state = HealthSyncState.Success, lastSyncEpochMillis = 1_000L),
+    fun profileEmissionPopulatesTodayAndTrainState() =
+        runTest {
+            val todayEpochDay = LocalDate.now(clock).toEpochDay()
+            dayLogDao.upsert(
+                DayLog(
+                    dateEpochDay = todayEpochDay,
+                    workload = 12.0,
+                    proteinMet = true,
+                    creatineTaken = false,
+                    sleepHours = 7.5f,
                 ),
             )
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = true,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModel()
+
+            drainPendingTasks()
+
+            val uiState = viewModel.uiState.value
+            assertEquals(AppRoute.Tab(AppTab.Daily), uiState.route)
+            assertNotNull(uiState.today)
+            assertNotNull(uiState.train)
+            assertNotNull(uiState.profileUi)
+            assertTrue(eventLogger.tabViews.contains("daily"))
+            assertTrue(eventLogger.activationCount > 0)
+            assertTrue(uiState.train!!.safetyFlags.contains("NO_STACK_L4_L5_MAXSPEED"))
+            assertEquals("Low-impact strength - 30 min", uiState.today!!.sessionPreview.headline)
         }
 
-        advanceUntilIdle()
-
-        val integration = requireNotNull(viewModel.uiState.value.profileUi).settings.healthIntegration
-        assertTrue(integration.connected)
-        assertTrue(integration.sleepGranted)
-        assertTrue(integration.restingHeartRateGranted)
-    }
-
     @Test
-    fun healthIntegrationToggleDelegatesToRepository() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.BODYWEIGHT,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
+    fun settingsEmissionUpdatesProfileUi() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = true,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
 
-        viewModel.onHealthIntegrationToggled(true)
-        advanceUntilIdle()
-        assertEquals(1, healthIntegrationRepository.enableCalls.size)
+            val initial = requireNotNull(viewModel.uiState.value.profileUi)
+            assertEquals("standard", initial.settings.selectedRestPresetId)
 
-        viewModel.onHealthIntegrationToggled(false)
-        advanceUntilIdle()
-        assertEquals(1, healthIntegrationRepository.disableCount)
+            settingsFlow.value =
+                settingsFlow.value.copy(
+                    restPreset = RestPreset(mainSeconds = 180, accessorySeconds = 90),
+                    highContrast = true,
+                )
 
-        viewModel.onHealthSleepScopeToggled(true)
-        advanceUntilIdle()
-        viewModel.onHealthRestingHeartRateToggled(true)
-        advanceUntilIdle()
-        assertEquals(2, healthIntegrationRepository.optionalScopeCalls.size)
-    }
+            drainPendingTasks()
 
-    @Test
-    fun manualHealthSyncDelegatesToRepository() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.BODYWEIGHT,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-
-        viewModel.onHealthSyncRequested()
-        advanceUntilIdle()
-
-        assertEquals(1, healthIntegrationRepository.requestSyncCount)
-    }
-
-    @Test
-    fun startSessionBuildsDraftWithAdjustedWeights() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = true,
-                equipment = EquipmentOption.BODYWEIGHT,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-
-        viewModel.startSession()
-        advanceUntilIdle()
-
-        val state = viewModel.uiState.value
-        val draft = requireNotNull(state.sessionDraft)
-        assertEquals(AppRoute.LogSession, state.route)
-        assertEquals(9, draft.sets.size)
-        val trapBarSets = draft.sets.filter { it.exercise == "Trap-bar Deadlift" }
-        assertEquals(3, trapBarSets.size)
-        val expected = adjustedWeight(60f, EquipmentOption.BODYWEIGHT)
-        trapBarSets.forEach {
-            assertEquals(expected, it.targetWeightKg, 0.001f)
-            assertEquals(expected, it.weightKg, 0.001f)
-        }
-    }
-
-    @Test
-    fun saveSessionPersistsAndShowsSummary() {
-        val todayEpochDay = LocalDate.now(clock).toEpochDay()
-        dayLogDao.upsert(
-            DayLog(
-                dateEpochDay = todayEpochDay,
-                workload = 10.0,
-                proteinMet = false,
-                creatineTaken = true,
-                sleepHours = 6.0f,
-            ),
-        )
-        var capturedSession: Session? = null
-        lateinit var capturedSetInputs: List<StrengthSetInput>
-        var capturedDraftId: String? = null
-        every { sessionRepository.saveSessionWithSets(any(), any(), any()) } answers {
-            capturedSession = firstArg()
-            @Suppress("UNCHECKED_CAST")
-            capturedSetInputs = secondArg<List<StrengthSetInput>>()
-            capturedDraftId = thirdArg()
-            99L
+            val updated = requireNotNull(viewModel.uiState.value.profileUi)
+            assertEquals("power", updated.settings.selectedRestPresetId)
+            assertTrue(updated.settings.highContrast)
         }
 
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.DUMBBELLS,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
+    @Test
+    fun healthIntegrationStateUpdatesProfileUi() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
 
-        viewModel.startSession()
-        advanceUntilIdle()
-        val draftAfterStart = requireNotNull(viewModel.uiState.value.sessionDraft)
-        val draftId = draftAfterStart.draftId
-        draftAfterStart.sets.filter { it.rirRequired }.forEach { set ->
-            viewModel.updateSetRir(set.id, 3)
+            launch {
+                healthIntegrationRepository.emit(
+                    HealthIntegrationState(
+                        connected = true,
+                        scopes = HealthDataScopes(sleep = true, restingHeartRate = true),
+                        syncStatus = HealthSyncStatus(state = HealthSyncState.Success, lastSyncEpochMillis = 1_000L),
+                    ),
+                )
+            }
+
+            drainPendingTasks()
+
+            val integration = requireNotNull(viewModel.uiState.value.profileUi).settings.healthIntegration
+            assertTrue(integration.connected)
+            assertTrue(integration.sleepGranted)
+            assertTrue(integration.restingHeartRateGranted)
         }
-        advanceUntilIdle()
-
-        var savedSessionId: Long? = null
-        viewModel.saveSession(onSaved = { savedSessionId = it })
-        advanceUntilIdle()
-
-        verify(exactly = 1) { sessionRepository.saveSessionWithSets(any(), any(), any()) }
-        assertEquals(99L, savedSessionId)
-        assertEquals(LocalDate.now(clock), capturedSession?.date)
-        assertFalse(capturedSetInputs.isEmpty())
-        assertEquals(draftId, capturedDraftId)
-        assertTrue(eventLogger.sessionDurations.contains(30))
-
-        val state = viewModel.uiState.value
-        assertEquals(AppRoute.SessionSummary, state.route)
-        val summary = requireNotNull(state.summary)
-        assertEquals(30, summary.durationMinutes)
-        assertTrue(summary.accomplishments.any { it.contains("Logged strength session") })
-        assertTrue(summary.accomplishments.any { it.contains("Sleep 6.0 h") })
-    }
 
     @Test
-    fun scheduleSnackReturnsPreparedInfo() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 45,
-                caution = false,
-                equipment = EquipmentOption.FULL_GYM,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
+    fun healthIntegrationToggleDelegatesToRepository() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
 
-        var preparedInfo: SnackScheduleInfo? = null
-        viewModel.scheduleSnack { info -> preparedInfo = info }
-        advanceUntilIdle()
+            viewModel.onHealthIntegrationToggled(true)
+            drainPendingTasks()
+            assertEquals(1, healthIntegrationRepository.enableCalls.size)
 
-        val info = requireNotNull(preparedInfo)
-        val now = clock.instant().toEpochMilli()
-        assertEquals(1L, info.snackId)
-        assertEquals(now + THIRTY_MINUTES_MILLIS, info.showAtEpochMillis)
-        assertEquals(THIRTY_MINUTES_MILLIS, info.followUpDelayMillis)
-    }
+            viewModel.onHealthIntegrationToggled(false)
+            drainPendingTasks()
+            assertEquals(1, healthIntegrationRepository.disableCount)
 
-    @Test
-    fun scheduleSnackRespectsPauseWithinWindow() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.BODYWEIGHT,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-
-        val now = clock.instant().toEpochMilli()
-        snackPauseUntilFlow.value = now + 45 * 60 * 1000L
-
-        var preparedInfo: SnackScheduleInfo? = null
-        viewModel.scheduleSnack { info -> preparedInfo = info }
-        advanceUntilIdle()
-
-        val info = requireNotNull(preparedInfo)
-        assertEquals(now + 75 * 60 * 1000L, info.showAtEpochMillis)
-    }
+            viewModel.onHealthSleepScopeToggled(true)
+            drainPendingTasks()
+            viewModel.onHealthRestingHeartRateToggled(true)
+            drainPendingTasks()
+            assertEquals(2, healthIntegrationRepository.optionalScopeCalls.size)
+        }
 
     @Test
-    fun scheduleSnackPauseAfterEndGoesNextDayStart() {
-        val lateClock = Clock.fixed(Instant.parse("2024-10-01T17:40:00Z"), ZoneOffset.UTC)
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.BODYWEIGHT,
-            )
-        val viewModel = buildViewModelWithClock(lateClock)
-        advanceUntilIdle()
+    fun manualHealthSyncDelegatesToRepository() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
 
-        snackPauseUntilFlow.value = lateClock.instant().toEpochMilli() + 30 * 60 * 1000L
+            viewModel.onHealthSyncRequested()
+            drainPendingTasks()
 
-        var preparedInfo: SnackScheduleInfo? = null
-        viewModel.scheduleSnack { info -> preparedInfo = info }
-        advanceUntilIdle()
-
-        val info = requireNotNull(preparedInfo)
-        val expected = Instant.parse("2024-10-02T09:00:00Z").toEpochMilli()
-        assertEquals(expected, info.showAtEpochMillis)
-    }
+            assertEquals(1, healthIntegrationRepository.requestSyncCount)
+        }
 
     @Test
-    fun startSessionSetsPauseUntil() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.BODYWEIGHT,
+    fun startSessionBuildsDraftWithAdjustedWeights() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = true,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+
+            viewModel.startSession()
+            drainPendingTasks()
+
+            val state = viewModel.uiState.value
+            val draft = requireNotNull(state.sessionDraft)
+            assertEquals(AppRoute.LogSession, state.route)
+            assertEquals(9, draft.sets.size)
+            val trapBarSets = draft.sets.filter { it.exercise == "Trap-bar Deadlift" }
+            assertEquals(3, trapBarSets.size)
+            val expected = adjustedWeight(60f, EquipmentOption.BODYWEIGHT)
+            trapBarSets.forEach {
+                assertEquals(expected, it.targetWeightKg, 0.001f)
+                assertEquals(expected, it.weightKg, 0.001f)
+            }
+        }
+
+    @Test
+    fun saveSessionPersistsAndShowsSummary() =
+        runTest {
+            val todayEpochDay = LocalDate.now(clock).toEpochDay()
+            dayLogDao.upsert(
+                DayLog(
+                    dateEpochDay = todayEpochDay,
+                    workload = 10.0,
+                    proteinMet = false,
+                    creatineTaken = true,
+                    sleepHours = 6.0f,
+                ),
             )
-        coEvery { preferencesRepository.updateMovementSnackPauseUntil(any()) } returns Unit
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
+            var capturedSession: Session? = null
+            lateinit var capturedSetInputs: List<StrengthSetInput>
+            var capturedDraftId: String? = null
+            every { sessionRepository.saveSessionWithSets(any(), any(), any()) } answers {
+                capturedSession = firstArg()
+                @Suppress("UNCHECKED_CAST")
+                capturedSetInputs = secondArg<List<StrengthSetInput>>()
+                capturedDraftId = thirdArg()
+                99L
+            }
 
-        viewModel.startSession()
-        advanceUntilIdle()
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.DUMBBELLS,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
 
-        coVerify {
-            preferencesRepository.updateMovementSnackPauseUntil(
-                match {
-                    it >= clock.instant().toEpochMilli() + 90 * 60 * 1000L - 1000
+            viewModel.startSession()
+            drainPendingTasks()
+            val draftAfterStart = requireNotNull(viewModel.uiState.value.sessionDraft)
+            val draftId = draftAfterStart.draftId
+            draftAfterStart.sets.filter { it.rirRequired }.forEach { set ->
+                viewModel.updateSetRir(set.id, 3)
+            }
+            drainPendingTasks()
+
+            var savedSessionId: Long? = null
+            viewModel.saveSession(onSaved = { savedSessionId = it })
+            drainPendingTasks()
+
+            verify(exactly = 1) { sessionRepository.saveSessionWithSets(any(), any(), any()) }
+            assertEquals(99L, savedSessionId)
+            assertEquals(LocalDate.now(clock), capturedSession?.date)
+            assertFalse(capturedSetInputs.isEmpty())
+            assertEquals(draftId, capturedDraftId)
+            assertTrue(eventLogger.sessionDurations.contains(30))
+
+            val state = viewModel.uiState.value
+            assertEquals(AppRoute.SessionSummary, state.route)
+            val summary = requireNotNull(state.summary)
+            assertEquals(30, summary.durationMinutes)
+            assertTrue(summary.accomplishments.any { it.contains("Logged strength session") })
+            assertTrue(summary.accomplishments.any { it.contains("Sleep 6.0 h") })
+        }
+
+    @Test
+    fun scheduleSnackReturnsPreparedInfo() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 45,
+                    caution = false,
+                    equipment = EquipmentOption.FULL_GYM,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+
+            var preparedInfo: SnackScheduleInfo? = null
+            viewModel.scheduleSnack { info -> preparedInfo = info }
+            drainPendingTasks()
+
+            val info = requireNotNull(preparedInfo)
+            val now = clock.instant().toEpochMilli()
+            assertEquals(1L, info.snackId)
+            assertEquals(now + THIRTY_MINUTES_MILLIS, info.showAtEpochMillis)
+            assertEquals(THIRTY_MINUTES_MILLIS, info.followUpDelayMillis)
+        }
+
+    @Test
+    fun scheduleSnackRespectsPauseWithinWindow() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+
+            val now = clock.instant().toEpochMilli()
+            snackPauseUntilFlow.value = now + 45 * 60 * 1000L
+
+            var preparedInfo: SnackScheduleInfo? = null
+            viewModel.scheduleSnack { info -> preparedInfo = info }
+            drainPendingTasks()
+
+            val info = requireNotNull(preparedInfo)
+            assertEquals(now + 75 * 60 * 1000L, info.showAtEpochMillis)
+        }
+
+    @Test
+    fun scheduleSnackPauseAfterEndGoesNextDayStart() =
+        runTest {
+            val lateClock = Clock.fixed(Instant.parse("2024-10-01T17:40:00Z"), ZoneOffset.UTC)
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModelWithClock(lateClock)
+            drainPendingTasks()
+
+            snackPauseUntilFlow.value = lateClock.instant().toEpochMilli() + 30 * 60 * 1000L
+
+            var preparedInfo: SnackScheduleInfo? = null
+            viewModel.scheduleSnack { info -> preparedInfo = info }
+            drainPendingTasks()
+
+            val info = requireNotNull(preparedInfo)
+            val expected = Instant.parse("2024-10-02T09:00:00Z").toEpochMilli()
+            assertEquals(expected, info.showAtEpochMillis)
+        }
+
+    @Test
+    fun startSessionSetsPauseUntil() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            coEvery { preferencesRepository.updateMovementSnackPauseUntil(any()) } returns Unit
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+
+            viewModel.startSession()
+            drainPendingTasks()
+
+            coVerify {
+                preferencesRepository.updateMovementSnackPauseUntil(
+                    match {
+                        it >= clock.instant().toEpochMilli() + 90 * 60 * 1000L - 1000
+                    },
+                )
+            }
+        }
+
+    @Test
+    fun startSessionReschedulesPendingSnacksBeforePause() =
+        runTest {
+            val now = clock.instant().toEpochMilli()
+            val pendingId =
+                movementSnackDao.insert(
+                    MovementSnack(scheduledAtEpochMillis = now + 15 * 60 * 1000L),
+                )
+            val untouchedId =
+                movementSnackDao.insert(
+                    MovementSnack(scheduledAtEpochMillis = now + 4 * 60 * 60 * 1000L),
+                )
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+
+            var paused: List<SnackScheduleInfo>? = null
+            viewModel.startSession { paused = it }
+            drainPendingTasks()
+
+            val pausedInfos = requireNotNull(paused)
+            val expectedEpoch = now + 120 * 60 * 1000L
+            val rescheduled = pausedInfos.firstOrNull { it.snackId == pendingId }
+            assertNotNull(rescheduled)
+            assertEquals(expectedEpoch, rescheduled!!.showAtEpochMillis)
+            val updatedSnack = movementSnackDao.getById(pendingId)
+            assertNotNull(updatedSnack)
+            assertEquals(expectedEpoch, updatedSnack!!.scheduledAtEpochMillis)
+            val untouchedSnack = movementSnackDao.getById(untouchedId)
+            assertNotNull(untouchedSnack)
+            assertEquals(now + 4 * 60 * 60 * 1000L, untouchedSnack!!.scheduledAtEpochMillis)
+            verify(exactly = 1) {
+                snackWorkController.rescheduleSnack(
+                    pendingId,
+                    expectedEpoch,
+                    THIRTY_MINUTES_MILLIS,
+                )
+            }
+        }
+
+    @Test
+    fun startSessionReschedulesAllPendingSnacksBeforePause() =
+        runTest {
+            val now = clock.instant().toEpochMilli()
+            val earlySnackId =
+                movementSnackDao.insert(
+                    MovementSnack(scheduledAtEpochMillis = now + 5 * 60 * 1000L),
+                )
+            val secondSnackId =
+                movementSnackDao.insert(
+                    MovementSnack(scheduledAtEpochMillis = now + 20 * 60 * 1000L),
+                )
+            val untouchedId =
+                movementSnackDao.insert(
+                    MovementSnack(scheduledAtEpochMillis = now + 3 * 60 * 60 * 1000L),
+                )
+
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+
+            viewModel.startSession()
+            drainPendingTasks()
+
+            val expectedEpoch = now + 120 * 60 * 1000L
+            verify(exactly = 1) {
+                snackWorkController.rescheduleSnack(
+                    earlySnackId,
+                    expectedEpoch,
+                    THIRTY_MINUTES_MILLIS,
+                )
+            }
+            verify(exactly = 1) {
+                snackWorkController.rescheduleSnack(
+                    secondSnackId,
+                    expectedEpoch,
+                    THIRTY_MINUTES_MILLIS,
+                )
+            }
+            verify(exactly = 0) {
+                snackWorkController.rescheduleSnack(untouchedId, any(), any())
+            }
+        }
+
+    @Test
+    fun scheduleSnackOutsideHoursBumpsToNextStart() =
+        runTest {
+            // 2024-10-01 is Tuesday; set time to 20:05 UTC, outside 9-18 window
+            val lateClock = Clock.fixed(Instant.parse("2024-10-01T20:05:00Z"), ZoneOffset.UTC)
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModelWithClock(lateClock)
+            drainPendingTasks()
+
+            var preparedInfo: SnackScheduleInfo? = null
+            viewModel.scheduleSnack { info -> preparedInfo = info }
+            drainPendingTasks()
+
+            val info = requireNotNull(preparedInfo)
+            val expected = Instant.parse("2024-10-02T09:00:00Z").toEpochMilli()
+            assertEquals(expected, info.showAtEpochMillis)
+        }
+
+    @Test
+    fun scheduleSnackOnInactiveDaySkipsToNextActiveDay() =
+        runTest {
+            // Make Sunday inactive; set clock to Sunday 2024-09-29 12:00 UTC
+            snackConfigFlow.value = snackConfigFlow.value.copy(activeDaysBitmask = 0b0111111)
+            val sundayClock = Clock.fixed(Instant.parse("2024-09-29T12:00:00Z"), ZoneOffset.UTC)
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModelWithClock(sundayClock)
+            drainPendingTasks()
+
+            var preparedInfo: SnackScheduleInfo? = null
+            viewModel.scheduleSnack { info -> preparedInfo = info }
+            drainPendingTasks()
+
+            val info = requireNotNull(preparedInfo)
+            val expected = Instant.parse("2024-09-30T09:00:00Z").toEpochMilli() // Monday 9am UTC
+            assertEquals(expected, info.showAtEpochMillis)
+        }
+
+    @Test
+    fun completeOnboardingSavesProfileAndNavigatesToDaily() =
+        runTest {
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+            val onboardingProfile =
+                UserProfile(
+                    sessionMinutes = 25,
+                    caution = false,
+                    equipment = EquipmentOption.DUMBBELLS,
+                )
+
+            viewModel.completeOnboarding(onboardingProfile)
+            drainPendingTasks()
+
+            coVerify(exactly = 1) { preferencesRepository.saveProfile(onboardingProfile) }
+            val uiState = viewModel.uiState.value
+            assertEquals(AppRoute.Tab(AppTab.Daily), uiState.route)
+            assertEquals(onboardingProfile, uiState.profile)
+        }
+
+    @Test
+    fun onDailyLogChangePersistsNewEntryAndUpdatesUi() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 40,
+                    caution = false,
+                    equipment = EquipmentOption.FULL_GYM,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+            val entry =
+                DailyLogEntry(
+                    proteinMet = true,
+                    creatineTaken = true,
+                    sleepHours = 8.5f,
+                )
+
+            viewModel.onDailyLogChange(entry)
+            drainPendingTasks()
+
+            val stored = dayLogDao.getByDate(LocalDate.now(clock).toEpochDay())
+            assertNotNull(stored)
+            assertTrue(stored!!.proteinMet)
+            assertTrue(stored.creatineTaken)
+            assertEquals(8.5f, stored.sleepHours!!, 0.001f)
+            val today = requireNotNull(viewModel.uiState.value.today)
+            assertEquals(entry.proteinMet, today.dailyLog.proteinMet)
+            assertEquals(entry.creatineTaken, today.dailyLog.creatineTaken)
+            assertEquals(entry.sleepHours, today.dailyLog.sleepHours)
+        }
+
+    @Test
+    fun onDailyLogChangeMergesExistingEntry() =
+        runTest {
+            val todayEpochDay = LocalDate.now(clock).toEpochDay()
+            dayLogDao.upsert(
+                DayLog(
+                    dateEpochDay = todayEpochDay,
+                    workload = 7.0,
+                    proteinMet = false,
+                    creatineTaken = false,
+                    sleepHours = 5.5f,
+                ),
+            )
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 35,
+                    caution = true,
+                    equipment = EquipmentOption.BARBELLS,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+            val entry =
+                DailyLogEntry(
+                    proteinMet = true,
+                    creatineTaken = true,
+                    sleepHours = 9.0f,
+                )
+
+            viewModel.onDailyLogChange(entry)
+            drainPendingTasks()
+
+            val stored = dayLogDao.getByDate(todayEpochDay)
+            assertNotNull(stored)
+            assertEquals(7.0, stored!!.workload, 0.001)
+            assertTrue(stored.proteinMet)
+            assertTrue(stored.creatineTaken)
+            assertEquals(9.0f, stored.sleepHours!!, 0.001f)
+            val today = requireNotNull(viewModel.uiState.value.today)
+            assertEquals(entry.proteinMet, today.dailyLog.proteinMet)
+            assertEquals(entry.creatineTaken, today.dailyLog.creatineTaken)
+            assertEquals(entry.sleepHours, today.dailyLog.sleepHours)
+        }
+
+    @Test
+    fun sessionUpdatesClampInvalidInputs() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 45,
+                    caution = false,
+                    equipment = EquipmentOption.FULL_GYM,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+
+            viewModel.startSession()
+            drainPendingTasks()
+            val initialDraft = requireNotNull(viewModel.uiState.value.sessionDraft)
+            val firstSetId = initialDraft.sets.first().id
+
+            viewModel.updateSetReps(firstSetId, -3)
+            viewModel.updateSetWeight(firstSetId, -12f)
+            drainPendingTasks()
+            viewModel.updateSessionRpe(11)
+            drainPendingTasks()
+            viewModel.updateSessionRpe(0)
+            drainPendingTasks()
+
+            val updatedDraft = requireNotNull(viewModel.uiState.value.sessionDraft)
+            val updatedSet = updatedDraft.sets.first { it.id == firstSetId }
+            assertEquals(0, updatedSet.completedReps)
+            assertEquals(0f, updatedSet.weightKg, 0.001f)
+            assertEquals(1, updatedDraft.perceivedExertion)
+        }
+
+    @Test
+    fun updateSetRirLogsAndClearsMissingState() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 45,
+                    caution = false,
+                    equipment = EquipmentOption.FULL_GYM,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+
+            viewModel.startSession()
+            drainPendingTasks()
+            val draft = requireNotNull(viewModel.uiState.value.sessionDraft)
+            val targetSet = draft.sets.first { it.rirRequired }
+
+            viewModel.updateSetRir(targetSet.id, 3)
+            drainPendingTasks()
+
+            val updated = requireNotNull(viewModel.uiState.value.sessionDraft).sets.first { it.id == targetSet.id }
+            assertEquals(3, updated.rir)
+            assertFalse(requireNotNull(viewModel.uiState.value.sessionDraft).missingRirSetIds.contains(targetSet.id))
+            assertTrue(
+                eventLogger.setLogs.any { log ->
+                    log.exercise == targetSet.exercise &&
+                        log.setNumber == targetSet.setNumber &&
+                        log.rir == 3
                 },
             )
         }
-    }
 
     @Test
-    fun startSessionReschedulesPendingSnacksBeforePause() {
-        val now = clock.instant().toEpochMilli()
-        val pendingId =
-            movementSnackDao.insert(
-                MovementSnack(scheduledAtEpochMillis = now + 15 * 60 * 1000L),
-            )
-        val untouchedId =
-            movementSnackDao.insert(
-                MovementSnack(scheduledAtEpochMillis = now + 4 * 60 * 60 * 1000L),
-            )
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.BODYWEIGHT,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
+    fun saveSessionNoOpWhenRirMissing() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 45,
+                    caution = false,
+                    equipment = EquipmentOption.FULL_GYM,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
 
-        var paused: List<SnackScheduleInfo>? = null
-        viewModel.startSession { paused = it }
-        advanceUntilIdle()
+            viewModel.startSession()
+            drainPendingTasks()
 
-        val pausedInfos = requireNotNull(paused)
-        val expectedEpoch = now + 120 * 60 * 1000L
-        val rescheduled = pausedInfos.firstOrNull { it.snackId == pendingId }
-        assertNotNull(rescheduled)
-        assertEquals(expectedEpoch, rescheduled!!.showAtEpochMillis)
-        val updatedSnack = movementSnackDao.getById(pendingId)
-        assertNotNull(updatedSnack)
-        assertEquals(expectedEpoch, updatedSnack!!.scheduledAtEpochMillis)
-        val untouchedSnack = movementSnackDao.getById(untouchedId)
-        assertNotNull(untouchedSnack)
-        assertEquals(now + 4 * 60 * 60 * 1000L, untouchedSnack!!.scheduledAtEpochMillis)
-        verify(exactly = 1) {
-            snackWorkController.rescheduleSnack(
-                pendingId,
-                expectedEpoch,
-                THIRTY_MINUTES_MILLIS,
-            )
+            viewModel.saveSession()
+            drainPendingTasks()
+
+            verify(exactly = 0) { sessionRepository.saveSessionWithSets(any(), any(), any()) }
+            assertNotNull(viewModel.uiState.value.sessionDraft?.activeToast)
         }
-    }
 
     @Test
-    fun startSessionReschedulesAllPendingSnacksBeforePause() {
-        val now = clock.instant().toEpochMilli()
-        val earlySnackId =
-            movementSnackDao.insert(
-                MovementSnack(scheduledAtEpochMillis = now + 5 * 60 * 1000L),
-            )
-        val secondSnackId =
-            movementSnackDao.insert(
-                MovementSnack(scheduledAtEpochMillis = now + 20 * 60 * 1000L),
-            )
-        val untouchedId =
-            movementSnackDao.insert(
-                MovementSnack(scheduledAtEpochMillis = now + 3 * 60 * 60 * 1000L),
-            )
+    fun updateSetWeightRecordsWalUpdate() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.DUMBBELLS,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
 
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.BODYWEIGHT,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
+            viewModel.startSession()
+            drainPendingTasks()
+            val draft = requireNotNull(viewModel.uiState.value.sessionDraft)
+            val targetSet = draft.sets.first()
 
-        viewModel.startSession()
-        advanceUntilIdle()
+            viewModel.updateSetWeight(targetSet.id, 50f)
+            drainPendingTasks()
 
-        val expectedEpoch = now + 120 * 60 * 1000L
-        verify(exactly = 1) {
-            snackWorkController.rescheduleSnack(
-                earlySnackId,
-                expectedEpoch,
-                THIRTY_MINUTES_MILLIS,
-            )
+            verify { sessionRepository.recordDraftUpdate(draft.draftId, targetSet.id, "weightKg", "50.0", any()) }
         }
-        verify(exactly = 1) {
-            snackWorkController.rescheduleSnack(
-                secondSnackId,
-                expectedEpoch,
-                THIRTY_MINUTES_MILLIS,
-            )
+
+    @Test
+    fun selectTabSkipsWorkForSameTabAndLogsOnSwitch() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.DUMBBELLS,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+            val initialRoute = viewModel.uiState.value.route
+            val initialLogs = eventLogger.tabViews.toList()
+
+            viewModel.selectTab(AppTab.Daily)
+            drainPendingTasks()
+
+            assertEquals(initialRoute, viewModel.uiState.value.route)
+            assertEquals(initialLogs, eventLogger.tabViews)
+
+            viewModel.selectTab(AppTab.Train)
+            drainPendingTasks()
+
+            val uiState = viewModel.uiState.value
+            assertEquals(AppRoute.Tab(AppTab.Train), uiState.route)
+            assertEquals(AppTab.Train, uiState.currentTab)
+            assertEquals(initialLogs.size + 1, eventLogger.tabViews.size)
+            assertTrue(eventLogger.tabViews.contains("train"))
         }
-        verify(exactly = 0) {
-            snackWorkController.rescheduleSnack(untouchedId, any(), any())
+
+    @Test
+    fun scheduleSnackRefreshesSnackCountAndProvidesTimingInfo() =
+        runTest {
+            val now = clock.instant().toEpochMilli()
+            val dueSnackId =
+                movementSnackDao.insert(
+                    MovementSnack(scheduledAtEpochMillis = now - THIRTY_MINUTES_MILLIS),
+                )
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+            assertEquals(1, requireNotNull(viewModel.uiState.value.today).snackDueCount)
+
+            movementSnackDao.markDone(dueSnackId, doneAtEpochMillis = now)
+
+            var preparedInfo: SnackScheduleInfo? = null
+            viewModel.scheduleSnack { info -> preparedInfo = info }
+            drainPendingTasks()
+
+            val snackInfo = requireNotNull(preparedInfo)
+            val state = viewModel.uiState.value
+            assertEquals(0, requireNotNull(state.today).snackDueCount)
+            assertEquals(dueSnackId + 1, snackInfo.snackId)
+            assertEquals(now + THIRTY_MINUTES_MILLIS, snackInfo.showAtEpochMillis)
+            assertEquals(THIRTY_MINUTES_MILLIS, snackInfo.followUpDelayMillis)
         }
-    }
 
     @Test
-    fun scheduleSnackOutsideHoursBumpsToNextStart() {
-        // 2024-10-01 is Tuesday; set time to 20:05 UTC, outside 9-18 window
-        val lateClock = Clock.fixed(Instant.parse("2024-10-01T20:05:00Z"), ZoneOffset.UTC)
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.BODYWEIGHT,
-            )
-        val viewModel = buildViewModelWithClock(lateClock)
-        advanceUntilIdle()
+    fun cancelSessionClearsDraftAndReturnsToCurrentTab() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.DUMBBELLS,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
 
-        var preparedInfo: SnackScheduleInfo? = null
-        viewModel.scheduleSnack { info -> preparedInfo = info }
-        advanceUntilIdle()
+            viewModel.startSession()
+            drainPendingTasks()
+            val draftBeforeCancel = requireNotNull(viewModel.uiState.value.sessionDraft)
+            assertNotNull(draftBeforeCancel)
+            assertEquals(AppRoute.LogSession, viewModel.uiState.value.route)
+            assertEquals(AppTab.Daily, viewModel.uiState.value.currentTab)
 
-        val info = requireNotNull(preparedInfo)
-        val expected = Instant.parse("2024-10-02T09:00:00Z").toEpochMilli()
-        assertEquals(expected, info.showAtEpochMillis)
-    }
+            viewModel.cancelSession()
+            drainPendingTasks()
 
-    @Test
-    fun scheduleSnackOnInactiveDaySkipsToNextActiveDay() {
-        // Make Sunday inactive; set clock to Sunday 2024-09-29 12:00 UTC
-        snackConfigFlow.value = snackConfigFlow.value.copy(activeDaysBitmask = 0b0111111)
-        val sundayClock = Clock.fixed(Instant.parse("2024-09-29T12:00:00Z"), ZoneOffset.UTC)
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.BODYWEIGHT,
-            )
-        val viewModel = buildViewModelWithClock(sundayClock)
-        advanceUntilIdle()
-
-        var preparedInfo: SnackScheduleInfo? = null
-        viewModel.scheduleSnack { info -> preparedInfo = info }
-        advanceUntilIdle()
-
-        val info = requireNotNull(preparedInfo)
-        val expected = Instant.parse("2024-09-30T09:00:00Z").toEpochMilli() // Monday 9am UTC
-        assertEquals(expected, info.showAtEpochMillis)
-    }
+            val stateAfterCancel = viewModel.uiState.value
+            assertEquals(AppRoute.Tab(AppTab.Daily), stateAfterCancel.route)
+            assertNull(stateAfterCancel.sessionDraft)
+            assertEquals(AppTab.Daily, stateAfterCancel.currentTab)
+        }
 
     @Test
-    fun completeOnboardingSavesProfileAndNavigatesToDaily() {
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-        val onboardingProfile =
-            UserProfile(
-                sessionMinutes = 25,
-                caution = false,
-                equipment = EquipmentOption.DUMBBELLS,
-            )
+    fun cancelSessionPreservesCurrentTabState() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.DUMBBELLS,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
 
-        viewModel.completeOnboarding(onboardingProfile)
-        advanceUntilIdle()
+            viewModel.selectTab(AppTab.Train)
+            drainPendingTasks()
+            assertEquals(AppTab.Train, viewModel.uiState.value.currentTab)
 
-        coVerify(exactly = 1) { preferencesRepository.saveProfile(onboardingProfile) }
-        val uiState = viewModel.uiState.value
-        assertEquals(AppRoute.Tab(AppTab.Daily), uiState.route)
-        assertEquals(onboardingProfile, uiState.profile)
-    }
+            viewModel.startSession()
+            drainPendingTasks()
 
-    @Test
-    fun onDailyLogChangePersistsNewEntryAndUpdatesUi() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 40,
-                caution = false,
-                equipment = EquipmentOption.FULL_GYM,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-        val entry =
-            DailyLogEntry(
-                proteinMet = true,
-                creatineTaken = true,
-                sleepHours = 8.5f,
-            )
+            viewModel.cancelSession()
+            drainPendingTasks()
 
-        viewModel.onDailyLogChange(entry)
-        advanceUntilIdle()
-
-        val stored = dayLogDao.getByDate(LocalDate.now(clock).toEpochDay())
-        assertNotNull(stored)
-        assertTrue(stored!!.proteinMet)
-        assertTrue(stored.creatineTaken)
-        assertEquals(8.5f, stored.sleepHours!!, 0.001f)
-        val today = requireNotNull(viewModel.uiState.value.today)
-        assertEquals(entry.proteinMet, today.dailyLog.proteinMet)
-        assertEquals(entry.creatineTaken, today.dailyLog.creatineTaken)
-        assertEquals(entry.sleepHours, today.dailyLog.sleepHours)
-    }
+            val stateAfterCancel = viewModel.uiState.value
+            assertEquals(AppRoute.Tab(AppTab.Train), stateAfterCancel.route)
+            assertEquals(AppTab.Train, stateAfterCancel.currentTab)
+        }
 
     @Test
-    fun onDailyLogChangeMergesExistingEntry() {
-        val todayEpochDay = LocalDate.now(clock).toEpochDay()
-        dayLogDao.upsert(
-            DayLog(
-                dateEpochDay = todayEpochDay,
-                workload = 7.0,
-                proteinMet = false,
-                creatineTaken = false,
-                sleepHours = 5.5f,
-            ),
-        )
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 35,
-                caution = true,
-                equipment = EquipmentOption.BARBELLS,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-        val entry =
-            DailyLogEntry(
-                proteinMet = true,
-                creatineTaken = true,
-                sleepHours = 9.0f,
-            )
+    fun cancelSessionWhenProfileNullIsNoOp() =
+        runTest {
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+            val initialState = viewModel.uiState.value
 
-        viewModel.onDailyLogChange(entry)
-        advanceUntilIdle()
+            viewModel.cancelSession()
+            drainPendingTasks()
 
-        val stored = dayLogDao.getByDate(todayEpochDay)
-        assertNotNull(stored)
-        assertEquals(7.0, stored!!.workload, 0.001)
-        assertTrue(stored.proteinMet)
-        assertTrue(stored.creatineTaken)
-        assertEquals(9.0f, stored.sleepHours!!, 0.001f)
-        val today = requireNotNull(viewModel.uiState.value.today)
-        assertEquals(entry.proteinMet, today.dailyLog.proteinMet)
-        assertEquals(entry.creatineTaken, today.dailyLog.creatineTaken)
-        assertEquals(entry.sleepHours, today.dailyLog.sleepHours)
-    }
+            assertEquals(initialState.route, viewModel.uiState.value.route)
+            assertEquals(initialState.currentTab, viewModel.uiState.value.currentTab)
+        }
 
     @Test
-    fun sessionUpdatesClampInvalidInputs() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 45,
-                caution = false,
-                equipment = EquipmentOption.FULL_GYM,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
+    fun onUnitSystemSelectedPersistsSetting() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.DUMBBELLS,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
 
-        viewModel.startSession()
-        advanceUntilIdle()
-        val initialDraft = requireNotNull(viewModel.uiState.value.sessionDraft)
-        val firstSetId = initialDraft.sets.first().id
+            viewModel.onUnitSystemSelected(UnitSystem.Imperial)
+            drainPendingTasks()
 
-        viewModel.updateSetReps(firstSetId, -3)
-        viewModel.updateSetWeight(firstSetId, -12f)
-        advanceUntilIdle()
-        viewModel.updateSessionRpe(11)
-        advanceUntilIdle()
-        viewModel.updateSessionRpe(0)
-        advanceUntilIdle()
-
-        val updatedDraft = requireNotNull(viewModel.uiState.value.sessionDraft)
-        val updatedSet = updatedDraft.sets.first { it.id == firstSetId }
-        assertEquals(0, updatedSet.completedReps)
-        assertEquals(0f, updatedSet.weightKg, 0.001f)
-        assertEquals(1, updatedDraft.perceivedExertion)
-    }
-
-    @Test
-    fun updateSetRirLogsAndClearsMissingState() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 45,
-                caution = false,
-                equipment = EquipmentOption.FULL_GYM,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-
-        viewModel.startSession()
-        advanceUntilIdle()
-        val draft = requireNotNull(viewModel.uiState.value.sessionDraft)
-        val targetSet = draft.sets.first { it.rirRequired }
-
-        viewModel.updateSetRir(targetSet.id, 3)
-        advanceUntilIdle()
-
-        val updated = requireNotNull(viewModel.uiState.value.sessionDraft).sets.first { it.id == targetSet.id }
-        assertEquals(3, updated.rir)
-        assertFalse(requireNotNull(viewModel.uiState.value.sessionDraft).missingRirSetIds.contains(targetSet.id))
-        assertTrue(
-            eventLogger.setLogs.any { log ->
-                log.exercise == targetSet.exercise &&
-                    log.setNumber == targetSet.setNumber &&
-                    log.rir == 3
-            },
-        )
-    }
-
-    @Test
-    fun saveSessionNoOpWhenRirMissing() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 45,
-                caution = false,
-                equipment = EquipmentOption.FULL_GYM,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-
-        viewModel.startSession()
-        advanceUntilIdle()
-
-        viewModel.saveSession()
-        advanceUntilIdle()
-
-        verify(exactly = 0) { sessionRepository.saveSessionWithSets(any(), any(), any()) }
-        assertNotNull(viewModel.uiState.value.sessionDraft?.activeToast)
-    }
-
-    @Test
-    fun updateSetWeightRecordsWalUpdate() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.DUMBBELLS,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-
-        viewModel.startSession()
-        advanceUntilIdle()
-        val draft = requireNotNull(viewModel.uiState.value.sessionDraft)
-        val targetSet = draft.sets.first()
-
-        viewModel.updateSetWeight(targetSet.id, 50f)
-        advanceUntilIdle()
-
-        verify { sessionRepository.recordDraftUpdate(draft.draftId, targetSet.id, "weightKg", "50.0", any()) }
-    }
-
-    @Test
-    fun selectTabSkipsWorkForSameTabAndLogsOnSwitch() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.DUMBBELLS,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-        val initialRoute = viewModel.uiState.value.route
-        val initialLogs = eventLogger.tabViews.toList()
-
-        viewModel.selectTab(AppTab.Daily)
-        advanceUntilIdle()
-
-        assertEquals(initialRoute, viewModel.uiState.value.route)
-        assertEquals(initialLogs, eventLogger.tabViews)
-
-        viewModel.selectTab(AppTab.Train)
-        advanceUntilIdle()
-
-        val uiState = viewModel.uiState.value
-        assertEquals(AppRoute.Tab(AppTab.Train), uiState.route)
-        assertEquals(AppTab.Train, uiState.currentTab)
-        assertEquals(initialLogs.size + 1, eventLogger.tabViews.size)
-        assertTrue(eventLogger.tabViews.contains("train"))
-    }
-
-    @Test
-    fun scheduleSnackRefreshesSnackCountAndProvidesTimingInfo() {
-        val now = clock.instant().toEpochMilli()
-        val dueSnackId = movementSnackDao.insert(MovementSnack(scheduledAtEpochMillis = now - THIRTY_MINUTES_MILLIS))
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.BODYWEIGHT,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-        assertEquals(1, requireNotNull(viewModel.uiState.value.today).snackDueCount)
-
-        movementSnackDao.markDone(dueSnackId, doneAtEpochMillis = now)
-
-        var preparedInfo: SnackScheduleInfo? = null
-        viewModel.scheduleSnack { info -> preparedInfo = info }
-        advanceUntilIdle()
-
-        val snackInfo = requireNotNull(preparedInfo)
-        val state = viewModel.uiState.value
-        assertEquals(0, requireNotNull(state.today).snackDueCount)
-        assertEquals(dueSnackId + 1, snackInfo.snackId)
-        assertEquals(now + THIRTY_MINUTES_MILLIS, snackInfo.showAtEpochMillis)
-        assertEquals(THIRTY_MINUTES_MILLIS, snackInfo.followUpDelayMillis)
-    }
-
-    @Test
-    fun cancelSessionClearsDraftAndReturnsToCurrentTab() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.DUMBBELLS,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-
-        viewModel.startSession()
-        advanceUntilIdle()
-        val draftBeforeCancel = requireNotNull(viewModel.uiState.value.sessionDraft)
-        assertNotNull(draftBeforeCancel)
-        assertEquals(AppRoute.LogSession, viewModel.uiState.value.route)
-        assertEquals(AppTab.Daily, viewModel.uiState.value.currentTab)
-
-        viewModel.cancelSession()
-        advanceUntilIdle()
-
-        val stateAfterCancel = viewModel.uiState.value
-        assertEquals(AppRoute.Tab(AppTab.Daily), stateAfterCancel.route)
-        assertNull(stateAfterCancel.sessionDraft)
-        assertEquals(AppTab.Daily, stateAfterCancel.currentTab)
-    }
-
-    @Test
-    fun cancelSessionPreservesCurrentTabState() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.DUMBBELLS,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-
-        viewModel.selectTab(AppTab.Train)
-        advanceUntilIdle()
-        assertEquals(AppTab.Train, viewModel.uiState.value.currentTab)
-
-        viewModel.startSession()
-        advanceUntilIdle()
-
-        viewModel.cancelSession()
-        advanceUntilIdle()
-
-        val stateAfterCancel = viewModel.uiState.value
-        assertEquals(AppRoute.Tab(AppTab.Train), stateAfterCancel.route)
-        assertEquals(AppTab.Train, stateAfterCancel.currentTab)
-    }
-
-    @Test
-    fun cancelSessionWhenProfileNullIsNoOp() {
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-        val initialState = viewModel.uiState.value
-
-        viewModel.cancelSession()
-        advanceUntilIdle()
-
-        assertEquals(initialState.route, viewModel.uiState.value.route)
-        assertEquals(initialState.currentTab, viewModel.uiState.value.currentTab)
-    }
-
-    @Test
-    fun onUnitSystemSelectedPersistsSetting() {
-        profileFlow.value =
-            UserProfile(
-                sessionMinutes = 30,
-                caution = false,
-                equipment = EquipmentOption.DUMBBELLS,
-            )
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-
-        viewModel.onUnitSystemSelected(UnitSystem.Imperial)
-        advanceUntilIdle()
-
-        coVerify { preferencesRepository.updateUnitSystem(UnitSystem.Imperial) }
-    }
+            coVerify { preferencesRepository.updateUnitSystem(UnitSystem.Imperial) }
+        }
 
     private fun buildViewModel(): AppViewModel {
         val equipmentRepository = EquipmentRepository(FakeEquipmentProfileDao())
-        val lessonRepository = LessonRepository(FakeLessonProgressDao(), clock = clock, eventLogger = eventLogger)
-        val progressRepository = ProgressRepository(FakeProgressSessionDao(), FakeProgressStrengthSetDao(), clock)
+        val lessonRepository =
+            LessonRepository(
+                FakeLessonProgressDao(),
+                clock = clock,
+                eventLogger = eventLogger,
+            )
+        val progressRepository =
+            ProgressRepository(
+                FakeProgressSessionDao(),
+                FakeProgressStrengthSetDao(),
+                clock,
+            )
         val viewModel =
             AppViewModel(
                 preferencesRepository = preferencesRepository,
@@ -956,14 +996,24 @@ class AppViewModelTest {
                 ioDispatcher = dispatcher,
                 snackWorkController = snackWorkController,
             )
-        advanceUntilIdle()
+        drainPendingTasks()
         return viewModel
     }
 
     private fun buildViewModelWithClock(customClock: Clock): AppViewModel {
         val equipmentRepository = EquipmentRepository(FakeEquipmentProfileDao())
-        val lessonRepository = LessonRepository(FakeLessonProgressDao(), clock = customClock, eventLogger = eventLogger)
-        val progressRepository = ProgressRepository(FakeProgressSessionDao(), FakeProgressStrengthSetDao(), customClock)
+        val lessonRepository =
+            LessonRepository(
+                FakeLessonProgressDao(),
+                clock = customClock,
+                eventLogger = eventLogger,
+            )
+        val progressRepository =
+            ProgressRepository(
+                FakeProgressSessionDao(),
+                FakeProgressStrengthSetDao(),
+                customClock,
+            )
         val viewModel =
             AppViewModel(
                 preferencesRepository = preferencesRepository,
@@ -980,7 +1030,7 @@ class AppViewModelTest {
                 ioDispatcher = dispatcher,
                 snackWorkController = snackWorkController,
             )
-        advanceUntilIdle()
+        drainPendingTasks()
         return viewModel
     }
 
@@ -988,8 +1038,8 @@ class AppViewModelTest {
         private const val THIRTY_MINUTES_MILLIS = 30 * 60 * 1000L
     }
 
-    private fun advanceUntilIdle() {
-        testScope.advanceUntilIdle()
+    private fun drainPendingTasks() {
+        dispatcher.scheduler.advanceUntilIdle()
     }
 }
 

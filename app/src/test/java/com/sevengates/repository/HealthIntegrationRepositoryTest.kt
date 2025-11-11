@@ -9,24 +9,23 @@ import com.sevengates.health.StubHealthConnectAdapter
 import com.sevengates.metrics.EventLogger
 import com.sevengates.metrics.SetLogEvent
 import com.sevengates.progress.ProgressKpiSummary
+import com.sevengates.testing.MainDispatcherExtension
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.test.TestCoroutineDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlin.jvm.JvmField
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HealthIntegrationRepositoryTest {
@@ -34,13 +33,16 @@ class HealthIntegrationRepositoryTest {
     private lateinit var snapshotStore: RecordingHealthSnapshotStore
     private lateinit var eventLogger: CapturingEventLogger
     private lateinit var repository: DefaultHealthIntegrationRepository
-    private lateinit var dispatcher: TestCoroutineDispatcher
+
+    @JvmField
+    @RegisterExtension
+    val dispatcherExtension = MainDispatcherExtension()
+
+    private val dispatcher get() = dispatcherExtension.dispatcher
     private val clock = Clock.fixed(Instant.parse("2024-10-01T12:00:00Z"), ZoneOffset.UTC)
 
     @BeforeEach
     fun setUp() {
-        dispatcher = TestCoroutineDispatcher()
-        kotlinx.coroutines.Dispatchers.setMain(dispatcher)
         preferences = FakeHealthIntegrationPreferences()
         snapshotStore = RecordingHealthSnapshotStore()
         eventLogger = CapturingEventLogger()
@@ -52,12 +54,6 @@ class HealthIntegrationRepositoryTest {
                 clock = clock,
                 eventLogger = eventLogger,
             )
-    }
-
-    @AfterEach
-    fun tearDown() {
-        kotlinx.coroutines.Dispatchers.resetMain()
-        dispatcher.cleanupTestCoroutines()
     }
 
     @Test

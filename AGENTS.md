@@ -37,6 +37,7 @@
 - Practice strict TDD: add a failing test first, confirm the failure, then implement the minimal fix.
 - Place JVM tests under `app/src/test/java`; pair schema changes with migration coverage and refreshed fixtures.
 - Use Robolectric for UI logic and reserve `app/src/androidTest` instrumentation for flows that require device fidelity; re-run the local gate before review.
+- Compose instrumentation smoke tests live in `app/src/androidTest`; keep the Today screen journey covered and run `./gradlew connectedDebugAndroidTest` when UI behaviour changes or before release.
  - Tests must be deterministic: inject time/random providers, avoid real network and wall-clock calls.
 
 - Branch names follow `feature/<TASK-ID>-short-description`; keep changes scoped (≤300 LOC). No `WIP` commits; squash/fixup locally.
@@ -59,3 +60,8 @@
 - Never commit secrets, credentials, or personal data; scrub fixtures before publishing.
 - Avoid interactive git commands and leave repository configuration untouched; rely on non-interactive Gradle tasks.
 - Prefer semantic or `rg` searches when triaging code, and pause for an ADR if guidelines conflict.
+- GitHub returns 404 for private run logs unless you authenticate. Export a local `GITHUB_API_TOKEN` (read-only PAT) and run `scripts/fetch-github-actions-log.sh --url <run-or-job-url>` to pull logs without using the browser; keep the token out of version control.
+
+## Testing Updates
+- Compose instrumentation smoke coverage now lives under `app/src/androidTest`; run `./gradlew connectedDebugAndroidTest` when UI behaviour changes and before release builds.
+- JVM coroutine tests should lean on `MainDispatcherExtension` (StandardTestDispatcher) and `app.cash.turbine` for Flow assertions instead of `TestCoroutineDispatcher`.

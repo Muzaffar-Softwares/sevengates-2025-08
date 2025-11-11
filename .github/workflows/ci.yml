@@ -3,6 +3,10 @@ name: CI
 on:
   pull_request:
     branches: [ main ]
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: '0 3 * * *'
 
 permissions:
   contents: read
@@ -13,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       docs_only: ${{ steps.docs_only.outputs.value }}
+      android_changed: ${{ steps.filter.outputs.android }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,6 +37,13 @@ jobs:
               - '**'
               - '!docs/**'
               - '!**/*.md'
+            android:
+              - 'app/src/main/**'
+              - 'app/src/androidTest/**'
+              - 'app/build.gradle.kts'
+              - 'build.gradle.kts'
+              - 'settings.gradle.kts'
+              - 'gradle/**'
 
       - name: Set docs-only output
         id: docs_only
@@ -130,9 +142,40 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
         with:
           cache-disabled: false
+      - name: Restore Android SDK cache
+        if: needs.detect-changes.outputs.docs_only != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.android/sdk
+            ~/.android/avd
+          key: android-sdk-${{ runner.os }}-api34-google-apis
+
+      - name: Set up Android SDK packages (emulator image)
+        if: needs.detect-changes.outputs.docs_only != 'true'
+        uses: android-actions/setup-android@v3
+        with:
+          packages: >
+            tools platform-tools build-tools;34.0.0 platforms;android-34 emulator
+            system-images;android-34;google_apis;x86_64
+
+
+      - name: Detect androidTest presence
+        id: android_tests
+        if: needs.detect-changes.outputs.docs_only != 'true'
+        shell: bash
+        run: |
+          has_tests=false
+          if [ -d app/src/androidTest ] && find app/src/androidTest -type f \( -name "*Test.kt" -o -name "*Test.java" \) | grep -q .; then
+            has_tests=true
+          fi
+          echo "has_tests=${has_tests}" >> "$GITHUB_OUTPUT"
+          if [ "${has_tests}" != "true" ]; then
+            echo "No instrumented tests found under app/src/androidTest; skipping emulator run." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Launch emulator and run connected tests
-        if: needs.detect-changes.outputs.docs_only != 'true'
+        if: needs.detect-changes.outputs.docs_only != 'true' && (github.event_name != 'pull_request' || needs.detect-changes.outputs.android_changed == 'true') && steps.android_tests.outputs.has_tests == 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -145,5 +188,23 @@ jobs:
           emulator-boot-timeout: 1200
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics
           disable-animations: true
-          script: ./gradlew connectedDebugAndroidTest --stacktrace --no-daemon --max-workers=2 --console=plain --info
+          script: bash ./scripts/run-connected-tests.sh
+
+      - name: Upload instrumented test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-connected-tests-report
+          if-no-files-found: ignore
+          path: |
+            app/build/reports/androidTests/connected/debug
+            app/build/outputs/androidTest-results/connected
+
+      - name: Upload emulator logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-emulator-logs
+          if-no-files-found: ignore
+          path: artifacts/android
 
