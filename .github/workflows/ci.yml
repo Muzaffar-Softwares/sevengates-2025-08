@@ -188,7 +188,7 @@ jobs:
           emulator-boot-timeout: 1200
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics
           disable-animations: true
-          script: ./scripts/run-connected-tests.sh
+          script: bash ./scripts/run-connected-tests.sh
 
       - name: Upload instrumented test reports
         if: always()
