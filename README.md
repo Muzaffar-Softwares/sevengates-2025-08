@@ -213,6 +213,19 @@ The project enforces quality through both local and remote checks.
     -   Runs `ktlint`, `detekt`, all unit tests, and `connectedDebugAndroidTest` on an emulator for every PR (same instrumentation suite exposed by `connectedAndroidTest`).
     -   Verifies code coverage.
 
+### Debugging private GitHub Actions runs
+
+GitHub hides run/job logs for private repos unless you authenticate. When you hit a 404 in the browser/CLI, use the helper script so agents (and humans) can still inspect the failure:
+
+1. Create a PAT with read-only access to this repository’s Actions (classic `repo:status repo:read` or a fine-grained token with **Actions: Read** + **Metadata: Read**).
+2. Export it locally without committing secrets: `export GITHUB_API_TOKEN=ghp_xxx`.
+3. Pull run or job details/logs:
+   - `scripts/fetch-github-actions-log.sh --run 19129948698`
+   - `scripts/fetch-github-actions-log.sh --job 54669325445`
+   - Or pass the public URL directly: `scripts/fetch-github-actions-log.sh --url https://github.com/.../actions/runs/<run>/job/<job>`
+
+The script prints the run summary, job statuses, and step logs (it unpacks the zipped logs GitHub returns). Tokens stay local in your environment; never commit them.
+
 ---
 
 ## 7. Release Process

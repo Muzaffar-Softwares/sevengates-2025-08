@@ -60,6 +60,7 @@
 - Never commit secrets, credentials, or personal data; scrub fixtures before publishing.
 - Avoid interactive git commands and leave repository configuration untouched; rely on non-interactive Gradle tasks.
 - Prefer semantic or `rg` searches when triaging code, and pause for an ADR if guidelines conflict.
+- GitHub returns 404 for private run logs unless you authenticate. Export a local `GITHUB_API_TOKEN` (read-only PAT) and run `scripts/fetch-github-actions-log.sh --url <run-or-job-url>` to pull logs without using the browser; keep the token out of version control.
 
 ## Testing Updates
 - Compose instrumentation smoke coverage now lives under `app/src/androidTest`; run `./gradlew connectedDebugAndroidTest` when UI behaviour changes and before release builds.
