@@ -6,6 +6,13 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Added
+- docs(agents): Refine AGENTS.md with ADR process, Design System v1, snapshot testing, accessibility, and fixture-driven testing guidelines
+  - Created `docs/adr/0001-adr-process.md` documenting MADR-based ADR workflow with template and triggers
+  - Added Design System v1 wrappers (`SevenButton`, `SevenCard`, `SevenText`) and token usage to coding conventions
+  - Added Paparazzi/Roborazzi snapshot testing guidance for visual regression
+  - Added accessibility requirements (48dp tap targets, content descriptions, font scaling)
+  - Emphasized fixture-driven testing approach for gate/recommendation scenarios
+  - Clarified docs-only commit pattern with examples
 - TASK-UI-001: Enable vertical scrolling in TodayScreen
   - Added `verticalScroll` modifier to TodayScreen to enable scrolling when content exceeds screen height
   - Maintained backward compatibility with existing test overloads

@@ -13,6 +13,7 @@ Use this index to find the right reference while working on SevenGates. Each sec
 - [Coding Conventions](CODING_CONVENTIONS.md)
 
 ## Architecture & Modules
+- [Architecture Decision Records (ADRs)](adr/)
 - [Module README: Database](modules/db.md)
 - [Module README: Gates Engine](modules/gates.md)
 - [Module README: Sync](modules/sync.md)
