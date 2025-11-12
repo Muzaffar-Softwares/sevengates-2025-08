@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   schedule:
     - cron: '0 3 * * *'
 
@@ -60,6 +63,7 @@ jobs:
           fi
 
   build:
+    if: ${{ needs.detect-changes.outputs.docs_only != 'true' }}
     needs: detect-changes
     runs-on: ubuntu-22.04 # emulator runner more stable on 22.04; 24.04 timed out (run 18599642565)
     timeout-minutes: 120
@@ -115,6 +119,7 @@ jobs:
         run: ./gradlew jacocoTestReport --stacktrace --no-daemon --max-workers=2 --console=plain --info
 
   instrumented-tests:
+    if: ${{ needs.detect-changes.outputs.docs_only != 'true' }}
     needs:
       - detect-changes
       - build
