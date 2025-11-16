@@ -87,18 +87,15 @@ run_with_gradle() {
 
   local cache_dir="$HOME/.gradle/project-cache/$(basename "${repo_root}")"
   local common_flags=(--no-daemon -Dorg.gradle.vfs.watch=false --console=plain --project-cache-dir "${cache_dir}")
+  local tasks=(
+    ktlintCheck
+    detekt
+    testDebugUnitTest
+    jacocoTestCoverageVerification
+  )
 
-  echo "Running ktlint..."
-  "${gradle_cmd}" "${common_flags[@]}" ktlintCheck || return 1
-
-  echo "Running detekt..."
-  "${gradle_cmd}" "${common_flags[@]}" detekt || return 1
-
-  echo "Running unit tests..."
-  "${gradle_cmd}" "${common_flags[@]}" testDebugUnitTest || return 1
-
-  echo "Checking coverage gate..."
-  "${gradle_cmd}" "${common_flags[@]}" jacocoTestCoverageVerification || return 1
+  echo "[pre-commit] Running ${tasks[*]} in a single Gradle invocation..."
+  "${gradle_cmd}" "${common_flags[@]}" "${tasks[@]}"
 }
 
 run_with_gradle
