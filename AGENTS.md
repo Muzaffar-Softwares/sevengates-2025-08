@@ -35,6 +35,8 @@ This document is the canonical source of truth for all repo processes and polici
 5. Run the full local gate: `./gradlew check`, `assembleDebug`, and `connectedDebugAndroidTest` when UI/platform behaviour changes.
 6. Commit with the correct token, push only on green, and include the test plan/screenshots in the PR.
 
+> **Harness timeout fallback:** If your CLI kills `./gradlew check` before it completes, run the split gates in this order instead: `./gradlew ktlintCheck`, `./gradlew detekt`, `./gradlew testDebugUnitTest`, and `./gradlew jacocoTestCoverageVerification`. Capture and share the results just as you would for the single aggregated command.
+
 ## Development Workflow
 1. **Create a feature branch** from `main` using the `feature/<TASK-ID>-short-description` pattern.
 2. **Write a failing test** (unit, integration, or UI) that captures the desired behaviour and prove it fails.
