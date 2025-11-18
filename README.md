@@ -6,7 +6,7 @@ SevenGates is a longevity-first training app that plans, gates, and tracks seven
 ## 1. Project Overview & Roadmap
 
 ### What is SevenGates?
-/
+
 SevenGates is a longevity-first training app that plans, gates, and tracks seven training domains—so you can be strong, fast, and sharp at 100.
 
 Most fitness apps chase short-term gains. SevenGates optimizes for healthspan and lifespan. It models your last 24 weeks, runs a pre-session readiness check before every session, and prescribes the right mix of Strength, Hypertrophy, Power, Zone 2 (aerobic base), Zone 5 (VO₂max), Max Speed, and Speed Endurance—plus movement-snack prompts.
