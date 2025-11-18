@@ -19,8 +19,8 @@ if [[ "${os_name}" != "Linux" ]]; then
     fi
     if [[ -n "${linux_root}" ]]; then
       echo "[pre-commit] Delegating checks to WSL at ${linux_root}..." 1>&2
-      # Re-run this hook inside WSL and exit with its status
-      wsl.exe bash -lc "cd \"${linux_root}\" && .githooks/pre-commit --internal-wsl"
+      # Re-run this hook inside WSL via bash to avoid relying on +x bits on Windows
+      wsl.exe bash -lc "cd \"${linux_root}\" && bash .githooks/pre-commit --internal-wsl"
       exit $?
     else
       echo "[pre-commit] Could not map Windows path to WSL. Skipping checks." 1>&2
