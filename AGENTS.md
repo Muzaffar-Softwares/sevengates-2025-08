@@ -59,3 +59,4 @@
 - Never commit secrets, credentials, or personal data; scrub fixtures before publishing.
 - Avoid interactive git commands and leave repository configuration untouched; rely on non-interactive Gradle tasks.
 - Prefer semantic or `rg` searches when triaging code, and pause for an ADR if guidelines conflict.
+- Escalate permissions whenever a command needs elevated access to run successfully.
