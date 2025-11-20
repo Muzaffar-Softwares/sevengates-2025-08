@@ -95,14 +95,14 @@
   - Verify all tests pass
   - _Requirements: 14.1, 14.2, 14.5_
 
-- [ ] 2. Write failing tests for persona classification system
+- [x] 2. Write failing tests for persona classification system
   - Write test for Persona enum values (verify it fails)
   - Write test for PersonaProfile data model validation (verify it fails)
   - Write test for PersonaClassifier selection logic (verify it fails)
   - Write test for CopyVariant and CalibrationDefaults models (verify it fails)
   - _Requirements: 8.1_
 
-- [ ] 2.1 Implement persona classification system to pass tests
+- [x] 2.1 Implement persona classification system to pass tests
   - Create Persona enum and PersonaProfile data model
   - Implement PersonaClassifier with selection logic
   - Create CopyVariant and CalibrationDefaults models
