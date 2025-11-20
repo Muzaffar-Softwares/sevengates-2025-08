@@ -46,6 +46,7 @@ The format is based on Keep a Changelog.
   - Introduced per-set write-ahead log storage, offline autosave hooks, and last-writer-wins merge flow with schema migration v9.
 
 ### Fixed
+- TASK-CI-014: Remove the PR task ID validation workflow to avoid blocking automated dependency updates and simplify CI policy.
 - TASK-CI-013: Restore Tooltip unit test compilation by adding missing Compose `assertDoesNotExist` import.
 - TASK-IA-002: Prevent Train surface crash by disabling nested scorecard scrolling and keeping Lesson Teaser reachable for Compose tests.
 - CI: Update Robolectric test dependencies to 4.13 to resolve upstream SHA-512 mismatch failures in unit tests.
