@@ -36,7 +36,7 @@ import com.sevengates.designsystem.SevenTheme
  * @param onLearnMore Optional callback invoked when "Learn more" link is clicked
  * @param onDismiss Optional callback invoked when the tooltip is dismissed via outside tap
  */
-@Suppress("FunctionName")
+@Suppress("FunctionName", "ktlint:standard:function-naming")
 @Composable
 fun SevenTooltip(
     text: String,
@@ -80,7 +80,7 @@ fun SevenTooltip(
     }
 }
 
-@Suppress("FunctionName")
+@Suppress("FunctionName", "ktlint:standard:function-naming")
 @Composable
 private fun TooltipContent(
     text: String,
