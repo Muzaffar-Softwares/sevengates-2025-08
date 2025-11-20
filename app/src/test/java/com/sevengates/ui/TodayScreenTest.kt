@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.sevengates.designsystem.SevenTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -157,6 +158,57 @@ class TodayScreenTest {
         composeTestRule.onNodeWithText("Quick Log").performClick()
 
         assertEquals(CtaAction.ScrollToLog, triggered)
+    }
+
+    @Test
+    fun heroCardRendersAndActivatesCta_whenFocusCardProvided() {
+        var triggeredAction: CtaAction? = null
+        val state =
+            TodayUiState(
+                readiness = ReadinessSummary(headline = "Ready", details = emptyList()),
+                sessionPreview =
+                    SessionPlanPreview(
+                        headline = "Strength",
+                        bulletPoints = listOf("Trap-bar deadlift 3A-5"),
+                        primaryActionLabel = "Start",
+                    ),
+                snackDueCount = 0,
+                dailyLog = DailyLogEntry(),
+                focusCard =
+                    DailyFocusCard(
+                        type = FocusType.GREEN_DAY,
+                        headline = "Hit your plyo target",
+                        description = "Contacts remaining: 60",
+                        icon = "💥",
+                        primaryCtaLabel = "Start Session",
+                        primaryCtaAction = CtaAction.StartSession,
+                    ),
+            )
+
+        composeTestRule.setContent {
+            SevenTheme {
+                TodayScreen(
+                    state = state,
+                    onDailyLogChange = {},
+                    onStartSession = { triggeredAction = CtaAction.StartSession },
+                    onScheduleSnack = {},
+                    onViewSession = { triggeredAction = CtaAction.ViewSession },
+                    onStartTest = { triggeredAction = CtaAction.StartTest },
+                    onScrollToLog = { triggeredAction = CtaAction.ScrollToLog },
+                    onViewWeek = { triggeredAction = CtaAction.ViewWeek },
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("Today-HeroCard").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Hit your plyo target").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Contacts remaining: 60").assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("Start Session").performClick()
+        composeTestRule.waitForIdle()
+
+        assertEquals(CtaAction.StartSession, triggeredAction)
     }
 
     @Test

@@ -46,6 +46,12 @@ jobs:
             const body = context.payload.pull_request.body || ''
             const re = /\bTASK-[A-Z]+-\d+\b/
             if (!re.test(title) && !re.test(body)) {
-              core.setFailed('PR must include a task ID like TASK-OPS-001 in title or body')
+              const msg = 'PR must include a task ID like TASK-OPS-001 in title or body.'
+              await core.summary
+                .addRaw('Missing Task ID (policy gate)\n\n')
+                .addRaw('Add a token matching `TASK-[A-Z]+-[0-9]+` to the PR title or body.\n')
+                .addRaw('Examples: TASK-CORE-012, TASK-UX-016.\n')
+                .write()
+              core.setFailed(msg)
             }
 
