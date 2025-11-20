@@ -6,6 +6,13 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Added
+- docs(agents): Refine AGENTS.md with ADR process, Design System v1, snapshot testing, accessibility, and fixture-driven testing guidelines
+  - Created `docs/adr/0001-adr-process.md` documenting MADR-based ADR workflow with template and triggers
+  - Added Design System v1 wrappers (`SevenButton`, `SevenCard`, `SevenText`) and token usage to coding conventions
+  - Added Paparazzi/Roborazzi snapshot testing guidance for visual regression
+  - Added accessibility requirements (48dp tap targets, content descriptions, font scaling)
+  - Emphasized fixture-driven testing approach for gate/recommendation scenarios
+  - Clarified docs-only commit pattern with examples
 - TASK-UI-001: Enable vertical scrolling in TodayScreen
   - Added `verticalScroll` modifier to TodayScreen to enable scrolling when content exceeds screen height
   - Maintained backward compatibility with existing test overloads
@@ -39,8 +46,11 @@ The format is based on Keep a Changelog.
   - Introduced per-set write-ahead log storage, offline autosave hooks, and last-writer-wins merge flow with schema migration v9.
 
 ### Fixed
+- TASK-CI-014: Remove the PR task ID validation workflow to avoid blocking automated dependency updates and simplify CI policy.
+- TASK-CI-013: Restore Tooltip unit test compilation by adding missing Compose `assertDoesNotExist` import.
 - TASK-IA-002: Prevent Train surface crash by disabling nested scorecard scrolling and keeping Lesson Teaser reachable for Compose tests.
 - CI: Update Robolectric test dependencies to 4.13 to resolve upstream SHA-512 mismatch failures in unit tests.
+- TASK-CI-012: Move Today hero card Compose assertions to the JVM suite and remove the flaky instrumented variant so CI skips emulator runs that were failing during APK install.
 
 ## [0.1.0] - 2025-09-30
 ### Added
