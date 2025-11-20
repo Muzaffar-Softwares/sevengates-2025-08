@@ -1,6 +1,6 @@
 package com.sevengates.designsystem.components
 
-import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import com.sevengates.designsystem.SevenTheme
@@ -57,9 +57,9 @@ class SevenSliderTest {
         }
 
         // Verify anchor labels are rendered
-        composeTestRule.onNodeWithText("Very easy").assertExists()
-        composeTestRule.onNodeWithText("Hard").assertExists()
-        composeTestRule.onNodeWithText("Max effort").assertExists()
+        composeTestRule.onNodeWithText("Very easy").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Hard").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Max effort").assertIsDisplayed()
     }
 
     @Test
@@ -79,7 +79,7 @@ class SevenSliderTest {
         }
 
         // Verify formatted label is displayed
-        composeTestRule.onNodeWithText("7 hours").assertExists()
+        composeTestRule.onNodeWithText("7 hours").assertIsDisplayed()
     }
 
     @Test
