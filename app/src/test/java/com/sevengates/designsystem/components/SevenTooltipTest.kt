@@ -2,14 +2,11 @@ package com.sevengates.designsystem.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.assertDoesNotExist
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -77,7 +74,7 @@ class SevenTooltipTest {
         composeTestRule.onNodeWithText("Tooltip without learn more").assertIsDisplayed()
 
         // Verify "Learn more" link does not exist
-        composeTestRule.onNodeWithText("Learn more").assertDoesNotExist()
+        composeTestRule.onAllNodesWithText("Learn more").assertCountEquals(0)
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.sevengates.designsystem.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -38,7 +39,7 @@ class SevenChipTest {
         }
 
         // Initial state should be unselected
-        composeTestRule.onNodeWithText("Test Chip").assertExists()
+        composeTestRule.onNodeWithText("Test Chip").assertIsDisplayed()
 
         // Click should change selection state
         composeTestRule.onNodeWithText("Test Chip").performClick()
@@ -128,7 +129,7 @@ class SevenChipTest {
         }
 
         // Verify chip exists with text
-        composeTestRule.onNodeWithText("Chip with Icon").assertExists()
+        composeTestRule.onNodeWithText("Chip with Icon").assertIsDisplayed()
         // Icon is rendered as part of the chip, so we verify the chip exists
         // The icon's presence is implicit in the chip's rendering
     }
