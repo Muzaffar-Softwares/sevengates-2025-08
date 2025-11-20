@@ -80,6 +80,7 @@ fun SevenTooltip(
     }
 }
 
+@Suppress("FunctionName")
 @Composable
 private fun TooltipContent(
     text: String,
