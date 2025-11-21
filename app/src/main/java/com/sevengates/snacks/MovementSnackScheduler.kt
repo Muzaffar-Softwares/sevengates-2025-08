@@ -1,7 +1,10 @@
 package com.sevengates.snacks
 
+import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
@@ -37,7 +40,7 @@ object MovementSnackScheduler {
 
         val now = System.currentTimeMillis()
         val showInitialDelayMillis = (showAtEpochMillis - now).coerceAtLeast(1L)
-        val followUpInitialDelayMillis = (showInitialDelayMillis + followUpDelayMillis).coerceAtLeast(1L)
+        val followUpInitialDelayMillis = followUpDelayMillis.coerceAtLeast(1L)
         val showRequest: OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<ShowSnackWorker>()
                 .setInitialDelay(showInitialDelayMillis, TimeUnit.MILLISECONDS)
@@ -51,8 +54,10 @@ object MovementSnackScheduler {
                 .build()
 
         val workManager = WorkManager.getInstance(context)
-        workManager.enqueueUniqueWork(uniqueWorkNameFor(snackId), existingPolicy, showRequest)
-        workManager.enqueue(followUpRequest)
+        workManager
+            .beginUniqueWork(uniqueWorkNameFor(snackId), existingPolicy, showRequest)
+            .then(followUpRequest)
+            .enqueue()
 
         return Pair(showRequest.id, followUpRequest.id)
     }
@@ -65,6 +70,14 @@ class ShowSnackWorker(
     override suspend fun doWork(): Result {
         val snackId = inputData.getLong(MovementSnackScheduler.KEY_SNACK_ID, -1L)
         if (snackId <= 0) return Result.failure()
+
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            applicationContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+        ) {
+            return Result.success()
+        }
 
         val notificationManager =
             applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
