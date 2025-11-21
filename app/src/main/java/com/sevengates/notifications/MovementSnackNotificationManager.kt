@@ -82,7 +82,10 @@ object MovementSnackNotificationManager {
             .addAction(0, "Done", donePending)
             .addAction(0, "Snooze", snoozePending)
             .addAction(0, "Dismiss", dismissPending)
-            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setAutoCancel(false)
             .build()
     }
 }

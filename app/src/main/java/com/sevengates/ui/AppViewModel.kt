@@ -618,6 +618,14 @@ class AppViewModel(
 
     fun onToggleMovementSnacks(enabled: Boolean) = onMovementSnacksToggled(enabled)
 
+    fun onMovementSnackSoundSelected(uri: String?) {
+        val current = lastSnackConfig ?: com.sevengates.data.MovementSnackConfig(true, 0b1111111, 9, 18)
+        viewModelScope.launch(ioDispatcher) {
+            preferencesRepository.updateMovementSnackConfig(current.copy(soundUri = uri))
+            eventLogger.logSettingsChanged("movement_snacks_sound", mapOf("uri" to (uri ?: "null")))
+        }
+    }
+
     fun onRestPresetSelected(option: RestPresetOption) {
         viewModelScope.launch(ioDispatcher) {
             preferencesRepository.updateRestPreset(option.preset)
@@ -738,57 +746,12 @@ class AppViewModel(
         config: MovementSnackConfig,
         pauseUntilEpochMillis: Long?,
     ): java.time.Instant {
-        val zone: ZoneId = clock.zone
-        val effectiveNow =
-            pauseUntilEpochMillis?.let { java.time.Instant.ofEpochMilli(it) }?.takeIf { it.isAfter(now) }
-                ?: now
-        val nowZdt = effectiveNow.atZone(zone)
-        val startHour = config.startHour
-        val endHour = config.endHour
-
-        fun isActiveDay(dowIndex: Int): Boolean {
-            // Mon..Sun mapped to bits 0..6
-            return (config.activeDaysBitmask and (1 shl dowIndex)) != 0
-        }
-
-        fun nextActiveDayStart(fromDate: java.time.LocalDate): java.time.ZonedDateTime {
-            var d = fromDate
-            repeat(8) {
-                val dowIndex = d.dayOfWeek.value - 1 // MON=1..SUN=7 -> 0..6
-                if (isActiveDay(dowIndex)) {
-                    return d.atTime(startHour, 0).atZone(zone)
-                }
-                d = d.plusDays(1)
-            }
-            // Fallback: today start
-            return fromDate.atTime(startHour, 0).atZone(zone)
-        }
-
-        val todayDowIndex = nowZdt.dayOfWeek.value - 1
-        val minutesOfDay = nowZdt.hour * 60 + nowZdt.minute
-        val startMinutes = startHour * 60
-        val endMinutes = endHour * 60 // end exclusive
-
-        val result: java.time.ZonedDateTime =
-            when {
-                // If today inactive -> next active day start
-                !isActiveDay(todayDowIndex) -> nextActiveDayStart(nowZdt.toLocalDate())
-                // If before start -> today at start
-                minutesOfDay < startMinutes -> nowZdt.toLocalDate().atTime(startHour, 0).atZone(zone)
-                // If after or at end -> next active day start
-                minutesOfDay >= endMinutes -> nextActiveDayStart(nowZdt.toLocalDate().plusDays(1))
-                else -> {
-                    // Within window: try now + 30m; if it crosses the end, go to next active day start
-                    val candidate = nowZdt.plusMinutes(30)
-                    val candidateMinutes = candidate.hour * 60 + candidate.minute
-                    if (candidateMinutes < endMinutes) {
-                        candidate
-                    } else {
-                        nextActiveDayStart(nowZdt.toLocalDate().plusDays(1))
-                    }
-                }
-            }
-        return result.toInstant()
+        return com.sevengates.snacks.MovementSnackSchedulingLogic.computeNextSnackTime(
+            now = now,
+            config = config,
+            pauseUntilEpochMillis = pauseUntilEpochMillis,
+            zone = clock.zone,
+        )
     }
 
     private fun createSummary(

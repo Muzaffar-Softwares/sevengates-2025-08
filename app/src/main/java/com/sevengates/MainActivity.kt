@@ -131,6 +131,7 @@ class MainActivity : ComponentActivity() {
                             onSelectSnackWindow = { start, end ->
                                 viewModel.onMovementSnacksWindowSelected(start, end)
                             },
+                            onSelectSnackSound = { viewModel.onMovementSnackSoundSelected(it) },
                         )
 
                     renderAppState(

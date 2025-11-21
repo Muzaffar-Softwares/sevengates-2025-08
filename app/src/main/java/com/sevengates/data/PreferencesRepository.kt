@@ -115,6 +115,7 @@ class PreferencesRepository(
                 activeDaysBitmask = prefs[KEY_SNACK_DAYS_MASK] ?: DEFAULT_SNACK_DAYS_MASK,
                 startHour = prefs[KEY_SNACK_START_HOUR] ?: DEFAULT_SNACK_START_HOUR,
                 endHour = prefs[KEY_SNACK_END_HOUR] ?: DEFAULT_SNACK_END_HOUR,
+                soundUri = prefs[KEY_SNACK_SOUND_URI],
             )
         }
 
@@ -124,6 +125,11 @@ class PreferencesRepository(
             prefs[KEY_SNACK_DAYS_MASK] = config.activeDaysBitmask
             prefs[KEY_SNACK_START_HOUR] = config.startHour
             prefs[KEY_SNACK_END_HOUR] = config.endHour
+            if (config.soundUri != null) {
+                prefs[KEY_SNACK_SOUND_URI] = config.soundUri
+            } else {
+                prefs.remove(KEY_SNACK_SOUND_URI)
+            }
         }
     }
 
@@ -274,6 +280,7 @@ class PreferencesRepository(
         private val KEY_SNACK_DAYS_MASK = intPreferencesKey("snack_days_mask")
         private val KEY_SNACK_START_HOUR = intPreferencesKey("snack_start_hour")
         private val KEY_SNACK_END_HOUR = intPreferencesKey("snack_end_hour")
+        private val KEY_SNACK_SOUND_URI = stringPreferencesKey("snack_sound_uri")
         private val KEY_SNACK_PAUSE_UNTIL = longPreferencesKey("snack_pause_until")
 
         private const val DEFAULT_SESSION_MINUTES = 30
@@ -351,4 +358,5 @@ data class MovementSnackConfig(
     val activeDaysBitmask: Int,
     val startHour: Int,
     val endHour: Int,
+    val soundUri: String? = null,
 )

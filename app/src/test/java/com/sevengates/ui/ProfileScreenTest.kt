@@ -121,6 +121,7 @@ class ProfileScreenTest {
             onToggleMovementSnacks = {},
             onSelectSnackDaysMask = {},
             onSelectSnackWindow = { _, _ -> },
+            onSelectSnackSound = {},
         )
 
     private fun SemanticsNodeInteraction.assertExists(): SemanticsNodeInteraction = apply { fetchSemanticsNode() }

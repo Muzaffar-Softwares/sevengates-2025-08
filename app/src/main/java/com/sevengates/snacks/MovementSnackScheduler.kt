@@ -1,23 +1,23 @@
 package com.sevengates.snacks
 
-import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.core.content.ContextCompat
+import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import androidx.work.Worker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.sevengates.data.PreferencesRepository
 import com.sevengates.db.DatabaseProvider
 import com.sevengates.db.MovementSnack
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.notifications.MovementSnackNotificationManager
+import kotlinx.coroutines.flow.first
+import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -50,10 +50,9 @@ object MovementSnackScheduler {
                 .setInputData(input)
                 .build()
 
-        WorkManager.getInstance(context)
-            .beginUniqueWork(uniqueWorkNameFor(snackId), existingPolicy, showRequest)
-            .then(followUpRequest)
-            .enqueue()
+        val workManager = WorkManager.getInstance(context)
+        workManager.enqueueUniqueWork(uniqueWorkNameFor(snackId), existingPolicy, showRequest)
+        workManager.enqueue(followUpRequest)
 
         return Pair(showRequest.id, followUpRequest.id)
     }
@@ -62,24 +61,16 @@ object MovementSnackScheduler {
 class ShowSnackWorker(
     appContext: Context,
     workerParams: WorkerParameters,
-) : Worker(appContext, workerParams) {
-    override fun doWork(): Result {
+) : CoroutineWorker(appContext, workerParams) {
+    override suspend fun doWork(): Result {
         val snackId = inputData.getLong(MovementSnackScheduler.KEY_SNACK_ID, -1L)
         if (snackId <= 0) return Result.failure()
+
+        val notificationManager =
+            applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val notification = MovementSnackNotificationManager.build(applicationContext, snackId)
-        val canPost =
-            if (Build.VERSION.SDK_INT >= 33) {
-                ContextCompat.checkSelfPermission(
-                    applicationContext,
-                    Manifest.permission.POST_NOTIFICATIONS,
-                ) == PackageManager.PERMISSION_GRANTED
-            } else {
-                true
-            }
-        if (canPost) {
-            val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.notify(snackId.toInt(), notification)
-        }
+        notificationManager.notify(snackId.toInt(), notification)
+
         return Result.success()
     }
 }
@@ -87,17 +78,32 @@ class ShowSnackWorker(
 class FollowUpSnackWorker(
     appContext: Context,
     workerParams: WorkerParameters,
-) : Worker(appContext, workerParams) {
-    override fun doWork(): Result {
+) : CoroutineWorker(appContext, workerParams) {
+    override suspend fun doWork(): Result {
         val snackId = inputData.getLong(MovementSnackScheduler.KEY_SNACK_ID, -1L)
         if (snackId <= 0) return Result.failure()
+
         val db = DatabaseProvider.get(applicationContext)
         val dao: MovementSnackDao = db.movementSnackDao()
         val snack = dao.getById(snackId)
+
         if (snack != null && snack.doneAtEpochMillis == null && snack.missedAtEpochMillis == null) {
             val now = System.currentTimeMillis()
             dao.markMissed(snackId, now)
-            val nextAt = now + 30 * 60 * 1000L
+
+            val prefs = PreferencesRepository(applicationContext)
+            val config = prefs.movementSnackConfigFlow.first()
+            val pauseUntil = prefs.movementSnackPauseUntilFlow.first()
+
+            val nextInstant =
+                MovementSnackSchedulingLogic.computeNextSnackTime(
+                    now = Instant.ofEpochMilli(now),
+                    config = config,
+                    pauseUntilEpochMillis = pauseUntil,
+                    zone = ZoneId.systemDefault(),
+                )
+            val nextAt = nextInstant.toEpochMilli()
+
             val nextSnackId =
                 dao.insert(
                     MovementSnack(
@@ -109,7 +115,7 @@ class FollowUpSnackWorker(
                 snackId = nextSnackId,
                 showAtEpochMillis = nextAt,
                 followUpDelayMillis = 30 * 60 * 1000L,
-                existingPolicy = androidx.work.ExistingWorkPolicy.REPLACE,
+                existingPolicy = ExistingWorkPolicy.REPLACE,
             )
         }
         return Result.success()

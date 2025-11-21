@@ -3,11 +3,19 @@ package com.sevengates.notifications
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
+import com.sevengates.data.PreferencesRepository
 import com.sevengates.db.DatabaseProvider
 import com.sevengates.db.MovementSnack
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.snacks.MovementSnackScheduler
+import com.sevengates.snacks.MovementSnackSchedulingLogic
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import java.time.Instant
+import java.time.ZoneId
 
 class MovementSnackActionsReceiver : BroadcastReceiver() {
     override fun onReceive(
@@ -27,40 +35,49 @@ class MovementSnackActionsReceiver : BroadcastReceiver() {
                 dao.markDone(snackId, now)
                 WorkManager.getInstance(context)
                     .cancelUniqueWork(MovementSnackScheduler.uniqueWorkNameFor(snackId))
-                val nextAt = now + THIRTY_MINUTES_MILLIS
                 enqueueNextCycle(
                     context = context,
                     dao = dao,
-                    scheduledAtEpochMillis = nextAt,
+                    scheduledAtEpochMillis = now,
                 )
             }
             ACTION_SNOOZE -> {
-                val current = dao.getById(snackId)
-                if (current != null && current.doneAtEpochMillis == null && current.missedAtEpochMillis == null) {
-                    if (current.scheduledAtEpochMillis > now) {
-                        dao.markMissed(snackId, now)
-                    } else {
-                        val newWhen = now + SNOOZE_DELAY_MILLIS
-                        dao.markSnoozed(snackId, newWhen)
-                        MovementSnackScheduler.enqueueSnack(
-                            context = context,
-                            snackId = snackId,
-                            showAtEpochMillis = newWhen,
-                            followUpDelayMillis = FOLLOW_UP_DELAY_MILLIS,
-                            existingPolicy = androidx.work.ExistingWorkPolicy.REPLACE,
-                        )
-                    }
+                val newWhen = now + SNOOZE_DELAY_MILLIS
+                val snack = dao.getById(snackId)
+                val alreadySnoozed = snack?.scheduledAtEpochMillis?.let { it > now } == true
+
+                if (alreadySnoozed) {
+                    dao.markMissed(snackId, now)
+                } else {
+                    dao.markSnoozed(snackId, newWhen)
                 }
+
+                WorkManager.getInstance(context)
+                    .cancelUniqueWork(MovementSnackScheduler.uniqueWorkNameFor(snackId))
+
+                val targetSnackId =
+                    if (alreadySnoozed) {
+                        dao.insert(MovementSnack(scheduledAtEpochMillis = newWhen))
+                    } else {
+                        snackId
+                    }
+
+                MovementSnackScheduler.enqueueSnack(
+                    context = context,
+                    snackId = targetSnackId,
+                    showAtEpochMillis = newWhen,
+                    followUpDelayMillis = FOLLOW_UP_DELAY_MILLIS,
+                    existingPolicy = ExistingWorkPolicy.REPLACE,
+                )
             }
             ACTION_DISMISS -> {
                 dao.markDismissed(snackId, now)
                 WorkManager.getInstance(context)
                     .cancelUniqueWork(MovementSnackScheduler.uniqueWorkNameFor(snackId))
-                val nextAt = now + THIRTY_MINUTES_MILLIS
                 enqueueNextCycle(
                     context = context,
                     dao = dao,
-                    scheduledAtEpochMillis = nextAt,
+                    scheduledAtEpochMillis = now,
                 )
             }
         }
@@ -69,21 +86,33 @@ class MovementSnackActionsReceiver : BroadcastReceiver() {
     private fun enqueueNextCycle(
         context: Context,
         dao: MovementSnackDao,
-        scheduledAtEpochMillis: Long,
+        scheduledAtEpochMillis: Long, // This is the base time (e.g. now)
     ) {
-        val nextSnackId =
-            dao.insert(
-                MovementSnack(
-                    scheduledAtEpochMillis = scheduledAtEpochMillis,
-                ),
+        runBlocking(Dispatchers.IO) {
+            val prefsRepo = PreferencesRepository(context)
+            val config = prefsRepo.movementSnackConfigFlow.first()
+            val pauseUntil = prefsRepo.movementSnackPauseUntilFlow.first()
+            val nowInstant = Instant.ofEpochMilli(scheduledAtEpochMillis)
+
+            val nextInstant =
+                MovementSnackSchedulingLogic.computeNextSnackTime(
+                    now = nowInstant,
+                    config = config,
+                    pauseUntilEpochMillis = pauseUntil,
+                    zone = ZoneId.systemDefault(),
+                )
+
+            val nextAt = nextInstant.toEpochMilli()
+            val nextSnackId = dao.insert(MovementSnack(scheduledAtEpochMillis = nextAt))
+
+            MovementSnackScheduler.enqueueSnack(
+                context = context,
+                snackId = nextSnackId,
+                showAtEpochMillis = nextAt,
+                followUpDelayMillis = THIRTY_MINUTES_MILLIS,
+                existingPolicy = ExistingWorkPolicy.REPLACE,
             )
-        MovementSnackScheduler.enqueueSnack(
-            context = context,
-            snackId = nextSnackId,
-            showAtEpochMillis = scheduledAtEpochMillis,
-            followUpDelayMillis = THIRTY_MINUTES_MILLIS,
-            existingPolicy = androidx.work.ExistingWorkPolicy.REPLACE,
-        )
+        }
     }
 
     companion object {
