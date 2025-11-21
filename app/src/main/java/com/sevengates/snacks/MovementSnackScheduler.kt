@@ -40,7 +40,7 @@ object MovementSnackScheduler {
 
         val now = System.currentTimeMillis()
         val showInitialDelayMillis = (showAtEpochMillis - now).coerceAtLeast(1L)
-        val followUpInitialDelayMillis = followUpDelayMillis.coerceAtLeast(1L)
+        val followUpInitialDelayMillis = (showInitialDelayMillis + followUpDelayMillis).coerceAtLeast(1L)
         val showRequest: OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<ShowSnackWorker>()
                 .setInitialDelay(showInitialDelayMillis, TimeUnit.MILLISECONDS)
@@ -69,22 +69,22 @@ class ShowSnackWorker(
 ) : CoroutineWorker(appContext, workerParams) {
     override suspend fun doWork(): Result {
         val snackId = inputData.getLong(MovementSnackScheduler.KEY_SNACK_ID, -1L)
-        if (snackId <= 0) return Result.failure()
-
-        if (
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            applicationContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+        val hasNotificationPermission =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                applicationContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
-        ) {
-            return Result.success()
+
+        return when {
+            snackId <= 0 -> Result.failure()
+            !hasNotificationPermission -> Result.success()
+            else -> {
+                val notificationManager =
+                    applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                val notification = MovementSnackNotificationManager.build(applicationContext, snackId)
+                notificationManager.notify(snackId.toInt(), notification)
+                Result.success()
+            }
         }
-
-        val notificationManager =
-            applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val notification = MovementSnackNotificationManager.build(applicationContext, snackId)
-        notificationManager.notify(snackId.toInt(), notification)
-
-        return Result.success()
     }
 }
 

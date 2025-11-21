@@ -53,6 +53,7 @@ The format is based on Keep a Changelog.
 - CI: Update Robolectric test dependencies to 4.13 to resolve upstream SHA-512 mismatch failures in unit tests.
 - TASK-CI-012: Move Today hero card Compose assertions to the JVM suite and remove the flaky instrumented variant so CI skips emulator runs that were failing during APK install.
 - Maintenance: Resolve detekt violations in movement snack scheduling, notification actions, and Profile snack settings UI.
+- Movement snacks: chain follow-up work to the show notification and skip posting when notification permission is absent to avoid duplicate or silent alerts.
 
 ## [0.1.0] - 2025-09-30
 ### Added
