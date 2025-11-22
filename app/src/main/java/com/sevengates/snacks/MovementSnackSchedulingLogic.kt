@@ -7,6 +7,8 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 object MovementSnackSchedulingLogic {
+    private const val NO_ACTIVE_DAYS_OFFSET_YEARS = 100L
+
     fun computeNextSnackTime(
         now: Instant,
         config: MovementSnackConfig,
@@ -19,6 +21,9 @@ object MovementSnackSchedulingLogic {
         val nowZdt = effectiveNow.atZone(zone)
         val startHour = config.startHour
         val endHour = config.endHour
+
+        fun disabledUntil(fromDate: LocalDate): ZonedDateTime =
+            fromDate.plusYears(NO_ACTIVE_DAYS_OFFSET_YEARS).atTime(startHour, 0).atZone(zone)
 
         fun isActiveDay(dowIndex: Int): Boolean {
             // Mon..Sun mapped to bits 0..6
@@ -34,8 +39,12 @@ object MovementSnackSchedulingLogic {
                 }
                 d = d.plusDays(1)
             }
-            // Fallback: today start (should theoretically not happen if mask is not 0)
-            return fromDate.atTime(startHour, 0).atZone(zone)
+            // No active days configured: push scheduling far into the future to effectively disable snacks.
+            return disabledUntil(fromDate)
+        }
+
+        if (config.activeDaysBitmask == 0) {
+            return disabledUntil(nowZdt.toLocalDate()).toInstant()
         }
 
         val todayDowIndex = nowZdt.dayOfWeek.value - 1

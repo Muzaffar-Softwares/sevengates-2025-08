@@ -64,4 +64,15 @@ class MovementSnackSchedulingLogicTest {
         val expected = ZonedDateTime.of(2023, 1, 1, 12, 30, 0, 0, zone).toInstant()
         assertEquals(expected, next)
     }
+
+    @Test
+    fun `no active days defers scheduling far into the future`() {
+        val config = MovementSnackConfig(true, 0, 9, 18)
+        val now = ZonedDateTime.of(2023, 1, 1, 10, 0, 0, 0, zone).toInstant()
+
+        val next = MovementSnackSchedulingLogic.computeNextSnackTime(now, config, null, zone)
+
+        val expected = ZonedDateTime.of(2123, 1, 1, 9, 0, 0, 0, zone).toInstant()
+        assertEquals(expected, next)
+    }
 }

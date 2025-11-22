@@ -18,7 +18,9 @@ import com.sevengates.db.DatabaseProvider
 import com.sevengates.db.MovementSnack
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.notifications.MovementSnackNotificationManager
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
@@ -78,9 +80,20 @@ class ShowSnackWorker(
             snackId <= 0 -> Result.failure()
             !hasNotificationPermission -> Result.success()
             else -> {
+                val soundUri =
+                    PreferencesRepository(applicationContext)
+                        .movementSnackConfigFlow
+                        .first()
+                        .soundUri
                 val notificationManager =
                     applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                val notification = MovementSnackNotificationManager.build(applicationContext, snackId)
+                val notification =
+                    MovementSnackNotificationManager.build(
+                        context = applicationContext,
+                        snackId = snackId,
+                        soundUri = soundUri,
+                        fetchSoundUriWhenNull = false,
+                    )
                 notificationManager.notify(snackId.toInt(), notification)
                 Result.success()
             }
@@ -98,11 +111,16 @@ class FollowUpSnackWorker(
 
         val db = DatabaseProvider.get(applicationContext)
         val dao: MovementSnackDao = db.movementSnackDao()
-        val snack = dao.getById(snackId)
+        val snack =
+            withContext(Dispatchers.IO) {
+                dao.getById(snackId)
+            }
 
         if (snack != null && snack.doneAtEpochMillis == null && snack.missedAtEpochMillis == null) {
             val now = System.currentTimeMillis()
-            dao.markMissed(snackId, now)
+            withContext(Dispatchers.IO) {
+                dao.markMissed(snackId, now)
+            }
 
             val prefs = PreferencesRepository(applicationContext)
             val config = prefs.movementSnackConfigFlow.first()
@@ -118,11 +136,13 @@ class FollowUpSnackWorker(
             val nextAt = nextInstant.toEpochMilli()
 
             val nextSnackId =
-                dao.insert(
-                    MovementSnack(
-                        scheduledAtEpochMillis = nextAt,
-                    ),
-                )
+                withContext(Dispatchers.IO) {
+                    dao.insert(
+                        MovementSnack(
+                            scheduledAtEpochMillis = nextAt,
+                        ),
+                    )
+                }
             MovementSnackScheduler.enqueueSnack(
                 context = applicationContext,
                 snackId = nextSnackId,

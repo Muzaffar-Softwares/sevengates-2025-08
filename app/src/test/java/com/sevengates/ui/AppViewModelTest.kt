@@ -44,6 +44,7 @@ import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -432,7 +433,7 @@ class AppViewModelTest {
                     caution = false,
                     equipment = EquipmentOption.BODYWEIGHT,
                 )
-            val viewModel = buildViewModelWithClock(lateClock)
+            val viewModel = buildViewModel(customClock = lateClock)
             drainPendingTasks()
 
             snackPauseUntilFlow.value = lateClock.instant().toEpochMilli() + 30 * 60 * 1000L
@@ -576,7 +577,7 @@ class AppViewModelTest {
                     caution = false,
                     equipment = EquipmentOption.BODYWEIGHT,
                 )
-            val viewModel = buildViewModelWithClock(lateClock)
+            val viewModel = buildViewModel(customClock = lateClock)
             drainPendingTasks()
 
             var preparedInfo: SnackScheduleInfo? = null
@@ -600,7 +601,7 @@ class AppViewModelTest {
                     caution = false,
                     equipment = EquipmentOption.BODYWEIGHT,
                 )
-            val viewModel = buildViewModelWithClock(sundayClock)
+            val viewModel = buildViewModel(customClock = sundayClock)
             drainPendingTasks()
 
             var preparedInfo: SnackScheduleInfo? = null
@@ -610,6 +611,29 @@ class AppViewModelTest {
             val info = requireNotNull(preparedInfo)
             val expected = Instant.parse("2024-09-30T09:00:00Z").toEpochMilli() // Monday 9am UTC
             assertEquals(expected, info.showAtEpochMillis)
+        }
+
+    @Test
+    fun movementSnackSoundSelectionUsesStoredConfigWhenCacheNotReady() =
+        runTest {
+            val storedConfig =
+                MovementSnackConfig(
+                    enabled = false,
+                    activeDaysBitmask = 0b0101010,
+                    startHour = 7,
+                    endHour = 12,
+                )
+            snackConfigFlow.value = storedConfig
+            val viewModel = buildViewModel(drainAfterBuild = false)
+
+            viewModel.onMovementSnackSoundSelected("content://sound/custom")
+            drainPendingTasks()
+
+            coVerify {
+                preferencesRepository.updateMovementSnackConfig(
+                    storedConfig.copy(soundUri = "content://sound/custom"),
+                )
+            }
         }
 
     @Test
@@ -966,42 +990,22 @@ class AppViewModelTest {
             coVerify { preferencesRepository.updateUnitSystem(UnitSystem.Imperial) }
         }
 
-    private fun buildViewModel(): AppViewModel {
-        val equipmentRepository = EquipmentRepository(FakeEquipmentProfileDao())
-        val lessonRepository =
-            LessonRepository(
-                FakeLessonProgressDao(),
-                clock = clock,
-                eventLogger = eventLogger,
-            )
-        val progressRepository =
-            ProgressRepository(
-                FakeProgressSessionDao(),
-                FakeProgressStrengthSetDao(),
-                clock,
-            )
-        val viewModel =
-            AppViewModel(
-                preferencesRepository = preferencesRepository,
-                sessionRepository = sessionRepository,
-                dayLogDao = dayLogDao,
-                movementSnackDao = movementSnackDao,
-                eventLogger = eventLogger,
-                equipmentRepository = equipmentRepository,
-                lessonRepository = lessonRepository,
-                progressRepository = progressRepository,
-                healthIntegrationRepository = healthIntegrationRepository,
-                planner = TimeBoxedSessionPlanner(),
-                clock = clock,
-                ioDispatcher = dispatcher,
-                snackWorkController = snackWorkController,
-            )
-        drainPendingTasks()
-        return viewModel
-    }
+    @Test
+    fun equipmentProfilesSeedWhenFlowDoesNotEmit() =
+        runTest {
+            val dao = NonEmittingEquipmentProfileDao()
+            val equipmentRepository = EquipmentRepository(dao, clock)
+            buildViewModel(equipmentRepository = equipmentRepository)
+            drainPendingTasks()
 
-    private fun buildViewModelWithClock(customClock: Clock): AppViewModel {
-        val equipmentRepository = EquipmentRepository(FakeEquipmentProfileDao())
+            assertEquals(equipmentRepository.templates().size, dao.upserts.size)
+        }
+
+    private fun buildViewModel(
+        equipmentRepository: EquipmentRepository = EquipmentRepository(FakeEquipmentProfileDao()),
+        customClock: Clock = clock,
+        drainAfterBuild: Boolean = true,
+    ): AppViewModel {
         val lessonRepository =
             LessonRepository(
                 FakeLessonProgressDao(),
@@ -1030,7 +1034,9 @@ class AppViewModelTest {
                 ioDispatcher = dispatcher,
                 snackWorkController = snackWorkController,
             )
-        drainPendingTasks()
+        if (drainAfterBuild) {
+            drainPendingTasks()
+        }
         return viewModel
     }
 
@@ -1155,6 +1161,29 @@ private class RecordingEventLogger : EventLogger {
         properties: Map<String, Any?>,
     ) {
         settingsEvents += key to properties
+    }
+}
+
+private class NonEmittingEquipmentProfileDao : EquipmentProfileDao {
+    val upserts = mutableListOf<EquipmentProfileEntity>()
+    private var nextId = 1L
+
+    override fun observeAll() = flow<List<EquipmentProfileEntity>> { }
+
+    override fun observeByLocation(location: String?) = observeAll()
+
+    override suspend fun findById(id: Long): EquipmentProfileEntity? = upserts.firstOrNull { it.id == id }
+
+    override suspend fun upsert(profile: EquipmentProfileEntity): Long {
+        val id = if (profile.id == 0L) nextId++ else profile.id
+        val entity = profile.copy(id = id)
+        upserts.removeAll { it.id == entity.id }
+        upserts += entity
+        return id
+    }
+
+    override suspend fun delete(profile: EquipmentProfileEntity) {
+        upserts.removeAll { it.id == profile.id }
     }
 }
 

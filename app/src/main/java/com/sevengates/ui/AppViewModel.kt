@@ -59,6 +59,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -619,8 +620,8 @@ class AppViewModel(
     fun onToggleMovementSnacks(enabled: Boolean) = onMovementSnacksToggled(enabled)
 
     fun onMovementSnackSoundSelected(uri: String?) {
-        val current = lastSnackConfig ?: com.sevengates.data.MovementSnackConfig(true, 0b1111111, 9, 18)
         viewModelScope.launch(ioDispatcher) {
+            val current = loadMovementSnackConfig()
             preferencesRepository.updateMovementSnackConfig(current.copy(soundUri = uri))
             eventLogger.logSettingsChanged("movement_snacks_sound", mapOf("uri" to (uri ?: "null")))
         }
@@ -1482,18 +1483,20 @@ class AppViewModel(
         )
     }
 
+    private suspend fun loadMovementSnackConfig(): com.sevengates.data.MovementSnackConfig =
+        lastSnackConfig ?: preferencesRepository.movementSnackConfigFlow.first()
+
     fun onMovementSnacksToggled(enabled: Boolean) {
-        val current =
-            lastSnackConfig ?: com.sevengates.data.MovementSnackConfig(true, 0b1111111, 9, 18)
         viewModelScope.launch(ioDispatcher) {
+            val current = loadMovementSnackConfig()
             preferencesRepository.updateMovementSnackConfig(current.copy(enabled = enabled))
             eventLogger.logSettingsChanged("movement_snacks_enabled", mapOf("enabled" to enabled))
         }
     }
 
     fun onMovementSnacksDaysMaskSelected(mask: Int) {
-        val current = lastSnackConfig ?: com.sevengates.data.MovementSnackConfig(true, 0b1111111, 9, 18)
         viewModelScope.launch(ioDispatcher) {
+            val current = loadMovementSnackConfig()
             preferencesRepository.updateMovementSnackConfig(current.copy(activeDaysBitmask = mask))
             eventLogger.logSettingsChanged("movement_snacks_days", mapOf("mask" to mask))
         }
@@ -1503,8 +1506,8 @@ class AppViewModel(
         startHour: Int,
         endHour: Int,
     ) {
-        val current = lastSnackConfig ?: com.sevengates.data.MovementSnackConfig(true, 0b1111111, 9, 18)
         viewModelScope.launch(ioDispatcher) {
+            val current = loadMovementSnackConfig()
             preferencesRepository.updateMovementSnackConfig(current.copy(startHour = startHour, endHour = endHour))
             eventLogger.logSettingsChanged(
                 key = "movement_snacks_window",
@@ -2025,7 +2028,7 @@ class AppViewModel(
     }
 
     private suspend fun seedEquipmentProfilesIfEmpty() {
-        val existing = equipmentRepository.observeAll().first()
+        val existing = equipmentRepository.observeAll().firstOrNull() ?: emptyList()
         if (existing.isNotEmpty()) return
         equipmentRepository.templates().forEach { template ->
             equipmentRepository.upsert(

@@ -6,7 +6,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.Configuration
 import androidx.work.ExistingWorkPolicy
-import androidx.work.WorkInfo
+import androidx.work.ListenableWorker
 import androidx.work.WorkManager
 import androidx.work.impl.WorkManagerImpl
 import androidx.work.testing.SynchronousExecutor
@@ -17,6 +17,7 @@ import androidx.work.workDataOf
 import com.sevengates.db.DatabaseProvider
 import com.sevengates.db.MovementSnack
 import com.sevengates.notifications.MovementSnackNotificationManager
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Before
@@ -41,6 +42,7 @@ class MovementSnackSchedulerTest {
             Configuration.Builder()
                 .setMinimumLoggingLevel(android.util.Log.DEBUG)
                 .setExecutor(SynchronousExecutor())
+                .setTaskExecutor(SynchronousExecutor())
                 .build()
         WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
         workManager = WorkManager.getInstance(context)
@@ -74,14 +76,19 @@ class MovementSnackSchedulerTest {
         assertNotNull(showId)
         assertNotNull(followId)
 
-        // Expedite the initial delay and let the Show work run
-        testDriver.setInitialDelayMet(showId)
-        val showInfo = workManager.getWorkInfoById(showId).get(10, TimeUnit.SECONDS)
-        assertEquals(WorkInfo.State.SUCCEEDED, showInfo.state)
+        val showWorker =
+            TestListenableWorkerBuilder<ShowSnackWorker>(context)
+                .setInputData(workDataOf(MovementSnackScheduler.KEY_SNACK_ID to snackId))
+                .build()
+        val showResult = showWorker.startWork().get(10, TimeUnit.SECONDS)
+        assert(showResult is ListenableWorker.Result.Success)
 
-        // After show completes, trigger follow-up delay and await completion
-        testDriver.setInitialDelayMet(followId)
-        workManager.getWorkInfoById(followId).get(10, TimeUnit.SECONDS)
+        val followWorker =
+            TestListenableWorkerBuilder<FollowUpSnackWorker>(context)
+                .setInputData(workDataOf(MovementSnackScheduler.KEY_SNACK_ID to snackId))
+                .build()
+        val followResult = followWorker.startWork().get(10, TimeUnit.SECONDS)
+        assert(followResult is ListenableWorker.Result.Success)
 
         val reloaded = dao.getById(snackId)
         assertNotNull(reloaded)
@@ -181,7 +188,7 @@ class MovementSnackSchedulerTest {
             mgr.createNotificationChannel(channel)
         }
         val before = Shadows.shadowOf(mgr).allNotifications.size
-        val n = MovementSnackNotificationManager.build(context, 777)
+        val n = runBlocking { MovementSnackNotificationManager.build(context, 777) }
         mgr.notify(777, n)
         val after = Shadows.shadowOf(mgr).allNotifications.size
         assert(after > before)
