@@ -1,13 +1,15 @@
 package com.sevengates.notifications
 
 import android.content.Context
-import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.Configuration
+import androidx.work.ListenableWorker
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.testing.SynchronousExecutor
+import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
+import androidx.work.workDataOf
 import com.sevengates.db.DatabaseProvider
 import com.sevengates.db.MovementSnack
 import com.sevengates.snacks.MovementSnackScheduler
@@ -28,6 +30,7 @@ class MovementSnackActionsReceiverCancelTest {
             Configuration.Builder()
                 .setMinimumLoggingLevel(android.util.Log.DEBUG)
                 .setExecutor(SynchronousExecutor())
+                .setTaskExecutor(SynchronousExecutor())
                 .build()
         WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
     }
@@ -54,12 +57,18 @@ class MovementSnackActionsReceiverCancelTest {
                 .get(10, TimeUnit.SECONDS)
         assert(infos.isNotEmpty())
 
-        val doneIntent =
-            Intent(context, MovementSnackActionsReceiver::class.java).apply {
-                action = MovementSnackActionsReceiver.ACTION_DONE
-                putExtra(MovementSnackNotificationManager.EXTRA_SNACK_ID, id)
-            }
-        MovementSnackActionsReceiver().onReceive(context, doneIntent)
+        val worker =
+            TestListenableWorkerBuilder<MovementSnackActionWorker>(context)
+                .setInputData(
+                    workDataOf(
+                        MovementSnackActionWorker.KEY_SNACK_ID to id,
+                        MovementSnackActionWorker.KEY_ACTION to MovementSnackActionsReceiver.ACTION_DONE,
+                        MovementSnackActionWorker.KEY_TRIGGERED_AT to now,
+                    ),
+                )
+                .build()
+        val result = worker.startWork().get(5, TimeUnit.SECONDS)
+        assert(result is ListenableWorker.Result.Success)
 
         val after =
             workManager

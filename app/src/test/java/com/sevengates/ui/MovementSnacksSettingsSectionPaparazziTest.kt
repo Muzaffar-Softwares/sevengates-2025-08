@@ -89,5 +89,6 @@ class MovementSnacksSettingsSectionPaparazziTest {
             onToggleMovementSnacks = {},
             onSelectSnackDaysMask = {},
             onSelectSnackWindow = { _, _ -> },
+            onSelectSnackSound = {},
         )
 }

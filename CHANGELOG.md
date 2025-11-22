@@ -52,6 +52,16 @@ The format is based on Keep a Changelog.
 - TASK-IA-002: Prevent Train surface crash by disabling nested scorecard scrolling and keeping Lesson Teaser reachable for Compose tests.
 - CI: Update Robolectric test dependencies to 4.13 to resolve upstream SHA-512 mismatch failures in unit tests.
 - TASK-CI-012: Move Today hero card Compose assertions to the JVM suite and remove the flaky instrumented variant so CI skips emulator runs that were failing during APK install.
+- Maintenance: Resolve detekt violations in movement snack scheduling, notification actions, and Profile snack settings UI.
+- Movement snacks: chain follow-up work to the show notification and skip posting when notification permission is absent to avoid duplicate or silent alerts.
+- Movement snacks: prevent the follow-up worker from overwriting dismissed snacks with missed status to preserve user intent.
+- Movement snacks: skip next-cycle scheduling when action work replays an already processed snack to avoid duplicate reminders.
+- Movement snacks: apply the saved sound selection to notification builds so custom ringtones are respected.
+- Movement snacks: preserve the stored config when updating the sound before settings have loaded so disabled snacks stay disabled.
+- Movement snacks: defer scheduling far into the future when all active days are disabled so no reminders fire unexpectedly.
+- Movement snacks: dispatch follow-up worker database calls to the IO dispatcher to keep WorkManager coroutines off the main thread.
+- Movement snacks: offload receiver actions to WorkManager and build notifications from coroutines to avoid main-thread blocking and ANRs.
+- Equipment seeding: handle empty equipment streams to prevent AppViewModel startup crash when `observeAll()` completes without emitting.
 
 ## [0.1.0] - 2025-09-30
 ### Added

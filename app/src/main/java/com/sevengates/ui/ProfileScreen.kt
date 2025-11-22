@@ -2,22 +2,33 @@
 
 package com.sevengates.ui
 
+import android.app.Activity
+import android.app.TimePickerDialog
+import android.content.Intent
+import android.media.RingtoneManager
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -320,62 +331,182 @@ internal fun MovementSnacksSettingsSection(
     settings: SettingsUiState,
     callbacks: ProfileScreenCallbacks,
 ) {
+    val current = settings.movementSnackConfig
+
     SettingsSection(title = "Movement snacks") {
-        SettingsToggleRow(
-            metadata =
-                SettingsRowMetadata(
-                    label = "Enable movement snacks",
-                    description = "Gentle reminders to get up and move during active hours.",
-                    testTag = "ProfileSettings-Snacks-Enabled",
-                ),
-            checked = settings.movementSnackConfig.enabled,
-            onCheckedChange = callbacks.onToggleMovementSnacks,
+        MovementSnackEnabledToggle(
+            enabled = current.enabled,
+            onToggleMovementSnacks = callbacks.onToggleMovementSnacks,
         )
 
-        Text(
-            text = "Active days",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium,
-        )
-        SettingsRadioRow(
-            metadata =
-                SettingsRowMetadata(
-                    label = "All days (Mon–Sun)",
-                    description = null,
-                    testTag = "ProfileSettings-Snacks-Days-All",
-                ),
-            selected = settings.movementSnackConfig.activeDaysBitmask == 0b1111111,
-            onClick = { callbacks.onSelectSnackDaysMask(0b1111111) },
-        )
-        SettingsRadioRow(
-            metadata =
-                SettingsRowMetadata(
-                    label = "Weekdays only (Mon–Fri)",
-                    description = null,
-                    testTag = "ProfileSettings-Snacks-Days-Weekdays",
-                ),
-            selected = settings.movementSnackConfig.activeDaysBitmask == 0b0111110,
-            onClick = { callbacks.onSelectSnackDaysMask(0b0111110) },
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = "Active hours",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium,
-        )
-        val current = settings.movementSnackConfig
-        val windows = listOf(9 to 18, 8 to 20, 7 to 21)
-        windows.forEach { (start, end) ->
-            val tag = "ProfileSettings-Snacks-Window-$start-$end"
-            val label = "%02d:00–%02d:00".format(java.util.Locale.US, start, end)
-            SettingsRadioRow(
-                metadata = SettingsRowMetadata(label = label, testTag = tag),
-                selected = current.startHour == start && current.endHour == end,
-                onClick = { callbacks.onSelectSnackWindow(start, end) },
+        if (current.enabled) {
+            MovementSnackActiveDays(
+                activeDaysBitmask = current.activeDaysBitmask,
+                onSelectSnackDaysMask = callbacks.onSelectSnackDaysMask,
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            MovementSnackActiveHours(
+                startHour = current.startHour,
+                endHour = current.endHour,
+                onSelectSnackWindow = callbacks.onSelectSnackWindow,
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            MovementSnackSoundPicker(
+                currentSoundUri = current.soundUri,
+                onSelectSnackSound = callbacks.onSelectSnackSound,
             )
         }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun MovementSnackEnabledToggle(
+    enabled: Boolean,
+    onToggleMovementSnacks: (Boolean) -> Unit,
+) {
+    SettingsToggleRow(
+        metadata =
+            SettingsRowMetadata(
+                label = "Enable movement snacks",
+                description = "Gentle reminders to get up and move during active hours.",
+                testTag = "ProfileSettings-Snacks-Enabled",
+            ),
+        checked = enabled,
+        onCheckedChange = onToggleMovementSnacks,
+    )
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun MovementSnackActiveDays(
+    activeDaysBitmask: Int,
+    onSelectSnackDaysMask: (Int) -> Unit,
+) {
+    Text(
+        text = "Active days",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Medium,
+    )
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        val days = listOf("M", "T", "W", "T", "F", "S", "S")
+        days.forEachIndexed { index, label ->
+            val bit = 1 shl index
+            val isSelected = (activeDaysBitmask and bit) != 0
+            FilterChip(
+                selected = isSelected,
+                onClick = {
+                    val newMask =
+                        if (isSelected) {
+                            activeDaysBitmask and bit.inv()
+                        } else {
+                            activeDaysBitmask or bit
+                        }
+                    onSelectSnackDaysMask(newMask)
+                },
+                label = { Text(label) },
+                modifier = Modifier.testTag("ProfileSettings-Snacks-Day-$index"),
+            )
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun MovementSnackActiveHours(
+    startHour: Int,
+    endHour: Int,
+    onSelectSnackWindow: (Int, Int) -> Unit,
+) {
+    val context = LocalContext.current
+
+    Text(
+        text = "Active hours",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Medium,
+    )
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        OutlinedButton(
+            onClick = {
+                TimePickerDialog(
+                    context,
+                    { _, hour, _ -> onSelectSnackWindow(hour, endHour) },
+                    startHour,
+                    0,
+                    true,
+                ).show()
+            },
+            modifier = Modifier.weight(1f).testTag("ProfileSettings-Snacks-StartTime"),
+        ) {
+            Text("Start: %02d:00".format(startHour))
+        }
+
+        OutlinedButton(
+            onClick = {
+                TimePickerDialog(
+                    context,
+                    { _, hour, _ -> onSelectSnackWindow(startHour, hour) },
+                    endHour,
+                    0,
+                    true,
+                ).show()
+            },
+            modifier = Modifier.weight(1f).testTag("ProfileSettings-Snacks-EndTime"),
+        ) {
+            Text("End: %02d:00".format(endHour))
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun MovementSnackSoundPicker(
+    currentSoundUri: String?,
+    onSelectSnackSound: (String?) -> Unit,
+) {
+    val soundLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.StartActivityForResult(),
+        ) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val uri: Uri? = result.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+                onSelectSnackSound(uri?.toString())
+            }
+        }
+
+    Text(
+        text = "Alarm sound",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Medium,
+    )
+
+    val soundName = if (currentSoundUri == null) "Default" else "Custom"
+    OutlinedButton(
+        onClick = {
+            val intent =
+                Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Select alarm sound")
+                    putExtra(
+                        RingtoneManager.EXTRA_RINGTONE_EXISTING_URI,
+                        currentSoundUri?.let { Uri.parse(it) },
+                    )
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                }
+            soundLauncher.launch(intent)
+        },
+        modifier = Modifier.fillMaxWidth().testTag("ProfileSettings-Snacks-Sound"),
+    ) {
+        Text("Sound: $soundName")
     }
 }
 
@@ -435,6 +566,7 @@ data class ProfileScreenCallbacks(
     val onToggleMovementSnacks: (Boolean) -> Unit,
     val onSelectSnackDaysMask: (Int) -> Unit,
     val onSelectSnackWindow: (Int, Int) -> Unit,
+    val onSelectSnackSound: (String?) -> Unit,
 )
 
 @Suppress("FunctionName")

@@ -5,19 +5,24 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import androidx.core.content.ContextCompat
+import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import androidx.work.Worker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.sevengates.data.PreferencesRepository
 import com.sevengates.db.DatabaseProvider
 import com.sevengates.db.MovementSnack
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.notifications.MovementSnackNotificationManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -50,7 +55,8 @@ object MovementSnackScheduler {
                 .setInputData(input)
                 .build()
 
-        WorkManager.getInstance(context)
+        val workManager = WorkManager.getInstance(context)
+        workManager
             .beginUniqueWork(uniqueWorkNameFor(snackId), existingPolicy, showRequest)
             .then(followUpRequest)
             .enqueue()
@@ -62,56 +68,94 @@ object MovementSnackScheduler {
 class ShowSnackWorker(
     appContext: Context,
     workerParams: WorkerParameters,
-) : Worker(appContext, workerParams) {
-    override fun doWork(): Result {
+) : CoroutineWorker(appContext, workerParams) {
+    override suspend fun doWork(): Result {
         val snackId = inputData.getLong(MovementSnackScheduler.KEY_SNACK_ID, -1L)
-        if (snackId <= 0) return Result.failure()
-        val notification = MovementSnackNotificationManager.build(applicationContext, snackId)
-        val canPost =
-            if (Build.VERSION.SDK_INT >= 33) {
-                ContextCompat.checkSelfPermission(
-                    applicationContext,
-                    Manifest.permission.POST_NOTIFICATIONS,
-                ) == PackageManager.PERMISSION_GRANTED
-            } else {
-                true
+        val hasNotificationPermission =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                applicationContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+
+        return when {
+            snackId <= 0 -> Result.failure()
+            !hasNotificationPermission -> Result.success()
+            else -> {
+                val soundUri =
+                    PreferencesRepository(applicationContext)
+                        .movementSnackConfigFlow
+                        .first()
+                        .soundUri
+                val notificationManager =
+                    applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                val notification =
+                    MovementSnackNotificationManager.build(
+                        context = applicationContext,
+                        snackId = snackId,
+                        soundUri = soundUri,
+                        fetchSoundUriWhenNull = false,
+                    )
+                notificationManager.notify(snackId.toInt(), notification)
+                Result.success()
             }
-        if (canPost) {
-            val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.notify(snackId.toInt(), notification)
         }
-        return Result.success()
     }
 }
 
 class FollowUpSnackWorker(
     appContext: Context,
     workerParams: WorkerParameters,
-) : Worker(appContext, workerParams) {
-    override fun doWork(): Result {
+) : CoroutineWorker(appContext, workerParams) {
+    override suspend fun doWork(): Result {
         val snackId = inputData.getLong(MovementSnackScheduler.KEY_SNACK_ID, -1L)
         if (snackId <= 0) return Result.failure()
+
         val db = DatabaseProvider.get(applicationContext)
         val dao: MovementSnackDao = db.movementSnackDao()
-        val snack = dao.getById(snackId)
-        if (snack != null && snack.doneAtEpochMillis == null && snack.missedAtEpochMillis == null) {
+        val snack =
+            withContext(Dispatchers.IO) {
+                dao.getById(snackId)
+            }
+
+        if (snack != null && !snack.isProcessed()) {
             val now = System.currentTimeMillis()
-            dao.markMissed(snackId, now)
-            val nextAt = now + 30 * 60 * 1000L
-            val nextSnackId =
-                dao.insert(
-                    MovementSnack(
-                        scheduledAtEpochMillis = nextAt,
-                    ),
+            withContext(Dispatchers.IO) {
+                dao.markMissed(snackId, now)
+            }
+
+            val prefs = PreferencesRepository(applicationContext)
+            val config = prefs.movementSnackConfigFlow.first()
+            val pauseUntil = prefs.movementSnackPauseUntilFlow.first()
+
+            val nextInstant =
+                MovementSnackSchedulingLogic.computeNextSnackTime(
+                    now = Instant.ofEpochMilli(now),
+                    config = config,
+                    pauseUntilEpochMillis = pauseUntil,
+                    zone = ZoneId.systemDefault(),
                 )
+            val nextAt = nextInstant.toEpochMilli()
+
+            val nextSnackId =
+                withContext(Dispatchers.IO) {
+                    dao.insert(
+                        MovementSnack(
+                            scheduledAtEpochMillis = nextAt,
+                        ),
+                    )
+                }
             MovementSnackScheduler.enqueueSnack(
                 context = applicationContext,
                 snackId = nextSnackId,
                 showAtEpochMillis = nextAt,
                 followUpDelayMillis = 30 * 60 * 1000L,
-                existingPolicy = androidx.work.ExistingWorkPolicy.REPLACE,
+                existingPolicy = ExistingWorkPolicy.REPLACE,
             )
         }
         return Result.success()
     }
 }
+
+private fun MovementSnack.isProcessed(): Boolean =
+    doneAtEpochMillis != null ||
+        missedAtEpochMillis != null ||
+        dismissedAtEpochMillis != null
