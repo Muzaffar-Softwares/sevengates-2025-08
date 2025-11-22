@@ -19,8 +19,9 @@ import com.sevengates.db.analytics.AnalyticsEventEntity
             EquipmentProfileEntity::class,
             LessonProgressEntity::class,
             HealthSnapshotEntity::class,
+            PersonaProfileEntity::class,
         ],
-    version = 13,
+    version = 14,
     exportSchema = true,
 )
 @TypeConverters(
@@ -28,6 +29,7 @@ import com.sevengates.db.analytics.AnalyticsEventEntity
     EnumConverters::class,
     ListConverters::class,
 )
+@Suppress("TooManyFunctions")
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dayLogDao(): DayLogDao
 
@@ -49,6 +51,8 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun healthSnapshotDao(): HealthSnapshotDao
 
+    abstract fun personaProfileDao(): PersonaProfileDao
+
     companion object {
         val ALL_MIGRATIONS =
             arrayOf(
@@ -64,6 +68,7 @@ abstract class AppDatabase : RoomDatabase() {
                 MIGRATION_10_11,
                 MIGRATION_11_12,
                 MIGRATION_12_13,
+                MIGRATION_13_14,
             )
     }
 }

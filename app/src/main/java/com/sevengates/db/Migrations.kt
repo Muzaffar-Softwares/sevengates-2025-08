@@ -256,6 +256,29 @@ val MIGRATION_12_13 =
         }
     }
 
+val MIGRATION_13_14 =
+    object : Migration(13, 14) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS persona_profiles (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    persona TEXT NOT NULL,
+                    selectedAtEpochMillis INTEGER NOT NULL,
+                    onboardingTone TEXT NOT NULL,
+                    sessionTone TEXT NOT NULL,
+                    safetyTone TEXT NOT NULL,
+                    reinforcementTone TEXT NOT NULL,
+                    quickLookEnabled INTEGER NOT NULL,
+                    experimentModeAvailable INTEGER NOT NULL,
+                    safetyBiasLevel TEXT NOT NULL,
+                    touchTargetSizeDp INTEGER NOT NULL
+                )
+                """.trimIndent(),
+            )
+        }
+    }
+
 private fun SupportSQLiteDatabase.ensureSetLogWalTable() {
     val tableName = "set_log_wal"
     if (hasTable(tableName)) {
