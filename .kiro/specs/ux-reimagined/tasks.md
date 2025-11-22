@@ -93,13 +93,23 @@
   - Verify all tests pass
   - _Requirements: 8.1_
 
-- [ ] 2.2 Write failing tests for ContentRepository
+- [x] 2.2 Write failing tests for ContentRepository
+
+
+
+
+
   - Write test for persona-specific copy selection (verify it fails)
   - Write test for safety message generation with alternatives (verify it fails)
   - Write test for coach note context evaluation (verify it fails)
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
 
-- [ ] 2.3 Implement ContentRepository to pass tests
+- [x] 2.3 Implement ContentRepository to pass tests
+
+
+
+
+
   - Create ContentRepository interface for persona-aware copy
   - Implement in-memory content provider with persona variants
   - Add methods for onboarding, readiness, safety, and coach note copy
