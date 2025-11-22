@@ -54,6 +54,7 @@ The format is based on Keep a Changelog.
 - TASK-CI-012: Move Today hero card Compose assertions to the JVM suite and remove the flaky instrumented variant so CI skips emulator runs that were failing during APK install.
 - Maintenance: Resolve detekt violations in movement snack scheduling, notification actions, and Profile snack settings UI.
 - Movement snacks: chain follow-up work to the show notification and skip posting when notification permission is absent to avoid duplicate or silent alerts.
+- Movement snacks: prevent the follow-up worker from overwriting dismissed snacks with missed status to preserve user intent.
 - Movement snacks: skip next-cycle scheduling when action work replays an already processed snack to avoid duplicate reminders.
 - Movement snacks: apply the saved sound selection to notification builds so custom ringtones are respected.
 - Movement snacks: preserve the stored config when updating the sound before settings have loaded so disabled snacks stay disabled.

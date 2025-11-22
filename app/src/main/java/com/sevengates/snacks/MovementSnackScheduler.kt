@@ -116,7 +116,7 @@ class FollowUpSnackWorker(
                 dao.getById(snackId)
             }
 
-        if (snack != null && snack.doneAtEpochMillis == null && snack.missedAtEpochMillis == null) {
+        if (snack != null && !snack.isProcessed()) {
             val now = System.currentTimeMillis()
             withContext(Dispatchers.IO) {
                 dao.markMissed(snackId, now)
@@ -154,3 +154,8 @@ class FollowUpSnackWorker(
         return Result.success()
     }
 }
+
+private fun MovementSnack.isProcessed(): Boolean =
+    doneAtEpochMillis != null ||
+        missedAtEpochMillis != null ||
+        dismissedAtEpochMillis != null

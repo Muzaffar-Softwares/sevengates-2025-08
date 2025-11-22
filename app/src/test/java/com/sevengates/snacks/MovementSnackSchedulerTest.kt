@@ -20,6 +20,7 @@ import com.sevengates.notifications.MovementSnackNotificationManager
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -93,6 +94,37 @@ class MovementSnackSchedulerTest {
         val reloaded = dao.getById(snackId)
         assertNotNull(reloaded)
         assertNotNull(reloaded!!.missedAtEpochMillis)
+    }
+
+    @Test
+    fun `follow-up does not overwrite dismissed snack`() {
+        val db = DatabaseProvider.get(context)
+        val dao = db.movementSnackDao()
+        val now = 1_700_000_000_000L
+        val dismissedAt = now - 30_000
+        val snackId =
+            dao.insert(
+                MovementSnack(
+                    id = 0,
+                    scheduledAtEpochMillis = now - 60_000,
+                    doneAtEpochMillis = null,
+                    missedAtEpochMillis = null,
+                    dismissedAtEpochMillis = dismissedAt,
+                ),
+            )
+
+        val followWorker =
+            TestListenableWorkerBuilder<FollowUpSnackWorker>(context)
+                .setInputData(workDataOf(MovementSnackScheduler.KEY_SNACK_ID to snackId))
+                .build()
+
+        val followResult = followWorker.startWork().get(10, TimeUnit.SECONDS)
+        assert(followResult is ListenableWorker.Result.Success)
+
+        val reloaded = dao.getById(snackId)
+        assertNotNull(reloaded)
+        assertEquals(dismissedAt, reloaded!!.dismissedAtEpochMillis)
+        assertNull(reloaded.missedAtEpochMillis)
     }
 
     @Test
