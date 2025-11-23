@@ -116,13 +116,21 @@
   - Verify all tests pass
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
 
-- [ ] 2.4 Write failing tests for persona persistence
+- [x] 2.4 Write failing tests for persona persistence
+
+
+
   - Write test for PersonaProfile Room entity (verify it fails)
   - Write test for DataStore preference storage (verify it fails)
   - Write test for migration from existing user data (verify it fails)
   - _Requirements: 8.1_
 
-- [ ] 2.5 Implement persona persistence to pass tests
+- [x] 2.5 Implement persona persistence to pass tests
+
+
+
+
+
   - Add PersonaProfile to Room database
   - Create DataStore preference for quick persona lookup
   - Implement migration from existing user data

@@ -1,5 +1,6 @@
 package com.sevengates.db
 
+import android.content.Context
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
@@ -19,8 +20,9 @@ import com.sevengates.db.analytics.AnalyticsEventEntity
             EquipmentProfileEntity::class,
             LessonProgressEntity::class,
             HealthSnapshotEntity::class,
+            PersonaProfileEntity::class,
         ],
-    version = 13,
+    version = 14,
     exportSchema = true,
 )
 @TypeConverters(
@@ -28,6 +30,7 @@ import com.sevengates.db.analytics.AnalyticsEventEntity
     EnumConverters::class,
     ListConverters::class,
 )
+@Suppress("TooManyFunctions")
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dayLogDao(): DayLogDao
 
@@ -49,8 +52,10 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun healthSnapshotDao(): HealthSnapshotDao
 
+    abstract fun personaProfileDao(): PersonaProfileDao
+
     companion object {
-        val ALL_MIGRATIONS =
+        fun allMigrations(context: Context) =
             arrayOf(
                 MIGRATION_1_2,
                 MIGRATION_2_3,
@@ -64,6 +69,7 @@ abstract class AppDatabase : RoomDatabase() {
                 MIGRATION_10_11,
                 MIGRATION_11_12,
                 MIGRATION_12_13,
+                migration13To14(context),
             )
     }
 }

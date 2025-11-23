@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.sevengates.domain.Persona
 import com.sevengates.ui.EquipmentOption
 import com.sevengates.ui.UserProfile
 import kotlinx.coroutines.flow.Flow
@@ -137,6 +138,16 @@ class PreferencesRepository(
     val movementSnackPauseUntilFlow: Flow<Long?> =
         dataStore.data.map { prefs -> prefs[KEY_SNACK_PAUSE_UNTIL] }
 
+    // Persona preference for quick lookup
+    val personaFlow: Flow<Persona?> =
+        dataStore.data.map { prefs ->
+            prefs[KEY_PERSONA]?.let { stored ->
+                Persona
+                    .values()
+                    .firstOrNull { it.name == stored }
+            }
+        }
+
     suspend fun updateMovementSnackPauseUntil(pauseUntilEpochMillis: Long?) {
         dataStore.edit { prefs ->
             if (pauseUntilEpochMillis == null) {
@@ -144,6 +155,12 @@ class PreferencesRepository(
             } else {
                 prefs[KEY_SNACK_PAUSE_UNTIL] = pauseUntilEpochMillis
             }
+        }
+    }
+
+    suspend fun savePersona(persona: Persona) {
+        dataStore.edit { prefs ->
+            prefs[KEY_PERSONA] = persona.name
         }
     }
 
@@ -282,6 +299,8 @@ class PreferencesRepository(
         private val KEY_SNACK_END_HOUR = intPreferencesKey("snack_end_hour")
         private val KEY_SNACK_SOUND_URI = stringPreferencesKey("snack_sound_uri")
         private val KEY_SNACK_PAUSE_UNTIL = longPreferencesKey("snack_pause_until")
+
+        private val KEY_PERSONA = stringPreferencesKey("persona")
 
         private const val DEFAULT_SESSION_MINUTES = 30
         private val DEFAULT_UNIT_SYSTEM = UnitSystem.Metric
