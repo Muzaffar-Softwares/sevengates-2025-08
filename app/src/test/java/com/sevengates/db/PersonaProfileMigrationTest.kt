@@ -1,23 +1,22 @@
 package com.sevengates.db
 
 import android.content.Context
-import androidx.datastore.preferences.core.preferencesDataStoreFile
+import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
-import androidx.room.testing.MigrationTestHelper
 import androidx.test.core.app.ApplicationProvider
-import androidx.test.platform.app.InstrumentationRegistry
 import com.sevengates.data.PreferencesRepository
 import com.sevengates.domain.Persona
 import com.sevengates.ui.EquipmentOption
 import com.sevengates.ui.UserProfile
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.io.File
 
 /**
  * Tests for migrating existing user data to PersonaProfile.
@@ -28,13 +27,6 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class PersonaProfileMigrationTest {
-    @get:Rule
-    val migrationHelper =
-        MigrationTestHelper(
-            InstrumentationRegistry.getInstrumentation(),
-            AppDatabase::class.java,
-        )
-
     @Test
     fun `migrate user with caution flag to Active Older Adult`() =
         runTest {
@@ -197,10 +189,7 @@ class PersonaProfileMigrationTest {
     fun `migration seeds persona profile from existing onboarding data`() =
         runTest {
             val context = ApplicationProvider.getApplicationContext<Context>()
-            val dataStoreFile = context.preferencesDataStoreFile("sevengates_prefs")
-            if (dataStoreFile.exists()) {
-                dataStoreFile.delete()
-            }
+            clearDataStore(context, "sevengates_prefs")
 
             val prefsRepo = PreferencesRepository(context)
             prefsRepo.saveProfile(
@@ -211,11 +200,12 @@ class PersonaProfileMigrationTest {
                 ),
             )
 
-            migrationHelper.createDatabase("persona-migration-test", 13).apply { close() }
+            val dbName = "persona-migration-test"
+            prepareDatabaseAtVersion(context, dbName, 13)
 
             val migratedDb =
                 Room
-                    .databaseBuilder(context, AppDatabase::class.java, "persona-migration-test")
+                    .databaseBuilder(context, AppDatabase::class.java, dbName)
                     .addMigrations(*AppDatabase.allMigrations(context))
                     .allowMainThreadQueries()
                     .build()
@@ -230,4 +220,103 @@ class PersonaProfileMigrationTest {
 
             migratedDb.close()
         }
+
+    private fun clearDataStore(
+        context: Context,
+        name: String,
+    ) {
+        val dataStoreFile = File(context.filesDir, "datastore/$name.preferences_pb")
+        if (dataStoreFile.exists()) {
+            dataStoreFile.delete()
+        }
+    }
+
+    private fun prepareDatabaseAtVersion(
+        context: Context,
+        dbName: String,
+        version: Int,
+    ) {
+        val schemaJson = loadSchemaJson(version)
+        val databaseBundle = JSONObject(schemaJson).getJSONObject("database")
+        val dbFile = context.getDatabasePath(dbName)
+        if (dbFile.exists()) {
+            dbFile.delete()
+        }
+        dbFile.parentFile?.mkdirs()
+
+        val database = SQLiteDatabase.openOrCreateDatabase(dbFile, null)
+        database.beginTransaction()
+
+        val entities = databaseBundle.getJSONArray("entities")
+        for (index in 0 until entities.length()) {
+            val entity = entities.getJSONObject(index)
+            val tableName = entity.getString("tableName")
+            database.execSQL(
+                entity
+                    .getString("createSql")
+                    .replace(TABLE_NAME_PLACEHOLDER, tableName),
+            )
+            val indices = entity.optJSONArray("indices")
+            if (indices != null) {
+                for (i in 0 until indices.length()) {
+                    val indexBundle = indices.getJSONObject(i)
+                    database.execSQL(
+                        indexBundle
+                            .getString("createSql")
+                            .replace(TABLE_NAME_PLACEHOLDER, tableName),
+                    )
+                }
+            }
+        }
+
+        val views = databaseBundle.optJSONArray("views")
+        if (views != null) {
+            for (viewIndex in 0 until views.length()) {
+                val viewBundle = views.getJSONObject(viewIndex)
+                database.execSQL(viewBundle.getString("createSql"))
+            }
+        }
+
+        database.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS room_master_table (
+                id INTEGER PRIMARY KEY,
+                identity_hash TEXT
+            )
+            """.trimIndent(),
+        )
+        database.execSQL(
+            "INSERT OR REPLACE INTO room_master_table (id, identity_hash) VALUES(42, ?)",
+            arrayOf(databaseBundle.getString("identityHash")),
+        )
+        database.version = version
+        database.setTransactionSuccessful()
+        database.endTransaction()
+        database.close()
+    }
+
+    private fun loadSchemaJson(version: Int): String {
+        val candidates =
+            listOf(
+                File("src/test/assets/schemas/com.sevengates.db.AppDatabase/$version.json"),
+                File("schemas/com.sevengates.db.AppDatabase/$version.json"),
+                File("app/schemas/com.sevengates.db.AppDatabase/$version.json"),
+            )
+        val existingFile = candidates.firstOrNull { it.exists() }
+        if (existingFile != null) return existingFile.readText()
+
+        val resourceStream =
+            javaClass.classLoader
+                ?.getResourceAsStream("schemas/com.sevengates.db.AppDatabase/$version.json")
+                ?: javaClass.classLoader
+                    ?.getResourceAsStream("com.sevengates.db.AppDatabase/$version.json")
+
+        if (resourceStream != null) {
+            return resourceStream.bufferedReader().use { it.readText() }
+        }
+
+        error("Schema file for version $version not found")
+    }
 }
+
+private const val TABLE_NAME_PLACEHOLDER = "\${TABLE_NAME}"

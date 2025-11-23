@@ -264,74 +264,84 @@ val MIGRATION_12_13 =
 fun migration13To14(context: Context): Migration =
     object : Migration(13, 14) {
         override fun migrate(database: SupportSQLiteDatabase) {
-            database.execSQL(
-                """
-                CREATE TABLE IF NOT EXISTS persona_profiles (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-                    persona TEXT NOT NULL,
-                    selectedAtEpochMillis INTEGER NOT NULL,
-                    onboardingTone TEXT NOT NULL,
-                    sessionTone TEXT NOT NULL,
-                    safetyTone TEXT NOT NULL,
-                    reinforcementTone TEXT NOT NULL,
-                    quickLookEnabled INTEGER NOT NULL,
-                    experimentModeAvailable INTEGER NOT NULL,
-                    safetyBiasLevel TEXT NOT NULL,
-                    touchTargetSizeDp INTEGER NOT NULL
-                )
-                """.trimIndent(),
-            )
+            database.createPersonaProfilesTable()
 
-            val preferencesRepository = PreferencesRepository(context)
-            val persona =
-                runBlocking {
-                    val storedPersona = preferencesRepository.personaFlow.first()
-                    if (storedPersona != null) return@runBlocking storedPersona
-
-                    val profile = preferencesRepository.profileFlow.first()
-                    val inferredPersona =
-                        profile?.let { existing ->
-                            PersonaMigrationHelper.inferPersonaFromProfile(existing)
-                        }
-                    val resolvedPersona = inferredPersona ?: Persona.LONGEVITY_ENTHUSIAST
-
-                    preferencesRepository.savePersona(resolvedPersona)
-                    resolvedPersona
-                }
-
+            val persona = resolvePersona(context)
             val personaProfile = PersonaMigrationHelper.createPersonaProfile(persona)
             val entity = PersonaMigrationHelper.toEntity(personaProfile)
 
-            database.execSQL(
-                """
-                INSERT INTO persona_profiles (
-                    persona,
-                    selectedAtEpochMillis,
-                    onboardingTone,
-                    sessionTone,
-                    safetyTone,
-                    reinforcementTone,
-                    quickLookEnabled,
-                    experimentModeAvailable,
-                    safetyBiasLevel,
-                    touchTargetSizeDp
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """.trimIndent(),
-                arrayOf(
-                    entity.persona,
-                    entity.selectedAtEpochMillis,
-                    entity.onboardingTone,
-                    entity.sessionTone,
-                    entity.safetyTone,
-                    entity.reinforcementTone,
-                    if (entity.quickLookEnabled) 1 else 0,
-                    if (entity.experimentModeAvailable) 1 else 0,
-                    entity.safetyBiasLevel,
-                    entity.touchTargetSizeDp,
-                ),
-            )
+            database.insertPersonaProfile(entity)
         }
     }
+
+private fun SupportSQLiteDatabase.createPersonaProfilesTable() {
+    execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS persona_profiles (
+            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            persona TEXT NOT NULL,
+            selectedAtEpochMillis INTEGER NOT NULL,
+            onboardingTone TEXT NOT NULL,
+            sessionTone TEXT NOT NULL,
+            safetyTone TEXT NOT NULL,
+            reinforcementTone TEXT NOT NULL,
+            quickLookEnabled INTEGER NOT NULL,
+            experimentModeAvailable INTEGER NOT NULL,
+            safetyBiasLevel TEXT NOT NULL,
+            touchTargetSizeDp INTEGER NOT NULL
+        )
+        """.trimIndent(),
+    )
+}
+
+private fun resolvePersona(context: Context): Persona {
+    val preferencesRepository = PreferencesRepository(context)
+    return runBlocking {
+        val storedPersona = preferencesRepository.personaFlow.first()
+        if (storedPersona != null) return@runBlocking storedPersona
+
+        val profile = preferencesRepository.profileFlow.first()
+        val inferredPersona =
+            profile?.let { existing ->
+                PersonaMigrationHelper.inferPersonaFromProfile(existing)
+            }
+        val resolvedPersona = inferredPersona ?: Persona.LONGEVITY_ENTHUSIAST
+
+        preferencesRepository.savePersona(resolvedPersona)
+        resolvedPersona
+    }
+}
+
+private fun SupportSQLiteDatabase.insertPersonaProfile(entity: PersonaProfileEntity) {
+    execSQL(
+        """
+        INSERT INTO persona_profiles (
+            persona,
+            selectedAtEpochMillis,
+            onboardingTone,
+            sessionTone,
+            safetyTone,
+            reinforcementTone,
+            quickLookEnabled,
+            experimentModeAvailable,
+            safetyBiasLevel,
+            touchTargetSizeDp
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """.trimIndent(),
+        arrayOf(
+            entity.persona,
+            entity.selectedAtEpochMillis,
+            entity.onboardingTone,
+            entity.sessionTone,
+            entity.safetyTone,
+            entity.reinforcementTone,
+            if (entity.quickLookEnabled) 1 else 0,
+            if (entity.experimentModeAvailable) 1 else 0,
+            entity.safetyBiasLevel,
+            entity.touchTargetSizeDp,
+        ),
+    )
+}
 
 private fun SupportSQLiteDatabase.ensureSetLogWalTable() {
     val tableName = "set_log_wal"
