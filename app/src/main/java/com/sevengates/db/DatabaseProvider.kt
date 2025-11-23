@@ -21,7 +21,7 @@ object DatabaseProvider {
                 )
 
             // Apply migrations without using spread operator to avoid detekt warning
-            for (migration in AppDatabase.ALL_MIGRATIONS) {
+            for (migration in AppDatabase.allMigrations(context)) {
                 builder.addMigrations(migration)
             }
 

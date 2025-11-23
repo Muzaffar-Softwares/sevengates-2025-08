@@ -1,8 +1,11 @@
 package com.sevengates.db
 
 import android.content.Context
+import androidx.datastore.preferences.core.preferencesDataStoreFile
 import androidx.room.Room
+import androidx.room.testing.MigrationTestHelper
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import com.sevengates.data.PreferencesRepository
 import com.sevengates.domain.Persona
 import com.sevengates.ui.EquipmentOption
@@ -11,6 +14,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -24,6 +28,13 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class PersonaProfileMigrationTest {
+    @get:Rule
+    val migrationHelper =
+        MigrationTestHelper(
+            InstrumentationRegistry.getInstrumentation(),
+            AppDatabase::class.java,
+        )
+
     @Test
     fun `migrate user with caution flag to Active Older Adult`() =
         runTest {
@@ -180,5 +191,43 @@ class PersonaProfileMigrationTest {
             assertEquals(30, retrievedProfile?.sessionMinutes)
             assertEquals(false, retrievedProfile?.caution)
             assertEquals(EquipmentOption.DUMBBELLS, retrievedProfile?.equipment)
+        }
+
+    @Test
+    fun `migration seeds persona profile from existing onboarding data`() =
+        runTest {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            val dataStoreFile = context.preferencesDataStoreFile("sevengates_prefs")
+            if (dataStoreFile.exists()) {
+                dataStoreFile.delete()
+            }
+
+            val prefsRepo = PreferencesRepository(context)
+            prefsRepo.saveProfile(
+                UserProfile(
+                    sessionMinutes = 50,
+                    caution = false,
+                    equipment = EquipmentOption.FULL_GYM,
+                ),
+            )
+
+            migrationHelper.createDatabase("persona-migration-test", 13).apply { close() }
+
+            val migratedDb =
+                Room
+                    .databaseBuilder(context, AppDatabase::class.java, "persona-migration-test")
+                    .addMigrations(*AppDatabase.allMigrations(context))
+                    .allowMainThreadQueries()
+                    .build()
+
+            val migratedProfile = migratedDb.personaProfileDao().getCurrent().first()
+
+            assertNotNull(migratedProfile)
+            assertEquals("PERFORMANCE_SEEKER", migratedProfile?.persona)
+
+            val storedPersona = prefsRepo.personaFlow.first()
+            assertEquals(Persona.PERFORMANCE_SEEKER, storedPersona)
+
+            migratedDb.close()
         }
 }
