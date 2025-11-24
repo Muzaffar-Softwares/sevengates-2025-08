@@ -160,7 +160,7 @@ private fun assertSetLogWalSchema(
             AppDatabase::class.java,
             dbName,
         )
-            .addMigrations(*AppDatabase.allMigrations(context))
+            .addMigrations(*AppDatabase.allMigrations())
             .allowMainThreadQueries()
             .build()
     try {

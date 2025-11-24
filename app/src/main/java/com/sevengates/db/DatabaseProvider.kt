@@ -21,7 +21,7 @@ object DatabaseProvider {
                 )
 
             // Apply migrations without using spread operator to avoid detekt warning
-            for (migration in AppDatabase.allMigrations(context)) {
+            for (migration in AppDatabase.allMigrations()) {
                 builder.addMigrations(migration)
             }
 
@@ -29,6 +29,7 @@ object DatabaseProvider {
                 builder
                     .allowMainThreadQueries()
                     .build()
+            PersonaProfileSeeder.launchIfNeeded(context.applicationContext, created)
             instance = created
             created
         }
