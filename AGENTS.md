@@ -9,11 +9,12 @@ This document is the canonical source of truth for all repo processes and polici
 
 ## Quick-Start Checklist
 1. Confirm you are on WSL 2 (Ubuntu 24.04) with the toolchain versions listed under Build, Test, and Development Commands; update SDK/Gradle as needed.
-2. Create `feature/<TASK-ID>-short-description` from `main` (details in Branching, Commits, and PRs).
-3. Write a failing test or fixture first; prove it fails (see Testing).
-4. Implement the minimal change, update docs/`CHANGELOG.md`, and refresh snapshots or Room schemas if applicable.
-5. Run the full local gate: `./gradlew check`, `./gradlew assembleDebug`, and `./gradlew connectedDebugAndroidTest` whenever UI or platform behaviour changes.
-6. Commit with the correct token; push only on green builds and include the test plan/screenshots in the PR.
+2. Set up GitHub CLI: run `gh repo set-default Muzaffar-Softwares/sevengates-2025-08` if this is a fresh clone (see GitHub CLI Setup).
+3. Create `feature/<TASK-ID>-short-description` from `main` (details in Branching, Commits, and PRs).
+4. Write a failing test or fixture first; prove it fails (see Testing).
+5. Implement the minimal change, update docs/`CHANGELOG.md`, and refresh snapshots or Room schemas if applicable.
+6. Run the full local gate: `./gradlew check`, `./gradlew assembleDebug`, and `./gradlew connectedDebugAndroidTest` whenever UI or platform behaviour changes.
+7. Commit with the correct token; push only on green builds and include the test plan/screenshots in the PR.
 
 > **Harness timeout fallback:** If `./gradlew check` times out in your CLI, run these gates individually instead: `./gradlew ktlintCheck`, `./gradlew detekt`, `./gradlew testDebugUnitTest`, `./gradlew jacocoTestCoverageVerification`. Capture their output as you would for the aggregate task.
 
@@ -35,6 +36,15 @@ All development happens inside WSL 2 (Ubuntu 24.04) on Windows hosts to keep too
 | `./gradlew assembleDebug` | Produces installable debug APK | Before sharing builds or verifying install |
 | `./gradlew connectedDebugAndroidTest` | Instrumentation/Compose smoke pass | On UI changes and before releases; matches CI |
 | `./gradlew recordPaparazziDebug` | Regenerates Paparazzi/Roborazzi snapshots | Whenever UI snapshots intentionally change |
+
+## GitHub CLI Setup
+The GitHub CLI (`gh`) is used for creating PRs and interacting with GitHub. On first use in a fresh clone, configure it to recognize this repository:
+
+```bash
+gh repo set-default Muzaffar-Softwares/sevengates-2025-08
+```
+
+Verify the setup with `gh repo set-default --view` (should output `Muzaffar-Softwares/sevengates-2025-08`) or `gh pr list`. Without this, `gh` commands may fail with "Could not resolve to a Repository" errors even when authenticated.
 
 ## Development Workflow
 1. **Create a feature branch** from `main` using the `feature/<TASK-ID>-short-description` pattern (see Branching, Commits, and PRs for guardrails).
