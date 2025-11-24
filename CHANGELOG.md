@@ -62,6 +62,7 @@ The format is based on Keep a Changelog.
 - Movement snacks: dispatch follow-up worker database calls to the IO dispatcher to keep WorkManager coroutines off the main thread.
 - Movement snacks: offload receiver actions to WorkManager and build notifications from coroutines to avoid main-thread blocking and ANRs.
 - Equipment seeding: handle empty equipment streams to prevent AppViewModel startup crash when `observeAll()` completes without emitting.
+- Persona profiles: remove `runBlocking` from the v13->v14 migration and seed persona data asynchronously to avoid blocking database upgrades.
 
 ## [0.1.0] - 2025-09-30
 ### Added

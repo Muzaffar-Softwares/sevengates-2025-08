@@ -206,9 +206,14 @@ class PersonaProfileMigrationTest {
             val migratedDb =
                 Room
                     .databaseBuilder(context, AppDatabase::class.java, dbName)
-                    .addMigrations(*AppDatabase.allMigrations(context))
+                    .addMigrations(*AppDatabase.allMigrations())
                     .allowMainThreadQueries()
                     .build()
+
+            PersonaProfileSeeder.seedIfMissing(
+                preferencesRepository = prefsRepo,
+                personaProfileDao = migratedDb.personaProfileDao(),
+            )
 
             val migratedProfile = migratedDb.personaProfileDao().getCurrent().first()
 
