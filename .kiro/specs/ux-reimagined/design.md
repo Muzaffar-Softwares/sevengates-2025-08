@@ -508,6 +508,74 @@ data class DailyLogUiState(
 )
 ```
 
+## Correctness Properties
+
+*A property is a characteristic or behavior that should hold true across all valid executions of a system-essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+
+### Property 1: Slider Value Display Consistency
+*For any* slider value within the valid range, the displayed numeric label SHALL exactly match the current slider value.
+**Validates: Requirements 2.4**
+
+### Property 2: Dynamic CTA Label Reflects Gate Name
+*For any* session type with a gate name, the session CTA button label SHALL contain that gate name.
+**Validates: Requirements 3.1, 3.3**
+
+### Property 3: Progressive Disclosure Factor Limit
+*For any* readiness factor list with more than three items, the initial display SHALL show exactly three factors, and the "Show more" affordance SHALL be visible.
+**Validates: Requirements 4.1, 4.2**
+
+### Property 4: Factor Expansion Completeness
+*For any* readiness factor list, after expansion, all factors SHALL be visible and the count of displayed factors SHALL equal the total factor count.
+**Validates: Requirements 4.3**
+
+### Property 5: Readiness Status Color Mapping
+*For any* readiness status (GREEN, YELLOW, RED), the corresponding chip color SHALL match the defined color mapping in the design system.
+**Validates: Requirements 4.5**
+
+### Property 6: Progress Calculation Bounds
+*For any* completed and target snack values where target > 0, the progress ratio SHALL be bounded between 0.0 and 1.0 inclusive.
+**Validates: Requirements 5.5**
+
+### Property 7: Snack Progress Increment
+*For any* snack completion event, the completed count SHALL increment by exactly one and the progress visualization SHALL reflect the new ratio.
+**Validates: Requirements 5.3**
+
+### Property 8: Rep Deviation Highlighting Threshold
+*For any* rep value that deviates more than two units from the target, a visual deviation indicator SHALL be displayed.
+**Validates: Requirements 6.1**
+
+### Property 9: Weight Deviation Feedback Threshold
+*For any* weight value that deviates more than 10% from the target, coaching feedback SHALL be displayed.
+**Validates: Requirements 6.2**
+
+### Property 10: Persona Preference Round-Trip
+*For any* persona selection, storing and then retrieving the persona from preferences SHALL return the same persona value.
+**Validates: Requirements 8.2**
+
+### Property 11: Persona-Specific Copy Selection
+*For any* persona type, the ContentRepository SHALL return copy variants that match the persona's defined tone characteristics.
+**Validates: Requirements 8.3, 8.4, 8.5**
+
+### Property 12: Touch Target Minimum Size
+*For any* interactive element in the UI, the touch target size SHALL be at least 48dp in both width and height.
+**Validates: Requirements 9.4, 2.5**
+
+### Property 13: Stepper Long-Press Acceleration
+*For any* long-press interaction on a stepper control exceeding 500ms, the value change rate SHALL increase compared to single-tap rate.
+**Validates: Requirements 9.2**
+
+### Property 14: Weekly Time Commitment Calculation
+*For any* selected session duration, the displayed weekly time commitment SHALL equal the session duration multiplied by the recommended weekly frequency.
+**Validates: Requirements 11.5**
+
+### Property 15: Tooltip Dismissal on Outside Tap
+*For any* visible tooltip, tapping outside its bounds SHALL dismiss the tooltip.
+**Validates: Requirements 12.5, 15.5**
+
+### Property 16: Gate Tile Expansion Toggle
+*For any* gate tile in WeekScorecard, tapping SHALL toggle between collapsed and expanded states, with expanded state showing "What you did" and "What's next" sections.
+**Validates: Requirements 7.2**
+
 ## Error Handling
 
 ### Validation Errors

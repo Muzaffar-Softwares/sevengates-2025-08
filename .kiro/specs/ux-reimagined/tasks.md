@@ -34,6 +34,11 @@
   - Verify all tests pass
   - _Requirements: 2.4, 6.4, 9.2_
 
+- [ ]* 1.4.1 Write property test for slider value display consistency
+  - **Property 1: Slider Value Display Consistency**
+  - For any slider value within range, displayed label matches value
+  - **Validates: Requirements 2.4**
+
 - [x] 1.5 Write failing tests for SevenAccordion component
   - Write test for expand/collapse state transitions (verify it fails)
   - Write test for animation completion (verify it fails)
@@ -94,22 +99,12 @@
   - _Requirements: 8.1_
 
 - [x] 2.2 Write failing tests for ContentRepository
-
-
-
-
-
   - Write test for persona-specific copy selection (verify it fails)
   - Write test for safety message generation with alternatives (verify it fails)
   - Write test for coach note context evaluation (verify it fails)
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
 
 - [x] 2.3 Implement ContentRepository to pass tests
-
-
-
-
-
   - Create ContentRepository interface for persona-aware copy
   - Implement in-memory content provider with persona variants
   - Add methods for onboarding, readiness, safety, and coach note copy
@@ -117,32 +112,25 @@
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
 
 - [x] 2.4 Write failing tests for persona persistence
-
-
-
   - Write test for PersonaProfile Room entity (verify it fails)
   - Write test for DataStore preference storage (verify it fails)
   - Write test for migration from existing user data (verify it fails)
   - _Requirements: 8.1_
 
 - [x] 2.5 Implement persona persistence to pass tests
-
-
-
-
-
   - Add PersonaProfile to Room database
   - Create DataStore preference for quick persona lookup
   - Implement migration from existing user data
   - Verify all tests pass
   - _Requirements: 8.1_
 
+- [ ]* 2.5.1 Write property tests for persona system
+  - **Property 10: Persona Preference Round-Trip**
+  - **Property 11: Persona-Specific Copy Selection**
+  - For any persona, store/retrieve returns same value
+  - **Validates: Requirements 8.2, 8.3, 8.4, 8.5**
+
 - [x] 2.6 Checkpoint - Persona System Complete
-
-
-
-
-
   - Ensure all persona system tests pass
   - Verify persona classification logic works correctly
   - Ask the user if questions arise
@@ -162,6 +150,12 @@
   - Verify all tests pass
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
 
+- [ ]* 3.2 Write property tests for ReadinessCard progressive disclosure
+  - **Property 3: Progressive Disclosure Factor Limit**
+  - **Property 4: Factor Expansion Completeness**
+  - **Property 5: Readiness Status Color Mapping**
+  - **Validates: Requirements 4.1, 4.2, 4.3, 4.5**
+
 - [ ] 4. Write failing tests for SessionCard dynamic CTA labeling
   - Write test for gate-specific CTA label (verify it fails)
   - Write test for replacing hardcoded "Start strength session" (verify it fails)
@@ -177,11 +171,16 @@
   - Verify all tests pass
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
 
+- [ ]* 4.1.1 Write property test for dynamic CTA labeling
+  - **Property 2: Dynamic CTA Label Reflects Gate Name**
+  - For any session type, CTA label contains gate name
+  - **Validates: Requirements 3.1, 3.3**
+
 - [ ] 4.2 Write failing tests for SessionCard bullet enhancements
   - Write test for estimated duration in bullet points (verify it fails)
   - Write test for required equipment display (verify it fails)
   - Write test for maintaining existing bullet formatting (verify it fails)
-  - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5_
+  - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
 
 - [ ] 4.3 Implement SessionCard bullet enhancements to pass tests
   - Add estimated duration to session preview bullets
@@ -189,7 +188,7 @@
   - Maintain existing bullet point list formatting
   - Preserve existing readiness badge display
   - Verify all tests pass
-  - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5_
+  - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
 
 - [ ] 5. Write failing tests for ProgressRing movement snack visualization
   - Write test for circular progress indicator display (verify it fails)
@@ -206,6 +205,12 @@
   - Preserve existing full-width button for scheduling snacks
   - Verify all tests pass
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
+
+- [ ]* 5.2 Write property tests for ProgressRing calculations
+  - **Property 6: Progress Calculation Bounds**
+  - **Property 7: Snack Progress Increment**
+  - For any completed/target values, progress bounded [0,1]
+  - **Validates: Requirements 5.3, 5.5**
 
 - [ ] 6. Write failing tests for TodayDashboard integration
   - Write test for ReadinessCard expansion integration (verify it fails)
@@ -257,12 +262,18 @@
   - Verify all tests pass
   - _Requirements: 6.1, 6.2_
 
+- [ ]* 7.1.1 Write property tests for deviation thresholds
+  - **Property 8: Rep Deviation Highlighting Threshold**
+  - **Property 9: Weight Deviation Feedback Threshold**
+  - For any deviation > threshold, feedback is shown
+  - **Validates: Requirements 6.1, 6.2**
+
 - [ ] 7.2 Write failing tests for stepper accessibility enhancements
   - Write test for content description presence (verify it fails)
   - Write test for touch target sizes (verify it fails)
   - Write test for long-press acceleration behavior (verify it fails)
   - Write test for direct numeric input (verify it fails)
-  - _Requirements: 10.1, 10.2, 10.3, 10.4_
+  - _Requirements: 9.1, 9.2, 9.3, 9.4_
 
 - [ ] 7.3 Implement stepper accessibility enhancements to pass tests
   - Add content descriptions to increment/decrement buttons
@@ -270,19 +281,25 @@
   - Add optional direct numeric input
   - Ensure 48dp minimum touch targets
   - Verify all tests pass
-  - _Requirements: 10.1, 10.2, 10.3, 10.4_
+  - _Requirements: 9.1, 9.2, 9.3, 9.4_
+
+- [ ]* 7.3.1 Write property tests for accessibility requirements
+  - **Property 12: Touch Target Minimum Size**
+  - **Property 13: Stepper Long-Press Acceleration**
+  - For all interactive elements, touch targets >= 48dp
+  - **Validates: Requirements 9.2, 9.4, 2.5**
 
 - [ ] 7.4 Write failing tests for stepper haptic feedback
   - Write test for haptic feedback on value changes (verify it fails)
   - Write test for stronger feedback on long-press (verify it fails)
-  - _Requirements: 10.5_
+  - _Requirements: 9.5_
 
 - [ ] 7.5 Implement stepper haptic feedback to pass tests
   - Add haptic feedback on value changes
   - Implement stronger feedback on long-press
   - Test across different devices
   - Verify all tests pass
-  - _Requirements: 10.5_
+  - _Requirements: 9.5_
 
 - [ ] 8. Write failing tests for SessionLogger screen
   - Write test for SessionLogState data model (verify it fails)
@@ -317,14 +334,14 @@
   - Write test for impact explanation display (verify it fails)
   - Write test for connection to next session prescription (verify it fails)
   - Write test for "Why this matters" tooltip (verify it fails)
-  - _Requirements: 15.1, 15.2_
+  - _Requirements: 13.1, 13.2, 13.3_
 
 - [ ] 8.5 Implement RPE feedback loop to pass tests
   - Display impact explanation when RPE is adjusted
   - Show connection to next session prescription
   - Implement tooltip with "Why this matters"
   - Verify all tests pass
-  - _Requirements: 15.1, 15.2_
+  - _Requirements: 13.1, 13.2, 13.3_
 
 - [ ] 8.6 Checkpoint - Session Logger Complete
   - Ensure all session logger tests pass
@@ -366,14 +383,19 @@
   - Write test for 30-minute default prefill (verify it fails)
   - Write test for recommendation display (verify it fails)
   - Write test for weekly time commitment calculation (verify it fails)
-  - _Requirements: 13.1, 13.2, 13.5_
+  - _Requirements: 11.1, 11.2, 11.5_
 
 - [ ] 9.5 Implement session length default recommendation to pass tests
   - Prefill 30-minute default in session length selector
   - Display recommendation clearly
   - Calculate and show weekly time commitment
   - Verify all tests pass
-  - _Requirements: 13.1, 13.2, 13.5_
+  - _Requirements: 11.1, 11.2, 11.5_
+
+- [ ]* 9.5.1 Write property test for weekly time commitment calculation
+  - **Property 14: Weekly Time Commitment Calculation**
+  - For any session duration, weekly commitment = duration × frequency
+  - **Validates: Requirements 11.5**
 
 - [ ] 9.6 Checkpoint - Onboarding Enhancements Complete
   - Ensure all onboarding enhancement tests pass
@@ -396,20 +418,25 @@
   - Verify all tests pass
   - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
+- [ ]* 10.1.1 Write property test for gate tile expansion
+  - **Property 16: Gate Tile Expansion Toggle**
+  - For any gate tile tap, state toggles and sections appear
+  - **Validates: Requirements 7.2**
+
 - [ ] 11. Verify safety messaging implementation
   - Verify existing safety warnings maintain alternative action recommendations
   - Verify Plyo Budget exceeded shows low-impact plyometric substitutions
   - Verify safety messages use positive language from Copy.Cards.Safety
   - Verify existing safety guidance card with numbered alternatives
   - Verify existing reassurance copy emphasizes continued progress
-  - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5_
+  - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5_
 
 - [ ] 12. Verify RPE feedback loop implementation
   - Verify existing RPE logging displays explanatory text about impact
   - Verify existing "We will tune next session volume based on this" microcopy
   - Verify existing RPE slider with anchor labels and descriptive text
   - Verify RPE data flows to Gate Engine for readiness calculations
-  - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5_
+  - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5_
 
 - [ ] 13. Write failing tests for contextual help system
   - Write test for inline help icons on technical terms (verify it fails)
@@ -417,7 +444,7 @@
   - Write test for plain language tooltip content (verify it fails)
   - Write test for "Learn more" link to LearnScreen (verify it fails)
   - Write test for tooltip dismissal on outside tap (verify it fails)
-  - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
+  - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
 
 - [ ] 13.1 Implement contextual help system to pass tests
   - Add inline help icons for technical terms in readiness details and safety warnings
@@ -426,7 +453,12 @@
   - Provide "Learn more" link to LearnScreen for detailed information
   - Implement tooltip dismissal on outside tap or explicit close
   - Verify all tests pass
-  - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
+  - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
+
+- [ ]* 13.1.1 Write property test for tooltip dismissal
+  - **Property 15: Tooltip Dismissal on Outside Tap**
+  - For any visible tooltip, outside tap dismisses it
+  - **Validates: Requirements 12.5, 15.5**
 
 - [ ] 13.2 Write failing tests for Gate Engine rationale drawer
   - Write test for expandable drawer on readiness detail chip tap (verify it fails)
@@ -434,7 +466,7 @@
   - Write test for plain-language factor explanations (verify it fails)
   - Write test for safety policy and deload cadence references (verify it fails)
   - Write test for drawer dismissal (verify it fails)
-  - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5_
+  - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5_
 
 - [ ] 13.3 Implement Gate Engine rationale drawer to pass tests
   - Add expandable drawer when user taps readiness detail chip
@@ -443,7 +475,7 @@
   - Include references to relevant safety policies and deload cadence
   - Implement drawer dismissal on outside tap or explicit close
   - Verify all tests pass
-  - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5_
+  - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5_
 
 - [ ] 13.4 Checkpoint - Contextual Help Complete
   - Ensure all contextual help tests pass

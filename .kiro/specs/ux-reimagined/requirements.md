@@ -87,7 +87,7 @@ This specification addresses targeted UX improvements for the SevenGates applica
 #### Acceptance Criteria
 
 1. WHEN the User enters rep values that deviate more than two units from the target, THE SevenGates System SHALL highlight the deviation with a visual indicator
-2. WHEN the User enters weight values that deviate significantly from the target, THE SevenGates System SHALL display coaching feedback explaining the impact
+2. WHEN the User enters weight values that deviate more than 10% from the target, THE SevenGates System SHALL display coaching feedback explaining the impact
 3. THE SevenGates System SHALL maintain existing accordion interface for multi-set exercises
 4. THE SevenGates System SHALL preserve existing RPE slider with anchor labels at 1, 5, and 10
 5. THE SevenGates System SHALL continue to prioritize "Save session" action with filled button styling
@@ -199,3 +199,6 @@ This specification addresses targeted UX improvements for the SevenGates applica
 3. THE SevenGates System SHALL provide plain-language explanations of ACWR, sleep debt, and tendon load impacts
 4. THE SevenGates System SHALL include references to relevant safety policies and deload cadence
 5. THE SevenGates System SHALL dismiss the rationale drawer on outside tap or explicit close action
+
+
+
