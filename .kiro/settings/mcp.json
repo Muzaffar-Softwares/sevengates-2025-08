@@ -1,15 +1,4 @@
 {
   "mcpServers": {
-    "github": {
-      "command": "wsl",
-      "args": ["bash", "-l", "-c", "cd /tmp && ~/.local/bin/uvx mcp-server-github"],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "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",
-        "PYTHONUNBUFFERED": "1",
-        "FASTMCP_LOG_LEVEL": "DEBUG"
-      },
-      "disabled": false,
-      "autoApprove": []
-    }
   }
 }
