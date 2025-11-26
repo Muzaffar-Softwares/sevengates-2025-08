@@ -162,27 +162,32 @@ assert_exit_code() {
 generate_github_pat() {
   local prefix="${1:-ghp_}"
   local length="${2:-36}"
-  echo "${prefix}$(head -c ${length} /dev/urandom | base64 | tr -dc 'a-zA-Z0-9' | head -c ${length})"
+  # Generate 3x the needed length to ensure enough characters remain after filtering
+  echo "${prefix}$(head -c $((length * 3)) /dev/urandom | base64 | tr -dc 'a-zA-Z0-9' | head -c ${length})"
 }
 
 # Generate a random AWS access key
 # Usage: generate_aws_key
 generate_aws_key() {
-  echo "AKIA$(head -c 16 /dev/urandom | base64 | tr -dc 'A-Z0-9' | head -c 16)"
+  # Generate 3x the needed length to ensure enough characters remain after filtering
+  echo "AKIA$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Z0-9' | head -c 16)"
 }
 
 # Generate a random API key
 # Usage: generate_api_key
 generate_api_key() {
   local length="${1:-32}"
-  echo "api_key=$(head -c ${length} /dev/urandom | base64 | tr -dc 'a-zA-Z0-9' | head -c ${length})"
+  # Generate 3x the needed length to ensure enough characters remain after filtering
+  echo "api_key=$(head -c $((length * 3)) /dev/urandom | base64 | tr -dc 'a-zA-Z0-9' | head -c ${length})"
 }
 
 # Generate a Bearer token
 # Usage: generate_bearer_token
 generate_bearer_token() {
   local length="${1:-40}"
-  echo "Bearer $(head -c ${length} /dev/urandom | base64 | tr -dc 'a-zA-Z0-9._~+/-' | head -c ${length})"
+  # Generate 2x the needed length to ensure enough characters remain after filtering
+  # (Bearer tokens allow more characters, so 2x should be sufficient)
+  echo "Bearer $(head -c $((length * 2)) /dev/urandom | base64 | tr -dc 'a-zA-Z0-9._~+/-' | head -c ${length})"
 }
 
 # Generate a private key header
