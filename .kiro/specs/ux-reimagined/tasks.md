@@ -156,7 +156,14 @@
   - Verify all tests pass
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
 
-- [ ]* 3.2 Write property tests for ReadinessCard progressive disclosure
+- [x] 3.2 Write property tests for ReadinessCard progressive disclosure
+
+
+
+
+
+
+
   - **Property 3: Progressive Disclosure Factor Limit**
   - **Property 4: Factor Expansion Completeness**
   - **Property 5: Readiness Status Color Mapping**
