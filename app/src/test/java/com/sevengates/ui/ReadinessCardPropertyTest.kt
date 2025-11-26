@@ -78,8 +78,8 @@ class ReadinessCardPropertyTest {
                     composeTestRule.onNodeWithText(summaryText).assertIsDisplayed()
                     foundSummary = true
                     break
-                } catch (e: AssertionError) {
-                    // Try next summary text
+                } catch (_: AssertionError) {
+                    // Try next summary text - expected for non-matching summaries
                 }
             }
             assert(foundSummary) { "Expected to find a summary text when collapsed" }
@@ -93,7 +93,7 @@ class ReadinessCardPropertyTest {
      * Validates: Requirements 4.3
      */
     @Test
-    fun `property 4 - expansion reveals all factors for any list size`() =
+    fun `property 4 - expansion reveals all factors`() =
         runTest {
             // Generate test cases
             val testCases = mutableListOf<List<ReadinessSignal>>()
@@ -108,33 +108,7 @@ class ReadinessCardPropertyTest {
             }
 
             // Test a representative sample with unique labels
-            val sampleSignals =
-                listOf(
-                    ReadinessSignal(
-                        id = "1",
-                        label = "Sleep Quality",
-                        value = "7.5 hours",
-                        status = SignalStatus.GREEN,
-                        monogram = "SQ",
-                        explanation = "Good sleep",
-                    ),
-                    ReadinessSignal(
-                        id = "2",
-                        label = "ACWR",
-                        value = "1.2",
-                        status = SignalStatus.YELLOW,
-                        monogram = "AC",
-                        explanation = "Moderate load",
-                    ),
-                    ReadinessSignal(
-                        id = "3",
-                        label = "Tendon Load",
-                        value = "Low",
-                        status = SignalStatus.GREEN,
-                        monogram = "TL",
-                        explanation = "Safe load",
-                    ),
-                )
+            val sampleSignals = createSampleSignals()
 
             composeTestRule.setContent {
                 SevenTheme {
@@ -149,25 +123,62 @@ class ReadinessCardPropertyTest {
             composeTestRule.onNodeWithText("▲").assertIsDisplayed()
 
             // All signal labels should be visible
-            sampleSignals.forEach { signal ->
-                composeTestRule.onNodeWithText(signal.label).assertIsDisplayed()
-                composeTestRule.onNodeWithText(signal.value).assertIsDisplayed()
-            }
+            verifyAllSignalsDisplayed(sampleSignals)
 
             // Count of displayed signal labels should equal total signals
-            val displayedCount =
-                sampleSignals.count { signal ->
-                    try {
-                        composeTestRule.onNodeWithText(signal.label).assertExists()
-                        true
-                    } catch (e: AssertionError) {
-                        false
-                    }
-                }
-            assert(displayedCount == sampleSignals.size) {
-                "Expected all ${sampleSignals.size} signals to be displayed, but found $displayedCount"
-            }
+            verifySignalCount(sampleSignals)
         }
+
+    private fun createSampleSignals() =
+        listOf(
+            ReadinessSignal(
+                id = "1",
+                label = "Sleep Quality",
+                value = "7.5 hours",
+                status = SignalStatus.GREEN,
+                monogram = "SQ",
+                explanation = "Good sleep",
+            ),
+            ReadinessSignal(
+                id = "2",
+                label = "ACWR",
+                value = "1.2",
+                status = SignalStatus.YELLOW,
+                monogram = "AC",
+                explanation = "Moderate load",
+            ),
+            ReadinessSignal(
+                id = "3",
+                label = "Tendon Load",
+                value = "Low",
+                status = SignalStatus.GREEN,
+                monogram = "TL",
+                explanation = "Safe load",
+            ),
+        )
+
+    private fun verifyAllSignalsDisplayed(signals: List<ReadinessSignal>) {
+        signals.forEach { signal ->
+            composeTestRule.onNodeWithText(signal.label).assertIsDisplayed()
+            composeTestRule.onNodeWithText(signal.value).assertIsDisplayed()
+        }
+    }
+
+    private fun verifySignalCount(signals: List<ReadinessSignal>) {
+        val displayedCount =
+            signals.count { signal ->
+                try {
+                    composeTestRule.onNodeWithText(signal.label).assertExists()
+                    true
+                } catch (_: AssertionError) {
+                    // Signal not found - expected for counting
+                    false
+                }
+            }
+        assert(displayedCount == signals.size) {
+            "Expected all ${signals.size} signals to be displayed, but found $displayedCount"
+        }
+    }
 
     /**
      * Property 5: Readiness Status Color Mapping
