@@ -36,6 +36,7 @@ All development happens inside WSL 2 (Ubuntu 24.04) on Windows hosts to keep too
 | `./gradlew assembleDebug` | Produces installable debug APK | Before sharing builds or verifying install |
 | `./gradlew connectedDebugAndroidTest` | Instrumentation/Compose smoke pass | On UI changes and before releases; matches CI |
 | `./gradlew recordPaparazziDebug` | Regenerates Paparazzi/Roborazzi snapshots | Whenever UI snapshots intentionally change |
+| `bats app/src/test/bash/` | Bash tests for pre-commit hook | When modifying `.githooks/pre-commit` |
 
 ## GitHub CLI Setup
 The GitHub CLI (`gh`) is used for creating PRs and interacting with GitHub. On first use in a fresh clone, configure it to recognize this repository:
@@ -127,6 +128,13 @@ The `-lc` flag makes bash act as a login shell, sourcing `~/.profile` where the 
 
 ### Visual Regression & Snapshots
 - Add Paparazzi/Roborazzi snapshots for every new screen or component; regenerate on intentional UI updates with `./gradlew recordPaparazziDebug`.
+
+### Bash Testing (Pre-commit Hook)
+- Bash tests for the pre-commit hook live in `app/src/test/bash/` using the bats-core framework.
+- Install bats-core with `bash app/src/test/bash/install-bats.sh` or manually via npm/apt (see `app/src/test/bash/README.md`).
+- Run bash tests with `bats app/src/test/bash/` before modifying the pre-commit hook.
+- Use test helpers in `test_helper.bash` for git mocking and common assertions.
+- Bash tests are not part of the Gradle build; run them manually when working on hook logic.
 
 ## Branching, Commits, and PRs
 - Branch names follow `feature/<TASK-ID>-short-description`; keep changes scoped (<=300 LOC). No `WIP` commits; squash/fixup locally.
