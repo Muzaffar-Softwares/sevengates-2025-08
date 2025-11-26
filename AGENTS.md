@@ -46,6 +46,51 @@ gh repo set-default Muzaffar-Softwares/sevengates-2025-08
 
 Verify the setup with `gh repo set-default --view` (should output `Muzaffar-Softwares/sevengates-2025-08`) or `gh pr list`. Without this, `gh` commands may fail with "Could not resolve to a Repository" errors even when authenticated.
 
+## AI Agent GitHub Access (MCP/API)
+AI coding agents (Kiro, Claude Code, Codex CLI, Factory Droid, etc.) need GitHub API access to push commits, create branches, and open PRs. This section documents the setup for WSL 2 environments.
+
+### Token Requirements
+Create a fine-grained PAT at GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens:
+- **Resource owner**: Select `Muzaffar-Softwares` (the organization, not your personal account)
+- **Repository access**: All repositories (or select `sevengates-2025-08`)
+- **Permissions**: Contents (Read and write), Pull requests (Read and write), Metadata (Read)
+
+### Token Storage (WSL)
+Store the token in `~/.profile` so login shells pick it up (agents often spawn login shells):
+
+```bash
+echo 'export GITHUB_PERSONAL_ACCESS_TOKEN=ghp_YOUR_TOKEN' >> ~/.profile
+```
+
+Do NOT store tokens in:
+- Workspace config files (tracked by git)
+- `~/.bashrc` alone (not sourced by all login shells)
+- MCP/agent config files with hardcoded values
+
+### MCP Configuration (Kiro)
+For Kiro, configure the GitHub MCP server in the user-level config (`~/.kiro/settings/mcp.json`), not the workspace config:
+
+```json
+{
+  "mcpServers": {
+    "github": {
+      "command": "wsl",
+      "args": ["-e", "bash", "-lc", "npx -y @modelcontextprotocol/server-github"],
+      "env": {},
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
+```
+
+The `-lc` flag makes bash act as a login shell, sourcing `~/.profile` where the token lives.
+
+### Troubleshooting
+- **404 errors**: Token lacks org access. Ensure the token's resource owner is `Muzaffar-Softwares`.
+- **Token not loaded**: Verify with `bash -lc 'echo $GITHUB_PERSONAL_ACCESS_TOKEN'`. If empty, add to `~/.profile`.
+- **Wrong MCP package**: Use `@modelcontextprotocol/server-github` (npm), not `mcp-server-github` (wrong PyPI package).
+
 ## Development Workflow
 1. **Create a feature branch** from `main` using the `feature/<TASK-ID>-short-description` pattern (see Branching, Commits, and PRs for guardrails).
 2. **Write a failing test** (unit, integration, or UI) that captures the desired behaviour, and prove it fails.
