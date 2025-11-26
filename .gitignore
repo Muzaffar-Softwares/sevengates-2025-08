@@ -20,3 +20,6 @@ nohup.out
 
 # Kotlin/Java
 out/
+
+# Kiro MCP config (may contain tokens)
+.kiro/settings/mcp.json
