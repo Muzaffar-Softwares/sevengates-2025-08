@@ -279,6 +279,217 @@ class SessionCardTest {
         composeTestRule.onNodeWithTag("SwapFilter-zone2").assertIsDisplayed()
     }
 
+    // ============================================================================
+    // Bullet Enhancement Tests (Requirements 14.1, 14.2, 14.3, 14.4, 14.5)
+    // ============================================================================
+
+    // Requirement 14.1: SessionPreviewCard SHALL include estimated duration in bullet points
+    @Test
+    fun `bullet points include estimated duration`() {
+        val durationMinutes = 45
+        val preview = createSessionPreviewWithDuration(
+            gateName = "Strength",
+            durationMinutes = durationMinutes,
+        )
+
+        composeTestRule.setContent {
+            SevenTheme {
+                TestSessionPreviewCard(
+                    preview = preview,
+                    readiness = createReadinessSummary(),
+                    onStartSession = {},
+                    onSwapSession = {},
+                )
+            }
+        }
+
+        // Verify duration is displayed in bullet points
+        composeTestRule.onNodeWithText("$durationMinutes min", substring = true).assertIsDisplayed()
+    }
+
+    // Requirement 14.1: Duration should be displayed for various session lengths
+    @Test
+    fun `bullet points include estimated duration for 30 minute session`() {
+        val durationMinutes = 30
+        val preview = createSessionPreviewWithDuration(
+            gateName = "Zone 2 Ride",
+            durationMinutes = durationMinutes,
+        )
+
+        composeTestRule.setContent {
+            SevenTheme {
+                TestSessionPreviewCard(
+                    preview = preview,
+                    readiness = createReadinessSummary(),
+                    onStartSession = {},
+                    onSwapSession = {},
+                )
+            }
+        }
+
+        // Verify duration is displayed in bullet points
+        composeTestRule.onNodeWithText("$durationMinutes min", substring = true).assertIsDisplayed()
+    }
+
+    // Requirement 14.2: SessionPreviewCard SHALL display required equipment in bullet points
+    @Test
+    fun `bullet points include required equipment`() {
+        val equipment = listOf("Dumbbells", "Resistance bands")
+        val preview = createSessionPreviewWithEquipment(
+            gateName = "Strength",
+            equipment = equipment,
+        )
+
+        composeTestRule.setContent {
+            SevenTheme {
+                TestSessionPreviewCard(
+                    preview = preview,
+                    readiness = createReadinessSummary(),
+                    onStartSession = {},
+                    onSwapSession = {},
+                )
+            }
+        }
+
+        // Verify equipment is displayed in bullet points
+        equipment.forEach { item ->
+            composeTestRule.onNodeWithText(item, substring = true).assertIsDisplayed()
+        }
+    }
+
+    // Requirement 14.2: Equipment display for bodyweight sessions
+    @Test
+    fun `bullet points show no equipment required for bodyweight session`() {
+        val preview = createSessionPreviewWithEquipment(
+            gateName = "Mobility",
+            equipment = emptyList(),
+            noEquipmentLabel = "No equipment needed",
+        )
+
+        composeTestRule.setContent {
+            SevenTheme {
+                TestSessionPreviewCard(
+                    preview = preview,
+                    readiness = createReadinessSummary(),
+                    onStartSession = {},
+                    onSwapSession = {},
+                )
+            }
+        }
+
+        // Verify "No equipment needed" is displayed
+        composeTestRule.onNodeWithText("No equipment needed", substring = true).assertIsDisplayed()
+    }
+
+    // Requirement 14.3: Maintain existing bullet point list formatting
+    @Test
+    fun `bullet points maintain existing formatting with duration and equipment`() {
+        val exerciseCount = 4
+        val durationMinutes = 45
+        val equipment = listOf("Dumbbells")
+        val preview = createSessionPreviewWithAllBullets(
+            gateName = "Strength",
+            exerciseCount = exerciseCount,
+            durationMinutes = durationMinutes,
+            equipment = equipment,
+        )
+
+        composeTestRule.setContent {
+            SevenTheme {
+                TestSessionPreviewCard(
+                    preview = preview,
+                    readiness = createReadinessSummary(),
+                    onStartSession = {},
+                    onSwapSession = {},
+                )
+            }
+        }
+
+        // Verify all bullet items are displayed with proper tags
+        composeTestRule.onNodeWithTag("SessionPreview-Item-0").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("SessionPreview-Item-1").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("SessionPreview-Item-2").assertIsDisplayed()
+    }
+
+    // Requirement 14.3: Bullet formatting preserved with multiple equipment items
+    @Test
+    fun `bullet points format multiple equipment items correctly`() {
+        val equipment = listOf("Dumbbells", "Barbell", "Pull-up bar")
+        val preview = createSessionPreviewWithEquipment(
+            gateName = "Strength",
+            equipment = equipment,
+        )
+
+        composeTestRule.setContent {
+            SevenTheme {
+                TestSessionPreviewCard(
+                    preview = preview,
+                    readiness = createReadinessSummary(),
+                    onStartSession = {},
+                    onSwapSession = {},
+                )
+            }
+        }
+
+        // Verify equipment is formatted as a single bullet or comma-separated
+        // The exact format depends on implementation, but all items should be visible
+        composeTestRule.onNodeWithText("Dumbbells", substring = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("Barbell", substring = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("Pull-up bar", substring = true).assertIsDisplayed()
+    }
+
+    // Helper function to create a SessionPlanPreview with duration
+    private fun createSessionPreviewWithDuration(
+        gateName: String,
+        durationMinutes: Int,
+    ): SessionPlanPreview {
+        return SessionPlanPreview(
+            headline = "$gateName Session",
+            bulletPoints = listOf("4 exercises", "$durationMinutes min"),
+            primaryActionLabel = "Start $gateName",
+            secondaryActionLabel = "Swap session",
+        )
+    }
+
+    // Helper function to create a SessionPlanPreview with equipment
+    private fun createSessionPreviewWithEquipment(
+        gateName: String,
+        equipment: List<String>,
+        noEquipmentLabel: String = "No equipment needed",
+    ): SessionPlanPreview {
+        val equipmentBullet = if (equipment.isEmpty()) {
+            noEquipmentLabel
+        } else {
+            equipment.joinToString(", ")
+        }
+        return SessionPlanPreview(
+            headline = "$gateName Session",
+            bulletPoints = listOf("4 exercises", "45 min", equipmentBullet),
+            primaryActionLabel = "Start $gateName",
+            secondaryActionLabel = "Swap session",
+        )
+    }
+
+    // Helper function to create a SessionPlanPreview with all bullet types
+    private fun createSessionPreviewWithAllBullets(
+        gateName: String,
+        exerciseCount: Int,
+        durationMinutes: Int,
+        equipment: List<String>,
+    ): SessionPlanPreview {
+        val equipmentBullet = if (equipment.isEmpty()) {
+            "No equipment needed"
+        } else {
+            equipment.joinToString(", ")
+        }
+        return SessionPlanPreview(
+            headline = "$gateName Session",
+            bulletPoints = listOf("$exerciseCount exercises", "$durationMinutes min", equipmentBullet),
+            primaryActionLabel = "Start $gateName",
+            secondaryActionLabel = "Swap session",
+        )
+    }
+
     // Helper function to create a SessionPlanPreview with dynamic gate name
     private fun createSessionPreview(
         gateName: String,

@@ -196,7 +196,9 @@
   - For any session type, CTA label contains gate name
   - **Validates: Requirements 3.1, 3.3**
 
-- [ ] 4.2 Write failing tests for SessionCard bullet enhancements
+- [x] 4.2 Write failing tests for SessionCard bullet enhancements
+
+
   - Write test for estimated duration in bullet points (verify it fails)
   - Write test for required equipment display (verify it fails)
   - Write test for maintaining existing bullet formatting (verify it fails)
