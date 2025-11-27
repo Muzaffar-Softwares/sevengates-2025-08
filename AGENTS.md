@@ -36,6 +36,7 @@ All development happens inside WSL 2 (Ubuntu 24.04) on Windows hosts to keep too
 | `./gradlew assembleDebug` | Produces installable debug APK | Before sharing builds or verifying install |
 | `./gradlew connectedDebugAndroidTest` | Instrumentation/Compose smoke pass | On UI changes and before releases; matches CI |
 | `./gradlew recordPaparazziDebug` | Regenerates Paparazzi/Roborazzi snapshots | Whenever UI snapshots intentionally change |
+| `bats app/src/test/bash/` | Bash tests for pre-commit hook | When modifying `.githooks/pre-commit` |
 
 ## GitHub CLI Setup
 The GitHub CLI (`gh`) is used for creating PRs and interacting with GitHub. On first use in a fresh clone, configure it to recognize this repository:
@@ -45,6 +46,51 @@ gh repo set-default Muzaffar-Softwares/sevengates-2025-08
 ```
 
 Verify the setup with `gh repo set-default --view` (should output `Muzaffar-Softwares/sevengates-2025-08`) or `gh pr list`. Without this, `gh` commands may fail with "Could not resolve to a Repository" errors even when authenticated.
+
+## AI Agent GitHub Access (MCP/API)
+AI coding agents (Kiro, Claude Code, Codex CLI, Factory Droid, etc.) need GitHub API access to push commits, create branches, and open PRs. This section documents the setup for WSL 2 environments.
+
+### Token Requirements
+Create a fine-grained PAT at GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens:
+- **Resource owner**: Select `Muzaffar-Softwares` (the organization, not your personal account)
+- **Repository access**: All repositories (or select `sevengates-2025-08`)
+- **Permissions**: Contents (Read and write), Pull requests (Read and write), Metadata (Read)
+
+### Token Storage (WSL)
+Store the token in `~/.profile` so login shells pick it up (agents often spawn login shells):
+
+```bash
+echo 'export GITHUB_PERSONAL_ACCESS_TOKEN=ghp_YOUR_TOKEN' >> ~/.profile
+```
+
+Do NOT store tokens in:
+- Workspace config files (tracked by git)
+- `~/.bashrc` alone (not sourced by all login shells)
+- MCP/agent config files with hardcoded values
+
+### MCP Configuration (Kiro)
+For Kiro, configure the GitHub MCP server in the user-level config (`~/.kiro/settings/mcp.json`), not the workspace config:
+
+```json
+{
+  "mcpServers": {
+    "github": {
+      "command": "wsl",
+      "args": ["-e", "bash", "-lc", "npx -y @modelcontextprotocol/server-github"],
+      "env": {},
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
+```
+
+The `-lc` flag makes bash act as a login shell, sourcing `~/.profile` where the token lives.
+
+### Troubleshooting
+- **404 errors**: Token lacks org access. Ensure the token's resource owner is `Muzaffar-Softwares`.
+- **Token not loaded**: Verify with `bash -lc 'echo $GITHUB_PERSONAL_ACCESS_TOKEN'`. If empty, add to `~/.profile`.
+- **Wrong MCP package**: Use `@modelcontextprotocol/server-github` (npm), not `mcp-server-github` (wrong PyPI package).
 
 ## Development Workflow
 1. **Create a feature branch** from `main` using the `feature/<TASK-ID>-short-description` pattern (see Branching, Commits, and PRs for guardrails).
@@ -82,6 +128,13 @@ Verify the setup with `gh repo set-default --view` (should output `Muzaffar-Soft
 
 ### Visual Regression & Snapshots
 - Add Paparazzi/Roborazzi snapshots for every new screen or component; regenerate on intentional UI updates with `./gradlew recordPaparazziDebug`.
+
+### Bash Testing (Pre-commit Hook)
+- Bash tests for the pre-commit hook live in `app/src/test/bash/` using the bats-core framework.
+- Install bats-core with `bash app/src/test/bash/install-bats.sh` or manually via npm/apt (see `app/src/test/bash/README.md`).
+- Run bash tests with `bats app/src/test/bash/` before modifying the pre-commit hook.
+- Use test helpers in `test_helper.bash` for git mocking and common assertions.
+- Bash tests are not part of the Gradle build; run them manually when working on hook logic.
 
 ## Branching, Commits, and PRs
 - Branch names follow `feature/<TASK-ID>-short-description`; keep changes scoped (<=300 LOC). No `WIP` commits; squash/fixup locally.
