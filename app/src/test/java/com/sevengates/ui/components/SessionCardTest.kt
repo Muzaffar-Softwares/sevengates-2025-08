@@ -287,10 +287,11 @@ class SessionCardTest {
     @Test
     fun `bullet points include estimated duration`() {
         val durationMinutes = 45
-        val preview = createSessionPreviewWithDuration(
-            gateName = "Strength",
-            durationMinutes = durationMinutes,
-        )
+        val preview =
+            createSessionPreviewWithDuration(
+                gateName = "Strength",
+                durationMinutes = durationMinutes,
+            )
 
         composeTestRule.setContent {
             SevenTheme {
@@ -311,10 +312,11 @@ class SessionCardTest {
     @Test
     fun `bullet points include estimated duration for 30 minute session`() {
         val durationMinutes = 30
-        val preview = createSessionPreviewWithDuration(
-            gateName = "Zone 2 Ride",
-            durationMinutes = durationMinutes,
-        )
+        val preview =
+            createSessionPreviewWithDuration(
+                gateName = "Zone 2 Ride",
+                durationMinutes = durationMinutes,
+            )
 
         composeTestRule.setContent {
             SevenTheme {
@@ -335,10 +337,11 @@ class SessionCardTest {
     @Test
     fun `bullet points include required equipment`() {
         val equipment = listOf("Dumbbells", "Resistance bands")
-        val preview = createSessionPreviewWithEquipment(
-            gateName = "Strength",
-            equipment = equipment,
-        )
+        val preview =
+            createSessionPreviewWithEquipment(
+                gateName = "Strength",
+                equipment = equipment,
+            )
 
         composeTestRule.setContent {
             SevenTheme {
@@ -360,11 +363,12 @@ class SessionCardTest {
     // Requirement 14.2: Equipment display for bodyweight sessions
     @Test
     fun `bullet points show no equipment required for bodyweight session`() {
-        val preview = createSessionPreviewWithEquipment(
-            gateName = "Mobility",
-            equipment = emptyList(),
-            noEquipmentLabel = "No equipment needed",
-        )
+        val preview =
+            createSessionPreviewWithEquipment(
+                gateName = "Mobility",
+                equipment = emptyList(),
+                noEquipmentLabel = "No equipment needed",
+            )
 
         composeTestRule.setContent {
             SevenTheme {
@@ -387,12 +391,13 @@ class SessionCardTest {
         val exerciseCount = 4
         val durationMinutes = 45
         val equipment = listOf("Dumbbells")
-        val preview = createSessionPreviewWithAllBullets(
-            gateName = "Strength",
-            exerciseCount = exerciseCount,
-            durationMinutes = durationMinutes,
-            equipment = equipment,
-        )
+        val preview =
+            createSessionPreviewWithAllBullets(
+                gateName = "Strength",
+                exerciseCount = exerciseCount,
+                durationMinutes = durationMinutes,
+                equipment = equipment,
+            )
 
         composeTestRule.setContent {
             SevenTheme {
@@ -415,10 +420,11 @@ class SessionCardTest {
     @Test
     fun `bullet points format multiple equipment items correctly`() {
         val equipment = listOf("Dumbbells", "Barbell", "Pull-up bar")
-        val preview = createSessionPreviewWithEquipment(
-            gateName = "Strength",
-            equipment = equipment,
-        )
+        val preview =
+            createSessionPreviewWithEquipment(
+                gateName = "Strength",
+                equipment = equipment,
+            )
 
         composeTestRule.setContent {
             SevenTheme {
@@ -457,11 +463,12 @@ class SessionCardTest {
         equipment: List<String>,
         noEquipmentLabel: String = "No equipment needed",
     ): SessionPlanPreview {
-        val equipmentBullet = if (equipment.isEmpty()) {
-            noEquipmentLabel
-        } else {
-            equipment.joinToString(", ")
-        }
+        val equipmentBullet =
+            if (equipment.isEmpty()) {
+                noEquipmentLabel
+            } else {
+                equipment.joinToString(", ")
+            }
         return SessionPlanPreview(
             headline = "$gateName Session",
             bulletPoints = listOf("4 exercises", "45 min", equipmentBullet),
@@ -477,11 +484,12 @@ class SessionCardTest {
         durationMinutes: Int,
         equipment: List<String>,
     ): SessionPlanPreview {
-        val equipmentBullet = if (equipment.isEmpty()) {
-            "No equipment needed"
-        } else {
-            equipment.joinToString(", ")
-        }
+        val equipmentBullet =
+            if (equipment.isEmpty()) {
+                "No equipment needed"
+            } else {
+                equipment.joinToString(", ")
+            }
         return SessionPlanPreview(
             headline = "$gateName Session",
             bulletPoints = listOf("$exerciseCount exercises", "$durationMinutes min", equipmentBullet),

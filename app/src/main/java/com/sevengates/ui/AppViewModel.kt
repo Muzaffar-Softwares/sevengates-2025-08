@@ -1811,10 +1811,11 @@ class AppViewModel(
         if (tags.isEmpty() || tags.all { it == EquipmentTag.BODYWEIGHT }) {
             return "No equipment needed"
         }
-        val equipmentNames = tags
-            .filter { it != EquipmentTag.BODYWEIGHT }
-            .map { it.displayName }
-            .sorted()
+        val equipmentNames =
+            tags
+                .filter { it != EquipmentTag.BODYWEIGHT }
+                .map { it.displayName }
+                .sorted()
         return equipmentNames.joinToString(", ")
     }
 
