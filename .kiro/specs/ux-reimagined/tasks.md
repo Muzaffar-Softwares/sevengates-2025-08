@@ -135,14 +135,20 @@
   - Verify persona classification logic works correctly
   - Ask the user if questions arise
 
-- [ ] 3. Write failing tests for ReadinessCard enhancements
+- [x] 3. Write failing tests for ReadinessCard enhancements
+
+
+
+
   - Write test for "Show more" button display when >3 factors (verify it fails)
   - Write test for expand/collapse behavior (verify it fails)
   - Write test for "Show less" button after expansion (verify it fails)
   - Write test for maintaining existing color-coded chip styling (verify it fails)
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
 
-- [ ] 3.1 Implement ReadinessCard enhancements to pass tests
+- [x] 3.1 Implement ReadinessCard enhancements to pass tests
+
+
   - Add "Show more" button when more than 3 readiness factors exist
   - Implement expand/collapse functionality
   - Change affordance to "Show less" after expansion
@@ -150,7 +156,14 @@
   - Verify all tests pass
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
 
-- [ ]* 3.2 Write property tests for ReadinessCard progressive disclosure
+- [x] 3.2 Write property tests for ReadinessCard progressive disclosure
+
+
+
+
+
+
+
   - **Property 3: Progressive Disclosure Factor Limit**
   - **Property 4: Factor Expansion Completeness**
   - **Property 5: Readiness Status Color Mapping**

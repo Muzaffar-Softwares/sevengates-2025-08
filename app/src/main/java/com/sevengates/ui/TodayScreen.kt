@@ -164,7 +164,10 @@ private fun ReadinessCard(state: TodayUiState) {
             if (details.size > 3) {
                 TextButton(
                     onClick = { expanded = !expanded },
-                    modifier = Modifier.align(Alignment.End),
+                    modifier =
+                        Modifier
+                            .align(Alignment.End)
+                            .testTag("ReadinessCard-ExpandButton"),
                 ) {
                     Text(text = if (expanded) "Show less" else "Show more")
                 }
