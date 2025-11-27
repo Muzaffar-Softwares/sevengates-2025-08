@@ -170,13 +170,20 @@
   - **Validates: Requirements 4.1, 4.2, 4.3, 4.5**
 
 - [ ] 4. Write failing tests for SessionCard dynamic CTA labeling
+
+
+
+
   - Write test for gate-specific CTA label (verify it fails)
   - Write test for replacing hardcoded "Start strength session" (verify it fails)
   - Write test for CTA label updates with different session types (verify it fails)
   - Write test for maintaining existing secondary action support (verify it fails)
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
 
-- [ ] 4.1 Implement SessionCard dynamic CTA labeling to pass tests
+- [x] 4.1 Implement SessionCard dynamic CTA labeling to pass tests
+
+
+
   - Replace hardcoded "Start strength session" with dynamic gate name
   - Update CTA label based on session type from preview
   - Maintain existing secondary action support for swap functionality

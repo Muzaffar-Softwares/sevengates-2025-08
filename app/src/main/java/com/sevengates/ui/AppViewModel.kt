@@ -1788,9 +1788,9 @@ class AppViewModel(
             } else {
                 baseLines
             }
-        val pathLabel = if (profile.caution) "Low-impact strength" else "Strength"
-        val headline = "$pathLabel - ${profile.sessionMinutes} min"
-        val primaryActionLabel = if (profile.caution) "Start low-impact session" else "Start strength session"
+        val gateName = if (profile.caution) "Low-impact strength" else "Strength"
+        val headline = "$gateName - ${profile.sessionMinutes} min"
+        val primaryActionLabel = "Start $gateName"
         val swapFilters = swapFiltersFor(profile)
         return SessionPlanPreview(
             headline = headline,
