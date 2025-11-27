@@ -169,7 +169,8 @@
   - **Property 5: Readiness Status Color Mapping**
   - **Validates: Requirements 4.1, 4.2, 4.3, 4.5**
 
-- [ ] 4. Write failing tests for SessionCard dynamic CTA labeling
+- [x] 4. Write failing tests for SessionCard dynamic CTA labeling
+
 
 
 
@@ -203,6 +204,8 @@
   - Write test for required equipment display (verify it fails)
   - Write test for maintaining existing bullet formatting (verify it fails)
   - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
+
+
 
 - [ ] 4.3 Implement SessionCard bullet enhancements to pass tests
   - Add estimated duration to session preview bullets

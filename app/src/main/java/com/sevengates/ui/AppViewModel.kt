@@ -1781,12 +1781,18 @@ class AppViewModel(
 
     private fun buildSessionPreview(profile: UserProfile): SessionPlanPreview {
         val plannedBlocks = planner.plan(strengthTemplate.map { it.block }, profile.sessionMinutes)
-        val baseLines = plannedBlocks.map { it.name }
+        val exerciseCount = plannedBlocks.size
+        val durationBullet = "${profile.sessionMinutes} min"
+        val equipmentBullet = buildEquipmentBullet(profile)
+        val baseLines = mutableListOf<String>()
+        baseLines.add("$exerciseCount exercises")
+        baseLines.add(durationBullet)
+        baseLines.add(equipmentBullet)
         val lines =
             if (profile.caution) {
                 listOf(Copy.Cards.Safety.lowImpactSwap) + baseLines
             } else {
-                baseLines
+                baseLines.toList()
             }
         val gateName = if (profile.caution) "Low-impact strength" else "Strength"
         val headline = "$gateName - ${profile.sessionMinutes} min"
@@ -1798,6 +1804,18 @@ class AppViewModel(
             primaryActionLabel = primaryActionLabel,
             swapFilters = swapFilters,
         )
+    }
+
+    private fun buildEquipmentBullet(profile: UserProfile): String {
+        val tags = activeEquipmentTags(profile)
+        if (tags.isEmpty() || tags.all { it == EquipmentTag.BODYWEIGHT }) {
+            return "No equipment needed"
+        }
+        val equipmentNames = tags
+            .filter { it != EquipmentTag.BODYWEIGHT }
+            .map { it.displayName }
+            .sorted()
+        return equipmentNames.joinToString(", ")
     }
 
     private fun swapFiltersFor(profile: UserProfile): List<SwapFilterUi> {
