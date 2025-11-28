@@ -136,10 +136,6 @@
   - Ask the user if questions arise
 
 - [x] 3. Write failing tests for ReadinessCard enhancements
-
-
-
-
   - Write test for "Show more" button display when >3 factors (verify it fails)
   - Write test for expand/collapse behavior (verify it fails)
   - Write test for "Show less" button after expansion (verify it fails)
@@ -147,8 +143,6 @@
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
 
 - [x] 3.1 Implement ReadinessCard enhancements to pass tests
-
-
   - Add "Show more" button when more than 3 readiness factors exist
   - Implement expand/collapse functionality
   - Change affordance to "Show less" after expansion
@@ -157,24 +151,12 @@
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
 
 - [x] 3.2 Write property tests for ReadinessCard progressive disclosure
-
-
-
-
-
-
-
   - **Property 3: Progressive Disclosure Factor Limit**
   - **Property 4: Factor Expansion Completeness**
   - **Property 5: Readiness Status Color Mapping**
   - **Validates: Requirements 4.1, 4.2, 4.3, 4.5**
 
 - [x] 4. Write failing tests for SessionCard dynamic CTA labeling
-
-
-
-
-
   - Write test for gate-specific CTA label (verify it fails)
   - Write test for replacing hardcoded "Start strength session" (verify it fails)
   - Write test for CTA label updates with different session types (verify it fails)
@@ -182,9 +164,6 @@
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
 
 - [x] 4.1 Implement SessionCard dynamic CTA labeling to pass tests
-
-
-
   - Replace hardcoded "Start strength session" with dynamic gate name
   - Update CTA label based on session type from preview
   - Maintain existing secondary action support for swap functionality
@@ -198,21 +177,12 @@
   - **Validates: Requirements 3.1, 3.3**
 
 - [x] 4.2 Write failing tests for SessionCard bullet enhancements
-
-
   - Write test for estimated duration in bullet points (verify it fails)
   - Write test for required equipment display (verify it fails)
   - Write test for maintaining existing bullet formatting (verify it fails)
   - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
 
-
-
 - [x] 4.3 Implement SessionCard bullet enhancements to pass tests
-
-
-
-
-
   - Add estimated duration to session preview bullets
   - Display required equipment in bullet points
   - Maintain existing bullet point list formatting
@@ -243,9 +213,6 @@
   - **Validates: Requirements 5.3, 5.5**
 
 - [-] 6. Write failing tests for TodayDashboard integration
-
-
-
   - Write test for ReadinessCard expansion integration (verify it fails)
   - Write test for SessionCard dynamic CTA integration (verify it fails)
   - Write test for ProgressRing visualization integration (verify it fails)
@@ -253,9 +220,6 @@
   - _Requirements: 3.1, 4.1, 5.1, 2.1_
 
 - [x] 6.1 Implement TodayDashboard integration to pass tests
-
-
-
   - Verify ReadinessCard expansion works in dashboard context
   - Verify SessionCard dynamic CTA displays correctly
   - Verify ProgressRing visualization renders properly
@@ -263,14 +227,14 @@
   - Verify all tests pass
   - _Requirements: 3.1, 4.1, 5.1, 2.1_
 
-- [ ] 6.2 Write failing tests for DailyLogScreen migration
+- [x] 6.2 Write failing tests for DailyLogScreen migration
   - Write test for SevenSlider usage replacing Material Slider (verify it fails)
   - Write test for numeric value display above sleep slider (verify it fails)
   - Write test for consistent padding and typography (verify it fails)
   - Write test for checkbox interactions with Seven Design System styling (verify it fails)
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
 
-- [ ] 6.3 Implement DailyLogScreen migration to pass tests
+- [x] 6.3 Implement DailyLogScreen migration to pass tests
   - Replace Material Checkbox with Seven Design System equivalent
   - Replace Material Slider with SevenSlider
   - Add numeric value display prominently above sleep slider
@@ -278,7 +242,7 @@
   - Verify all tests pass
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
 
-- [ ] 6.4 Checkpoint - Today Dashboard Complete
+- [x] 6.4 Checkpoint - Today Dashboard Complete
   - Ensure all Today dashboard tests pass
   - Verify all components integrate correctly
   - Ask the user if questions arise
@@ -518,13 +482,9 @@
   - Verify tooltips and rationale drawer work correctly
   - Ask the user if questions arise
 
-
-
 - [ ] 14. Final integration and accessibility verification
   - Run complete test suite to verify all requirements are met
   - Verify accessibility features (touch targets, content descriptions, contrast)
   - Test complete user flows from onboarding through daily usage
   - Verify all Seven Design System components are properly integrated
   - Ask the user if questions arise
-
-
