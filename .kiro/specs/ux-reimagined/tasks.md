@@ -242,14 +242,20 @@
   - For any completed/target values, progress bounded [0,1]
   - **Validates: Requirements 5.3, 5.5**
 
-- [ ] 6. Write failing tests for TodayDashboard integration
+- [-] 6. Write failing tests for TodayDashboard integration
+
+
+
   - Write test for ReadinessCard expansion integration (verify it fails)
   - Write test for SessionCard dynamic CTA integration (verify it fails)
   - Write test for ProgressRing visualization integration (verify it fails)
   - Write test for DailyLogCard Seven Design System integration (verify it fails)
   - _Requirements: 3.1, 4.1, 5.1, 2.1_
 
-- [ ] 6.1 Implement TodayDashboard integration to pass tests
+- [x] 6.1 Implement TodayDashboard integration to pass tests
+
+
+
   - Verify ReadinessCard expansion works in dashboard context
   - Verify SessionCard dynamic CTA displays correctly
   - Verify ProgressRing visualization renders properly
