@@ -169,14 +169,22 @@
   - **Property 5: Readiness Status Color Mapping**
   - **Validates: Requirements 4.1, 4.2, 4.3, 4.5**
 
-- [ ] 4. Write failing tests for SessionCard dynamic CTA labeling
+- [x] 4. Write failing tests for SessionCard dynamic CTA labeling
+
+
+
+
+
   - Write test for gate-specific CTA label (verify it fails)
   - Write test for replacing hardcoded "Start strength session" (verify it fails)
   - Write test for CTA label updates with different session types (verify it fails)
   - Write test for maintaining existing secondary action support (verify it fails)
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
 
-- [ ] 4.1 Implement SessionCard dynamic CTA labeling to pass tests
+- [x] 4.1 Implement SessionCard dynamic CTA labeling to pass tests
+
+
+
   - Replace hardcoded "Start strength session" with dynamic gate name
   - Update CTA label based on session type from preview
   - Maintain existing secondary action support for swap functionality
@@ -189,11 +197,15 @@
   - For any session type, CTA label contains gate name
   - **Validates: Requirements 3.1, 3.3**
 
-- [ ] 4.2 Write failing tests for SessionCard bullet enhancements
+- [x] 4.2 Write failing tests for SessionCard bullet enhancements
+
+
   - Write test for estimated duration in bullet points (verify it fails)
   - Write test for required equipment display (verify it fails)
   - Write test for maintaining existing bullet formatting (verify it fails)
   - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
+
+
 
 - [ ] 4.3 Implement SessionCard bullet enhancements to pass tests
   - Add estimated duration to session preview bullets
