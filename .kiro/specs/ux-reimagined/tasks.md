@@ -207,7 +207,12 @@
 
 
 
-- [ ] 4.3 Implement SessionCard bullet enhancements to pass tests
+- [x] 4.3 Implement SessionCard bullet enhancements to pass tests
+
+
+
+
+
   - Add estimated duration to session preview bullets
   - Display required equipment in bullet points
   - Maintain existing bullet point list formatting
