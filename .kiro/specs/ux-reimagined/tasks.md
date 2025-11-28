@@ -191,6 +191,9 @@
   - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
 
 - [ ] 5. Write failing tests for ProgressRing movement snack visualization
+
+
+
   - Write test for circular progress indicator display (verify it fails)
   - Write test for progress calculation (completed/target) (verify it fails)
   - Write test for maintaining numerical display (verify it fails)
@@ -247,14 +250,20 @@
   - Verify all components integrate correctly
   - Ask the user if questions arise
 
-- [ ] 7. Write failing tests for SetAccordion composite component
+- [x] 7. Write failing tests for SetAccordion composite component
+
+
+
+
   - Write test for ExerciseLog and SetLog data models (verify it fails)
   - Write test for deviation detection logic (verify it fails)
   - Write test for highlighting thresholds (verify it fails)
   - Write test for tooltip display conditions (verify it fails)
   - _Requirements: 6.1, 6.2_
 
-- [ ] 7.1 Implement SetAccordion to pass tests
+- [x] 7.1 Implement SetAccordion to pass tests
+
+
   - Create ExerciseLog and SetLog data models
   - Implement SetAccordion composable with collapsible sets
   - Add inline deviation highlighting (>2 from target)
@@ -268,14 +277,18 @@
   - For any deviation > threshold, feedback is shown
   - **Validates: Requirements 6.1, 6.2**
 
-- [ ] 7.2 Write failing tests for stepper accessibility enhancements
+- [x] 7.2 Write failing tests for stepper accessibility enhancements
+
+
   - Write test for content description presence (verify it fails)
   - Write test for touch target sizes (verify it fails)
   - Write test for long-press acceleration behavior (verify it fails)
   - Write test for direct numeric input (verify it fails)
   - _Requirements: 9.1, 9.2, 9.3, 9.4_
 
-- [ ] 7.3 Implement stepper accessibility enhancements to pass tests
+- [x] 7.3 Implement stepper accessibility enhancements to pass tests
+
+
   - Add content descriptions to increment/decrement buttons
   - Implement long-press acceleration
   - Add optional direct numeric input
@@ -289,12 +302,17 @@
   - For all interactive elements, touch targets >= 48dp
   - **Validates: Requirements 9.2, 9.4, 2.5**
 
-- [ ] 7.4 Write failing tests for stepper haptic feedback
+- [x] 7.4 Write failing tests for stepper haptic feedback
+
+
   - Write test for haptic feedback on value changes (verify it fails)
   - Write test for stronger feedback on long-press (verify it fails)
   - _Requirements: 9.5_
 
-- [ ] 7.5 Implement stepper haptic feedback to pass tests
+
+- [x] 7.5 Implement stepper haptic feedback to pass tests
+
+
   - Add haptic feedback on value changes
   - Implement stronger feedback on long-press
   - Test across different devices
