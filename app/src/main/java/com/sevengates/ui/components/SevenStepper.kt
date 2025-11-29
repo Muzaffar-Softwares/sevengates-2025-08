@@ -91,9 +91,12 @@ fun SevenStepper(
                 onClick = { onValueChange((value - step).coerceAtLeast(minValue)) },
                 onLongPress = {
                     // Accelerated decrement on long press (Requirement 9.2)
+                    // Apply cumulative changes to achieve acceleration effect
+                    var currentValue = value
                     repeat(LONG_PRESS_REPEAT_COUNT) {
-                        onValueChange((value - step).coerceAtLeast(minValue))
+                        currentValue = (currentValue - step).coerceAtLeast(minValue)
                     }
+                    onValueChange(currentValue)
                 },
                 contentDescription = "Decrease $label",
                 testTag = "SevenStepper-Decrement",
@@ -131,9 +134,12 @@ fun SevenStepper(
                 onClick = { onValueChange((value + step).coerceAtMost(maxValue)) },
                 onLongPress = {
                     // Accelerated increment on long press (Requirement 9.2)
+                    // Apply cumulative changes to achieve acceleration effect
+                    var currentValue = value
                     repeat(LONG_PRESS_REPEAT_COUNT) {
-                        onValueChange((value + step).coerceAtMost(maxValue))
+                        currentValue = (currentValue + step).coerceAtMost(maxValue)
                     }
+                    onValueChange(currentValue)
                 },
                 contentDescription = "Increase $label",
                 testTag = "SevenStepper-Increment",
@@ -318,11 +324,13 @@ fun SevenStepperWithHaptics(
                 },
                 onLongPress = {
                     // Accelerated decrement on long press (Requirement 9.2)
+                    // Apply cumulative changes to achieve acceleration effect
+                    var currentValue = value
                     repeat(LONG_PRESS_REPEAT_COUNT) {
-                        val newValue = (value - step).coerceAtLeast(minValue)
-                        if (newValue != value) {
-                            onValueChange(newValue)
-                        }
+                        currentValue = (currentValue - step).coerceAtLeast(minValue)
+                    }
+                    if (currentValue != value) {
+                        onValueChange(currentValue)
                     }
                     onHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 },
@@ -368,11 +376,13 @@ fun SevenStepperWithHaptics(
                 },
                 onLongPress = {
                     // Accelerated increment on long press (Requirement 9.2)
+                    // Apply cumulative changes to achieve acceleration effect
+                    var currentValue = value
                     repeat(LONG_PRESS_REPEAT_COUNT) {
-                        val newValue = (value + step).coerceAtMost(maxValue)
-                        if (newValue != value) {
-                            onValueChange(newValue)
-                        }
+                        currentValue = (currentValue + step).coerceAtMost(maxValue)
+                    }
+                    if (currentValue != value) {
+                        onValueChange(currentValue)
                     }
                     onHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 },
