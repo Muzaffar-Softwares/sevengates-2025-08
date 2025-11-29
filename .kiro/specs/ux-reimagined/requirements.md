@@ -68,17 +68,19 @@ This specification addresses targeted UX improvements for the SevenGates applica
 4. THE SevenGates System SHALL change the affordance to "Show less" after expansion
 5. THE SevenGates System SHALL maintain existing color-coded chip styling with monograms and tints
 
-### Requirement 5: Movement Snack Progress Visualization
+### Requirement 5: Movement Snack Timeline Visualization
 
-**User Story:** As a user managing daily activity, I want to see my movement snack progress visually, so that I understand how many I've completed and how many remain.
+**User Story:** As a user managing daily activity, I want to see my movement snacks distributed across my waking hours on a timeline, so that I understand when I've moved and can identify gaps in my activity pattern.
 
 #### Acceptance Criteria
 
-1. THE SevenGates System SHALL display movement snacks using a circular progress indicator or progress bar showing completed versus target snacks
-2. THE SevenGates System SHALL maintain the existing numerical display of snack completion status
-3. WHEN the User completes a movement snack, THE SevenGates System SHALL update the progress visualization to reflect the new completion count
-4. THE SevenGates System SHALL preserve the existing full-width button for scheduling snacks
-5. THE SevenGates System SHALL calculate progress as completed snacks divided by target snacks with appropriate bounds checking
+1. THE SevenGates System SHALL display a horizontal timeline representing the User's waking hours from wake time to bedtime
+2. THE SevenGates System SHALL mark completed movement snacks as filled indicators at their logged timestamps on the timeline
+3. THE SevenGates System SHALL mark scheduled but incomplete movement snacks as unfilled indicators at their scheduled timestamps on the timeline
+4. WHEN the User completes a movement snack, THE SevenGates System SHALL update the corresponding timeline indicator from unfilled to filled
+5. THE SevenGates System SHALL display the current time position on the timeline when viewing during waking hours
+6. THE SevenGates System SHALL maintain the existing numerical display of snack completion status alongside the timeline
+7. THE SevenGates System SHALL preserve the existing full-width button for scheduling snacks
 
 ### Requirement 6: Session Logging Inline Validation
 
