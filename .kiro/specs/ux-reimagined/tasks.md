@@ -190,7 +190,11 @@
   - Verify all tests pass
   - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
 
-- [ ] 5. Write failing tests for ProgressRing movement snack visualization
+- [x] 5. Write failing tests for ProgressRing movement snack visualization
+
+
+
+
 
 
 
@@ -319,7 +323,10 @@
   - Verify all tests pass
   - _Requirements: 9.5_
 
-- [ ] 8. Write failing tests for SessionLogger screen
+- [-] 8. Write failing tests for SessionLogger screen
+
+
+
   - Write test for SessionLogState data model (verify it fails)
   - Write test for SessionLogViewModel deviation tracking (verify it fails)
   - Write test for accordion expand/collapse behavior (verify it fails)
@@ -327,7 +334,11 @@
   - Write test for RPE slider anchor labels (verify it fails)
   - _Requirements: 6.1, 6.4_
 
-- [ ] 8.1 Implement SessionLogger to pass tests
+- [x] 8.1 Implement SessionLogger to pass tests
+
+
+
+
   - Implement SessionLogState data model with exercise list
   - Create SessionLogViewModel with deviation tracking
   - Compose SessionLogger with SetAccordion components
@@ -335,33 +346,49 @@
   - Verify all tests pass
   - _Requirements: 6.1, 6.4_
 
-- [ ] 8.2 Write failing tests for action bar hierarchy
+- [x] 8.2 Write failing tests for action bar hierarchy
+
+
   - Write test for filled button styling on "Save session" (verify it fails)
   - Write test for outlined styling on secondary actions (verify it fails)
   - Write test for snack scheduling post-save flow (verify it fails)
   - _Requirements: 6.5_
 
-- [ ] 8.3 Implement action bar hierarchy to pass tests
+- [x] 8.3 Implement action bar hierarchy to pass tests
+
+
+
+
+
   - Apply filled button styling to "Save session"
   - Apply outlined styling to secondary actions
   - Move snack scheduling to post-save suggestion
   - Verify all tests pass
   - _Requirements: 6.5_
 
-- [ ] 8.4 Write failing tests for RPE feedback loop
+- [x] 8.4 Write failing tests for RPE feedback loop
+
+
+
   - Write test for impact explanation display (verify it fails)
   - Write test for connection to next session prescription (verify it fails)
   - Write test for "Why this matters" tooltip (verify it fails)
   - _Requirements: 13.1, 13.2, 13.3_
 
-- [ ] 8.5 Implement RPE feedback loop to pass tests
+- [x] 8.5 Implement RPE feedback loop to pass tests
+
+
+
   - Display impact explanation when RPE is adjusted
   - Show connection to next session prescription
   - Implement tooltip with "Why this matters"
   - Verify all tests pass
   - _Requirements: 13.1, 13.2, 13.3_
 
-- [ ] 8.6 Checkpoint - Session Logger Complete
+- [x] 8.6 Checkpoint - Session Logger Complete
+
+
+
   - Ensure all session logger tests pass
   - Verify deviation tracking and RPE feedback work correctly
   - Ask the user if questions arise
