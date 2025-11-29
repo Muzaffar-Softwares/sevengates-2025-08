@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,9 +22,11 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.sevengates.designsystem.SevenTheme
 import java.time.LocalTime
@@ -120,15 +123,24 @@ private fun TimelineBar(
     timeCalc: TimelineCalculation,
     onSnackTap: (SnackMarker) -> Unit,
 ) {
-    Box(
+    BoxWithConstraints(
         modifier = Modifier.fillMaxWidth().height(40.dp).testTag("snack_timeline_track"),
     ) {
+        val markerSize = 16.dp
+        val trackWidth = maxWidth - markerSize // Account for marker size padding
         TrackBackground()
-        SnackMarkers(snacks = config.snacks, timeCalc = timeCalc, onSnackTap = onSnackTap)
+        SnackMarkers(
+            snacks = config.snacks,
+            timeCalc = timeCalc,
+            trackWidth = trackWidth,
+            markerSize = markerSize,
+            onSnackTap = onSnackTap,
+        )
         if (timeCalc.isWithinWakingHours) {
             CurrentTimeMarker(
                 currentTime = config.currentTime,
                 position = timeCalc.calculatePosition(config.currentTime),
+                trackWidth = trackWidth,
                 modifier = Modifier.align(Alignment.CenterStart),
             )
         }
@@ -153,6 +165,8 @@ private fun BoxScope.TrackBackground() {
 private fun BoxScope.SnackMarkers(
     snacks: List<SnackMarker>,
     timeCalc: TimelineCalculation,
+    trackWidth: Dp,
+    markerSize: Dp,
     onSnackTap: (SnackMarker) -> Unit,
 ) {
     snacks.forEachIndexed { index, snack ->
@@ -162,6 +176,8 @@ private fun BoxScope.SnackMarkers(
             snack = snack,
             index = index,
             position = position,
+            trackWidth = trackWidth,
+            markerSize = markerSize,
             onTap = { onSnackTap(snack) },
             modifier = Modifier.align(Alignment.CenterStart),
         )
@@ -197,10 +213,13 @@ private fun SnackMarkerIndicator(
     snack: SnackMarker,
     index: Int,
     position: Float,
+    trackWidth: Dp,
+    markerSize: Dp,
     onTap: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val markerSize = 16.dp
+    val density = LocalDensity.current
+    val offsetX = with(density) { (trackWidth.toPx() * position).toDp() }
     val displayTime =
         if (snack.isCompleted && snack.completedTime != null) {
             snack.completedTime
@@ -230,7 +249,7 @@ private fun SnackMarkerIndicator(
         Box(
             modifier =
                 Modifier
-                    .offset(x = (position * 100).dp * 2.5f) // Approximate positioning
+                    .offset(x = offsetX)
                     .size(markerSize)
                     .clip(CircleShape)
                     .then(
@@ -254,8 +273,11 @@ private fun SnackMarkerIndicator(
 private fun CurrentTimeMarker(
     currentTime: LocalTime,
     position: Float,
+    trackWidth: Dp,
     modifier: Modifier = Modifier,
 ) {
+    val density = LocalDensity.current
+    val offsetX = with(density) { (trackWidth.toPx() * position).toDp() }
     val formattedTime = currentTime.format(TIME_FORMATTER)
 
     Box(
@@ -267,7 +289,7 @@ private fun CurrentTimeMarker(
         Box(
             modifier =
                 Modifier
-                    .offset(x = (position * 100).dp * 2.5f) // Approximate positioning
+                    .offset(x = offsetX)
                     .width(2.dp)
                     .height(24.dp)
                     .background(SevenTheme.colors.tertiary)
