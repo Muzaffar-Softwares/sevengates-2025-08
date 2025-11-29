@@ -67,10 +67,11 @@ fun SessionLoggerScreen(
         modifier = modifier,
     ) { paddingValues ->
         Column(
-            modifier = Modifier
-                .padding(paddingValues)
-                .padding(horizontal = SevenTheme.spacing.md)
-                .verticalScroll(rememberScrollState()),
+            modifier =
+                Modifier
+                    .padding(paddingValues)
+                    .padding(horizontal = SevenTheme.spacing.md)
+                    .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
         ) {
             // Exercise accordions
@@ -121,9 +122,10 @@ private fun SessionLoggerActionBar(
         Box(modifier = Modifier.testTag("SessionLogger-Save-Filled")) {
             SevenButton(
                 onClick = onSave,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("SessionLogger-Save"),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag("SessionLogger-Save"),
             ) {
                 SevenText(
                     text = "Save session",
@@ -138,14 +140,16 @@ private fun SessionLoggerActionBar(
             Box(modifier = Modifier.testTag("SessionLogger-SecondaryAction-Outlined")) {
                 SevenButton(
                     onClick = onSecondaryAction,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.Transparent,
-                        contentColor = SevenTheme.colors.primary,
-                    ),
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = Color.Transparent,
+                            contentColor = SevenTheme.colors.primary,
+                        ),
                     border = BorderStroke(1.dp, SevenTheme.colors.primary),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("SessionLogger-SecondaryAction"),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .testTag("SessionLogger-SecondaryAction"),
                 ) {
                     SevenText(
                         text = "Add notes",
@@ -160,9 +164,10 @@ private fun SessionLoggerActionBar(
         if (showSnackSuggestion && onScheduleSnack != null) {
             Spacer(modifier = Modifier.height(SevenTheme.spacing.sm))
             SevenCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("SessionLogger-SnackSuggestion"),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag("SessionLogger-SnackSuggestion"),
             ) {
                 Column(
                     modifier = Modifier.padding(SevenTheme.spacing.md),
@@ -174,10 +179,11 @@ private fun SessionLoggerActionBar(
                     )
                     SevenButton(
                         onClick = onScheduleSnack,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.Transparent,
-                            contentColor = SevenTheme.colors.primary,
-                        ),
+                        colors =
+                            ButtonDefaults.buttonColors(
+                                containerColor = Color.Transparent,
+                                contentColor = SevenTheme.colors.primary,
+                            ),
                         border = BorderStroke(1.dp, SevenTheme.colors.primary),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -206,28 +212,31 @@ private fun SessionLoggerExerciseAccordion(
     val exerciseTag = exercise.exerciseName.replace(" ", "-")
 
     SevenCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("SessionLogger-Accordion-$exerciseTag"),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("SessionLogger-Accordion-$exerciseTag"),
     ) {
         SevenAccordion(
             title = exercise.exerciseName,
-            state = SevenAccordionState(
-                expanded = expandedState.value,
-                onExpandChange = { newExpanded ->
-                    expandedState.value = newExpanded
-                    onToggleExpand?.invoke(exercise.exerciseId)
-                },
-            ),
+            state =
+                SevenAccordionState(
+                    expanded = expandedState.value,
+                    onExpandChange = { newExpanded ->
+                        expandedState.value = newExpanded
+                        onToggleExpand?.invoke(exercise.exerciseId)
+                    },
+                ),
             modifier = Modifier.padding(SevenTheme.spacing.sm),
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
             ) {
                 exercise.sets.forEachIndexed { setIndex, set ->
-                    val deviation = deviations.find {
-                        it.exerciseId == exercise.exerciseId && it.setIndex == setIndex
-                    }
+                    val deviation =
+                        deviations.find {
+                            it.exerciseId == exercise.exerciseId && it.setIndex == setIndex
+                        }
                     SessionLoggerSetRow(
                         set = set,
                         setIndex = setIndex,
@@ -253,9 +262,10 @@ private fun SessionLoggerSetRow(
     onSetUpdate: (SetLog) -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("SessionLogger-SetRow-$setIndex"),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("SessionLogger-SetRow-$setIndex"),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -306,13 +316,14 @@ private fun DeviationIndicator(
     setIndex: Int,
 ) {
     Box(
-        modifier = Modifier
-            .size(12.dp)
-            .background(
-                color = SevenTheme.colors.error,
-                shape = CircleShape,
-            )
-            .testTag("SessionLogger-DeviationIndicator-$exerciseId-$setIndex"),
+        modifier =
+            Modifier
+                .size(12.dp)
+                .background(
+                    color = SevenTheme.colors.error,
+                    shape = CircleShape,
+                )
+                .testTag("SessionLogger-DeviationIndicator-$exerciseId-$setIndex"),
     )
 }
 
@@ -324,10 +335,11 @@ private fun CoachingFeedback(
     magnitude: Int,
 ) {
     SevenCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = SevenTheme.spacing.xs)
-            .testTag("SessionLogger-CoachingFeedback-$exerciseId-$setIndex"),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(top = SevenTheme.spacing.xs)
+                .testTag("SessionLogger-CoachingFeedback-$exerciseId-$setIndex"),
     ) {
         SevenText(
             text = "Weight deviation of $magnitude% detected. Consider adjusting for next session.",
@@ -347,9 +359,10 @@ private fun SessionLoggerRpeCard(
     val showTooltip = remember { mutableStateOf(false) }
 
     SevenCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("SessionLogger-RPECard"),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("SessionLogger-RPECard"),
     ) {
         Column(
             modifier = Modifier.padding(SevenTheme.spacing.md),
@@ -379,14 +392,16 @@ private fun SessionLoggerRpeCard(
                 value = overallRpe.toFloat(),
                 onValueChange = { onRpeChange(it.roundToInt().coerceIn(1, 10)) },
                 valueRange = 1f..10f,
-                config = SevenSliderConfig(
-                    steps = 8,
-                    anchorLabels = mapOf(
-                        1f to "1 Very easy",
-                        5f to "5 Hard",
-                        10f to "10 Max",
+                config =
+                    SevenSliderConfig(
+                        steps = 8,
+                        anchorLabels =
+                            mapOf(
+                                1f to "1 Very easy",
+                                5f to "5 Hard",
+                                10f to "10 Max",
+                            ),
                     ),
-                ),
                 modifier = Modifier.testTag("SessionLogger-RPE"),
             )
 
@@ -416,21 +431,21 @@ private fun SessionLoggerRpeCard(
  */
 @Suppress("FunctionName")
 @Composable
-private fun RpeWhyThisMattersIcon(
-    onClick: () -> Unit,
-) {
+private fun RpeWhyThisMattersIcon(onClick: () -> Unit) {
     Box(
-        modifier = Modifier
-            .size(24.dp)
-            .testTag("SessionLogger-RPE-WhyThisMatters"),
+        modifier =
+            Modifier
+                .size(24.dp)
+                .testTag("SessionLogger-RPE-WhyThisMatters"),
         contentAlignment = Alignment.Center,
     ) {
         SevenButton(
             onClick = onClick,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.Transparent,
-                contentColor = SevenTheme.colors.primary,
-            ),
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = SevenTheme.colors.primary,
+                ),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
             modifier = Modifier.size(24.dp),
         ) {
@@ -451,9 +466,10 @@ private fun RpeWhyThisMattersIcon(
 @Composable
 private fun RpeWhyThisMattersTooltip() {
     SevenCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("SessionLogger-RPE-WhyThisMattersTooltip"),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("SessionLogger-RPE-WhyThisMattersTooltip"),
     ) {
         Column(
             modifier = Modifier.padding(SevenTheme.spacing.sm),
@@ -464,9 +480,10 @@ private fun RpeWhyThisMattersTooltip() {
                 sevenStyle = SevenTextStyle.LabelMedium,
             )
             SevenText(
-                text = "Your RPE rating helps the Gate Engine understand how hard this session felt. " +
-                    "This data is used to calculate your readiness and adjust future session volumes " +
-                    "to optimize your training while preventing overtraining.",
+                text =
+                    "Your RPE rating helps the Gate Engine understand how hard this session felt. " +
+                        "This data is used to calculate your readiness and adjust future session volumes " +
+                        "to optimize your training while preventing overtraining.",
                 sevenStyle = SevenTextStyle.BodySmall,
                 color = SevenTheme.colors.onSurfaceVariant,
             )
@@ -480,15 +497,14 @@ private fun RpeWhyThisMattersTooltip() {
  */
 @Suppress("FunctionName")
 @Composable
-private fun RpeImpactExplanation(
-    overallRpe: Int,
-) {
-    val impactText = when {
-        overallRpe <= 3 -> "Session felt easy. Volume may increase next time."
-        overallRpe <= 6 -> "Good effort level. Training is on track."
-        overallRpe <= 8 -> "Challenging session. Recovery will be factored in."
-        else -> "Very hard session. Volume will be reduced to aid recovery."
-    }
+private fun RpeImpactExplanation(overallRpe: Int) {
+    val impactText =
+        when {
+            overallRpe <= 3 -> "Session felt easy. Volume may increase next time."
+            overallRpe <= 6 -> "Good effort level. Training is on track."
+            overallRpe <= 8 -> "Challenging session. Recovery will be factored in."
+            else -> "Very hard session. Volume will be reduced to aid recovery."
+        }
 
     SevenText(
         text = impactText,
@@ -504,14 +520,13 @@ private fun RpeImpactExplanation(
  */
 @Suppress("FunctionName")
 @Composable
-private fun RpeNextSessionConnection(
-    overallRpe: Int,
-) {
-    val connectionText = when {
-        overallRpe >= 9 -> "Next session: Reduced volume recommended"
-        overallRpe >= 7 -> "Next session: Standard progression"
-        else -> "Next session: May include volume increase"
-    }
+private fun RpeNextSessionConnection(overallRpe: Int) {
+    val connectionText =
+        when {
+            overallRpe >= 9 -> "Next session: Reduced volume recommended"
+            overallRpe >= 7 -> "Next session: Standard progression"
+            else -> "Next session: May include volume increase"
+        }
 
     SevenText(
         text = connectionText,
