@@ -20,7 +20,8 @@ class OnboardingScreenPaparazziTest {
                     onCautionToggle = {},
                     onEquipmentSelected = {},
                     onToggleAdvancedEquipment = {},
-                    onContinue = {},
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
                 )
             }
         }
@@ -36,7 +37,8 @@ class OnboardingScreenPaparazziTest {
                     onCautionToggle = {},
                     onEquipmentSelected = {},
                     onToggleAdvancedEquipment = {},
-                    onContinue = {},
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
                 )
             }
         }
@@ -44,6 +46,7 @@ class OnboardingScreenPaparazziTest {
 
     private fun sampleState(): OnboardingUiState =
         OnboardingUiState(
+            currentStep = OnboardingStep.CONFIGURATION,
             sessionMinutes = 30,
             caution = true,
             equipment = EquipmentOption.DUMBBELLS,

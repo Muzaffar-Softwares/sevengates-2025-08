@@ -29,7 +29,8 @@ class OnboardingScreenTest {
                     onCautionToggle = {},
                     onEquipmentSelected = {},
                     onToggleAdvancedEquipment = {},
-                    onContinue = {},
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
                 )
             }
         }
@@ -48,7 +49,8 @@ class OnboardingScreenTest {
                     onCautionToggle = {},
                     onEquipmentSelected = {},
                     onToggleAdvancedEquipment = {},
-                    onContinue = {},
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
                 )
             }
         }
@@ -66,7 +68,8 @@ class OnboardingScreenTest {
                     onCautionToggle = {},
                     onEquipmentSelected = {},
                     onToggleAdvancedEquipment = {},
-                    onContinue = {},
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
                 )
             }
         }
@@ -84,7 +87,8 @@ class OnboardingScreenTest {
                     onCautionToggle = {},
                     onEquipmentSelected = {},
                     onToggleAdvancedEquipment = {},
-                    onContinue = {},
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
                 )
             }
         }
@@ -94,8 +98,8 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun heroScreen_continueNavigatesToConfiguration() {
-        var navigatedToConfig = false
+    fun heroScreen_continueAdvancesToConfiguration() {
+        var advancedStep: OnboardingStep? = null
         composeRule.setContent {
             SevenTheme {
                 OnboardingScreen(
@@ -104,13 +108,16 @@ class OnboardingScreenTest {
                     onCautionToggle = {},
                     onEquipmentSelected = {},
                     onToggleAdvancedEquipment = {},
-                    onContinue = { navigatedToConfig = true },
+                    onAdvanceStep = { advancedStep = it },
+                    onCompleteOnboarding = {},
                 )
             }
         }
 
         composeRule.onNodeWithTag("Onboarding-Hero-Continue").performClick()
-        assert(navigatedToConfig) { "Expected Continue to trigger navigation" }
+        assert(advancedStep == OnboardingStep.CONFIGURATION) {
+            "Expected Continue to advance to CONFIGURATION, got $advancedStep"
+        }
     }
 
     @Test
@@ -123,7 +130,8 @@ class OnboardingScreenTest {
                     onCautionToggle = {},
                     onEquipmentSelected = {},
                     onToggleAdvancedEquipment = {},
-                    onContinue = {},
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
                 )
             }
         }
@@ -143,7 +151,8 @@ class OnboardingScreenTest {
                     onCautionToggle = {},
                     onEquipmentSelected = {},
                     onToggleAdvancedEquipment = {},
-                    onContinue = {},
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
                 )
             }
         }
@@ -162,7 +171,8 @@ class OnboardingScreenTest {
                     onCautionToggle = {},
                     onEquipmentSelected = {},
                     onToggleAdvancedEquipment = {},
-                    onContinue = {},
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
                 )
             }
         }
@@ -181,7 +191,8 @@ class OnboardingScreenTest {
                     onCautionToggle = {},
                     onEquipmentSelected = {},
                     onToggleAdvancedEquipment = {},
-                    onContinue = {},
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
                 )
             }
         }
@@ -191,8 +202,8 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun todayPreview_commitCtaNavigates() {
-        var committed = false
+    fun todayPreview_commitCtaCompletesOnboarding() {
+        var completed = false
         composeRule.setContent {
             SevenTheme {
                 OnboardingScreen(
@@ -201,13 +212,14 @@ class OnboardingScreenTest {
                     onCautionToggle = {},
                     onEquipmentSelected = {},
                     onToggleAdvancedEquipment = {},
-                    onContinue = { committed = true },
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = { completed = true },
                 )
             }
         }
 
         composeRule.onNodeWithTag("Onboarding-TodayPreview-Commit").performClick()
-        assert(committed) { "Expected Commit to trigger navigation" }
+        assert(completed) { "Expected Commit to complete onboarding" }
     }
 
     // Task 9.4-9.5: Session length default recommendation tests
@@ -221,7 +233,8 @@ class OnboardingScreenTest {
                     onCautionToggle = {},
                     onEquipmentSelected = {},
                     onToggleAdvancedEquipment = {},
-                    onContinue = {},
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
                 )
             }
         }
@@ -240,7 +253,8 @@ class OnboardingScreenTest {
                     onCautionToggle = {},
                     onEquipmentSelected = {},
                     onToggleAdvancedEquipment = {},
-                    onContinue = {},
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
                 )
             }
         }
@@ -264,7 +278,8 @@ class OnboardingScreenTest {
                     onCautionToggle = {},
                     onEquipmentSelected = {},
                     onToggleAdvancedEquipment = {},
-                    onContinue = {},
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
                 )
             }
         }

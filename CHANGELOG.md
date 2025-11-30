@@ -9,6 +9,11 @@ The format is based on Keep a Changelog.
 - TASK-UX-013: InlineHelpIcon now meets accessibility requirements
   - Tap target increased from 24dp to 48dp via minimumInteractiveComponentSize()
   - Added meaningful contentDescription "Help for {term}" for TalkBack users
+- TASK-UX-009: Onboarding flow now advances through all steps instead of completing immediately
+  - Hero screen CTA advances to CONFIGURATION step instead of completing onboarding
+  - Configuration screen CTA advances to TODAY_PREVIEW step
+  - Only TODAY_PREVIEW screen "Commit & Continue" CTA completes onboarding
+  - Session length, equipment, and safety choices are no longer skipped
 
 ### Added
 - TASK-UX-013: Contextual help system and Gate Engine rationale drawer
