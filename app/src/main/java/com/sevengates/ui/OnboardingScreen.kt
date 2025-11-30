@@ -52,8 +52,155 @@ fun OnboardingScreen(
     onEquipmentSelected: (EquipmentOption) -> Unit,
     onToggleAdvancedEquipment: (Boolean) -> Unit,
     onSnackToggle: (Boolean) -> Unit = {},
+    onAdvanceStep: (OnboardingStep) -> Unit,
+    onCompleteOnboarding: () -> Unit,
+) {
+    when (state.currentStep) {
+        OnboardingStep.HERO ->
+            OnboardingHeroScreen(
+                onContinue = { onAdvanceStep(OnboardingStep.CONFIGURATION) },
+            )
+        OnboardingStep.CONFIGURATION ->
+            OnboardingConfigurationScreen(
+                state = state,
+                onMinutesSelected = onMinutesSelected,
+                onCautionToggle = onCautionToggle,
+                onEquipmentSelected = onEquipmentSelected,
+                onToggleAdvancedEquipment = onToggleAdvancedEquipment,
+                onSnackToggle = onSnackToggle,
+                onContinue = { onAdvanceStep(OnboardingStep.TODAY_PREVIEW) },
+                onBack = { onAdvanceStep(OnboardingStep.HERO) },
+            )
+        OnboardingStep.TODAY_PREVIEW ->
+            OnboardingTodayPreviewScreen(
+                state = state,
+                onContinue = onCompleteOnboarding,
+                onBack = { onAdvanceStep(OnboardingStep.CONFIGURATION) },
+            )
+    }
+}
+
+/**
+ * Hero screen displaying value proposition and time commitment.
+ * Requirements: 1.1, 1.2
+ */
+@Suppress("FunctionName")
+@Composable
+private fun OnboardingHeroScreen(onContinue: () -> Unit) {
+    Scaffold { paddingValues ->
+        SevenSection(
+            modifier = Modifier.padding(paddingValues),
+            title = null,
+            titleStyle = SevenTextStyle.HeadlineMedium,
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.lg),
+        ) {
+            HeroContent()
+            Spacer(modifier = Modifier.height(SevenTheme.spacing.md))
+            HeroCta(onContinue = onContinue)
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun HeroContent() {
+    Column(
+        modifier = Modifier.testTag("Onboarding-Hero"),
+        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+    ) {
+        LinearProgressIndicator(
+            progress = { 0f },
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .testTag("Onboarding-Progress"),
+        )
+        SevenText(
+            text = Copy.Onboarding.Progress.heroLabel,
+            sevenStyle = SevenTextStyle.LabelLarge,
+            color = SevenTheme.colors.secondary,
+        )
+        SevenText(
+            text = Copy.Onboarding.Hero.valueProposition,
+            sevenStyle = SevenTextStyle.HeadlineSmall,
+        )
+        HeroTimeCommitmentCard()
+        HeroWhatsNextCard()
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun HeroTimeCommitmentCard() {
+    SevenCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        ) {
+            SevenText(text = "Time commitment", sevenStyle = SevenTextStyle.TitleMedium)
+            SevenText(
+                text = Copy.Onboarding.Hero.timeCommitment,
+                sevenStyle = SevenTextStyle.BodyMedium,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun HeroWhatsNextCard() {
+    SevenCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        ) {
+            SevenText(text = "Here's what happens next", sevenStyle = SevenTextStyle.TitleMedium)
+            SevenText(
+                text = Copy.Onboarding.Hero.whatsNext,
+                sevenStyle = SevenTextStyle.BodyMedium,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun HeroCta(onContinue: () -> Unit) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .requiredHeightIn(min = 48.dp)
+                .semantics(mergeDescendants = true) {}
+                .testTag("Onboarding-Hero-Continue"),
+    ) {
+        SevenButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
+            SevenText(
+                text = Copy.Onboarding.Hero.ctaStart,
+                sevenStyle = SevenTextStyle.LabelLarge,
+                color = SevenTheme.colors.onPrimary,
+            )
+        }
+    }
+}
+
+/**
+ * Configuration screen with session length, equipment, and safety settings.
+ */
+@Suppress("FunctionName", "LongParameterList")
+@Composable
+private fun OnboardingConfigurationScreen(
+    state: OnboardingUiState,
+    onMinutesSelected: (Int) -> Unit,
+    onCautionToggle: (Boolean) -> Unit,
+    onEquipmentSelected: (EquipmentOption) -> Unit,
+    onToggleAdvancedEquipment: (Boolean) -> Unit,
+    onSnackToggle: (Boolean) -> Unit,
     onContinue: () -> Unit,
-    onBack: () -> Unit = {},
+    onBack: () -> Unit,
 ) {
     val totalSteps = Copy.Onboarding.Progress.totalSteps
     val stepsComplete =
@@ -107,6 +254,153 @@ fun OnboardingScreen(
             )
             Spacer(modifier = Modifier.height(SevenTheme.spacing.md))
             ContinueCta(onContinue = onContinue)
+        }
+    }
+}
+
+/**
+ * Today preview screen showing personalized dashboard before final commitment.
+ * Requirements: 1.3
+ */
+@Suppress("FunctionName")
+@Composable
+private fun OnboardingTodayPreviewScreen(
+    state: OnboardingUiState,
+    onContinue: () -> Unit,
+    onBack: () -> Unit,
+) {
+    Scaffold(
+        topBar = {
+            BackTopAppBar(
+                title = Copy.Onboarding.TodayPreview.headline,
+                onBack = onBack,
+                navigationTestTag = "Onboarding-TodayPreview-Back",
+            )
+        },
+    ) { paddingValues ->
+        SevenSection(
+            modifier =
+                Modifier
+                    .padding(paddingValues)
+                    .testTag("Onboarding-TodayPreview"),
+            title = null,
+            titleStyle = SevenTextStyle.HeadlineMedium,
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+        ) {
+            SevenText(text = Copy.Onboarding.TodayPreview.subheadline, sevenStyle = SevenTextStyle.BodyLarge)
+            TodayPreviewMilestonesCard()
+            if (state.caution) {
+                TodayPreviewSafetyBadge()
+            }
+            TodayPreviewSessionInfoCard(
+                sessionMinutes = state.sessionMinutes,
+                equipment = state.equipment,
+            )
+            Spacer(modifier = Modifier.height(SevenTheme.spacing.md))
+            TodayPreviewCommitCta(onContinue = onContinue)
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun TodayPreviewMilestonesCard() {
+    SevenCard(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("Onboarding-TodayPreview-Milestones"),
+    ) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        ) {
+            SevenText(text = Copy.Onboarding.TodayPreview.milestoneLabel, sevenStyle = SevenTextStyle.TitleMedium)
+            SevenText(
+                text = Copy.Onboarding.TodayPreview.milestoneDescription,
+                sevenStyle = SevenTextStyle.BodyMedium,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun TodayPreviewSafetyBadge() {
+    SevenCard(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("Onboarding-TodayPreview-SafetyBadge"),
+    ) {
+        Row(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .background(
+                            color = SevenTheme.colors.secondary.copy(alpha = 0.12f),
+                            shape = MaterialTheme.shapes.small,
+                        )
+                        .padding(SevenTheme.spacing.sm),
+            ) {
+                SevenText(
+                    text = "Safety Mode",
+                    sevenStyle = SevenTextStyle.LabelMedium,
+                    color = SevenTheme.colors.secondary,
+                )
+            }
+            SevenText(
+                text = "Active - We'll prioritize low-impact options",
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun TodayPreviewSessionInfoCard(
+    sessionMinutes: Int,
+    equipment: EquipmentOption,
+) {
+    SevenCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        ) {
+            SevenText(text = "Your first sessions", sevenStyle = SevenTextStyle.TitleMedium)
+            SevenText(
+                text = "$sessionMinutes-minute sessions, ${equipment.displayName().lowercase()}",
+                sevenStyle = SevenTextStyle.BodyMedium,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun TodayPreviewCommitCta(onContinue: () -> Unit) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .requiredHeightIn(min = 48.dp)
+                .semantics(mergeDescendants = true) {}
+                .testTag("Onboarding-TodayPreview-Commit"),
+    ) {
+        SevenButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
+            SevenText(
+                text = Copy.Onboarding.TodayPreview.ctaCommit,
+                sevenStyle = SevenTextStyle.LabelLarge,
+                color = SevenTheme.colors.onPrimary,
+            )
         }
     }
 }

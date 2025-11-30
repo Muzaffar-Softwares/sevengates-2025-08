@@ -10,16 +10,45 @@ object Copy {
             "Three quick steps dial in your time, available gear, and how your body feels. " +
                 "We will keep adapting as things change."
 
+        /** Hero screen copy for value proposition and time commitment. Requirements: 1.1, 1.2 */
+        object Hero {
+            const val valueProposition: String =
+                "Train for longevity. SevenGates adapts your workouts across seven training domains " +
+                    "to build strength, capacity, and resilience that lasts decades."
+            const val timeCommitment: String =
+                "Most sessions take 20-45 minutes, 3-4 times per week. " +
+                    "You'll also get daily movement snacks - quick 2-minute prompts to keep you active."
+            const val whatsNext: String =
+                "Here's what happens next: You'll set your session length, tell us about your equipment, " +
+                    "and check your current comfort level. Then we'll show you a preview of your personalized " +
+                    "training plan before you commit."
+            const val ctaStart: String = "Get started"
+        }
+
+        /** Today preview screen copy. Requirements: 1.3 */
+        object TodayPreview {
+            const val headline: String = "Your personalized plan is ready"
+            const val subheadline: String =
+                "Here's what your first week looks like. Tap 'Commit & Continue' to begin your journey."
+            const val milestoneLabel: String = "24-week milestone markers"
+            const val milestoneDescription: String =
+                "We'll track your progress across strength, mobility, and capacity. " +
+                    "Expect noticeable improvements by week 8."
+            const val ctaCommit: String = "Commit & Continue"
+        }
+
         object Progress {
             const val totalSteps: Int = 4
             private val titles =
                 mapOf(
+                    0 to "Welcome",
                     1 to "Session length",
                     2 to "Gear setup",
                     3 to "Safety check",
                     4 to "Movement snacks",
                 )
             const val completeLabel: String = "All steps complete"
+            const val heroLabel: String = "Step 0 of 4 - Welcome"
 
             fun stepTitle(step: Int): String = titles[step] ?: ""
 

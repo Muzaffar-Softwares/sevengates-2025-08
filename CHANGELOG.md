@@ -5,7 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on Keep a Changelog.
 
 ## Unreleased
+### Fixed
+- TASK-UX-009: Onboarding flow now advances through all steps instead of completing immediately
+  - Hero screen CTA advances to CONFIGURATION step instead of completing onboarding
+  - Configuration screen CTA advances to TODAY_PREVIEW step
+  - Only TODAY_PREVIEW screen "Commit & Continue" CTA completes onboarding
+  - Session length, equipment, and safety choices are no longer skipped
+
 ### Added
+- TASK-UX-009: Onboarding hero screen and Today preview
+  - Added hero screen with longevity value proposition, time commitment messaging, and "what happens next" explanation before configuration
+  - Added Today preview screen showing personalized dashboard preview with 24-week milestone markers and safety badge
+  - Introduced `OnboardingStep` enum to manage multi-step onboarding flow (HERO, CONFIGURATION, TODAY_PREVIEW)
+  - Updated progress indicator to show step 0 for hero screen
+  - Added Copy.Onboarding.Hero and Copy.Onboarding.TodayPreview for new screen content
+  - Session length defaults to 30 minutes with recommendation tip as per Requirement 11.1
 - docs(agents): Refine AGENTS.md with ADR process, Design System v1, snapshot testing, accessibility, and fixture-driven testing guidelines
   - Created `docs/adr/0001-adr-process.md` documenting MADR-based ADR workflow with template and triggers
   - Added Design System v1 wrappers (`SevenButton`, `SevenCard`, `SevenText`) and token usage to coding conventions
