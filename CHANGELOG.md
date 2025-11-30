@@ -10,6 +10,13 @@ The format is based on Keep a Changelog.
   - Added additional tests verifying gate tile inline expansion shows "What you did" and "What's next" sections
   - Verified progress indicators are maintained when tiles are expanded
   - Confirmed existing implementation meets Requirements 7.1-7.5
+- TASK-UX-009: Onboarding hero screen and Today preview
+  - Added hero screen with longevity value proposition, time commitment messaging, and "what happens next" explanation before configuration
+  - Added Today preview screen showing personalized dashboard preview with 24-week milestone markers and safety badge
+  - Introduced `OnboardingStep` enum to manage multi-step onboarding flow (HERO, CONFIGURATION, TODAY_PREVIEW)
+  - Updated progress indicator to show step 0 for hero screen
+  - Added Copy.Onboarding.Hero and Copy.Onboarding.TodayPreview for new screen content
+  - Session length defaults to 30 minutes with recommendation tip as per Requirement 11.1
 - docs(agents): Refine AGENTS.md with ADR process, Design System v1, snapshot testing, accessibility, and fixture-driven testing guidelines
   - Created `docs/adr/0001-adr-process.md` documenting MADR-based ADR workflow with template and triggers
   - Added Design System v1 wrappers (`SevenButton`, `SevenCard`, `SevenText`) and token usage to coding conventions
