@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,22 +54,32 @@ fun InlineHelpIcon(
     val tagName = "InlineHelp-${term.replace(" ", "-")}"
 
     Box(modifier = modifier) {
-        // Help icon button
+        // Help icon button with >=48dp tap target per AGENTS.md accessibility guidance
         Box(
             modifier =
                 Modifier
-                    .size(24.dp)
+                    .minimumInteractiveComponentSize()
                     .clip(CircleShape)
-                    .background(SevenTheme.colors.primary.copy(alpha = 0.12f))
                     .clickable { showTooltip = true }
+                    .semantics { contentDescription = "Help for $term" }
                     .testTag(tagName),
             contentAlignment = Alignment.Center,
         ) {
-            SevenText(
-                text = "?",
-                sevenStyle = SevenTextStyle.LabelSmall,
-                color = SevenTheme.colors.primary,
-            )
+            // Visual indicator is 24dp but tap target is 48dp
+            Box(
+                modifier =
+                    Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .background(SevenTheme.colors.primary.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                SevenText(
+                    text = "?",
+                    sevenStyle = SevenTextStyle.LabelSmall,
+                    color = SevenTheme.colors.primary,
+                )
+            }
         }
 
         // Show tooltip when tapped

@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on Keep a Changelog.
 
 ## Unreleased
+### Fixed
+- TASK-UX-013: InlineHelpIcon now meets accessibility requirements
+  - Tap target increased from 24dp to 48dp via minimumInteractiveComponentSize()
+  - Added meaningful contentDescription "Help for {term}" for TalkBack users
+
 ### Added
 - TASK-UX-013: Contextual help system and Gate Engine rationale drawer
   - Added InlineHelpIcon component for technical terms with tooltip display
