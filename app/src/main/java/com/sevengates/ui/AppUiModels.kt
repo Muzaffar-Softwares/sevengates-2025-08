@@ -355,8 +355,25 @@ data class AppUiState(
     val featureFlags: Map<String, String> = emptyMap(),
 )
 
+/**
+ * Represents the current step in the onboarding flow.
+ * Requirements: 1.1, 1.2, 1.3
+ */
+@Parcelize
+enum class OnboardingStep : Parcelable {
+    /** Hero screen with value proposition and time commitment */
+    HERO,
+
+    /** Configuration cards for session length, equipment, safety */
+    CONFIGURATION,
+
+    /** Preview of personalized Today dashboard before final commitment */
+    TODAY_PREVIEW,
+}
+
 @Parcelize
 data class OnboardingUiState(
+    val currentStep: OnboardingStep = OnboardingStep.HERO,
     val sessionMinutes: Int = 30,
     val caution: Boolean = false,
     val equipment: EquipmentOption = EquipmentOption.BODYWEIGHT,
