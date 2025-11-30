@@ -13,6 +13,25 @@ The format is based on Keep a Changelog.
   - Includes safety policy references and deload cadence information
   - Both components support dismissal on outside tap and optional "Learn more" navigation
   - Requirements: 12.1-12.5, 15.1-15.5
+- TASK-UX-011/012: Verified safety messaging and RPE feedback loop implementations
+  - Confirmed safety warnings maintain alternative action recommendations (Copy.Onboarding.cautionAlternatives)
+  - Verified Plyo Budget exceeded shows low-impact plyometric substitutions
+  - Verified safety messages use positive language from Copy.Cards.Safety
+  - Confirmed RPE logging displays explanatory text about impact (RpeImpactExplanation)
+  - Verified "We will tune next session volume based on this" microcopy
+  - Confirmed RPE slider with anchor labels at 1, 5, 10
+  - Requirements: 10.1-10.5, 13.1-13.5
+- TASK-UX-010: WeekScorecard inline expansion verification
+  - Added additional tests verifying gate tile inline expansion shows "What you did" and "What's next" sections
+  - Verified progress indicators are maintained when tiles are expanded
+  - Confirmed existing implementation meets Requirements 7.1-7.5
+- TASK-UX-009: Onboarding hero screen and Today preview
+  - Added hero screen with longevity value proposition, time commitment messaging, and "what happens next" explanation before configuration
+  - Added Today preview screen showing personalized dashboard preview with 24-week milestone markers and safety badge
+  - Introduced `OnboardingStep` enum to manage multi-step onboarding flow (HERO, CONFIGURATION, TODAY_PREVIEW)
+  - Updated progress indicator to show step 0 for hero screen
+  - Added Copy.Onboarding.Hero and Copy.Onboarding.TodayPreview for new screen content
+  - Session length defaults to 30 minutes with recommendation tip as per Requirement 11.1
 - docs(agents): Refine AGENTS.md with ADR process, Design System v1, snapshot testing, accessibility, and fixture-driven testing guidelines
   - Created `docs/adr/0001-adr-process.md` documenting MADR-based ADR workflow with template and triggers
   - Added Design System v1 wrappers (`SevenButton`, `SevenCard`, `SevenText`) and token usage to coding conventions
