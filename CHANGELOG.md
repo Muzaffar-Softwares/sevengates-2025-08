@@ -6,6 +6,14 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Added
+- TASK-UX-011/012: Verified safety messaging and RPE feedback loop implementations
+  - Confirmed safety warnings maintain alternative action recommendations (Copy.Onboarding.cautionAlternatives)
+  - Verified Plyo Budget exceeded shows low-impact plyometric substitutions
+  - Verified safety messages use positive language from Copy.Cards.Safety
+  - Confirmed RPE logging displays explanatory text about impact (RpeImpactExplanation)
+  - Verified "We will tune next session volume based on this" microcopy
+  - Confirmed RPE slider with anchor labels at 1, 5, 10
+  - Requirements: 10.1-10.5, 13.1-13.5
 - docs(agents): Refine AGENTS.md with ADR process, Design System v1, snapshot testing, accessibility, and fixture-driven testing guidelines
   - Created `docs/adr/0001-adr-process.md` documenting MADR-based ADR workflow with template and triggers
   - Added Design System v1 wrappers (`SevenButton`, `SevenCard`, `SevenText`) and token usage to coding conventions
