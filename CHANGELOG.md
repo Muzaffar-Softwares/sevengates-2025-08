@@ -6,6 +6,13 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Added
+- TASK-UX-013: Contextual help system and Gate Engine rationale drawer
+  - Added InlineHelpIcon component for technical terms with tooltip display
+  - Added GateRationaleDrawer component showing Gate Engine recommendation rationale
+  - Drawer shows plain-language explanations of ACWR, sleep, and tendon load impacts
+  - Includes safety policy references and deload cadence information
+  - Both components support dismissal on outside tap and optional "Learn more" navigation
+  - Requirements: 12.1-12.5, 15.1-15.5
 - docs(agents): Refine AGENTS.md with ADR process, Design System v1, snapshot testing, accessibility, and fixture-driven testing guidelines
   - Created `docs/adr/0001-adr-process.md` documenting MADR-based ADR workflow with template and triggers
   - Added Design System v1 wrappers (`SevenButton`, `SevenCard`, `SevenText`) and token usage to coding conventions
