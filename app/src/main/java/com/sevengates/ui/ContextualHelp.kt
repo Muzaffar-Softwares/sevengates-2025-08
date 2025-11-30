@@ -82,18 +82,16 @@ fun InlineHelpIcon(
             }
         }
 
-        // Show tooltip when tapped
+        // Show tooltip when tapped - SevenTooltip provides its own dismissible scrim
         if (showTooltip) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                SevenTooltip(
-                    text = explanation,
-                    onLearnMore = onLearnMore,
-                    onDismiss = {
-                        showTooltip = false
-                        onDismiss?.invoke()
-                    },
-                )
-            }
+            SevenTooltip(
+                text = explanation,
+                onLearnMore = onLearnMore,
+                onDismiss = {
+                    showTooltip = false
+                    onDismiss?.invoke()
+                },
+            )
         }
     }
 }
