@@ -13,6 +13,10 @@ The format is based on Keep a Changelog.
   - Session length, equipment, and safety choices are no longer skipped
 
 ### Added
+- TASK-UX-010: WeekScorecard inline expansion verification
+  - Added additional tests verifying gate tile inline expansion shows "What you did" and "What's next" sections
+  - Verified progress indicators are maintained when tiles are expanded
+  - Confirmed existing implementation meets Requirements 7.1-7.5
 - TASK-UX-009: Onboarding hero screen and Today preview
   - Added hero screen with longevity value proposition, time commitment messaging, and "what happens next" explanation before configuration
   - Added Today preview screen showing personalized dashboard preview with 24-week milestone markers and safety badge
