@@ -10,7 +10,7 @@ Use this index to find the right reference while working on SevenGates. Each sec
 ## Contributing & Process
 - [Contribution Guide](CONTRIBUTING.md)
 - [CI & PR Rules](CI_AND_PR_RULES.md)
-- [Coding Conventions](CODING_CONVENTIONS.md)
+- [Coding Conventions](../README.md#4-coding-conventions)
 
 ## Architecture & Modules
 - [Architecture Decision Records (ADRs)](adr/)
@@ -31,10 +31,5 @@ Use this index to find the right reference while working on SevenGates. Each sec
 ## Domain References
 - [Tendon & Ligament Guide](exercise/tendons-and-ligaments/Strengthening%20Tendons%20and%20Ligaments_%20A%20Comprehensive%20Guide.md)
 - Additional research notes live alongside exercises under `docs/exercise/`.
-
-## UX Specs & Content
-- [Persona Flow Brief](UX_PERSONA_FLOW_BRIEF.md)
-- [Edge & Recovery Spec](UX_EDGE_RECOVERY_SPEC.md)
-- [UX Content Catalog](UX_CONTENT_CATALOG.md)
 
 Missing something? Open an issue or add a doc and link it here.

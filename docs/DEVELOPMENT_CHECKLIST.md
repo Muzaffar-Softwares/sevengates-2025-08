@@ -28,7 +28,7 @@ git config core.hooksPath .githooks
 ## 2) While implementing
 - [ ] Implement minimal code to make tests pass (TDD)
 - [ ] Keep single responsibility; split if touching many modules
-- [ ] Follow coding conventions (see `docs/CODING_CONVENTIONS.md`)
+- [ ] Follow coding conventions (see `README.md` §4 or `AGENTS.md`)
 - [ ] Use Hilt/DI patterns where appropriate
 - [ ] Use `Result` types for domain errors
 - [ ] Use Timber only in debug builds
@@ -105,4 +105,4 @@ git config core.hooksPath .githooks
 - [ ] Default local-only; document data retention & deletion path
 - [ ] Ensure sync (if enabled) uses encrypted transport
 
-References: `docs/CONTRIBUTING.md`, `docs/CODING_CONVENTIONS.md`, `docs/seven_gates_bws_inspired_feature_spec_v_0.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.cursor/rules/`.
+References: `docs/CONTRIBUTING.md`, `README.md` §4, `AGENTS.md`, `docs/seven_gates_bws_inspired_feature_spec_v_0.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.cursor/rules/`.
