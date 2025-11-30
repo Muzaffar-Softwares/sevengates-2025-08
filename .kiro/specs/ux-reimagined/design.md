@@ -237,23 +237,42 @@ data class RecommendedSession(
 - Secondary CTA: "Swap session" (outlined, visible when Yellow/Red)
 - Rationale drawer: Expandable Gate Engine explanation
 
-#### ProgressRing
+#### SnackTimeline
 ```kotlin
 @Composable
-fun ProgressRing(
-    completed: Int,
-    total: Int,
+fun SnackTimeline(
+    wakeTime: LocalTime,
+    bedTime: LocalTime,
+    currentTime: LocalTime,
+    snacks: List<SnackMarker>,
     modifier: Modifier = Modifier,
-    onTap: () -> Unit
+    onSnackTap: (SnackMarker) -> Unit = {}
+)
+
+data class SnackMarker(
+    val scheduledTime: LocalTime,
+    val completedTime: LocalTime?,
+    val isCompleted: Boolean
 )
 ```
 
-**Purpose**: Visualizes movement snack completion with clear progress indication.
+**Purpose**: Visualizes movement snack distribution across waking hours with clear temporal context.
 
 **Layout**:
-- Circular progress indicator
-- Center: "X/Y completed" text
+- Horizontal timeline bar spanning wake time to bedtime
+- Time labels at start (wake) and end (bedtime) of timeline
+- Filled circle indicators for completed snacks at their logged timestamps
+- Unfilled/outlined circle indicators for scheduled but incomplete snacks
+- Vertical "now" marker showing current time position (when within waking hours)
+- Numerical summary below: "X/Y completed"
 - Full-width CTA below: "Log movement snack"
+
+**Visual Design**:
+- Timeline track: Subtle background color (SevenColors.surfaceVariant)
+- Completed markers: Filled circles in SevenColors.primary
+- Pending markers: Outlined circles in SevenColors.outline
+- Current time marker: Vertical line in SevenColors.tertiary with subtle glow
+- Wake/bed labels: SevenText.caption style
 
 #### SetAccordion
 ```kotlin
@@ -316,7 +335,7 @@ data class OnboardingState(
 **Sections**:
 1. Readiness Card (expandable, top 3 factors)
 2. Session Card (dynamic CTA, swap option)
-3. Movement Snacks (progress ring, full-width CTA)
+3. Movement Snacks (timeline visualization, full-width CTA)
 4. Daily Log (Seven Design System components)
 
 **State Management**:
@@ -330,9 +349,11 @@ data class TodayState(
 )
 
 data class SnackProgress(
+    val wakeTime: LocalTime,
+    val bedTime: LocalTime,
+    val snacks: List<SnackMarker>,
     val completed: Int,
-    val total: Int,
-    val nextSnackEta: Duration?
+    val total: Int
 )
 ```
 
@@ -340,7 +361,7 @@ data class SnackProgress(
 - Pull-to-refresh for readiness recalculation
 - Tap readiness card to expand factors
 - Tap session card to view details/rationale
-- Tap progress ring to view snack history
+- Tap timeline markers to view snack details
 
 #### SessionLogger
 
@@ -493,10 +514,17 @@ data class SessionUiState(
 
 // Movement Snacks
 data class SnackUiState(
+    val wakeTime: LocalTime,
+    val bedTime: LocalTime,
+    val currentTime: LocalTime,
+    val snacks: List<SnackMarker>,
     val completed: Int,
-    val total: Int,
-    val nextEta: Duration?,
-    val history: List<SnackCompletion>
+    val total: Int
+)
+
+data class SnackCompletion(
+    val scheduledTime: LocalTime,
+    val completedTime: LocalTime
 )
 
 // Daily Log
@@ -532,47 +560,51 @@ data class DailyLogUiState(
 *For any* readiness status (GREEN, YELLOW, RED), the corresponding chip color SHALL match the defined color mapping in the design system.
 **Validates: Requirements 4.5**
 
-### Property 6: Progress Calculation Bounds
-*For any* completed and target snack values where target > 0, the progress ratio SHALL be bounded between 0.0 and 1.0 inclusive.
+### Property 6: Timeline Marker Position Bounds
+*For any* snack marker timestamp, the marker position on the timeline SHALL be bounded between the wake time (0%) and bedtime (100%) positions.
+**Validates: Requirements 5.1, 5.2, 5.3**
+
+### Property 7: Snack Completion State Transition
+*For any* snack completion event, the corresponding timeline marker SHALL transition from unfilled to filled state, and the completed count SHALL increment by exactly one.
+**Validates: Requirements 5.4, 5.6**
+
+### Property 8: Current Time Marker Visibility
+*For any* current time within waking hours (between wake time and bedtime), the current time marker SHALL be visible on the timeline at the correct proportional position.
 **Validates: Requirements 5.5**
 
-### Property 7: Snack Progress Increment
-*For any* snack completion event, the completed count SHALL increment by exactly one and the progress visualization SHALL reflect the new ratio.
-**Validates: Requirements 5.3**
-
-### Property 8: Rep Deviation Highlighting Threshold
+### Property 9: Rep Deviation Highlighting Threshold
 *For any* rep value that deviates more than two units from the target, a visual deviation indicator SHALL be displayed.
 **Validates: Requirements 6.1**
 
-### Property 9: Weight Deviation Feedback Threshold
+### Property 10: Weight Deviation Feedback Threshold
 *For any* weight value that deviates more than 10% from the target, coaching feedback SHALL be displayed.
 **Validates: Requirements 6.2**
 
-### Property 10: Persona Preference Round-Trip
+### Property 11: Persona Preference Round-Trip
 *For any* persona selection, storing and then retrieving the persona from preferences SHALL return the same persona value.
 **Validates: Requirements 8.2**
 
-### Property 11: Persona-Specific Copy Selection
+### Property 12: Persona-Specific Copy Selection
 *For any* persona type, the ContentRepository SHALL return copy variants that match the persona's defined tone characteristics.
 **Validates: Requirements 8.3, 8.4, 8.5**
 
-### Property 12: Touch Target Minimum Size
+### Property 13: Touch Target Minimum Size
 *For any* interactive element in the UI, the touch target size SHALL be at least 48dp in both width and height.
 **Validates: Requirements 9.4, 2.5**
 
-### Property 13: Stepper Long-Press Acceleration
+### Property 14: Stepper Long-Press Acceleration
 *For any* long-press interaction on a stepper control exceeding 500ms, the value change rate SHALL increase compared to single-tap rate.
 **Validates: Requirements 9.2**
 
-### Property 14: Weekly Time Commitment Calculation
+### Property 15: Weekly Time Commitment Calculation
 *For any* selected session duration, the displayed weekly time commitment SHALL equal the session duration multiplied by the recommended weekly frequency.
 **Validates: Requirements 11.5**
 
-### Property 15: Tooltip Dismissal on Outside Tap
+### Property 16: Tooltip Dismissal on Outside Tap
 *For any* visible tooltip, tapping outside its bounds SHALL dismiss the tooltip.
 **Validates: Requirements 12.5, 15.5**
 
-### Property 16: Gate Tile Expansion Toggle
+### Property 17: Gate Tile Expansion Toggle
 *For any* gate tile in WeekScorecard, tapping SHALL toggle between collapsed and expanded states, with expanded state showing "What you did" and "What's next" sections.
 **Validates: Requirements 7.2**
 
@@ -623,6 +655,7 @@ data class DailyLogUiState(
 - SevenSlider value updates and anchor labels
 - SevenAccordion expand/collapse animations
 - SevenBadge color mapping for readiness states
+- SnackTimeline marker positioning and state transitions
 
 **ViewModel Tests**:
 - OnboardingViewModel state transitions
@@ -661,6 +694,7 @@ data class DailyLogUiState(
 - Readiness card states (Green/Yellow/Red)
 - Session card with/without trim badges
 - Weekly review persona variants
+- SnackTimeline with various completion states and current time positions
 
 **End-to-End Tests**:
 - New user onboarding to first session
@@ -704,7 +738,7 @@ data class DailyLogUiState(
 ### Phase 3: Today Dashboard Enhancement
 - Redesign readiness card with badges and expansion
 - Update session card with dynamic CTAs
-- Implement progress ring for movement snacks
+- Implement SnackTimeline for movement snack visualization across waking hours
 - Migrate daily log to Seven Design System
 
 ### Phase 4: Session Logging Improvement
@@ -743,7 +777,7 @@ data class DailyLogUiState(
 - Hardware-accelerated transitions
 - Reduced motion support
 - Smooth 60fps accordion animations
-- Optimized progress ring rendering
+- Optimized timeline marker rendering
 
 ## Accessibility Requirements
 
@@ -756,7 +790,7 @@ data class DailyLogUiState(
 - All icons and image buttons
 - Stepper increment/decrement controls
 - Badge status indicators
-- Progress ring completion state
+- Timeline markers and current time indicator
 
 ### Screen Reader Support
 - Logical navigation order

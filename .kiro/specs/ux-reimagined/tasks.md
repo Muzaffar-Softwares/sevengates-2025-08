@@ -125,8 +125,8 @@
   - _Requirements: 8.1_
 
 - [ ]* 2.5.1 Write property tests for persona system
-  - **Property 10: Persona Preference Round-Trip**
-  - **Property 11: Persona-Specific Copy Selection**
+  - **Property 11: Persona Preference Round-Trip**
+  - **Property 12: Persona-Specific Copy Selection**
   - For any persona, store/retrieve returns same value
   - **Validates: Requirements 8.2, 8.3, 8.4, 8.5**
 
@@ -190,46 +190,52 @@
   - Verify all tests pass
   - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
 
-- [x] 5. Write failing tests for ProgressRing movement snack visualization
+- [x] 5. Write failing tests for SnackTimeline movement snack visualization
 
 
 
 
 
+  - Write test for horizontal timeline display from wake time to bedtime (verify it fails)
+  - Write test for filled markers at completed snack timestamps (verify it fails)
+  - Write test for unfilled markers at scheduled but incomplete snack timestamps (verify it fails)
+  - Write test for current time marker visibility during waking hours (verify it fails)
+  - Write test for marker state transition on snack completion (verify it fails)
+  - Write test for maintaining numerical display alongside timeline (verify it fails)
+  - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
+
+- [x] 5.1 Implement SnackTimeline movement snack visualization to pass tests
 
 
-  - Write test for circular progress indicator display (verify it fails)
-  - Write test for progress calculation (completed/target) (verify it fails)
-  - Write test for maintaining numerical display (verify it fails)
-  - Write test for update on snack completion (verify it fails)
-  - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
-
-- [ ] 5.1 Implement ProgressRing movement snack visualization to pass tests
-  - Add circular progress indicator showing completed vs target snacks
-  - Implement progress calculation with bounds checking
-  - Maintain existing numerical display of snack completion
-  - Update visualization on snack completion
+  - Create SnackTimeline composable with horizontal timeline from wake to bedtime
+  - Add filled circle markers for completed snacks at logged timestamps
+  - Add unfilled/outlined circle markers for scheduled but incomplete snacks
+  - Implement current time marker (vertical line) when within waking hours
+  - Maintain numerical summary display (X/Y completed) alongside timeline
   - Preserve existing full-width button for scheduling snacks
   - Verify all tests pass
-  - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
+  - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
 
-- [ ]* 5.2 Write property tests for ProgressRing calculations
-  - **Property 6: Progress Calculation Bounds**
-  - **Property 7: Snack Progress Increment**
-  - For any completed/target values, progress bounded [0,1]
-  - **Validates: Requirements 5.3, 5.5**
+- [ ]* 5.2 Write property tests for SnackTimeline
+  - **Property 6: Timeline Marker Position Bounds**
+  - **Property 7: Snack Completion State Transition**
+  - **Property 8: Current Time Marker Visibility**
+  - For any snack marker, position bounded between wake (0%) and bedtime (100%)
+  - For any completion event, marker transitions unfilled→filled and count increments
+  - For any current time within waking hours, now marker is visible at correct position
+  - **Validates: Requirements 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7**
 
-- [-] 6. Write failing tests for TodayDashboard integration
+- [ ] 6. Write failing tests for TodayDashboard integration
   - Write test for ReadinessCard expansion integration (verify it fails)
   - Write test for SessionCard dynamic CTA integration (verify it fails)
-  - Write test for ProgressRing visualization integration (verify it fails)
+  - Write test for SnackTimeline visualization integration (verify it fails)
   - Write test for DailyLogCard Seven Design System integration (verify it fails)
   - _Requirements: 3.1, 4.1, 5.1, 2.1_
 
-- [x] 6.1 Implement TodayDashboard integration to pass tests
+- [ ] 6.1 Implement TodayDashboard integration to pass tests
   - Verify ReadinessCard expansion works in dashboard context
   - Verify SessionCard dynamic CTA displays correctly
-  - Verify ProgressRing visualization renders properly
+  - Verify SnackTimeline visualization renders properly with wake/bed times
   - Verify DailyLogCard uses Seven Design System components
   - Verify all tests pass
   - _Requirements: 3.1, 4.1, 5.1, 2.1_
@@ -276,8 +282,8 @@
   - _Requirements: 6.1, 6.2_
 
 - [ ]* 7.1.1 Write property tests for deviation thresholds
-  - **Property 8: Rep Deviation Highlighting Threshold**
-  - **Property 9: Weight Deviation Feedback Threshold**
+  - **Property 9: Rep Deviation Highlighting Threshold**
+  - **Property 10: Weight Deviation Feedback Threshold**
   - For any deviation > threshold, feedback is shown
   - **Validates: Requirements 6.1, 6.2**
 
@@ -301,8 +307,8 @@
   - _Requirements: 9.1, 9.2, 9.3, 9.4_
 
 - [ ]* 7.3.1 Write property tests for accessibility requirements
-  - **Property 12: Touch Target Minimum Size**
-  - **Property 13: Stepper Long-Press Acceleration**
+  - **Property 13: Touch Target Minimum Size**
+  - **Property 14: Stepper Long-Press Acceleration**
   - For all interactive elements, touch targets >= 48dp
   - **Validates: Requirements 9.2, 9.4, 2.5**
 
@@ -438,7 +444,7 @@
   - _Requirements: 11.1, 11.2, 11.5_
 
 - [ ]* 9.5.1 Write property test for weekly time commitment calculation
-  - **Property 14: Weekly Time Commitment Calculation**
+  - **Property 15: Weekly Time Commitment Calculation**
   - For any session duration, weekly commitment = duration × frequency
   - **Validates: Requirements 11.5**
 
@@ -464,7 +470,7 @@
   - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
 - [ ]* 10.1.1 Write property test for gate tile expansion
-  - **Property 16: Gate Tile Expansion Toggle**
+  - **Property 17: Gate Tile Expansion Toggle**
   - For any gate tile tap, state toggles and sections appear
   - **Validates: Requirements 7.2**
 
@@ -501,7 +507,7 @@
   - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
 
 - [ ]* 13.1.1 Write property test for tooltip dismissal
-  - **Property 15: Tooltip Dismissal on Outside Tap**
+  - **Property 16: Tooltip Dismissal on Outside Tap**
   - For any visible tooltip, outside tap dismisses it
   - **Validates: Requirements 12.5, 15.5**
 
