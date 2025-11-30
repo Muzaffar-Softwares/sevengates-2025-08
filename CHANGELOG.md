@@ -6,6 +6,9 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Fixed
+- TASK-UX-013: InlineHelpIcon now meets accessibility requirements
+  - Tap target increased from 24dp to 48dp via minimumInteractiveComponentSize()
+  - Added meaningful contentDescription "Help for {term}" for TalkBack users
 - TASK-UX-009: Onboarding flow now advances through all steps instead of completing immediately
   - Hero screen CTA advances to CONFIGURATION step instead of completing onboarding
   - Configuration screen CTA advances to TODAY_PREVIEW step
@@ -13,6 +16,18 @@ The format is based on Keep a Changelog.
   - Session length, equipment, and safety choices are no longer skipped
 
 ### Added
+- TASK-UX-014: Final integration and accessibility verification completed
+  - All non-optional UX reimagined tasks verified (Tasks 9-13)
+  - Full test suite passes: ktlintCheck, detekt, testDebugUnitTest
+  - assembleDebug builds successfully
+  - Feature branches pushed: TASK-UX-009, TASK-UX-010, TASK-UX-011, TASK-UX-013
+- TASK-UX-013: Contextual help system and Gate Engine rationale drawer
+  - Added InlineHelpIcon component for technical terms with tooltip display
+  - Added GateRationaleDrawer component showing Gate Engine recommendation rationale
+  - Drawer shows plain-language explanations of ACWR, sleep, and tendon load impacts
+  - Includes safety policy references and deload cadence information
+  - Both components support dismissal on outside tap and optional "Learn more" navigation
+  - Requirements: 12.1-12.5, 15.1-15.5
 - TASK-UX-011/012: Verified safety messaging and RPE feedback loop implementations
   - Confirmed safety warnings maintain alternative action recommendations (Copy.Onboarding.cautionAlternatives)
   - Verified Plyo Budget exceeded shows low-impact plyometric substitutions
