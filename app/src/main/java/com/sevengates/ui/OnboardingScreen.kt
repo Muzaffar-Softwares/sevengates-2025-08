@@ -52,11 +52,14 @@ fun OnboardingScreen(
     onEquipmentSelected: (EquipmentOption) -> Unit,
     onToggleAdvancedEquipment: (Boolean) -> Unit,
     onSnackToggle: (Boolean) -> Unit = {},
-    onContinue: () -> Unit,
-    onBack: () -> Unit = {},
+    onAdvanceStep: (OnboardingStep) -> Unit,
+    onCompleteOnboarding: () -> Unit,
 ) {
     when (state.currentStep) {
-        OnboardingStep.HERO -> OnboardingHeroScreen(onContinue = onContinue)
+        OnboardingStep.HERO ->
+            OnboardingHeroScreen(
+                onContinue = { onAdvanceStep(OnboardingStep.CONFIGURATION) },
+            )
         OnboardingStep.CONFIGURATION ->
             OnboardingConfigurationScreen(
                 state = state,
@@ -65,14 +68,14 @@ fun OnboardingScreen(
                 onEquipmentSelected = onEquipmentSelected,
                 onToggleAdvancedEquipment = onToggleAdvancedEquipment,
                 onSnackToggle = onSnackToggle,
-                onContinue = onContinue,
-                onBack = onBack,
+                onContinue = { onAdvanceStep(OnboardingStep.TODAY_PREVIEW) },
+                onBack = { onAdvanceStep(OnboardingStep.HERO) },
             )
         OnboardingStep.TODAY_PREVIEW ->
             OnboardingTodayPreviewScreen(
                 state = state,
-                onContinue = onContinue,
-                onBack = onBack,
+                onContinue = onCompleteOnboarding,
+                onBack = { onAdvanceStep(OnboardingStep.CONFIGURATION) },
             )
     }
 }

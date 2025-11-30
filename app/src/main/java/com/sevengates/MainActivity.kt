@@ -278,7 +278,6 @@ private fun renderAppState(
                 onUpdateOnboarding = onUpdateOnboarding,
                 onToggleAdvancedEquipment = onToggleAdvancedEquipment,
                 onCompleteOnboarding = onCompleteOnboarding,
-                onBack = onNavigateBack,
             )
         is AppRoute.Tab ->
             TabRoute(
@@ -324,7 +323,6 @@ private fun OnboardingRoute(
     onUpdateOnboarding: (OnboardingUiState) -> Unit,
     onToggleAdvancedEquipment: (Boolean) -> Unit,
     onCompleteOnboarding: () -> Unit,
-    onBack: () -> Unit,
 ) {
     OnboardingScreen(
         state = onboardingState,
@@ -348,8 +346,10 @@ private fun OnboardingRoute(
             )
         },
         onToggleAdvancedEquipment = onToggleAdvancedEquipment,
-        onContinue = onCompleteOnboarding,
-        onBack = onBack,
+        onAdvanceStep = { step ->
+            onUpdateOnboarding(onboardingState.copy(currentStep = step))
+        },
+        onCompleteOnboarding = onCompleteOnboarding,
     )
 }
 
