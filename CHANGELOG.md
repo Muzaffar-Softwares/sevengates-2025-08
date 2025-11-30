@@ -6,6 +6,10 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Added
+- TASK-UX-010: WeekScorecard inline expansion verification
+  - Added additional tests verifying gate tile inline expansion shows "What you did" and "What's next" sections
+  - Verified progress indicators are maintained when tiles are expanded
+  - Confirmed existing implementation meets Requirements 7.1-7.5
 - docs(agents): Refine AGENTS.md with ADR process, Design System v1, snapshot testing, accessibility, and fixture-driven testing guidelines
   - Created `docs/adr/0001-adr-process.md` documenting MADR-based ADR workflow with template and triggers
   - Added Design System v1 wrappers (`SevenButton`, `SevenCard`, `SevenText`) and token usage to coding conventions

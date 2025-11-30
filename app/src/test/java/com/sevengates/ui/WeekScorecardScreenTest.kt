@@ -129,6 +129,62 @@ class WeekScorecardScreenTest {
         composeTestRule.onNodeWithText("Next focus: Add one Zone 2 ride").assertIsDisplayed()
     }
 
+    // Task 10: Additional test for inline expansion requirements 7.1, 7.2
+    @Test
+    fun `gate tile expands inline to show what you did and whats next sections`() {
+        val states = buildStatesFromFixture("gates/vo2_unlock.json")
+        composeTestRule.setContent {
+            WeekScorecard(states = states)
+        }
+
+        // Before expansion, "What you did" should not be visible
+        composeTestRule.onNodeWithText("What you did", useUnmergedTree = true).assertDoesNotExist()
+        composeTestRule.onNodeWithText("What's next", useUnmergedTree = true).assertDoesNotExist()
+
+        // Tap to expand
+        composeTestRule
+            .onNodeWithTag("GateTile-VO2-Header", useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.waitForIdle()
+
+        // After expansion, both sections should be visible inline
+        composeTestRule.onNodeWithText("What you did", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("What's next", useUnmergedTree = true).assertIsDisplayed()
+
+        // Recommended session info should also be visible (Requirement 7.5)
+        composeTestRule.onNodeWithText("Recommended:", substring = true, useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `gate tile maintains progress indicator when expanded`() {
+        val states = buildStatesFromFixture("gates/vo2_unlock.json")
+        composeTestRule.setContent {
+            WeekScorecard(states = states)
+        }
+
+        // Progress indicator should exist for VO2 gate before expansion
+        composeTestRule
+            .onNode(
+                hasText("Progress", substring = true)
+                    .and(hasAnyAncestor(hasTestTag("GateTile-VO2"))),
+                useUnmergedTree = true,
+            ).assertExists()
+
+        // Expand the tile
+        composeTestRule
+            .onNodeWithTag("GateTile-VO2-Header", useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.waitForIdle()
+
+        // Progress indicator should still exist for VO2 gate after expansion (Requirement 7.3)
+        composeTestRule
+            .onNode(
+                hasText("Progress", substring = true)
+                    .and(hasAnyAncestor(hasTestTag("GateTile-VO2"))),
+                useUnmergedTree = true,
+            ).assertExists()
+    }
+
     private fun buildStatesFromFixture(path: String): List<GateTileState> {
         return buildWeekScorecardStatesFromFixture(path)
     }
