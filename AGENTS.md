@@ -10,7 +10,7 @@ This document is the canonical source of truth for all repo processes and polici
 ## Quick-Start Checklist
 1. Confirm you are on WSL 2 (Ubuntu 24.04) with the toolchain versions listed under Build, Test, and Development Commands; update SDK/Gradle as needed.
 2. Set up GitHub CLI: run `gh repo set-default Muzaffar-Softwares/sevengates-2025-08` if this is a fresh clone (see GitHub CLI Setup).
-3. Create `feature/<TASK-ID>-short-description` from `main` (details in Branching, Commits, and PRs).
+3. Create `feature/<TASK-ID>-short-description` from `main` or from another feature branch when stacking diffs (details in Branching, Commits, and PRs).
 4. Write a failing test or fixture first; prove it fails (see Testing).
 5. Implement the minimal change, update docs/`CHANGELOG.md`, and refresh snapshots or Room schemas if applicable.
 6. Run the full local gate: `./gradlew check`, `./gradlew assembleDebug`, and `./gradlew connectedDebugAndroidTest` whenever UI or platform behaviour changes.
@@ -93,16 +93,17 @@ The `-lc` flag makes bash act as a login shell, sourcing `~/.profile` where the 
 - **Wrong MCP package**: Use `@modelcontextprotocol/server-github` (npm), not `mcp-server-github` (wrong PyPI package).
 
 ## Development Workflow
-1. **Create a feature branch** from `main` using the `feature/<TASK-ID>-short-description` pattern (see Branching, Commits, and PRs for guardrails).
-2. **Write a failing test** (unit, integration, or UI) that captures the desired behaviour, and prove it fails.
-3. **Implement the minimal code** needed to make the new test pass while following Kotlin/Compose conventions.
-4. **Run the full local gate** before committing:
+1. **Verify you are NOT on `main`** before making any changes. Run `git branch --show-current` and confirm the output is a feature branch, not `main`. If on `main`, create or switch to a feature branch first.
+2. **Create a feature branch** using the `feature/<TASK-ID>-short-description` pattern. Branch from `main` for standalone work, or from another feature branch when stacking diffs (see Branching, Commits, and PRs for guardrails).
+3. **Write a failing test** (unit, integration, or UI) that captures the desired behaviour, and prove it fails.
+4. **Implement the minimal code** needed to make the new test pass while following Kotlin/Compose conventions.
+5. **Run the full local gate** before committing:
    - `./gradlew check` (runs ktlint, detekt, unit tests, Jacoco coverage verification, and Paparazzi)
    - `./gradlew assembleDebug`
    - `./gradlew connectedDebugAndroidTest` (run locally when device or Android platform behaviour changes; CI runs it on every PR)
    - The pre-commit hook automatically runs ktlint, detekt, unit tests, and the coverage gate for code changes while skipping docs-only commits.
-5. **Commit with Conventional Commits** using the task token rules below.
-6. **Open a PR** with changelog/doc updates, a test plan, and any required screenshots, ensuring CI is green.
+6. **Commit with Conventional Commits** using the task token rules below.
+7. **Open a PR** with changelog/doc updates, a test plan, and any required screenshots, ensuring CI is green.
 
 ## Coding Style & Naming Conventions
 - Adopt the official Kotlin style (4-space indentation); `ktlint` is the source of truth.
@@ -137,6 +138,7 @@ The `-lc` flag makes bash act as a login shell, sourcing `~/.profile` where the 
 - Bash tests are not part of the Gradle build; run them manually when working on hook logic.
 
 ## Branching, Commits, and PRs
+- **Direct pushes to `main` are prohibited**; all changes must go through a feature branch and PR. This ensures CI validates every change before it lands.
 - Branch names follow `feature/<TASK-ID>-short-description`; keep changes scoped (<=300 LOC). No `WIP` commits; squash/fixup locally.
 - Use Conventional Commits with rationale plus the task token, e.g., `feat(schedule): add plyo exposure cap -- TASK-CORE-012`.
 - Docs-only commits (`docs/**`, `**/*.md` changes only) omit the task token, e.g., `docs(roadmap): clarify M6 dependencies`. Mixed changes (code + docs/`CHANGELOG.md`) require the token, e.g., `feat(gates): add deload -- TASK-GATE-006`.
