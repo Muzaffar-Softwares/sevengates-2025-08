@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on Keep a Changelog.
 
 ## Unreleased
+### Fixed
+- TASK-UX-009: Onboarding flow now advances through all steps instead of completing immediately
+  - Hero screen CTA advances to CONFIGURATION step instead of completing onboarding
+  - Configuration screen CTA advances to TODAY_PREVIEW step
+  - Only TODAY_PREVIEW screen "Commit & Continue" CTA completes onboarding
+  - Session length, equipment, and safety choices are no longer skipped
+
 ### Added
 - TASK-UX-009: Onboarding hero screen and Today preview
   - Added hero screen with longevity value proposition, time commitment messaging, and "what happens next" explanation before configuration
