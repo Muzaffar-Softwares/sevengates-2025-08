@@ -13,6 +13,14 @@ The format is based on Keep a Changelog.
   - Session length, equipment, and safety choices are no longer skipped
 
 ### Added
+- TASK-UX-011/012: Verified safety messaging and RPE feedback loop implementations
+  - Confirmed safety warnings maintain alternative action recommendations (Copy.Onboarding.cautionAlternatives)
+  - Verified Plyo Budget exceeded shows low-impact plyometric substitutions
+  - Verified safety messages use positive language from Copy.Cards.Safety
+  - Confirmed RPE logging displays explanatory text about impact (RpeImpactExplanation)
+  - Verified "We will tune next session volume based on this" microcopy
+  - Confirmed RPE slider with anchor labels at 1, 5, 10
+  - Requirements: 10.1-10.5, 13.1-13.5
 - TASK-UX-010: WeekScorecard inline expansion verification
   - Added additional tests verifying gate tile inline expansion shows "What you did" and "What's next" sections
   - Verified progress indicators are maintained when tiles are expanded
