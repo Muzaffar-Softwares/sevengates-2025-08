@@ -191,11 +191,6 @@
   - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5_
 
 - [x] 5. Write failing tests for SnackTimeline movement snack visualization
-
-
-
-
-
   - Write test for horizontal timeline display from wake time to bedtime (verify it fails)
   - Write test for filled markers at completed snack timestamps (verify it fails)
   - Write test for unfilled markers at scheduled but incomplete snack timestamps (verify it fails)
@@ -205,8 +200,6 @@
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
 
 - [x] 5.1 Implement SnackTimeline movement snack visualization to pass tests
-
-
   - Create SnackTimeline composable with horizontal timeline from wake to bedtime
   - Add filled circle markers for completed snacks at logged timestamps
   - Add unfilled/outlined circle markers for scheduled but incomplete snacks
@@ -225,14 +218,14 @@
   - For any current time within waking hours, now marker is visible at correct position
   - **Validates: Requirements 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7**
 
-- [ ] 6. Write failing tests for TodayDashboard integration
+- [x] 6. Write failing tests for TodayDashboard integration
   - Write test for ReadinessCard expansion integration (verify it fails)
   - Write test for SessionCard dynamic CTA integration (verify it fails)
   - Write test for SnackTimeline visualization integration (verify it fails)
   - Write test for DailyLogCard Seven Design System integration (verify it fails)
   - _Requirements: 3.1, 4.1, 5.1, 2.1_
 
-- [ ] 6.1 Implement TodayDashboard integration to pass tests
+- [x] 6.1 Implement TodayDashboard integration to pass tests
   - Verify ReadinessCard expansion works in dashboard context
   - Verify SessionCard dynamic CTA displays correctly
   - Verify SnackTimeline visualization renders properly with wake/bed times
@@ -261,10 +254,6 @@
   - Ask the user if questions arise
 
 - [x] 7. Write failing tests for SetAccordion composite component
-
-
-
-
   - Write test for ExerciseLog and SetLog data models (verify it fails)
   - Write test for deviation detection logic (verify it fails)
   - Write test for highlighting thresholds (verify it fails)
@@ -272,8 +261,6 @@
   - _Requirements: 6.1, 6.2_
 
 - [x] 7.1 Implement SetAccordion to pass tests
-
-
   - Create ExerciseLog and SetLog data models
   - Implement SetAccordion composable with collapsible sets
   - Add inline deviation highlighting (>2 from target)
@@ -288,8 +275,6 @@
   - **Validates: Requirements 6.1, 6.2**
 
 - [x] 7.2 Write failing tests for stepper accessibility enhancements
-
-
   - Write test for content description presence (verify it fails)
   - Write test for touch target sizes (verify it fails)
   - Write test for long-press acceleration behavior (verify it fails)
@@ -297,8 +282,6 @@
   - _Requirements: 9.1, 9.2, 9.3, 9.4_
 
 - [x] 7.3 Implement stepper accessibility enhancements to pass tests
-
-
   - Add content descriptions to increment/decrement buttons
   - Implement long-press acceleration
   - Add optional direct numeric input
@@ -313,26 +296,18 @@
   - **Validates: Requirements 9.2, 9.4, 2.5**
 
 - [x] 7.4 Write failing tests for stepper haptic feedback
-
-
   - Write test for haptic feedback on value changes (verify it fails)
   - Write test for stronger feedback on long-press (verify it fails)
   - _Requirements: 9.5_
 
-
 - [x] 7.5 Implement stepper haptic feedback to pass tests
-
-
   - Add haptic feedback on value changes
   - Implement stronger feedback on long-press
   - Test across different devices
   - Verify all tests pass
   - _Requirements: 9.5_
 
-- [-] 8. Write failing tests for SessionLogger screen
-
-
-
+- [x] 8. Write failing tests for SessionLogger screen
   - Write test for SessionLogState data model (verify it fails)
   - Write test for SessionLogViewModel deviation tracking (verify it fails)
   - Write test for accordion expand/collapse behavior (verify it fails)
@@ -341,10 +316,6 @@
   - _Requirements: 6.1, 6.4_
 
 - [x] 8.1 Implement SessionLogger to pass tests
-
-
-
-
   - Implement SessionLogState data model with exercise list
   - Create SessionLogViewModel with deviation tracking
   - Compose SessionLogger with SetAccordion components
@@ -353,19 +324,12 @@
   - _Requirements: 6.1, 6.4_
 
 - [x] 8.2 Write failing tests for action bar hierarchy
-
-
   - Write test for filled button styling on "Save session" (verify it fails)
   - Write test for outlined styling on secondary actions (verify it fails)
   - Write test for snack scheduling post-save flow (verify it fails)
   - _Requirements: 6.5_
 
 - [x] 8.3 Implement action bar hierarchy to pass tests
-
-
-
-
-
   - Apply filled button styling to "Save session"
   - Apply outlined styling to secondary actions
   - Move snack scheduling to post-save suggestion
@@ -373,18 +337,12 @@
   - _Requirements: 6.5_
 
 - [x] 8.4 Write failing tests for RPE feedback loop
-
-
-
   - Write test for impact explanation display (verify it fails)
   - Write test for connection to next session prescription (verify it fails)
   - Write test for "Why this matters" tooltip (verify it fails)
   - _Requirements: 13.1, 13.2, 13.3_
 
 - [x] 8.5 Implement RPE feedback loop to pass tests
-
-
-
   - Display impact explanation when RPE is adjusted
   - Show connection to next session prescription
   - Implement tooltip with "Why this matters"
@@ -392,9 +350,6 @@
   - _Requirements: 13.1, 13.2, 13.3_
 
 - [x] 8.6 Checkpoint - Session Logger Complete
-
-
-
   - Ensure all session logger tests pass
   - Verify deviation tracking and RPE feedback work correctly
   - Ask the user if questions arise
