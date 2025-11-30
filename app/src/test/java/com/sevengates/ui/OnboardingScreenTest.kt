@@ -4,7 +4,9 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.sevengates.designsystem.SevenTheme
 import org.junit.Rule
 import org.junit.Test
@@ -16,12 +18,107 @@ class OnboardingScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    // Task 9: Hero screen tests
+    @Test
+    fun heroScreen_displaysValueProposition() {
+        composeRule.setContent {
+            SevenTheme {
+                OnboardingScreen(
+                    state = OnboardingUiState(currentStep = OnboardingStep.HERO),
+                    onMinutesSelected = {},
+                    onCautionToggle = {},
+                    onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
+                    onContinue = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("Onboarding-Hero").assertIsDisplayed()
+        composeRule.onNodeWithText(Copy.Onboarding.Hero.valueProposition, substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun heroScreen_displaysTimeCommitment() {
+        composeRule.setContent {
+            SevenTheme {
+                OnboardingScreen(
+                    state = OnboardingUiState(currentStep = OnboardingStep.HERO),
+                    onMinutesSelected = {},
+                    onCautionToggle = {},
+                    onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
+                    onContinue = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(Copy.Onboarding.Hero.timeCommitment, substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun heroScreen_displaysWhatsNext() {
+        composeRule.setContent {
+            SevenTheme {
+                OnboardingScreen(
+                    state = OnboardingUiState(currentStep = OnboardingStep.HERO),
+                    onMinutesSelected = {},
+                    onCautionToggle = {},
+                    onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
+                    onContinue = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(Copy.Onboarding.Hero.whatsNext, substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun heroScreen_progressIndicatorAtZero() {
+        composeRule.setContent {
+            SevenTheme {
+                OnboardingScreen(
+                    state = OnboardingUiState(currentStep = OnboardingStep.HERO),
+                    onMinutesSelected = {},
+                    onCautionToggle = {},
+                    onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
+                    onContinue = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("Onboarding-Progress").assertIsDisplayed()
+        composeRule.onNodeWithText("Step 0 of", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun heroScreen_continueNavigatesToConfiguration() {
+        var navigatedToConfig = false
+        composeRule.setContent {
+            SevenTheme {
+                OnboardingScreen(
+                    state = OnboardingUiState(currentStep = OnboardingStep.HERO),
+                    onMinutesSelected = {},
+                    onCautionToggle = {},
+                    onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
+                    onContinue = { navigatedToConfig = true },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("Onboarding-Hero-Continue").performClick()
+        assert(navigatedToConfig) { "Expected Continue to trigger navigation" }
+    }
+
     @Test
     fun showsContinueCta() {
         composeRule.setContent {
             SevenTheme {
                 OnboardingScreen(
-                    state = OnboardingUiState(),
+                    state = OnboardingUiState(currentStep = OnboardingStep.CONFIGURATION),
                     onMinutesSelected = {},
                     onCautionToggle = {},
                     onEquipmentSelected = {},
@@ -35,6 +132,123 @@ class OnboardingScreenTest {
         composeRule.onNodeWithText(Copy.Onboarding.ctaContinue).assertIsDisplayed()
     }
 
+    // Task 9.2: Today preview screen tests
+    @Test
+    fun todayPreview_displaysPersonalizedDashboardPreview() {
+        composeRule.setContent {
+            SevenTheme {
+                OnboardingScreen(
+                    state = OnboardingUiState(currentStep = OnboardingStep.TODAY_PREVIEW),
+                    onMinutesSelected = {},
+                    onCautionToggle = {},
+                    onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
+                    onContinue = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("Onboarding-TodayPreview").assertIsDisplayed()
+        composeRule.onNodeWithText(Copy.Onboarding.TodayPreview.subheadline, substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun todayPreview_displaysMilestoneMarkers() {
+        composeRule.setContent {
+            SevenTheme {
+                OnboardingScreen(
+                    state = OnboardingUiState(currentStep = OnboardingStep.TODAY_PREVIEW),
+                    onMinutesSelected = {},
+                    onCautionToggle = {},
+                    onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
+                    onContinue = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("Onboarding-TodayPreview-Milestones").assertIsDisplayed()
+        composeRule.onNodeWithText(Copy.Onboarding.TodayPreview.milestoneLabel, substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun todayPreview_displaysSafetyBadgeWhenCautionEnabled() {
+        composeRule.setContent {
+            SevenTheme {
+                OnboardingScreen(
+                    state = OnboardingUiState(currentStep = OnboardingStep.TODAY_PREVIEW, caution = true),
+                    onMinutesSelected = {},
+                    onCautionToggle = {},
+                    onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
+                    onContinue = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("Onboarding-TodayPreview-SafetyBadge").assertIsDisplayed()
+        composeRule.onNodeWithText("Safety Mode", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun todayPreview_commitCtaNavigates() {
+        var committed = false
+        composeRule.setContent {
+            SevenTheme {
+                OnboardingScreen(
+                    state = OnboardingUiState(currentStep = OnboardingStep.TODAY_PREVIEW),
+                    onMinutesSelected = {},
+                    onCautionToggle = {},
+                    onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
+                    onContinue = { committed = true },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("Onboarding-TodayPreview-Commit").performClick()
+        assert(committed) { "Expected Commit to trigger navigation" }
+    }
+
+    // Task 9.4-9.5: Session length default recommendation tests
+    @Test
+    fun sessionLength_defaultsTo30Minutes() {
+        composeRule.setContent {
+            SevenTheme {
+                OnboardingScreen(
+                    state = OnboardingUiState(currentStep = OnboardingStep.CONFIGURATION),
+                    onMinutesSelected = {},
+                    onCautionToggle = {},
+                    onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
+                    onContinue = {},
+                )
+            }
+        }
+
+        // The default should be 30 minutes (per OnboardingUiState default)
+        composeRule.onNodeWithTag("Onboarding-Session-30").assertIsDisplayed()
+    }
+
+    @Test
+    fun sessionLength_displaysRecommendationTip() {
+        composeRule.setContent {
+            SevenTheme {
+                OnboardingScreen(
+                    state = OnboardingUiState(currentStep = OnboardingStep.CONFIGURATION),
+                    onMinutesSelected = {},
+                    onCautionToggle = {},
+                    onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
+                    onContinue = {},
+                )
+            }
+        }
+
+        // Session tip should be displayed explaining tradeoffs
+        composeRule.onNodeWithText(Copy.Onboarding.sessionTip, substring = true).assertIsDisplayed()
+    }
+
     @Test
     fun safetyAlternativesVisibleWhenCautionEnabled() {
         composeRule.setContent {
@@ -42,6 +256,7 @@ class OnboardingScreenTest {
                 OnboardingScreen(
                     state =
                         OnboardingUiState(
+                            currentStep = OnboardingStep.CONFIGURATION,
                             caution = true,
                             cautionAcknowledged = true,
                         ),
