@@ -56,6 +56,15 @@ data class SnackTimelineConfig(
 private val TIME_FORMATTER = DateTimeFormatter.ofPattern("h:mm a")
 
 /**
+ * Layout dimensions for timeline marker positioning.
+ */
+@Immutable
+private data class MarkerLayout(
+    val trackWidth: Dp,
+    val markerSize: Dp,
+)
+
+/**
  * SnackTimeline displays a horizontal timeline representing the user's waking hours
  * with markers for scheduled and completed movement snacks.
  */
@@ -127,20 +136,23 @@ private fun TimelineBar(
         modifier = Modifier.fillMaxWidth().height(40.dp).testTag("snack_timeline_track"),
     ) {
         val markerSize = 16.dp
-        val trackWidth = maxWidth - markerSize // Account for marker size padding
+        val layout =
+            MarkerLayout(
+                trackWidth = maxWidth - markerSize, // Account for marker size padding
+                markerSize = markerSize,
+            )
         TrackBackground()
         SnackMarkers(
             snacks = config.snacks,
             timeCalc = timeCalc,
-            trackWidth = trackWidth,
-            markerSize = markerSize,
+            layout = layout,
             onSnackTap = onSnackTap,
         )
         if (timeCalc.isWithinWakingHours) {
             CurrentTimeMarker(
                 currentTime = config.currentTime,
                 position = timeCalc.calculatePosition(config.currentTime),
-                trackWidth = trackWidth,
+                trackWidth = layout.trackWidth,
                 modifier = Modifier.align(Alignment.CenterStart),
             )
         }
@@ -165,8 +177,7 @@ private fun BoxScope.TrackBackground() {
 private fun BoxScope.SnackMarkers(
     snacks: List<SnackMarker>,
     timeCalc: TimelineCalculation,
-    trackWidth: Dp,
-    markerSize: Dp,
+    layout: MarkerLayout,
     onSnackTap: (SnackMarker) -> Unit,
 ) {
     snacks.forEachIndexed { index, snack ->
@@ -176,8 +187,7 @@ private fun BoxScope.SnackMarkers(
             snack = snack,
             index = index,
             position = position,
-            trackWidth = trackWidth,
-            markerSize = markerSize,
+            layout = layout,
             onTap = { onSnackTap(snack) },
             modifier = Modifier.align(Alignment.CenterStart),
         )
@@ -207,19 +217,18 @@ private fun TimeLabels(
     }
 }
 
-@Suppress("FunctionName")
+@Suppress("FunctionName", "LongParameterList")
 @Composable
 private fun SnackMarkerIndicator(
     snack: SnackMarker,
     index: Int,
     position: Float,
-    trackWidth: Dp,
-    markerSize: Dp,
+    layout: MarkerLayout,
     onTap: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
-    val offsetX = with(density) { (trackWidth.toPx() * position).toDp() }
+    val offsetX = with(density) { (layout.trackWidth.toPx() * position).toDp() }
     val displayTime =
         if (snack.isCompleted && snack.completedTime != null) {
             snack.completedTime
@@ -244,13 +253,13 @@ private fun SnackMarkerIndicator(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = markerSize / 2),
+                .padding(horizontal = layout.markerSize / 2),
     ) {
         Box(
             modifier =
                 Modifier
                     .offset(x = offsetX)
-                    .size(markerSize)
+                    .size(layout.markerSize)
                     .clip(CircleShape)
                     .then(
                         if (snack.isCompleted) {
