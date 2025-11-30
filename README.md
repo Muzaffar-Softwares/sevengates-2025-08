@@ -245,7 +245,7 @@ Contributions are welcome! We follow a structured development process.
 -   **Contribution Guide:** Follow [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for workflow expectations.
 -   **Roadmap:** See the chronological development plan in [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
 -   **Checklist:** For day-to-day tasks, please follow the [docs/DEVELOPMENT_CHECKLIST.md](docs/DEVELOPMENT_CHECKLIST.md).
--   **Conventions:** All code must adhere to the [docs/CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md).
+-   **Conventions:** All code must adhere to the coding conventions in section 4 above and [AGENTS.md](AGENTS.md).
 
 ### Roadmap Sync
 
