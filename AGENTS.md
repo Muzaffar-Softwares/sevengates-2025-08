@@ -11,10 +11,11 @@ This document is the canonical source of truth for all repo processes and polici
 1. Confirm you are on WSL 2 (Ubuntu 24.04) with the toolchain versions listed under Build, Test, and Development Commands; update SDK/Gradle as needed.
 2. Set up GitHub CLI: run `gh repo set-default Muzaffar-Softwares/sevengates-2025-08` if this is a fresh clone (see GitHub CLI Setup).
 3. Create `feature/<TASK-ID>-short-description` from `main` or from another feature branch when stacking diffs (details in Branching, Commits, and PRs).
-4. Write a failing test or fixture first; prove it fails (see Testing).
-5. Implement the minimal change, update docs/`CHANGELOG.md`, and refresh snapshots or Room schemas if applicable.
-6. Run the full local gate: `./gradlew check`, `./gradlew assembleDebug`, and `./gradlew connectedDebugAndroidTest` whenever UI or platform behaviour changes.
-7. Commit with the correct token; push only on green builds and include the test plan/screenshots in the PR.
+4. For non-trivial features (>=3 components, new screens, domain logic), draft a brief spec covering API contracts, data models, and edge cases (see `docs/templates/feature-spec.md` and ADR-0002).
+5. Write a failing test or fixture first; prove it fails (see Testing).
+6. Implement the minimal change, update docs/`CHANGELOG.md`, and refresh snapshots or Room schemas if applicable.
+7. Run the full local gate: `./gradlew check`, `./gradlew assembleDebug`, and `./gradlew connectedDebugAndroidTest` whenever UI or platform behaviour changes.
+8. Commit with the correct token; push only on green builds and include the test plan/screenshots in the PR.
 
 > **Harness timeout fallback:** If `./gradlew check` times out in your CLI, run these gates individually instead: `./gradlew ktlintCheck`, `./gradlew detekt`, `./gradlew testDebugUnitTest`, `./gradlew jacocoTestCoverageVerification`. Capture their output as you would for the aggregate task.
 
@@ -95,15 +96,16 @@ The `-lc` flag makes bash act as a login shell, sourcing `~/.profile` where the 
 ## Development Workflow
 1. **Verify you are NOT on `main`** before making any changes. Run `git branch --show-current` and confirm the output is a feature branch, not `main`. If on `main`, create or switch to a feature branch first.
 2. **Create a feature branch** using the `feature/<TASK-ID>-short-description` pattern. Branch from `main` for standalone work, or from another feature branch when stacking diffs (see Branching, Commits, and PRs for guardrails).
-3. **Write a failing test** (unit, integration, or UI) that captures the desired behaviour, and prove it fails.
-4. **Implement the minimal code** needed to make the new test pass while following Kotlin/Compose conventions.
-5. **Run the full local gate** before committing:
+3. **Draft a spec** (for non-trivial features): If the work involves >=3 components, new screens, domain logic changes, or schema migrations, write a brief spec using `docs/templates/feature-spec.md`. Review the spec before proceeding. Skip for bug fixes, single-file changes, or refactors with clear scope. See ADR-0002 for guidance.
+4. **Write a failing test** (unit, integration, or UI) that captures the desired behaviour, and prove it fails. Use the spec (if written) to guide test scenarios and edge cases.
+5. **Implement the minimal code** needed to make the new test pass while following Kotlin/Compose conventions.
+6. **Run the full local gate** before committing:
    - `./gradlew check` (runs ktlint, detekt, unit tests, Jacoco coverage verification, and Paparazzi)
    - `./gradlew assembleDebug`
    - `./gradlew connectedDebugAndroidTest` (run locally when device or Android platform behaviour changes; CI runs it on every PR)
    - The pre-commit hook automatically runs ktlint, detekt, unit tests, and the coverage gate for code changes while skipping docs-only commits.
-6. **Commit with Conventional Commits** using the task token rules below.
-7. **Open a PR** with changelog/doc updates, a test plan, and any required screenshots, ensuring CI is green.
+7. **Commit with Conventional Commits** using the task token rules below.
+8. **Open a PR** with changelog/doc updates, a test plan, and any required screenshots, ensuring CI is green.
 
 ## Coding Style & Naming Conventions
 - Adopt the official Kotlin style (4-space indentation); `ktlint` is the source of truth.
@@ -115,7 +117,7 @@ The `-lc` flag makes bash act as a login shell, sourcing `~/.profile` where the 
 
 ## Testing
 ### Principles
-- Practice strict TDD: add a failing test first, confirm the failure, then implement the minimal fix.
+- Practice strict TDD: add a failing test first, confirm the failure, then implement the minimal fix. When a spec exists (see ADR-0002), use it to identify test scenarios and edge cases—but TDD discipline remains unchanged.
 - Keep tests deterministic: inject clocks/random providers, isolate file I/O, and avoid real network or wall-clock calls.
 
 ### JVM & Domain
