@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on Keep a Changelog.
 
 ## Unreleased
+### Changed
+- TASK-PROCESS-001: Adopted hybrid spec-TDD development workflow
+  - Added ADR-0002 documenting the decision to combine spec-driven planning with TDD execution
+  - Created feature spec template at `docs/templates/feature-spec.md`
+  - Updated AGENTS.md Quick-Start Checklist, Development Workflow, and Testing Principles to incorporate spec phase for non-trivial features
+
 ### Fixed
 - TASK-UX-013: InlineHelpIcon now meets accessibility requirements
   - Tap target increased from 24dp to 48dp via minimumInteractiveComponentSize()
