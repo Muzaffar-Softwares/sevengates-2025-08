@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,8 +27,12 @@ fun ProgressScreen(
     state: ProgressUiState,
     modifier: Modifier = Modifier,
 ) {
+    val scrollState = rememberScrollState()
     SevenSection(
-        modifier = modifier.testTag("ProgressScreen"),
+        modifier =
+            modifier
+                .verticalScroll(scrollState)
+                .testTag("ProgressScreen"),
         title = "Progress",
         titleStyle = SevenTextStyle.HeadlineMedium,
         verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
@@ -127,13 +131,11 @@ private fun OneRmCard(estimates: List<OneRmEstimateUi>) {
             if (estimates.isEmpty()) {
                 Text(text = "Log sessions to unlock estimates.", style = MaterialTheme.typography.bodySmall)
             } else {
-                LazyColumn(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
                 ) {
-                    items(
-                        items = estimates,
-                    ) { estimate ->
+                    estimates.forEach { estimate ->
                         Row(
                             modifier =
                                 Modifier

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -66,11 +68,15 @@ fun LogSessionScreen(
             )
         },
     ) { paddingValues ->
+        val scrollState = rememberScrollState()
         SevenSection(
             title = null,
             titleStyle = SevenTextStyle.HeadlineMedium,
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
-            modifier = Modifier.padding(paddingValues),
+            modifier =
+                Modifier
+                    .padding(paddingValues)
+                    .verticalScroll(scrollState),
         ) {
             draft.activeToast?.let { CoachToastCard(it) }
 

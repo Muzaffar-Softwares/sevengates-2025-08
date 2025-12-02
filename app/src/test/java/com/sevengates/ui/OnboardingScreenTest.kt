@@ -113,7 +113,9 @@ class OnboardingScreenTest {
             }
         }
 
-        composeRule.onNodeWithTag("Onboarding-Hero-Continue").performClick()
+        composeRule.onNodeWithTag("Onboarding-Hero-Continue")
+            .performScrollTo()
+            .performClick()
         assert(advancedStep == OnboardingStep.ABOUT_YOU) {
             "Expected Continue to advance to ABOUT_YOU, got $advancedStep"
         }
