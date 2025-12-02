@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -50,7 +51,9 @@ class PreferencesRepository(
     val profileFlow: Flow<UserProfile?> =
         dataStore.data.map { prefs ->
             if (prefs[KEY_ONBOARDING_COMPLETE] != true) return@map null
-            val minutes = prefs[KEY_SESSION_MINUTES] ?: DEFAULT_SESSION_MINUTES
+            val minutes =
+                prefs[KEY_DEFAULT_SESSION_MINUTES] ?: prefs[KEY_SESSION_MINUTES]
+                    ?: DEFAULT_SESSION_MINUTES
             val caution = prefs[KEY_RISK_FLAG] ?: false
             val equipment =
                 prefs[KEY_EQUIPMENT]?.let { stored ->
@@ -138,6 +141,47 @@ class PreferencesRepository(
     val movementSnackPauseUntilFlow: Flow<Long?> =
         dataStore.data.map { prefs -> prefs[KEY_SNACK_PAUSE_UNTIL] }
 
+    // Personal details for personalized recommendations
+    @Suppress("ComplexCondition")
+    val personalDetailsFlow: Flow<PersonalDetails?> =
+        dataStore.data.map { prefs ->
+            val age = prefs[KEY_AGE]
+            val sexValue = prefs[KEY_SEX]
+            val heightCm = prefs[KEY_HEIGHT_CM]
+            val weightKg = prefs[KEY_WEIGHT_KG]
+            val sex = sexValue?.let { Sex.fromStorageValue(it) }
+            if (age != null && sex != null && heightCm != null && weightKg != null) {
+                PersonalDetails(age = age, sex = sex, heightCm = heightCm, weightKg = weightKg)
+            } else {
+                null
+            }
+        }
+
+    // Equipment inventory (expanded multi-select)
+    val equipmentInventoryFlow: Flow<EquipmentInventory> =
+        dataStore.data.map { prefs ->
+            EquipmentInventory.fromStorageString(prefs[KEY_EQUIPMENT_INVENTORY])
+        }
+
+    // Decathlon goals
+    val decathlonGoalsFlow: Flow<UserDecathlonGoals> =
+        dataStore.data.map { prefs ->
+            UserDecathlonGoals.fromStorageString(prefs[KEY_DECATHLON_GOALS])
+        }
+
+    // Baseline fitness assessment
+    val baselineAssessmentFlow: Flow<BaselineAssessment> =
+        dataStore.data.map { prefs ->
+            BaselineAssessment.fromStorageString(prefs[KEY_BASELINE_ASSESSMENT])
+        }
+
+    // Default session length
+    val defaultSessionMinutesFlow: Flow<Int> =
+        dataStore.data.map { prefs ->
+            prefs[KEY_DEFAULT_SESSION_MINUTES] ?: prefs[KEY_SESSION_MINUTES]
+                ?: DEFAULT_SESSION_MINUTES
+        }
+
     // Persona preference for quick lookup
     val personaFlow: Flow<Persona?> =
         dataStore.data.map { prefs ->
@@ -167,9 +211,42 @@ class PreferencesRepository(
     suspend fun saveProfile(profile: UserProfile) {
         dataStore.edit { prefs ->
             prefs[KEY_ONBOARDING_COMPLETE] = true
-            prefs[KEY_SESSION_MINUTES] = profile.sessionMinutes
+            prefs[KEY_DEFAULT_SESSION_MINUTES] = profile.sessionMinutes
             prefs[KEY_RISK_FLAG] = profile.caution
             prefs[KEY_EQUIPMENT] = profile.equipment.storageValue
+        }
+    }
+
+    suspend fun savePersonalDetails(details: PersonalDetails) {
+        dataStore.edit { prefs ->
+            prefs[KEY_AGE] = details.age
+            prefs[KEY_SEX] = details.sex.storageValue
+            prefs[KEY_HEIGHT_CM] = details.heightCm
+            prefs[KEY_WEIGHT_KG] = details.weightKg
+        }
+    }
+
+    suspend fun saveEquipmentInventory(inventory: EquipmentInventory) {
+        dataStore.edit { prefs ->
+            prefs[KEY_EQUIPMENT_INVENTORY] = inventory.toStorageString()
+        }
+    }
+
+    suspend fun saveDecathlonGoals(goals: UserDecathlonGoals) {
+        dataStore.edit { prefs ->
+            prefs[KEY_DECATHLON_GOALS] = goals.toStorageString()
+        }
+    }
+
+    suspend fun saveBaselineAssessment(assessment: BaselineAssessment) {
+        dataStore.edit { prefs ->
+            prefs[KEY_BASELINE_ASSESSMENT] = assessment.toStorageString()
+        }
+    }
+
+    suspend fun saveDefaultSessionMinutes(minutes: Int) {
+        dataStore.edit { prefs ->
+            prefs[KEY_DEFAULT_SESSION_MINUTES] = minutes
         }
     }
 
@@ -273,7 +350,6 @@ class PreferencesRepository(
 
     companion object {
         private val KEY_ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
-        private val KEY_SESSION_MINUTES = intPreferencesKey("session_minutes")
         private val KEY_RISK_FLAG = booleanPreferencesKey("risk_flag")
         private val KEY_EQUIPMENT = stringPreferencesKey("equipment")
         private val KEY_UNIT_SYSTEM = stringPreferencesKey("unit_system")
@@ -301,6 +377,27 @@ class PreferencesRepository(
         private val KEY_SNACK_PAUSE_UNTIL = longPreferencesKey("snack_pause_until")
 
         private val KEY_PERSONA = stringPreferencesKey("persona")
+
+        // Personal details keys
+        private val KEY_AGE = intPreferencesKey("user_age")
+        private val KEY_SEX = stringPreferencesKey("user_sex")
+        private val KEY_HEIGHT_CM = floatPreferencesKey("user_height_cm")
+        private val KEY_WEIGHT_KG = floatPreferencesKey("user_weight_kg")
+
+        // Equipment inventory (expanded multi-select)
+        private val KEY_EQUIPMENT_INVENTORY = stringPreferencesKey("equipment_inventory")
+
+        // Decathlon goals
+        private val KEY_DECATHLON_GOALS = stringPreferencesKey("decathlon_goals")
+
+        // Baseline fitness assessment
+        private val KEY_BASELINE_ASSESSMENT = stringPreferencesKey("baseline_assessment")
+
+        // Default session length (user can override per-session)
+        private val KEY_DEFAULT_SESSION_MINUTES = intPreferencesKey("default_session_minutes")
+
+        // Legacy session length key retained for backward compatibility reads
+        private val KEY_SESSION_MINUTES = intPreferencesKey("session_minutes")
 
         private const val DEFAULT_SESSION_MINUTES = 30
         private val DEFAULT_UNIT_SYSTEM = UnitSystem.Metric

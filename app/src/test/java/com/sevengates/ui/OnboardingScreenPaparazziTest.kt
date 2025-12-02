@@ -46,8 +46,8 @@ class OnboardingScreenPaparazziTest {
 
     private fun sampleState(): OnboardingUiState =
         OnboardingUiState(
-            currentStep = OnboardingStep.CONFIGURATION,
-            sessionMinutes = 30,
+            currentStep = OnboardingStep.EQUIPMENT,
+            defaultSessionMinutes = 30,
             caution = true,
             equipment = EquipmentOption.DUMBBELLS,
             cautionAcknowledged = true,
