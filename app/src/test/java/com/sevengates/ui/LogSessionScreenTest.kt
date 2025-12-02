@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.sevengates.designsystem.SevenTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -62,7 +63,7 @@ class LogSessionScreenTest {
             }
         }
         composeTestRule.onNodeWithText("Log strength session").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Save session").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Save session").performScrollTo().assertIsDisplayed()
     }
 
     @Test

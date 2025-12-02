@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -58,7 +59,7 @@ class LearnScreenTest {
         composeTestRule.onNodeWithTag("LearnTrack-Foundation").assertIsDisplayed()
         composeTestRule.onNodeWithTag("Lesson-foundation-baseline-Required").assertIsDisplayed()
         composeTestRule.onNodeWithText("Baseline").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Mark done").performClick()
+        composeTestRule.onNodeWithText("Mark done").performScrollTo().performClick()
         assertEquals("foundation-baseline", completedLesson)
         composeTestRule.onNodeWithTag("Lesson-foundation-load-CompletedIcon").assertIsDisplayed()
     }

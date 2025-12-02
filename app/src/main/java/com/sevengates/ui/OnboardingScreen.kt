@@ -154,9 +154,13 @@ fun OnboardingScreen(
 @Suppress("FunctionName")
 @Composable
 private fun OnboardingHeroScreen(onContinue: () -> Unit) {
+    val scrollState = rememberScrollState()
     Scaffold { paddingValues ->
         SevenSection(
-            modifier = Modifier.padding(paddingValues),
+            modifier =
+                Modifier
+                    .padding(paddingValues)
+                    .verticalScroll(scrollState),
             title = null,
             titleStyle = SevenTextStyle.HeadlineMedium,
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.lg),
@@ -268,6 +272,7 @@ private fun OnboardingAboutYouScreen(
     onContinue: () -> Unit,
     onBack: () -> Unit,
 ) {
+    val scrollState = rememberScrollState()
     Scaffold(
         topBar = {
             BackTopAppBar(
@@ -281,6 +286,7 @@ private fun OnboardingAboutYouScreen(
             modifier =
                 Modifier
                     .padding(paddingValues)
+                    .verticalScroll(scrollState)
                     .testTag("Onboarding-AboutYou"),
             title = null,
             titleStyle = SevenTextStyle.HeadlineMedium,
