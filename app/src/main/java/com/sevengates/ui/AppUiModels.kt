@@ -1,10 +1,14 @@
 package com.sevengates.ui
 
 import android.os.Parcelable
+import com.sevengates.data.BaselineAssessment
+import com.sevengates.data.EquipmentInventory
 import com.sevengates.data.RestPreset
+import com.sevengates.data.Sex
 import com.sevengates.data.TextScalePreference
 import com.sevengates.data.ThemePreference
 import com.sevengates.data.UnitSystem
+import com.sevengates.data.UserDecathlonGoals
 import com.sevengates.domain.logger.SetAdvice
 import com.sevengates.domain.logger.SetLogHistoryEntry
 import com.sevengates.domain.logger.UnilateralSide
@@ -17,7 +21,7 @@ enum class AppTab(
 ) {
     Daily(label = "Daily", analyticsId = "daily"),
     Train(label = "Train", analyticsId = "train"),
-    Progress(label = "Progress", analyticsId = "progress"),
+    Progress(label = "Insights", analyticsId = "progress"),
     Learn(label = "Learn", analyticsId = "learn"),
     Profile(label = "Profile", analyticsId = "profile"),
 }
@@ -357,28 +361,62 @@ data class AppUiState(
 
 /**
  * Represents the current step in the onboarding flow.
- * Requirements: 1.1, 1.2, 1.3
+ * 7-step flow for comprehensive onboarding.
  */
 @Parcelize
 enum class OnboardingStep : Parcelable {
-    /** Hero screen with value proposition and time commitment */
+    /** 1. Hero screen with value proposition */
     HERO,
 
-    /** Configuration cards for session length, equipment, safety */
-    CONFIGURATION,
+    /** 2. Personal details: age, sex, height, weight */
+    ABOUT_YOU,
 
-    /** Preview of personalized Today dashboard before final commitment */
-    TODAY_PREVIEW,
+    /** 3. Centenarian Decathlon goal selection */
+    DECATHLON,
+
+    /** 4. Baseline fitness assessment (optional) */
+    BASELINE,
+
+    /** 5. Equipment inventory and default session length */
+    EQUIPMENT,
+
+    /** 6. Safety mode and movement snacks */
+    SAFETY,
+
+    /** 7. Plan preview with Decathlon gap analysis */
+    PLAN_PREVIEW,
 }
 
 @Parcelize
 data class OnboardingUiState(
     val currentStep: OnboardingStep = OnboardingStep.HERO,
-    val sessionMinutes: Int = 30,
-    val caution: Boolean = false,
+    // Step 2: Personal details
+    val age: Int? = null,
+    val sex: Sex? = null,
+    val heightCm: Float? = null,
+    val weightKg: Float? = null,
+    // Step 3: Decathlon goals
+    val decathlonGoals: UserDecathlonGoals = UserDecathlonGoals(),
+    // Step 4: Baseline assessment
+    val baseline: BaselineAssessment = BaselineAssessment.EMPTY,
+    val baselineSkipped: Boolean = false,
+    // Step 5: Equipment and session length
+    val defaultSessionMinutes: Int = 30,
     val equipment: EquipmentOption = EquipmentOption.BODYWEIGHT,
-    val equipmentConfirmed: Boolean = false,
+    val equipmentInventory: EquipmentInventory = EquipmentInventory.BODYWEIGHT_ONLY,
+    // Step 6: Safety
+    val caution: Boolean = false,
     val cautionAcknowledged: Boolean = false,
-    val showAdvancedEquipment: Boolean = false,
     val movementSnackEnabled: Boolean = true,
-) : Parcelable
+    // UI state
+    val showAdvancedEquipment: Boolean = false,
+) : Parcelable {
+    val personalDetailsComplete: Boolean
+        get() = age != null && sex != null && heightCm != null && weightKg != null
+
+    val decathlonGoalsComplete: Boolean
+        get() = decathlonGoals.hasMinimumGoals
+
+    val baselineComplete: Boolean
+        get() = baseline.isComplete || baselineSkipped
+}

@@ -141,7 +141,7 @@ class MainActivity : ComponentActivity() {
                         onCompleteOnboarding = {
                             viewModel.completeOnboarding(
                                 UserProfile(
-                                    sessionMinutes = onboardingState.sessionMinutes,
+                                    sessionMinutes = onboardingState.defaultSessionMinutes,
                                     caution = onboardingState.caution,
                                     equipment = onboardingState.equipment,
                                 ),
@@ -326,8 +326,29 @@ private fun OnboardingRoute(
 ) {
     OnboardingScreen(
         state = onboardingState,
+        onAgeChanged = { age ->
+            onUpdateOnboarding(onboardingState.copy(age = age))
+        },
+        onSexSelected = { sex ->
+            onUpdateOnboarding(onboardingState.copy(sex = sex))
+        },
+        onHeightChanged = { height ->
+            onUpdateOnboarding(onboardingState.copy(heightCm = height))
+        },
+        onWeightChanged = { weight ->
+            onUpdateOnboarding(onboardingState.copy(weightKg = weight))
+        },
+        onDecathlonGoalsChanged = { goals ->
+            onUpdateOnboarding(onboardingState.copy(decathlonGoals = goals))
+        },
+        onBaselineChanged = { baseline ->
+            onUpdateOnboarding(onboardingState.copy(baseline = baseline))
+        },
+        onBaselineSkipped = {
+            onUpdateOnboarding(onboardingState.copy(baselineSkipped = true))
+        },
         onMinutesSelected = { minutes ->
-            onUpdateOnboarding(onboardingState.copy(sessionMinutes = minutes))
+            onUpdateOnboarding(onboardingState.copy(defaultSessionMinutes = minutes))
         },
         onCautionToggle = { flag ->
             onUpdateOnboarding(
@@ -341,11 +362,13 @@ private fun OnboardingRoute(
             onUpdateOnboarding(
                 onboardingState.copy(
                     equipment = option,
-                    equipmentConfirmed = true,
                 ),
             )
         },
         onToggleAdvancedEquipment = onToggleAdvancedEquipment,
+        onSnackToggle = { enabled ->
+            onUpdateOnboarding(onboardingState.copy(movementSnackEnabled = enabled))
+        },
         onAdvanceStep = { step ->
             onUpdateOnboarding(onboardingState.copy(currentStep = step))
         },

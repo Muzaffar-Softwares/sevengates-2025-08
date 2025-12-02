@@ -10,22 +10,85 @@ object Copy {
             "Three quick steps dial in your time, available gear, and how your body feels. " +
                 "We will keep adapting as things change."
 
-        /** Hero screen copy for value proposition and time commitment. Requirements: 1.1, 1.2 */
+        /** Hero screen copy for value proposition and time commitment. */
         object Hero {
             const val valueProposition: String =
-                "Train for longevity. SevenGates adapts your workouts across seven training domains " +
-                    "to build strength, capacity, and resilience that lasts decades."
+                "Most fitness apps train you for now. SevenGates trains you for the next several decades. " +
+                    "Imagine yourself at 100 - hiking with great-grandchildren, volunteering in your community, " +
+                    "rising from the floor with ease. Every session you do today is an investment in that future."
             const val timeCommitment: String =
-                "Most sessions take 20-45 minutes, 3-4 times per week. " +
-                    "You'll also get daily movement snacks - quick 2-minute prompts to keep you active."
+                "Just 20-60 minutes, 3-4 times per week. That's less than 2% of your week " +
+                    "invested in the next several decades of your life."
             const val whatsNext: String =
-                "Here's what happens next: You'll set your session length, tell us about your equipment, " +
-                    "and check your current comfort level. Then we'll show you a preview of your personalized " +
-                    "training plan before you commit."
+                "Here's what happens next: You'll tell us about yourself, choose your longevity goals, " +
+                    "and set up your equipment. Then we'll show you a personalized plan before you begin."
             const val ctaStart: String = "Get started"
         }
 
-        /** Today preview screen copy. Requirements: 1.3 */
+        /** Decathlon goal selection screen copy. */
+        object Decathlon {
+            const val headline: String = "Your Centenarian Decathlon"
+            const val subheadline: String =
+                "What do you want to be able to do at 100? Select at least 3 goals that matter to you. " +
+                    "We'll build your training around these capabilities."
+            const val minimumGoalsHint: String = "Select at least 3 goals to continue"
+            const val addCustomLabel: String = "Add your own goal"
+            const val addCustomPlaceholder: String = "e.g., Play with my dog for 30 minutes"
+            const val ctaContinue: String = "Continue"
+        }
+
+        /** Baseline fitness assessment screen copy. */
+        object Baseline {
+            const val headline: String = "Quick Fitness Check"
+            const val subheadline: String =
+                "Answer a few questions so we can personalize your starting point. " +
+                    "You can skip this and assess later."
+            const val vo2Question: String = "How would you describe your walking/jogging ability?"
+            const val balanceQuestion: String = "Can you stand on one leg for 30 seconds?"
+            const val gripQuestion: String = "Can you open a jar without assistance?"
+            const val floorRiseQuestion: String = "Can you get up from the floor without using your hands?"
+            const val skipLabel: String = "Skip for now"
+            const val ctaContinue: String = "Continue"
+        }
+
+        /** Equipment and session length screen copy. */
+        object Equipment {
+            const val headline: String = "Your Equipment & Time"
+            const val sessionHeader: String = "Default session length"
+            const val sessionTip: String =
+                "Choose your typical session length. You can adjust before each workout."
+            const val equipmentHeader: String = "Available equipment"
+            const val equipmentTip: String =
+                "Select all equipment you have access to. We'll recommend exercises based on your gear."
+            const val fullGymOption: String = "I have access to a full commercial gym"
+            const val ctaContinue: String = "Continue"
+        }
+
+        /** Safety and movement snacks screen copy. */
+        object Safety {
+            const val headline: String = "Safety & Daily Movement"
+            const val cautionHeader: String = "Safety mode"
+            const val cautionDescription: String =
+                "Enable if you have any current discomfort or concerns. " +
+                    "We'll prioritize low-impact options."
+            const val snackHeader: String = "Movement snacks"
+            const val snackDescription: String =
+                "Get gentle reminders throughout the day to stand up and move. " +
+                    "Default hours: 9:00-18:00."
+            const val ctaContinue: String = "Continue"
+        }
+
+        /** Plan preview screen copy. */
+        object PlanPreview {
+            const val headline: String = "Your Personalized Plan"
+            const val subheadline: String =
+                "Based on your goals and equipment, here's how we'll train you for your 100-year life."
+            const val goalsSection: String = "Your Decathlon Goals"
+            const val focusSection: String = "Training Focus"
+            const val ctaStart: String = "Start Training"
+        }
+
+        /** Today preview screen copy (legacy, kept for compatibility). */
         object TodayPreview {
             const val headline: String = "Your personalized plan is ready"
             const val subheadline: String =
