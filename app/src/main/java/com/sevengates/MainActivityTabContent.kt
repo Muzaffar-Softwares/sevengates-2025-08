@@ -2,8 +2,10 @@ package com.sevengates
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.sevengates.ui.AppTab
@@ -15,6 +17,7 @@ import com.sevengates.ui.ProfileScreenCallbacks
 import com.sevengates.ui.ProgressScreen
 import com.sevengates.ui.TodayScreen
 import com.sevengates.ui.TrainScreen
+import kotlinx.coroutines.launch
 
 @Suppress("FunctionName", "LongParameterList")
 @Composable
@@ -25,10 +28,12 @@ fun DailyTabContent(
     onScheduleSnack: () -> Unit,
     onViewSession: () -> Unit = onStartSession,
     onStartTest: () -> Unit = {},
-    onScrollToLog: () -> Unit = {},
     onViewWeek: () -> Unit = {},
 ) {
     val today = uiState.today
+    val scrollState = rememberScrollState()
+    val coroutineScope = rememberCoroutineScope()
+
     if (today != null) {
         TodayScreen(
             state = today,
@@ -37,8 +42,13 @@ fun DailyTabContent(
             onScheduleSnack = onScheduleSnack,
             onViewSession = onViewSession,
             onStartTest = onStartTest,
-            onScrollToLog = onScrollToLog,
             onViewWeek = onViewWeek,
+            scrollState = scrollState,
+            dailyLogOffsetProvider = { offset ->
+                coroutineScope.launch {
+                    scrollState.animateScrollTo(offset)
+                }
+            },
         )
     } else {
         loadingScreen()

@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.work.ExistingWorkPolicy
+import com.sevengates.data.EquipmentInventory
 import com.sevengates.data.PreferencesRepository
 import com.sevengates.db.DatabaseProvider
 import com.sevengates.health.StubHealthConnectAdapter
@@ -316,7 +317,7 @@ private fun renderAppState(
     }
 }
 
-@Suppress("FunctionName")
+@Suppress("FunctionName", "LongMethod")
 @Composable
 private fun OnboardingRoute(
     onboardingState: OnboardingUiState,
@@ -362,6 +363,20 @@ private fun OnboardingRoute(
             onUpdateOnboarding(
                 onboardingState.copy(
                     equipment = option,
+                ),
+            )
+        },
+        onEquipmentItemToggled = { item, selected ->
+            val currentItems = onboardingState.equipmentInventory.selectedItems
+            val newItems =
+                if (selected) {
+                    currentItems + item
+                } else {
+                    currentItems - item
+                }
+            onUpdateOnboarding(
+                onboardingState.copy(
+                    equipmentInventory = EquipmentInventory(selectedItems = newItems),
                 ),
             )
         },
@@ -480,7 +495,13 @@ private fun MainScaffold(
                     .padding(paddingValues),
         ) {
             when (currentTab) {
-                AppTab.Daily -> DailyTabContent(uiState, onDailyLogChange, onStartSession, onScheduleSnack)
+                AppTab.Daily ->
+                    DailyTabContent(
+                        uiState = uiState,
+                        onDailyLogChange = onDailyLogChange,
+                        onStartSession = onStartSession,
+                        onScheduleSnack = onScheduleSnack,
+                    )
                 AppTab.Train -> TrainTabContent(uiState)
                 AppTab.Progress -> ProgressTabContent(uiState, currentTab)
                 AppTab.Learn -> LearnTabContent(uiState, onCompleteLesson, currentTab)

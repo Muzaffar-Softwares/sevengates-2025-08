@@ -7,6 +7,7 @@ import com.sevengates.db.DayLogDao
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.metrics.EventLogger
 import com.sevengates.progress.ProgressRepository
+import com.sevengates.recommendation.RecommendationService
 import com.sevengates.repository.EquipmentRepository
 import com.sevengates.repository.HealthIntegrationRepository
 import com.sevengates.repository.LessonRepository
@@ -24,6 +25,7 @@ data class AppViewModelDependencies(
     val progressRepository: ProgressRepository,
     val healthIntegrationRepository: HealthIntegrationRepository,
     val snackWorkController: MovementSnackWorkController,
+    val recommendationService: RecommendationService = RecommendationService(),
 )
 
 class AppViewModelFactory(
@@ -44,6 +46,7 @@ class AppViewModelFactory(
                     progressRepository = progressRepository,
                     healthIntegrationRepository = healthIntegrationRepository,
                     snackWorkController = snackWorkController,
+                    recommendationService = recommendationService,
                 )
             } as T
         }
