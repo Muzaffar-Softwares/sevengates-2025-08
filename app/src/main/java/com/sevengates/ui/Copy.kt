@@ -20,7 +20,7 @@ object Copy {
                 "Just 20-60 minutes, 3-4 times per week. That's less than 2% of your week " +
                     "invested in the next several decades of your life."
             const val whatsNext: String =
-                "Here's what happens next: You'll tell us about yourself, choose your longevity goals, " +
+                "You'll tell us about yourself, choose your longevity goals, " +
                     "and set up your equipment. Then we'll show you a personalized plan before you begin."
             const val ctaStart: String = "Get started"
         }
@@ -29,11 +29,11 @@ object Copy {
         object Decathlon {
             const val headline: String = "Your Centenarian Decathlon"
             const val subheadline: String =
-                "What do you want to be able to do at 100? Select at least 3 goals that matter to you. " +
+                "What do you want to be able to do at age 100? Select at least 3 goals that matter to you. " +
                     "We'll build your training around these capabilities."
             const val minimumGoalsHint: String = "Select at least 3 goals to continue"
             const val addCustomLabel: String = "Add your own goal"
-            const val addCustomPlaceholder: String = "e.g., Play with my dog for 30 minutes"
+            const val addCustomPlaceholder: String = "e.g., Play basketball for an hour"
             const val ctaContinue: String = "Continue"
         }
 
