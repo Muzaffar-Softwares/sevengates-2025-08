@@ -38,6 +38,9 @@ import com.sevengates.metrics.SetLogEvent
 import com.sevengates.progress.ProgressDashboardData
 import com.sevengates.progress.ProgressRepository
 import com.sevengates.recommendation.Block
+import com.sevengates.recommendation.EquipmentConfig
+import com.sevengates.recommendation.RecommendationContext
+import com.sevengates.recommendation.RecommendationService
 import com.sevengates.recommendation.TimeBoxedSessionPlanner
 import com.sevengates.recommendation.WarmupLadderGenerator
 import com.sevengates.recommendation.WarmupSet
@@ -99,6 +102,7 @@ class AppViewModel(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val swapFilterCalculator: SwapFilterCalculator = SwapFilterCalculator(),
     private val snackWorkController: MovementSnackWorkController = MovementSnackWorkController.Noop,
+    private val recommendationService: RecommendationService = RecommendationService(),
 ) : ViewModel() {
     private val stagedFlags: Map<String, String> = FeatureToggleRegistry.stagedFlags()
     private val _uiState = MutableStateFlow(AppUiState())
@@ -808,22 +812,30 @@ class AppViewModel(
             )
         }
 
+    @Suppress("LongMethod")
     private suspend fun buildSessionDraft(
         profile: UserProfile,
         draftId: String,
     ): SessionLogDraft {
-        val plannedBlocks = planner.plan(strengthTemplate.map { it.block }, profile.sessionMinutes)
-        val recipes =
-            strengthTemplate.filter { recipe ->
+        val equipmentConfig = profile.equipment.toEquipmentConfig()
+        val recommendation =
+            recommendationService.suggest(
+                context = RecommendationContext(acwrWindow28 = List(28) { 0.8 }),
+                equipment = equipmentConfig,
+            )
+        val recipes = parseRecommendedExercises(recommendation.exercises, profile.equipment)
+        val plannedBlocks = planner.plan(recipes.map { it.block }, profile.sessionMinutes)
+        val finalRecipes =
+            recipes.filter { recipe ->
                 plannedBlocks.any { it.name == recipe.block.name }
             }
         val previousByExercise =
-            recipes
+            finalRecipes
                 .map { it.exercise }
                 .distinct()
                 .associateWith { exercise -> sessionRepository.latestSetForExercise(exercise) }
         val baseSets = mutableListOf<SetLogDraft>()
-        recipes.forEach { recipe ->
+        finalRecipes.forEach { recipe ->
             val baseWeight = adjustedWeight(recipe.defaultWeightKg, profile.equipment)
             val previous = previousByExercise[recipe.exercise]
             for (index in 1..recipe.sets) {
@@ -867,6 +879,120 @@ class AppViewModel(
             missingRirSetIds = missingRir,
         )
     }
+
+    private fun parseRecommendedExercises(
+        exercises: List<String>,
+        equipment: EquipmentOption,
+    ): List<BlockRecipe> {
+        return exercises.mapIndexed { index, exerciseLine ->
+            val parsedExercise = parseExerciseLine(exerciseLine)
+            val blockType =
+                when (index) {
+                    0 -> Block.primary(exerciseLine)
+                    in 1..2 -> Block.secondary(exerciseLine)
+                    else -> Block.accessory(exerciseLine)
+                }
+            BlockRecipe(
+                block = blockType,
+                exercise = parsedExercise.name,
+                sets = parsedExercise.sets,
+                repRange = parsedExercise.repRange,
+                defaultWeightKg = getDefaultWeight(parsedExercise.name, equipment),
+                rirRequired = !parsedExercise.isTimed,
+                isTimed = parsedExercise.isTimed,
+                targetSeconds = parsedExercise.targetSeconds,
+            )
+        }
+    }
+
+    private data class ParsedExercise(
+        val name: String,
+        val sets: Int,
+        val repRange: IntRange?,
+        val isTimed: Boolean = false,
+        val targetSeconds: Int? = null,
+    )
+
+    private fun parseExerciseLine(line: String): ParsedExercise {
+        val setsRepsPattern = Regex("""(.+?)\s+(\d+)x(\d+)""")
+        val setsTimePattern = Regex("""(.+?)\s+(\d+)x(\d+)s""")
+        val amrapPattern = Regex("""(.+?)\s+(\d+)xAMRAP""")
+
+        return when {
+            setsTimePattern.containsMatchIn(line) -> {
+                val match = setsTimePattern.find(line)!!
+                ParsedExercise(
+                    name = match.groupValues[1].trim(),
+                    sets = match.groupValues[2].toInt(),
+                    repRange = null,
+                    isTimed = true,
+                    targetSeconds = match.groupValues[3].toInt(),
+                )
+            }
+            amrapPattern.containsMatchIn(line) -> {
+                val match = amrapPattern.find(line)!!
+                ParsedExercise(
+                    name = match.groupValues[1].trim(),
+                    sets = match.groupValues[2].toInt(),
+                    repRange = 8..20,
+                )
+            }
+            setsRepsPattern.containsMatchIn(line) -> {
+                val match = setsRepsPattern.find(line)!!
+                val reps = match.groupValues[3].toInt()
+                ParsedExercise(
+                    name = match.groupValues[1].trim(),
+                    sets = match.groupValues[2].toInt(),
+                    repRange = reps..reps,
+                )
+            }
+            else ->
+                ParsedExercise(
+                    name = line.substringBefore(" ").trim().ifEmpty { line },
+                    sets = 3,
+                    repRange = 8..12,
+                )
+        }
+    }
+
+    private fun getDefaultWeight(
+        exerciseName: String,
+        equipment: EquipmentOption,
+    ): Float {
+        val name = exerciseName.lowercase()
+        return when {
+            name.contains("squat") && equipment != EquipmentOption.BODYWEIGHT -> 60f
+            name.contains("deadlift") -> 80f
+            name.contains("press") && equipment != EquipmentOption.BODYWEIGHT -> 40f
+            name.contains("row") && equipment != EquipmentOption.BODYWEIGHT -> 40f
+            name.contains("lunge") && equipment != EquipmentOption.BODYWEIGHT -> 20f
+            name.contains("pulldown") -> 40f
+            else -> 0f
+        }
+    }
+
+    private fun EquipmentOption.toEquipmentConfig(): EquipmentConfig =
+        when (this) {
+            EquipmentOption.BODYWEIGHT -> EquipmentConfig.noEquipment()
+            EquipmentOption.DUMBBELLS ->
+                EquipmentConfig(
+                    hasBarbell = false,
+                    hasDumbbells = true,
+                    hasPulldownOrPullup = true,
+                )
+            EquipmentOption.BARBELLS ->
+                EquipmentConfig(
+                    hasBarbell = true,
+                    hasDumbbells = true,
+                    hasPulldownOrPullup = true,
+                )
+            EquipmentOption.FULL_GYM ->
+                EquipmentConfig(
+                    hasBarbell = true,
+                    hasDumbbells = true,
+                    hasPulldownOrPullup = true,
+                )
+        }
 
     private fun applySetUpdate(
         setId: String,

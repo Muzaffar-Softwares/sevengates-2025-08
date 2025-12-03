@@ -150,8 +150,8 @@ class TodayScreenTest {
                 onScheduleSnack = {},
                 onViewSession = { triggered = CtaAction.ViewSession },
                 onStartTest = { triggered = CtaAction.StartTest },
-                onScrollToLog = { triggered = CtaAction.ScrollToLog },
                 onViewWeek = { triggered = CtaAction.ViewWeek },
+                dailyLogOffsetProvider = { triggered = CtaAction.ScrollToLog },
             )
         }
 
@@ -194,8 +194,8 @@ class TodayScreenTest {
                     onScheduleSnack = {},
                     onViewSession = { triggeredAction = CtaAction.ViewSession },
                     onStartTest = { triggeredAction = CtaAction.StartTest },
-                    onScrollToLog = { triggeredAction = CtaAction.ScrollToLog },
                     onViewWeek = { triggeredAction = CtaAction.ViewWeek },
+                    dailyLogOffsetProvider = { triggeredAction = CtaAction.ScrollToLog },
                 )
             }
         }

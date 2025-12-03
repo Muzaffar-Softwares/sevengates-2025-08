@@ -58,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import com.sevengates.data.BaselineAssessment
 import com.sevengates.data.DecathlonCategory
 import com.sevengates.data.DecathlonTaskLibrary
+import com.sevengates.data.EquipmentCategory
+import com.sevengates.data.EquipmentItem
 import com.sevengates.data.Sex
 import com.sevengates.data.UserDecathlonGoals
 import com.sevengates.data.Vo2ProxyLevel
@@ -83,6 +85,7 @@ fun OnboardingScreen(
     onMinutesSelected: (Int) -> Unit,
     onCautionToggle: (Boolean) -> Unit,
     onEquipmentSelected: (EquipmentOption) -> Unit,
+    onEquipmentItemToggled: (EquipmentItem, Boolean) -> Unit = { _, _ -> },
     onToggleAdvancedEquipment: (Boolean) -> Unit,
     onSnackToggle: (Boolean) -> Unit = {},
     onAdvanceStep: (OnboardingStep) -> Unit,
@@ -126,6 +129,7 @@ fun OnboardingScreen(
                 state = state,
                 onMinutesSelected = onMinutesSelected,
                 onEquipmentSelected = onEquipmentSelected,
+                onEquipmentItemToggled = onEquipmentItemToggled,
                 onToggleAdvancedEquipment = onToggleAdvancedEquipment,
                 onContinue = { onAdvanceStep(OnboardingStep.SAFETY) },
                 onBack = { onAdvanceStep(OnboardingStep.BASELINE) },
@@ -1391,16 +1395,19 @@ private fun BaselineYesNoCard(
 
 @Suppress("FunctionName", "LongMethod", "LongParameterList", "UNUSED_PARAMETER")
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 private fun OnboardingEquipmentScreen(
     state: OnboardingUiState,
     onMinutesSelected: (Int) -> Unit,
     onEquipmentSelected: (EquipmentOption) -> Unit,
+    onEquipmentItemToggled: (EquipmentItem, Boolean) -> Unit,
     @Suppress("unused") onToggleAdvancedEquipment: (Boolean) -> Unit,
     onContinue: () -> Unit,
     onBack: () -> Unit,
 ) {
     val scrollState = rememberScrollState()
     val sessionOptions = listOf(20, 30, 45, 60)
+    var showDetailedEquipment by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -1495,7 +1502,7 @@ private fun OnboardingEquipmentScreen(
                 }
             }
 
-            // Equipment Card (reuses existing EquipmentCard logic)
+            // Quick Equipment Selection Card
             SevenCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(SevenTheme.spacing.md),
@@ -1531,6 +1538,30 @@ private fun OnboardingEquipmentScreen(
                             )
                         }
                     }
+                    TextButton(
+                        onClick = { showDetailedEquipment = !showDetailedEquipment },
+                        modifier = Modifier.testTag("Onboarding-Equipment-DetailToggle"),
+                    ) {
+                        Text(
+                            text =
+                                if (showDetailedEquipment) {
+                                    "Hide detailed equipment"
+                                } else {
+                                    "Select specific equipment items"
+                                },
+                        )
+                    }
+                }
+            }
+
+            // Detailed Equipment Inventory (expandable)
+            if (showDetailedEquipment) {
+                EquipmentCategory.entries.forEach { category ->
+                    DetailedEquipmentCategoryCard(
+                        category = category,
+                        selectedItems = state.equipmentInventory.selectedItems,
+                        onItemToggled = onEquipmentItemToggled,
+                    )
                 }
             }
 
@@ -1859,5 +1890,91 @@ private fun PlanFocusItem(
             text = value,
             sevenStyle = SevenTextStyle.BodyMedium,
         )
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun DetailedEquipmentCategoryCard(
+    category: EquipmentCategory,
+    selectedItems: Set<EquipmentItem>,
+    onItemToggled: (EquipmentItem, Boolean) -> Unit,
+) {
+    val items = EquipmentItem.byCategory(category)
+    var expanded by remember { mutableStateOf(false) }
+    val selectedCount = items.count { it in selectedItems }
+
+    SevenCard(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("Onboarding-Equipment-Category-${category.name}"),
+    ) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        ) {
+            EquipmentCategoryHeader(category, selectedCount, expanded) { expanded = !expanded }
+            if (expanded) {
+                EquipmentItemsFlowRow(items, selectedItems, onItemToggled)
+            }
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun EquipmentCategoryHeader(
+    category: EquipmentCategory,
+    selectedCount: Int,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onToggle),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column {
+            SevenText(text = category.displayName, sevenStyle = SevenTextStyle.TitleSmall)
+            if (selectedCount > 0) {
+                SevenText(
+                    text = "$selectedCount selected",
+                    sevenStyle = SevenTextStyle.LabelSmall,
+                    color = SevenTheme.colors.primary,
+                )
+            }
+        }
+        Text(text = if (expanded) "▲" else "▼")
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Suppress("FunctionName")
+@Composable
+private fun EquipmentItemsFlowRow(
+    items: List<EquipmentItem>,
+    selectedItems: Set<EquipmentItem>,
+    onItemToggled: (EquipmentItem, Boolean) -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+    ) {
+        items.forEach { item ->
+            val isSelected = item in selectedItems
+            FilterChip(
+                selected = isSelected,
+                onClick = { onItemToggled(item, !isSelected) },
+                label = { Text(item.displayName) },
+                leadingIcon =
+                    if (isSelected) {
+                        { Icon(Icons.Default.Check, null, Modifier.size(FilterChipDefaults.IconSize)) }
+                    } else {
+                        null
+                    },
+                modifier = Modifier.testTag("Onboarding-Equipment-Item-${item.name}"),
+            )
+        }
     }
 }
