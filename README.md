@@ -11,7 +11,7 @@ SevenGates is a longevity-first training app that plans, gates, and tracks seven
 
 Most fitness apps chase short-term gains. SevenGates optimizes for healthspan and lifespan. It models your last 24 weeks, runs a pre-session readiness check before every session, and prescribes the right mix of Strength, Hypertrophy, Power, Zone 2 (aerobic base), Zone 5 (VO₂max), Max Speed, and Speed Endurance—plus movement-snack prompts.
 
-It’s grounded in the science of longevity and modern athlete programming and plyometric progressions. The result: you build mitochondrial health, VO₂max, muscle and power, and resilience—without burning out.
+It’s grounded in the science of longevity and modern athlete programming and plyometric progressions. The onboarding flow uses Peter Attia's "Centenarian Decathlon" framework—28 functional tasks you want to perform at age 100—to personalize your training goals. The result: you build mitochondrial health, VO₂max, muscle and power, and resilience—without burning out.
 
 ### Who It’s For
 
@@ -90,6 +90,8 @@ Why: These foundations keep you training consistently and safely for decades. Th
 ### ✨ Features
 
 -   **Longevity-First Training:** Optimizes for healthspan and lifespan, not just short-term gains.
+-   **Centenarian Decathlon Goals:** Set personalized longevity goals based on functional tasks you want to perform at 100 (hiking, playing with great-grandchildren, traveling independently, volunteering).
+-   **Baseline Fitness Assessment:** Self-reported VO2 proxy, balance, grip strength, and floor-rise capability to personalize your starting point.
 -   **Readiness Check:** A pre-session check (sleep, soreness, HRV) that modifies or stops a session to prevent overuse and injury.
 -   **The Seven Gates:** Prescribes a balanced mix of Strength, Hypertrophy, Power, Zone 2, Zone 5 (VO₂max), Max Speed, and Speed Endurance.
 -   **Undulating Periodization:** Uses a proven, evidence-based template for structuring weekly training.
