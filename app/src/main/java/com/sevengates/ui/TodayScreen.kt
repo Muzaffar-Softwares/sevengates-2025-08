@@ -1,5 +1,6 @@
 ﻿package com.sevengates.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.testTag
 import com.sevengates.designsystem.SevenTheme
 import com.sevengates.designsystem.components.SevenCard
@@ -44,10 +47,11 @@ fun TodayScreen(
     onSwapSession: () -> Unit = {},
     onViewSession: () -> Unit = onStartSession,
     onStartTest: () -> Unit = {},
-    onScrollToLog: () -> Unit = {},
     onViewWeek: () -> Unit = {},
+    scrollState: ScrollState = rememberScrollState(),
+    dailyLogOffsetProvider: ((Int) -> Unit)? = null,
 ) {
-    val scrollState = rememberScrollState()
+    var dailyLogOffset by rememberSaveable { mutableStateOf(0) }
     SevenSection(
         modifier = Modifier.verticalScroll(scrollState),
         title = "Today",
@@ -60,7 +64,7 @@ fun TodayScreen(
                     onStartSession = onStartSession,
                     onViewSession = onViewSession,
                     onStartTest = onStartTest,
-                    onScrollToLog = onScrollToLog,
+                    onScrollToLog = { dailyLogOffsetProvider?.invoke(dailyLogOffset) },
                     onViewWeek = onViewWeek,
                 )
             HeroFocusCard(
@@ -85,7 +89,11 @@ fun TodayScreen(
             onSwapSession = onSwapSession,
         )
         SnacksCard(snackCount = state.snackDueCount, onScheduleSnack = onScheduleSnack)
-        DailyLogCard(state = state.dailyLog, onDailyLogChange = onDailyLogChange)
+        DailyLogCard(
+            state = state.dailyLog,
+            onDailyLogChange = onDailyLogChange,
+            onPositioned = { offset -> dailyLogOffset = offset },
+        )
     }
 }
 
@@ -257,12 +265,16 @@ private fun SessionPreviewCard(
 private fun DailyLogCard(
     state: DailyLogEntry,
     onDailyLogChange: (DailyLogEntry) -> Unit,
+    onPositioned: (Int) -> Unit = {},
 ) {
     SevenCard(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .testTag("Today-DailyLog"),
+                .testTag("Today-DailyLog")
+                .onGloballyPositioned { coordinates ->
+                    onPositioned(coordinates.positionInParent().y.toInt())
+                },
     ) {
         Column(
             modifier = Modifier.padding(SevenTheme.spacing.md),
