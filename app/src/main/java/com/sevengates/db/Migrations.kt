@@ -263,6 +263,29 @@ fun migration13To14(): Migration =
         }
     }
 
+fun migration14To15(): Migration =
+    object : Migration(14, 15) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.createBalanceLogTable()
+        }
+    }
+
+private fun SupportSQLiteDatabase.createBalanceLogTable() {
+    execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS balance_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            epoch_day INTEGER NOT NULL,
+            left_seconds INTEGER NOT NULL,
+            right_seconds INTEGER NOT NULL
+        )
+        """.trimIndent(),
+    )
+    execSQL(
+        "CREATE INDEX IF NOT EXISTS index_balance_log_epoch_day ON balance_log(epoch_day)",
+    )
+}
+
 private fun SupportSQLiteDatabase.createPersonaProfilesTable() {
     execSQL(
         """
