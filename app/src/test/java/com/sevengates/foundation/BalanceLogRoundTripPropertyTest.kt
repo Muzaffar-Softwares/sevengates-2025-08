@@ -71,8 +71,8 @@ class BalanceLogRoundTripPropertyTest {
                         rightSeconds = rightSeconds,
                     )
 
-                // When inserting the entity
-                dao.insert(entity)
+                // When upserting the entity
+                dao.upsert(entity)
 
                 // Then querying by epochDay should return identical values
                 val retrieved = dao.getLogForDay(epochDay)

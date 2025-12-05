@@ -22,7 +22,7 @@ import com.sevengates.db.analytics.AnalyticsEventEntity
             PersonaProfileEntity::class,
             BalanceLogEntity::class,
         ],
-    version = 15,
+    version = 16,
     exportSchema = true,
 )
 @TypeConverters(
@@ -73,6 +73,7 @@ abstract class AppDatabase : RoomDatabase() {
                 MIGRATION_12_13,
                 migration13To14(),
                 migration14To15(),
+                migration15To16(),
             )
     }
 }
