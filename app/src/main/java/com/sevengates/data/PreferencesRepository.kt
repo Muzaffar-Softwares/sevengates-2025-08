@@ -192,6 +192,64 @@ class PreferencesRepository(
             }
         }
 
+    // Foundation progress tracking
+    val foundationProgressFlow: Flow<FoundationProgress> =
+        dataStore.data.map { prefs ->
+            val levelByCategory =
+                FoundationCategory.entries.associateWith { category ->
+                    prefs[foundationLevelKey(category)] ?: DEFAULT_FOUNDATION_LEVEL
+                }
+            FoundationProgress(
+                levelByCategory = levelByCategory,
+                streakDays = prefs[KEY_FOUNDATION_STREAK] ?: 0,
+                lastCompletedDate = prefs[KEY_FOUNDATION_LAST_COMPLETED],
+            )
+        }
+
+    // Days at current level per category (for advancement tracking)
+    val foundationDaysAtLevelFlow: Flow<Map<FoundationCategory, Int>> =
+        dataStore.data.map { prefs ->
+            FoundationCategory.entries.associateWith { category ->
+                prefs[foundationDaysAtLevelKey(category)] ?: 0
+            }
+        }
+
+    suspend fun saveFoundationLevel(
+        category: FoundationCategory,
+        level: Int,
+    ) {
+        dataStore.edit { prefs ->
+            prefs[foundationLevelKey(category)] = level.coerceIn(1, 3)
+        }
+    }
+
+    suspend fun saveFoundationStreak(streakDays: Int) {
+        dataStore.edit { prefs ->
+            prefs[KEY_FOUNDATION_STREAK] = streakDays
+        }
+    }
+
+    suspend fun saveFoundationLastCompleted(epochDay: Long) {
+        dataStore.edit { prefs ->
+            prefs[KEY_FOUNDATION_LAST_COMPLETED] = epochDay
+        }
+    }
+
+    suspend fun saveFoundationDaysAtLevel(
+        category: FoundationCategory,
+        days: Int,
+    ) {
+        dataStore.edit { prefs ->
+            prefs[foundationDaysAtLevelKey(category)] = days
+        }
+    }
+
+    suspend fun resetFoundationDaysAtLevel(category: FoundationCategory) {
+        dataStore.edit { prefs ->
+            prefs[foundationDaysAtLevelKey(category)] = 0
+        }
+    }
+
     suspend fun updateMovementSnackPauseUntil(pauseUntilEpochMillis: Long?) {
         dataStore.edit { prefs ->
             if (pauseUntilEpochMillis == null) {
@@ -399,7 +457,18 @@ class PreferencesRepository(
         // Legacy session length key retained for backward compatibility reads
         private val KEY_SESSION_MINUTES = intPreferencesKey("session_minutes")
 
+        // Foundation progress keys
+        private val KEY_FOUNDATION_STREAK = intPreferencesKey("foundation_streak")
+        private val KEY_FOUNDATION_LAST_COMPLETED = longPreferencesKey("foundation_last_completed")
+
+        private fun foundationLevelKey(category: FoundationCategory) =
+            intPreferencesKey("foundation_level_${category.name.lowercase()}")
+
+        private fun foundationDaysAtLevelKey(category: FoundationCategory) =
+            intPreferencesKey("foundation_days_at_level_${category.name.lowercase()}")
+
         private const val DEFAULT_SESSION_MINUTES = 30
+        private const val DEFAULT_FOUNDATION_LEVEL = 1
         private val DEFAULT_UNIT_SYSTEM = UnitSystem.Metric
         private val DEFAULT_THEME = ThemePreference.System
         private val DEFAULT_TEXT_SCALE = TextScalePreference.Normal

@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on Keep a Changelog.
 
 ## Unreleased
+### Added
+- TASK-FOUND-001: Foundation drill selector and persistence layer
+  - Added FoundationDrillSelector with fixed 7-category order (BREATHING, BALANCE, FEET_TOES, SPINE, SCAPULAR, CARRIES, HIP_HINGE)
+  - Added BalanceLogEntity and BalanceLogDao for balance performance tracking
+  - Added Foundation progress keys to PreferencesRepository for level/streak tracking
+  - Added property-based tests for drill count invariant, category order, and level-matched drills
+  - Room database migrated to version 15 with balance_logs table
+  - Requirements: 1.1, 1.2, 1.3, 3.3, 4.1, 4.2, 6.2
+
 ### Changed
 - TASK-PROCESS-001: Adopted hybrid spec-TDD development workflow
   - Added ADR-0002 documenting the decision to combine spec-driven planning with TDD execution

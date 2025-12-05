@@ -20,8 +20,9 @@ import com.sevengates.db.analytics.AnalyticsEventEntity
             LessonProgressEntity::class,
             HealthSnapshotEntity::class,
             PersonaProfileEntity::class,
+            BalanceLogEntity::class,
         ],
-    version = 14,
+    version = 15,
     exportSchema = true,
 )
 @TypeConverters(
@@ -53,6 +54,8 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun personaProfileDao(): PersonaProfileDao
 
+    abstract fun balanceLogDao(): BalanceLogDao
+
     companion object {
         fun allMigrations() =
             arrayOf(
@@ -69,6 +72,7 @@ abstract class AppDatabase : RoomDatabase() {
                 MIGRATION_11_12,
                 MIGRATION_12_13,
                 migration13To14(),
+                migration14To15(),
             )
     }
 }

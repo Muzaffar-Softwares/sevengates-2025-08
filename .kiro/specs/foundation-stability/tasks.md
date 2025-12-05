@@ -1,41 +1,87 @@
 # Implementation Plan
 
-- [ ] 1. Set up Foundation data persistence layer
-  - [ ] 1.1 Add BalanceLogEntity and BalanceLogDao to Room database
+- [-] 1. Set up Foundation data persistence layer
+
+
+
+
+  - [x] 1.1 Add BalanceLogEntity and BalanceLogDao to Room database
+
     - Create `BalanceLogEntity` with id, epochDay, leftSeconds, rightSeconds
     - Create `BalanceLogDao` with insert, getRecentLogs, getLogForDay methods
     - Add entity to AppDatabase
     - Create migration if needed
     - _Requirements: 3.3_
-  - [ ]* 1.2 Write property test for balance log round-trip
+  - [x] 1.2 Write property test for balance log round-trip
+
+
+
+
+
+
     - **Property 6: Balance Log Round-Trip**
     - **Validates: Requirements 3.3**
-  - [ ] 1.3 Add Foundation progress keys to PreferencesRepository
+  - [x] 1.3 Add Foundation progress keys to PreferencesRepository
+
+
+
     - Add keys for level per category (foundation_level_{category})
     - Add keys for streak count and last completed date
     - Add keys for days at current level per category
     - Create Flow for FoundationProgress
-    - _Requirements: 4.2, 6.2_
-  - [ ]* 1.4 Write property test for completion round-trip
+    --_Requirements: 4.2, 6.2_
+
+  - [x] 1.4 Write property test for completion round-trip
+
+
+
+
+
     - **Property 7: Completion Round-Trip**
     - **Validates: Requirements 4.1**
+-
 
-- [ ] 2. Checkpoint - Ensure all tests pass
+- [x] 2. Checkpoint - Ensure all tests pass
+
+
+
+
   - Ensure all tests pass, ask the user if questions arise.
+-
 
-- [ ] 3. Implement FoundationDrillSelector
-  - [ ] 3.1 Create FoundationDrillSelector object
+- [x] 3. Implement FoundationDrillSelector
+
+
+
+  - [x] 3.1 Create FoundationDrillSelector object
+
+
     - Define CATEGORY_ORDER constant
     - Implement selectDrillsForDay(levelByCategory) function
     - Return 7 drills in fixed category order at user's levels
     - _Requirements: 1.1, 1.2, 1.3_
-  - [ ]* 3.2 Write property test for drill count invariant
+  - [x] 3.2 Write property test for drill count invariant
+
+
+
+
+
+
+
+
     - **Property 1: Drill Count Invariant**
     - **Validates: Requirements 1.1**
-  - [ ]* 3.3 Write property test for category order
+  - [x] 3.3 Write property test for category order
+
+
+
     - **Property 2: Category Order**
     - **Validates: Requirements 1.2**
-  - [ ]* 3.4 Write property test for level-matched drills
+
+  - [x] 3.4 Write property test for level-matched drills
+
+
+
     - **Property 3: Level-Matched Drills**
     - **Validates: Requirements 1.3**
 
@@ -48,7 +94,8 @@
     - Implement calculateStreak(completionDates, today) function
     - Increment on consecutive days, reset on gaps
     - _Requirements: 5.1, 5.2_
-  - [ ]* 4.3 Write property test for streak calculation
+  - [ ] 4.3 Write property test for streak calculation
+
     - **Property 8: Streak Calculation**
     - **Validates: Requirements 5.1, 5.2**
   - [ ] 4.4 Implement markComplete function
@@ -60,21 +107,24 @@
     - Advance if consecutiveDaysAtLevel >= 7 and level < 3
     - Cap at level 3
     - _Requirements: 6.1, 6.3_
-  - [ ]* 4.6 Write property test for level advancement with bounds
+  - [ ] 4.6 Write property test for level advancement with bounds
+
     - **Property 9: Level Advancement with Bounds**
     - **Validates: Requirements 6.1, 6.3, 6.4**
   - [ ] 4.7 Implement level regression logic
     - Implement regressCategory(category) function
     - Decrease level by 1 (min 1), reset daysAtLevel to 0
     - _Requirements: 7.1, 7.2, 7.3_
-  - [ ]* 4.8 Write property test for level regression with bounds
+  - [ ] 4.8 Write property test for level regression with bounds
+
     - **Property 10: Level Regression with Bounds**
     - **Validates: Requirements 7.1, 7.2, 7.3**
   - [ ] 4.9 Implement balance logging
     - Implement logBalancePerformance(leftSeconds, rightSeconds, epochDay)
     - Validate input range [0, 300]
     - _Requirements: 3.1, 3.2, 3.3_
-  - [ ]* 4.10 Write property test for balance input validation
+  - [ ] 4.10 Write property test for balance input validation
+
     - **Property 5: Balance Input Validation**
     - **Validates: Requirements 3.2**
 
@@ -88,7 +138,8 @@
     - Add taglineForDay(epochDay) function using modulo rotation
     - Add button labels and prompt strings
     - _Requirements: 9.1, 9.2, 9.3, 9.4_
-  - [ ]* 6.2 Write property test for tagline rotation
+  - [ ] 6.2 Write property test for tagline rotation
+
     - **Property 12: Tagline Rotation**
     - **Validates: Requirements 9.2, 9.3, 9.4**
 
@@ -115,7 +166,8 @@
     - Handle drill expansion (one at a time)
     - Trigger BalanceLogDialog after Balance drill
     - _Requirements: 1.1, 4.1, 5.3, 9.1, 9.2_
-  - [ ]* 7.5 Write unit tests for FoundationBlock UI states
+  - [ ] 7.5 Write unit tests for FoundationBlock UI states
+
     - Test completed vs incomplete states
     - Test drill expansion behavior
     - Test streak display
@@ -127,7 +179,8 @@
     - Wire up FoundationDrillSelector
     - Handle completion callback
     - _Requirements: 1.1, 4.1_
-  - [ ]* 8.2 Write integration test for Today screen Foundation display
+  - [ ] 8.2 Write integration test for Today screen Foundation display
+
     - Verify 7 drills displayed
     - Verify completion flow
     - _Requirements: 1.1, 4.1_
@@ -137,7 +190,8 @@
     - Display Foundation block before other session content
     - Use same drill selection as Today screen
     - _Requirements: 8.1, 8.2_
-  - [ ]* 9.2 Write property test for session drill consistency
+  - [ ] 9.2 Write property test for session drill consistency
+
     - **Property 11: Session Drill Consistency**
     - **Validates: Requirements 8.2**
 
