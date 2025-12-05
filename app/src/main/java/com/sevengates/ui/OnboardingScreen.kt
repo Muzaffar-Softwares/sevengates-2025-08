@@ -384,7 +384,7 @@ private fun SexSelectionCard(
             modifier = Modifier.padding(SevenTheme.spacing.md),
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
-            SevenText(text = "Biological sex", sevenStyle = SevenTextStyle.TitleMedium)
+            SevenText(text = "Gender", sevenStyle = SevenTextStyle.TitleMedium)
             SevenText(
                 text = "Used for physiological calculations",
                 sevenStyle = SevenTextStyle.BodySmall,

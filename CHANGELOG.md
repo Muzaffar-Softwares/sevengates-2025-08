@@ -22,6 +22,9 @@ The format is based on Keep a Changelog.
   - Session length, equipment, and safety choices are no longer skipped
 
 ### Added
+- TASK-ONBOARD-001: Foundation stability drill catalog for onboarding
+  - Added FoundationDrill library covering 7 categories across 3 levels with progress tracking scaffolding
+  - Updated onboarding copy and README to reference Centenarian Decathlon goals and baseline assessment inputs
 - TASK-UX-014: Final integration and accessibility verification completed
   - All non-optional UX reimagined tasks verified (Tasks 9-13)
   - Full test suite passes: ktlintCheck, detekt, testDebugUnitTest
