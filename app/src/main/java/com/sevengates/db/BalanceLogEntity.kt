@@ -11,7 +11,7 @@ import androidx.room.PrimaryKey
  */
 @Entity(
     tableName = "balance_log",
-    indices = [Index(value = ["epoch_day"])],
+    indices = [Index(value = ["epoch_day"], unique = true)],
 )
 data class BalanceLogEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

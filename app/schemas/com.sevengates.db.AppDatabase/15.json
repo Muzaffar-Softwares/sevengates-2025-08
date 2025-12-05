@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 15,
-    "identityHash": "b16cea902a3da6b72e8c7c7b62f8be66",
+    "identityHash": "e550826d7c0938c9c4e438d6f28cda87",
     "entities": [
       {
         "tableName": "day_logs",
@@ -679,12 +679,12 @@
         "indices": [
           {
             "name": "index_balance_log_epoch_day",
-            "unique": false,
+            "unique": true,
             "columnNames": [
               "epoch_day"
             ],
             "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_balance_log_epoch_day` ON `${TABLE_NAME}` (`epoch_day`)"
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_balance_log_epoch_day` ON `${TABLE_NAME}` (`epoch_day`)"
           }
         ],
         "foreignKeys": []
@@ -693,7 +693,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b16cea902a3da6b72e8c7c7b62f8be66')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e550826d7c0938c9c4e438d6f28cda87')"
     ]
   }
 }

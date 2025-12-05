@@ -270,6 +270,48 @@ fun migration14To15(): Migration =
         }
     }
 
+fun migration15To16(): Migration =
+    object : Migration(15, 16) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.migrateBalanceLogToUniqueEpochDay()
+        }
+    }
+
+private fun SupportSQLiteDatabase.migrateBalanceLogToUniqueEpochDay() {
+    // Step 1: Create new table (without index yet)
+    execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS balance_log_new (
+            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            epoch_day INTEGER NOT NULL,
+            left_seconds INTEGER NOT NULL,
+            right_seconds INTEGER NOT NULL
+        )
+        """.trimIndent(),
+    )
+
+    // Step 2: Copy data, keeping only the highest id per epoch_day
+    execSQL(
+        """
+        INSERT INTO balance_log_new (id, epoch_day, left_seconds, right_seconds)
+        SELECT id, epoch_day, left_seconds, right_seconds
+        FROM balance_log
+        WHERE id IN (
+            SELECT MAX(id) FROM balance_log GROUP BY epoch_day
+        )
+        """.trimIndent(),
+    )
+
+    // Step 3: Drop old table and rename new table
+    execSQL("DROP TABLE IF EXISTS balance_log")
+    execSQL("ALTER TABLE balance_log_new RENAME TO balance_log")
+
+    // Step 4: Create unique index on the renamed table
+    execSQL(
+        "CREATE UNIQUE INDEX IF NOT EXISTS index_balance_log_epoch_day ON balance_log(epoch_day)",
+    )
+}
+
 private fun SupportSQLiteDatabase.createBalanceLogTable() {
     execSQL(
         """
