@@ -532,11 +532,12 @@ private fun FoundationBlockContent(
                 drill = drill,
                 isExpanded = expandedDrillId == drill.id,
                 onClick = {
+                    val willExpand = expandedDrillId != drill.id
                     onDrillClick(drill)
-                    if (drill.category == FoundationCategory.BALANCE && expandedDrillId == drill.id) {
+                    if (willExpand && drill.category == FoundationCategory.BALANCE) {
                         onShowBalanceDialog()
                     }
-                    if (drill.category == FoundationCategory.CARRIES && expandedDrillId == drill.id) {
+                    if (willExpand && drill.category == FoundationCategory.CARRIES) {
                         onShowCarryDialog()
                     }
                 },

@@ -1,5 +1,9 @@
 package com.sevengates.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -209,6 +213,36 @@ class FoundationBlockTest {
 
         composeTestRule.onNodeWithTag("DrillCard-breathing_l1").performClick()
         assertEquals(testDrills[0], clickedDrill)
+    }
+
+    @Test
+    fun `Balance dialog opens on expand and not on collapse`() {
+        composeTestRule.setContent {
+            SevenTheme {
+                var expandedDrillId by remember { mutableStateOf<String?>(null) }
+                FoundationBlock(
+                    drills = listOf(testDrills[1]),
+                    progress = defaultProgress,
+                    tagline = "Test tagline",
+                    isCompleted = false,
+                    expandedDrillId = expandedDrillId,
+                    onDrillClick = { drill ->
+                        expandedDrillId = if (expandedDrillId == drill.id) null else drill.id
+                    },
+                    onComplete = {},
+                    onBalanceLog = { _, _ -> },
+                    onCarryLog = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("DrillCard-balance_l1").performClick()
+        composeTestRule.onNodeWithTag("BalanceLogDialog").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("BalanceLogDialog-CancelButton").performClick()
+
+        composeTestRule.onNodeWithTag("DrillCard-balance_l1").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("BalanceLogDialog").assertDoesNotExist()
     }
 
     @Test
