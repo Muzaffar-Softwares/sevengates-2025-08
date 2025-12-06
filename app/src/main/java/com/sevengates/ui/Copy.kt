@@ -4,6 +4,36 @@ package com.sevengates.ui
 
 /** Minimal, user-facing copy for onboarding and core cards. */
 object Copy {
+    /** Copy for the Foundation stability routine block. */
+    object Foundation {
+        const val title: String = "THE FOUNDATION"
+
+        val taglines: List<String> =
+            listOf(
+                "The deeper the foundation, the loftier the building",
+                "Stability is the platform from which power is launched",
+                "Master the basics, and the advanced becomes possible",
+                "Every great structure begins with a solid foundation",
+                "Small daily improvements lead to stunning results",
+                "The body achieves what the mind believes",
+                "Consistency beats intensity over time",
+            )
+
+        /**
+         * Returns a tagline for the given epochDay using modulo rotation.
+         * Ensures deterministic rotation through the pool.
+         */
+        fun taglineForDay(epochDay: Long): String = taglines[(epochDay % taglines.size).toInt()]
+
+        const val completeButton: String = "Complete Foundation"
+        const val streakLabel: String = "day streak"
+        const val balancePromptTitle: String = "Log Balance Performance"
+        const val balanceLeftLabel: String = "Left leg (seconds)"
+        const val balanceRightLabel: String = "Right leg (seconds)"
+        const val balanceSaveButton: String = "Save"
+        const val balanceCancelButton: String = "Cancel"
+    }
+
     object Onboarding {
         const val title: String = "Personalize your training"
         const val intro: String =

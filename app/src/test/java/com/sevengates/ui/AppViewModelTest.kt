@@ -40,6 +40,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.impl.annotations.RelaxedMockK
+import io.mockk.mockk
 import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -1025,6 +1026,7 @@ class AppViewModelTest {
                 lessonRepository = lessonRepository,
                 progressRepository = progressRepository,
                 healthIntegrationRepository = healthIntegrationRepository,
+                balanceLogDao = mockk(relaxed = true),
                 planner = TimeBoxedSessionPlanner(),
                 clock = customClock,
                 ioDispatcher = dispatcher,

@@ -48,6 +48,9 @@ fun TodayScreen(
     onViewSession: () -> Unit = onStartSession,
     onStartTest: () -> Unit = {},
     onViewWeek: () -> Unit = {},
+    onFoundationDrillClick: (com.sevengates.data.FoundationDrill) -> Unit = {},
+    onFoundationComplete: () -> Unit = {},
+    onFoundationBalanceLog: (leftSeconds: Int, rightSeconds: Int) -> Unit = { _, _ -> },
     scrollState: ScrollState = rememberScrollState(),
     dailyLogOffsetProvider: ((Int) -> Unit)? = null,
 ) {
@@ -70,6 +73,20 @@ fun TodayScreen(
             HeroFocusCard(
                 focus = focusCard,
                 onAction = heroAction,
+            )
+        }
+
+        // Foundation block - displayed before other session content (Requirements: 1.1, 8.1)
+        state.foundationState?.let { foundation ->
+            FoundationBlock(
+                drills = foundation.drills,
+                progress = foundation.progress,
+                tagline = foundation.tagline,
+                isCompleted = foundation.isCompleted,
+                expandedDrillId = foundation.expandedDrillId,
+                onDrillClick = onFoundationDrillClick,
+                onComplete = onFoundationComplete,
+                onBalanceLog = onFoundationBalanceLog,
             )
         }
 

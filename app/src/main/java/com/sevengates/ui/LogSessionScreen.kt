@@ -43,6 +43,7 @@ import kotlin.math.roundToInt
 @Composable
 fun LogSessionScreen(
     draft: SessionLogDraft,
+    foundationState: FoundationUiState? = null,
     onRepsChange: (String, Int) -> Unit,
     onWeightChange: (String, Float) -> Unit,
     onWeightDelta: (String, Float) -> Unit,
@@ -55,6 +56,9 @@ fun LogSessionScreen(
     onSave: () -> Unit,
     onScheduleSnack: () -> Unit,
     onBack: () -> Unit,
+    onFoundationDrillClick: (com.sevengates.data.FoundationDrill) -> Unit = {},
+    onFoundationComplete: () -> Unit = {},
+    onFoundationBalanceLog: (Int, Int) -> Unit = { _, _ -> },
 ) {
     val groupedSets = draft.sets.groupBy { it.exercise }
     val expansionState = remember { mutableStateMapOf<String, Boolean>() }
@@ -78,6 +82,20 @@ fun LogSessionScreen(
                     .padding(paddingValues)
                     .verticalScroll(scrollState),
         ) {
+            // Foundation block - displayed before other session content (Requirements: 8.1, 8.2)
+            foundationState?.let { foundation ->
+                FoundationBlock(
+                    drills = foundation.drills,
+                    progress = foundation.progress,
+                    tagline = foundation.tagline,
+                    isCompleted = foundation.isCompleted,
+                    expandedDrillId = foundation.expandedDrillId,
+                    onDrillClick = onFoundationDrillClick,
+                    onComplete = onFoundationComplete,
+                    onBalanceLog = onFoundationBalanceLog,
+                )
+            }
+
             draft.activeToast?.let { CoachToastCard(it) }
 
             LogSessionExercises(

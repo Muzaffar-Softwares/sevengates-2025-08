@@ -2,6 +2,10 @@ package com.sevengates.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sevengates.data.FoundationDrill
+import com.sevengates.data.FoundationDrillSelector
+import com.sevengates.data.FoundationProgress
+import com.sevengates.data.FoundationProgressService
 import com.sevengates.data.MovementSnackConfig
 import com.sevengates.data.PreferencesRepository
 import com.sevengates.data.RestPreset
@@ -9,6 +13,7 @@ import com.sevengates.data.TextScalePreference
 import com.sevengates.data.ThemePreference
 import com.sevengates.data.UnitSystem
 import com.sevengates.data.UserSettings
+import com.sevengates.db.BalanceLogDao
 import com.sevengates.db.DayLog
 import com.sevengates.db.DayLogDao
 import com.sevengates.db.MovementSnack
@@ -97,6 +102,7 @@ class AppViewModel(
     private val lessonRepository: LessonRepository,
     private val progressRepository: ProgressRepository,
     private val healthIntegrationRepository: HealthIntegrationRepository,
+    private val balanceLogDao: BalanceLogDao,
     private val planner: TimeBoxedSessionPlanner = TimeBoxedSessionPlanner(),
     private val clock: Clock = Clock.systemUTC(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -114,6 +120,13 @@ class AppViewModel(
     private val deloadHeuristic = DeloadHeuristic()
     private val equipmentProfiles = MutableStateFlow<List<EquipmentProfile>>(emptyList())
     private val lessonProgress = MutableStateFlow<List<LessonWithProgress>>(emptyList())
+    private val foundationProgressService =
+        FoundationProgressService(
+            preferencesRepository = preferencesRepository,
+            balanceLogDao = balanceLogDao,
+            clock = clock,
+        )
+    private var expandedFoundationDrillId: String? = null
     private val restPresetBlueprints =
         listOf(
             RestPresetBlueprint(
@@ -195,6 +208,7 @@ class AppViewModel(
         observeEquipmentProfiles()
         observeLessons()
         observeHealthIntegration()
+        observeFoundationProgress()
         refreshSnackCount()
         refreshHealthSync()
     }
@@ -205,7 +219,8 @@ class AppViewModel(
                 val previousState = _uiState.value
                 val targetTab = if (profile == null) previousState.currentTab else AppTab.Daily
                 val route = if (profile == null) AppRoute.Onboarding else AppRoute.Tab(targetTab)
-                val today = profile?.let { buildTodayState(it) }
+                val existingFoundationProgress = previousState.today?.foundationState?.progress
+                val today = profile?.let { buildTodayState(it, foundationProgress = existingFoundationProgress) }
                 val train = profile?.let { buildTrainState(it) }
                 val nextState =
                     previousState.copy(
@@ -247,6 +262,22 @@ class AppViewModel(
         }
     }
 
+    /**
+     * Observes Foundation progress changes and updates the UI.
+     * Requirements: 1.1, 4.1
+     */
+    private fun observeFoundationProgress() {
+        viewModelScope.launch {
+            foundationProgressService.progressFlow.collectLatest { progress ->
+                val profile = _uiState.value.profile ?: return@collectLatest
+                _uiState.value =
+                    _uiState.value.copy(
+                        today = buildTodayState(profile, foundationProgress = progress),
+                    )
+            }
+        }
+    }
+
     private fun observeEquipmentProfiles() {
         viewModelScope.launch(ioDispatcher) {
             seedEquipmentProfilesIfEmpty()
@@ -256,7 +287,15 @@ class AppViewModel(
                     val current = _uiState.value
                     val profile = current.profile
                     if (profile != null && current.today != null) {
-                        _uiState.value = current.copy(today = buildTodayState(profile))
+                        val existingFoundationProgress = current.today?.foundationState?.progress
+                        _uiState.value =
+                            current.copy(
+                                today =
+                                    buildTodayState(
+                                        profile,
+                                        foundationProgress = existingFoundationProgress,
+                                    ),
+                            )
                     }
                 }
             }
@@ -323,6 +362,58 @@ class AppViewModel(
                             today = buildTodayState(profile, dailyLogEntry = dailyLogEntry),
                         )
                 }
+            }
+        }
+    }
+
+    /**
+     * Handles drill card click to toggle expansion state.
+     * Only one drill can be expanded at a time.
+     * Requirements: 2.2
+     */
+    fun onFoundationDrillClick(drill: FoundationDrill) {
+        expandedFoundationDrillId = if (expandedFoundationDrillId == drill.id) null else drill.id
+        refreshFoundationState()
+    }
+
+    /**
+     * Marks the Foundation as complete for today.
+     * Requirements: 4.1, 4.2
+     */
+    fun onFoundationComplete() {
+        viewModelScope.launch(ioDispatcher) {
+            val epochDay = LocalDate.now(clock).toEpochDay()
+            foundationProgressService.markComplete(epochDay)
+            refreshFoundationState()
+        }
+    }
+
+    /**
+     * Logs balance performance for today.
+     * Requirements: 3.1, 3.2, 3.3
+     */
+    fun onFoundationBalanceLog(
+        leftSeconds: Int,
+        rightSeconds: Int,
+    ) {
+        viewModelScope.launch(ioDispatcher) {
+            val epochDay = LocalDate.now(clock).toEpochDay()
+            foundationProgressService.logBalancePerformance(leftSeconds, rightSeconds, epochDay)
+        }
+    }
+
+    /**
+     * Refreshes the Foundation state in the UI.
+     */
+    private fun refreshFoundationState() {
+        viewModelScope.launch(ioDispatcher) {
+            val progress = foundationProgressService.progressFlow.first()
+            withContext(Dispatchers.Main) {
+                val profile = _uiState.value.profile ?: return@withContext
+                _uiState.value =
+                    _uiState.value.copy(
+                        today = buildTodayState(profile, foundationProgress = progress),
+                    )
             }
         }
     }
@@ -525,7 +616,8 @@ class AppViewModel(
                 val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
                 val pausedSnacks = pauseMovementSnacks(pauseUntil)
                 val summary = createSummary(sessionId = sessionId, draft = draft)
-                val updatedToday = buildTodayState(profile)
+                val existingFoundationProgress = _uiState.value.today?.foundationState?.progress
+                val updatedToday = buildTodayState(profile, foundationProgress = existingFoundationProgress)
                 val updatedTrain = buildTrainState(profile)
                 withContext(Dispatchers.Main) {
                     _uiState.value =
@@ -560,11 +652,12 @@ class AppViewModel(
 
     fun dismissSummary() {
         val profile = _uiState.value.profile ?: return
+        val existingFoundationProgress = _uiState.value.today?.foundationState?.progress
         _uiState.value =
             _uiState.value.copy(
                 route = AppRoute.Tab(_uiState.value.currentTab),
                 summary = null,
-                today = buildTodayState(profile),
+                today = buildTodayState(profile, foundationProgress = existingFoundationProgress),
                 train = buildTrainState(profile),
             )
     }
@@ -699,7 +792,8 @@ class AppViewModel(
         when (tab) {
             AppTab.Daily ->
                 _uiState.update { state ->
-                    state.copy(today = buildTodayState(profile))
+                    val existingFoundationProgress = state.today?.foundationState?.progress
+                    state.copy(today = buildTodayState(profile, foundationProgress = existingFoundationProgress))
                 }
             AppTab.Train ->
                 _uiState.update { state ->
@@ -1530,6 +1624,7 @@ class AppViewModel(
     private fun buildTodayState(
         profile: UserProfile,
         dailyLogEntry: DailyLogEntry? = null,
+        foundationProgress: FoundationProgress? = null,
     ): TodayUiState {
         val log = dailyLogEntry ?: loadCurrentDayLog()
         val streak = calculateWeeklyStreak()
@@ -1540,6 +1635,7 @@ class AppViewModel(
         val focusCard = calculateHeroFocus(log, profile)
         val signals = prioritizeReadinessSignals(log)
         val weekSummary = calculateWeekSummary()
+        val foundationState = buildFoundationState(foundationProgress)
         return TodayUiState(
             readiness = readiness,
             sessionPreview = sessionPreview,
@@ -1548,6 +1644,26 @@ class AppViewModel(
             focusCard = focusCard,
             readinessSignals = signals,
             weekSummary = weekSummary,
+            foundationState = foundationState,
+        )
+    }
+
+    /**
+     * Builds the Foundation UI state from progress data.
+     * Requirements: 1.1, 4.1
+     */
+    private fun buildFoundationState(progress: FoundationProgress?): FoundationUiState? {
+        val foundationProgress = progress ?: return null
+        val epochDay = LocalDate.now(clock).toEpochDay()
+        val drills = FoundationDrillSelector.selectDrillsForDay(foundationProgress.levelByCategory)
+        val tagline = Copy.Foundation.taglineForDay(epochDay)
+        val isCompleted = foundationProgress.lastCompletedDate == epochDay
+        return FoundationUiState(
+            drills = drills,
+            progress = foundationProgress,
+            tagline = tagline,
+            isCompleted = isCompleted,
+            expandedDrillId = expandedFoundationDrillId,
         )
     }
 
