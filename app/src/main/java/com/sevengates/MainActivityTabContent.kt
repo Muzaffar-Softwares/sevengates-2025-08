@@ -29,6 +29,11 @@ fun DailyTabContent(
     onViewSession: () -> Unit = onStartSession,
     onStartTest: () -> Unit = {},
     onViewWeek: () -> Unit = {},
+    onFoundationDrillClick: (com.sevengates.data.FoundationDrill) -> Unit = {},
+    onFoundationComplete: () -> Unit = {},
+    onFoundationBalanceLog: (leftSeconds: Int, rightSeconds: Int) -> Unit = { _, _ -> },
+    onFoundationCarryLog: (weightLbs: Int) -> Unit = {},
+    onFoundationRegress: (com.sevengates.data.FoundationCategory) -> Unit = {},
 ) {
     val today = uiState.today
     val scrollState = rememberScrollState()
@@ -43,6 +48,11 @@ fun DailyTabContent(
             onViewSession = onViewSession,
             onStartTest = onStartTest,
             onViewWeek = onViewWeek,
+            onFoundationDrillClick = onFoundationDrillClick,
+            onFoundationComplete = onFoundationComplete,
+            onFoundationBalanceLog = onFoundationBalanceLog,
+            onFoundationCarryLog = onFoundationCarryLog,
+            onFoundationRegress = onFoundationRegress,
             scrollState = scrollState,
             dailyLogOffsetProvider = { offset ->
                 coroutineScope.launch {

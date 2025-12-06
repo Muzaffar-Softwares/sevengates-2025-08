@@ -6,6 +6,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.sevengates.data.FoundationCategory
+import com.sevengates.data.FoundationDrillSelector
+import com.sevengates.data.FoundationProgress
 import com.sevengates.designsystem.SevenTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -448,6 +451,120 @@ class TodayDashboardIntegrationTest {
     }
 
     // ============================================================================
+    // Foundation Block Integration Tests (Requirements 1.1, 4.1)
+    // ============================================================================
+
+    /**
+     * Requirement 1.1: Foundation block displays exactly 7 drills
+     * Verifies that when Foundation state is provided, the FoundationBlock
+     * displays all 7 drills (one per category).
+     */
+    @Test
+    fun `FoundationBlock displays 7 drills when Foundation state is provided`() {
+        val state = createTodayStateWithFoundation()
+
+        composeTestRule.setContent {
+            SevenTheme {
+                TodayScreen(
+                    state = state,
+                    onDailyLogChange = {},
+                    onStartSession = {},
+                    onScheduleSnack = {},
+                )
+            }
+        }
+
+        // Verify FoundationBlock is displayed
+        composeTestRule.onNodeWithTag("FoundationBlock").performScrollTo().assertIsDisplayed()
+
+        // Verify all 7 drill cards are displayed (one per category)
+        // DrillCard test tags use the drill ID format: DrillCard-{drill_id}
+        composeTestRule.onNodeWithTag("DrillCard-breathing_l1").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DrillCard-balance_l1").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DrillCard-feet_l1").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DrillCard-spine_l1").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DrillCard-scapular_l1").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DrillCard-carries_l1").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DrillCard-hiphinge_l1").performScrollTo().assertIsDisplayed()
+    }
+
+    /**
+     * Requirement 4.1: Foundation completion flow works
+     * Verifies that the Complete Foundation button is displayed and enabled
+     * when Foundation is not yet completed.
+     */
+    @Test
+    fun `FoundationBlock shows Complete button when not completed`() {
+        val state = createTodayStateWithFoundation(isCompleted = false)
+
+        composeTestRule.setContent {
+            SevenTheme {
+                TodayScreen(
+                    state = state,
+                    onDailyLogChange = {},
+                    onStartSession = {},
+                    onScheduleSnack = {},
+                )
+            }
+        }
+
+        // Verify Complete Foundation button is displayed and enabled
+        composeTestRule.onNodeWithTag("FoundationBlock-CompleteButton").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Complete Foundation").performScrollTo().assertIsDisplayed()
+    }
+
+    /**
+     * Requirement 4.1: Foundation completion callback is triggered
+     * Verifies that clicking Complete Foundation triggers the callback.
+     */
+    @Test
+    fun `FoundationBlock triggers completion callback when Complete button is clicked`() {
+        var completionTriggered = false
+        val state = createTodayStateWithFoundation(isCompleted = false)
+
+        composeTestRule.setContent {
+            SevenTheme {
+                TodayScreen(
+                    state = state,
+                    onDailyLogChange = {},
+                    onStartSession = {},
+                    onScheduleSnack = {},
+                    onFoundationComplete = { completionTriggered = true },
+                )
+            }
+        }
+
+        // Click the Complete Foundation button
+        composeTestRule.onNodeWithTag("FoundationBlock-CompleteButton").performScrollTo().performClick()
+
+        // Verify callback was triggered
+        assertTrue("Foundation completion callback should be triggered", completionTriggered)
+    }
+
+    /**
+     * Requirement 4.3: Foundation shows completed state
+     * Verifies that when Foundation is completed, the button shows completed state.
+     */
+    @Test
+    fun `FoundationBlock shows completed state when already completed`() {
+        val state = createTodayStateWithFoundation(isCompleted = true)
+
+        composeTestRule.setContent {
+            SevenTheme {
+                TodayScreen(
+                    state = state,
+                    onDailyLogChange = {},
+                    onStartSession = {},
+                    onScheduleSnack = {},
+                )
+            }
+        }
+
+        // Verify completed state is shown
+        composeTestRule.onNodeWithText("✓ Completed").performScrollTo().assertIsDisplayed()
+    }
+
+    // ============================================================================
     // Helper Functions
     // ============================================================================
 
@@ -564,4 +681,46 @@ class TodayDashboardIntegrationTest {
                     weeklyStreak = 3,
                 ),
         )
+
+    /**
+     * Creates a TodayUiState with Foundation state for testing.
+     * Requirements: 1.1, 4.1
+     */
+    private fun createTodayStateWithFoundation(
+        isCompleted: Boolean = false,
+        streakDays: Int = 5,
+    ): TodayUiState {
+        val levelByCategory = FoundationCategory.entries.associateWith { 1 }
+        val progress =
+            FoundationProgress(
+                levelByCategory = levelByCategory,
+                streakDays = streakDays,
+                lastCompletedDate = if (isCompleted) java.time.LocalDate.now().toEpochDay() else null,
+            )
+        val drills = FoundationDrillSelector.selectDrillsForDay(levelByCategory)
+        val foundationState =
+            FoundationUiState(
+                drills = drills,
+                progress = progress,
+                tagline = "Stability is the platform from which power is launched",
+                isCompleted = isCompleted,
+                expandedDrillId = null,
+            )
+        return TodayUiState(
+            readiness =
+                ReadinessSummary(
+                    headline = "Ready to train",
+                    details = listOf("Sleep: 8 hours"),
+                ),
+            sessionPreview =
+                SessionPlanPreview(
+                    headline = "Strength Session",
+                    bulletPoints = listOf("4 exercises", "45 min"),
+                    primaryActionLabel = "Start Strength",
+                ),
+            snackDueCount = 3,
+            dailyLog = DailyLogEntry(),
+            foundationState = foundationState,
+        )
+    }
 }

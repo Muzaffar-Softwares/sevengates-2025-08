@@ -214,6 +214,12 @@ class PreferencesRepository(
             }
         }
 
+    // Carry L1 baseline weight (stored when advancing from L1 to L2)
+    val carryL1BaselineFlow: Flow<Int?> =
+        dataStore.data.map { prefs ->
+            prefs[KEY_CARRY_L1_BASELINE]
+        }
+
     suspend fun saveFoundationLevel(
         category: FoundationCategory,
         level: Int,
@@ -247,6 +253,12 @@ class PreferencesRepository(
     suspend fun resetFoundationDaysAtLevel(category: FoundationCategory) {
         dataStore.edit { prefs ->
             prefs[foundationDaysAtLevelKey(category)] = 0
+        }
+    }
+
+    suspend fun saveCarryL1Baseline(weightLbs: Int) {
+        dataStore.edit { prefs ->
+            prefs[KEY_CARRY_L1_BASELINE] = weightLbs
         }
     }
 
@@ -460,6 +472,7 @@ class PreferencesRepository(
         // Foundation progress keys
         private val KEY_FOUNDATION_STREAK = intPreferencesKey("foundation_streak")
         private val KEY_FOUNDATION_LAST_COMPLETED = longPreferencesKey("foundation_last_completed")
+        private val KEY_CARRY_L1_BASELINE = intPreferencesKey("carry_l1_baseline")
 
         private fun foundationLevelKey(category: FoundationCategory) =
             intPreferencesKey("foundation_level_${category.name.lowercase()}")
