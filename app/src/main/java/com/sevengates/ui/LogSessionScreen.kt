@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -43,6 +44,7 @@ import kotlin.math.roundToInt
 @Composable
 fun LogSessionScreen(
     draft: SessionLogDraft,
+    foundationState: FoundationUiState? = null,
     onRepsChange: (String, Int) -> Unit,
     onWeightChange: (String, Float) -> Unit,
     onWeightDelta: (String, Float) -> Unit,
@@ -55,10 +57,12 @@ fun LogSessionScreen(
     onSave: () -> Unit,
     onScheduleSnack: () -> Unit,
     onBack: () -> Unit,
+    onFoundationDrillClick: (com.sevengates.data.FoundationDrill) -> Unit = {},
+    onFoundationComplete: () -> Unit = {},
+    onFoundationBalanceLog: (Int, Int) -> Unit = { _, _ -> },
+    onFoundationCarryLog: (Int) -> Unit = {},
+    onFoundationRegress: (com.sevengates.data.FoundationCategory) -> Unit = {},
 ) {
-    val groupedSets = draft.sets.groupBy { it.exercise }
-    val expansionState = remember { mutableStateMapOf<String, Boolean>() }
-
     Scaffold(
         topBar = {
             BackTopAppBar(
@@ -68,41 +72,98 @@ fun LogSessionScreen(
             )
         },
     ) { paddingValues ->
-        val scrollState = rememberScrollState()
-        SevenSection(
-            title = null,
-            titleStyle = SevenTextStyle.HeadlineMedium,
-            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
-            modifier =
-                Modifier
-                    .padding(paddingValues)
-                    .verticalScroll(scrollState),
-        ) {
-            draft.activeToast?.let { CoachToastCard(it) }
+        LogSessionContent(
+            draft = draft,
+            foundationState = foundationState,
+            paddingValues = paddingValues,
+            onRepsChange = onRepsChange,
+            onWeightChange = onWeightChange,
+            onWeightDelta = onWeightDelta,
+            onRirChange = onRirChange,
+            onSecondsChange = onSecondsChange,
+            onToggleSide = onToggleSide,
+            onAddSet = onAddSet,
+            onCompleteExercise = onCompleteExercise,
+            onRpeChange = onRpeChange,
+            onSave = onSave,
+            onScheduleSnack = onScheduleSnack,
+            onFoundationDrillClick = onFoundationDrillClick,
+            onFoundationComplete = onFoundationComplete,
+            onFoundationBalanceLog = onFoundationBalanceLog,
+            onFoundationCarryLog = onFoundationCarryLog,
+            onFoundationRegress = onFoundationRegress,
+        )
+    }
+}
 
-            LogSessionExercises(
-                groupedSets = groupedSets,
-                expansionState = expansionState,
-                missingRirIds = draft.missingRirSetIds,
-                onRepsChange = onRepsChange,
-                onWeightChange = onWeightChange,
-                onWeightDelta = onWeightDelta,
-                onRirChange = onRirChange,
-                onSecondsChange = onSecondsChange,
-                onToggleSide = onToggleSide,
-                onAddSet = onAddSet,
-                onCompleteExercise = onCompleteExercise,
-            )
-            RpeCard(perceivedExertion = draft.perceivedExertion, onRpeChange = onRpeChange)
+@Suppress("LongParameterList", "FunctionName")
+@Composable
+private fun LogSessionContent(
+    draft: SessionLogDraft,
+    foundationState: FoundationUiState?,
+    paddingValues: PaddingValues,
+    onRepsChange: (String, Int) -> Unit,
+    onWeightChange: (String, Float) -> Unit,
+    onWeightDelta: (String, Float) -> Unit,
+    onRirChange: (String, Int) -> Unit,
+    onSecondsChange: (String, Int) -> Unit,
+    onToggleSide: (String) -> Unit,
+    onAddSet: (String) -> Unit,
+    onCompleteExercise: (String) -> Unit,
+    onRpeChange: (Int) -> Unit,
+    onSave: () -> Unit,
+    onScheduleSnack: () -> Unit,
+    onFoundationDrillClick: (com.sevengates.data.FoundationDrill) -> Unit,
+    onFoundationComplete: () -> Unit,
+    onFoundationBalanceLog: (Int, Int) -> Unit,
+    onFoundationCarryLog: (Int) -> Unit,
+    onFoundationRegress: (com.sevengates.data.FoundationCategory) -> Unit,
+) {
+    val groupedSets = draft.sets.groupBy { it.exercise }
+    val expansionState = remember { mutableStateMapOf<String, Boolean>() }
+    val scrollState = rememberScrollState()
 
-            MissingRirReminder(hasMissingRir = draft.missingRirSetIds.isNotEmpty())
-
-            LogSessionActions(
-                hasMissingRir = draft.missingRirSetIds.isNotEmpty(),
-                onSave = onSave,
-                onScheduleSnack = onScheduleSnack,
+    SevenSection(
+        title = null,
+        titleStyle = SevenTextStyle.HeadlineMedium,
+        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+        modifier = Modifier.padding(paddingValues).verticalScroll(scrollState),
+    ) {
+        foundationState?.let { foundation ->
+            FoundationBlock(
+                drills = foundation.drills,
+                progress = foundation.progress,
+                tagline = foundation.tagline,
+                isCompleted = foundation.isCompleted,
+                expandedDrillId = foundation.expandedDrillId,
+                onDrillClick = onFoundationDrillClick,
+                onComplete = onFoundationComplete,
+                onBalanceLog = onFoundationBalanceLog,
+                onCarryLog = onFoundationCarryLog,
+                onRegress = onFoundationRegress,
             )
         }
+        draft.activeToast?.let { CoachToastCard(it) }
+        LogSessionExercises(
+            groupedSets = groupedSets,
+            expansionState = expansionState,
+            missingRirIds = draft.missingRirSetIds,
+            onRepsChange = onRepsChange,
+            onWeightChange = onWeightChange,
+            onWeightDelta = onWeightDelta,
+            onRirChange = onRirChange,
+            onSecondsChange = onSecondsChange,
+            onToggleSide = onToggleSide,
+            onAddSet = onAddSet,
+            onCompleteExercise = onCompleteExercise,
+        )
+        RpeCard(perceivedExertion = draft.perceivedExertion, onRpeChange = onRpeChange)
+        MissingRirReminder(hasMissingRir = draft.missingRirSetIds.isNotEmpty())
+        LogSessionActions(
+            hasMissingRir = draft.missingRirSetIds.isNotEmpty(),
+            onSave = onSave,
+            onScheduleSnack = onScheduleSnack,
+        )
     }
 }
 

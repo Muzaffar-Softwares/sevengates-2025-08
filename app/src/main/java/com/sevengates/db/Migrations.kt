@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // Migration file with one function per schema version
+
 package com.sevengates.db
 
 import androidx.room.migration.Migration
@@ -276,6 +278,24 @@ fun migration15To16(): Migration =
             database.migrateBalanceLogToUniqueEpochDay()
         }
     }
+
+fun migration16To17(): Migration =
+    object : Migration(16, 17) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.createCarryLogTable()
+        }
+    }
+
+private fun SupportSQLiteDatabase.createCarryLogTable() {
+    execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS carry_log (
+            epoch_day INTEGER PRIMARY KEY NOT NULL,
+            weight_lbs INTEGER NOT NULL
+        )
+        """.trimIndent(),
+    )
+}
 
 private fun SupportSQLiteDatabase.migrateBalanceLogToUniqueEpochDay() {
     // Step 1: Create new table (without index yet)

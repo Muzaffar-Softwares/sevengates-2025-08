@@ -4,6 +4,61 @@ package com.sevengates.ui
 
 /** Minimal, user-facing copy for onboarding and core cards. */
 object Copy {
+    /** Copy for the Foundation stability routine block. */
+    object Foundation {
+        const val title: String = "THE FOUNDATION"
+
+        val taglines: List<String> =
+            listOf(
+                "The deeper the foundation, the loftier the building",
+                "Stability is the platform from which power is launched",
+                "Master the basics, and the advanced becomes possible",
+                "Every great structure begins with a solid foundation",
+                "Small daily improvements lead to stunning results",
+                "The body achieves what the mind believes",
+                "Consistency beats intensity over time",
+            )
+
+        /**
+         * Returns a tagline for the given epochDay using modulo rotation.
+         * Ensures deterministic rotation through the pool.
+         */
+        fun taglineForDay(epochDay: Long): String = taglines[(epochDay % taglines.size).toInt()]
+
+        const val completeButton: String = "Complete Foundation"
+        const val streakLabel: String = "day streak"
+        const val balancePromptTitle: String = "Log Balance Performance"
+        const val balanceLeftLabel: String = "Left leg (seconds)"
+        const val balanceRightLabel: String = "Right leg (seconds)"
+        const val balanceSaveButton: String = "Save"
+        const val balanceCancelButton: String = "Cancel"
+
+        // Carry log dialog copy
+        const val carryPromptTitle: String = "Log Carry Weight"
+        const val carryWeightLabel: String = "Total weight (lbs)"
+        const val carryGuidanceHint: String =
+            "Foundation carries use lighter weights than workout carries. " +
+                "Start with 10-15% of your body weight total."
+        const val carrySaveButton: String = "Save"
+        const val carryCancelButton: String = "Cancel"
+
+        // Regress level dialog copy
+        const val regressDialogTitle: String = "Regress Level"
+        const val regressDialogConfirm: String = "Regress"
+        const val regressDialogCancel: String = "Cancel"
+
+        /**
+         * Returns the regress dialog message for a given category and level.
+         */
+        fun regressDialogMessage(categoryName: String, currentLevel: Int): String =
+            if (currentLevel > 1) {
+                "Move $categoryName from Level $currentLevel to Level ${currentLevel - 1}? " +
+                    "Your progress counter will reset."
+            } else {
+                "$categoryName is already at Level 1."
+            }
+    }
+
     object Onboarding {
         const val title: String = "Personalize your training"
         const val intro: String =

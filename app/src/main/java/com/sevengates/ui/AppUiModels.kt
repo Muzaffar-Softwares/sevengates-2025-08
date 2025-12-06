@@ -162,12 +162,25 @@ data class TodayUiState(
     val focusCard: DailyFocusCard? = null,
     val readinessSignals: List<ReadinessSignal> = emptyList(),
     val weekSummary: WeekSummary? = null,
+    val foundationState: FoundationUiState? = null,
 )
 
 data class WeekSummary(
     val days: List<DaySummary>,
     val trainingDaysCount: Int,
     val weekLabel: String,
+)
+
+/**
+ * UI state for the Foundation stability routine block.
+ * Requirements: 1.1, 4.1
+ */
+data class FoundationUiState(
+    val drills: List<com.sevengates.data.FoundationDrill>,
+    val progress: com.sevengates.data.FoundationProgress,
+    val tagline: String,
+    val isCompleted: Boolean,
+    val expandedDrillId: String? = null,
 )
 
 data class DaySummary(
@@ -318,6 +331,7 @@ data class SessionLogDraft(
     val perceivedExertion: Int,
     val activeToast: CoachToastUi? = null,
     val missingRirSetIds: Set<String> = emptySet(),
+    val foundationState: FoundationUiState? = null,
 )
 
 data class CoachToastUi(
