@@ -103,6 +103,7 @@ class AppViewModel(
     private val progressRepository: ProgressRepository,
     private val healthIntegrationRepository: HealthIntegrationRepository,
     private val balanceLogDao: BalanceLogDao,
+    private val carryLogDao: com.sevengates.db.CarryLogDao,
     private val planner: TimeBoxedSessionPlanner = TimeBoxedSessionPlanner(),
     private val clock: Clock = Clock.systemUTC(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -124,6 +125,7 @@ class AppViewModel(
         FoundationProgressService(
             preferencesRepository = preferencesRepository,
             balanceLogDao = balanceLogDao,
+            carryLogDao = carryLogDao,
             clock = clock,
         )
     private var expandedFoundationDrillId: String? = null
@@ -399,6 +401,28 @@ class AppViewModel(
         viewModelScope.launch(ioDispatcher) {
             val epochDay = LocalDate.now(clock).toEpochDay()
             foundationProgressService.logBalancePerformance(leftSeconds, rightSeconds, epochDay)
+        }
+    }
+
+    /**
+     * Logs carry performance for today.
+     * Requirements: 5.3
+     */
+    fun onFoundationCarryLog(weightLbs: Int) {
+        viewModelScope.launch(ioDispatcher) {
+            val epochDay = LocalDate.now(clock).toEpochDay()
+            foundationProgressService.logCarryPerformance(weightLbs, epochDay)
+        }
+    }
+
+    /**
+     * Regresses a Foundation category level by 1 (minimum level 1).
+     * Requirements: 3.1, 3.2, 3.3
+     */
+    fun onFoundationRegress(category: com.sevengates.data.FoundationCategory) {
+        viewModelScope.launch(ioDispatcher) {
+            foundationProgressService.regressCategory(category)
+            refreshFoundationState()
         }
     }
 

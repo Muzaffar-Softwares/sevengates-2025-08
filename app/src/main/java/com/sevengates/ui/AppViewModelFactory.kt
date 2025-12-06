@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.sevengates.data.PreferencesRepository
 import com.sevengates.db.BalanceLogDao
+import com.sevengates.db.CarryLogDao
 import com.sevengates.db.DayLogDao
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.metrics.EventLogger
@@ -26,6 +27,7 @@ data class AppViewModelDependencies(
     val progressRepository: ProgressRepository,
     val healthIntegrationRepository: HealthIntegrationRepository,
     val balanceLogDao: BalanceLogDao,
+    val carryLogDao: CarryLogDao,
     val snackWorkController: MovementSnackWorkController,
     val recommendationService: RecommendationService = RecommendationService(),
 )
@@ -48,6 +50,7 @@ class AppViewModelFactory(
                     progressRepository = progressRepository,
                     healthIntegrationRepository = healthIntegrationRepository,
                     balanceLogDao = balanceLogDao,
+                    carryLogDao = carryLogDao,
                     snackWorkController = snackWorkController,
                     recommendationService = recommendationService,
                 )

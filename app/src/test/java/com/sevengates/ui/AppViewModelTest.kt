@@ -1027,6 +1027,7 @@ class AppViewModelTest {
                 progressRepository = progressRepository,
                 healthIntegrationRepository = healthIntegrationRepository,
                 balanceLogDao = mockk(relaxed = true),
+                carryLogDao = mockk(relaxed = true),
                 planner = TimeBoxedSessionPlanner(),
                 clock = customClock,
                 ioDispatcher = dispatcher,

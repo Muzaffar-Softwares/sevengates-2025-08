@@ -51,6 +51,8 @@ fun TodayScreen(
     onFoundationDrillClick: (com.sevengates.data.FoundationDrill) -> Unit = {},
     onFoundationComplete: () -> Unit = {},
     onFoundationBalanceLog: (leftSeconds: Int, rightSeconds: Int) -> Unit = { _, _ -> },
+    onFoundationCarryLog: (weightLbs: Int) -> Unit = {},
+    onFoundationRegress: (com.sevengates.data.FoundationCategory) -> Unit = {},
     scrollState: ScrollState = rememberScrollState(),
     dailyLogOffsetProvider: ((Int) -> Unit)? = null,
 ) {
@@ -76,7 +78,7 @@ fun TodayScreen(
             )
         }
 
-        // Foundation block - displayed before other session content (Requirements: 1.1, 8.1)
+        // Foundation block - displayed before other session content (Requirements: 1.1, 3.1, 8.1)
         state.foundationState?.let { foundation ->
             FoundationBlock(
                 drills = foundation.drills,
@@ -87,6 +89,8 @@ fun TodayScreen(
                 onDrillClick = onFoundationDrillClick,
                 onComplete = onFoundationComplete,
                 onBalanceLog = onFoundationBalanceLog,
+                onCarryLog = onFoundationCarryLog,
+                onRegress = onFoundationRegress,
             )
         }
 

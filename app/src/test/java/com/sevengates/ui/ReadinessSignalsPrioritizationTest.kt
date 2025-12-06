@@ -36,6 +36,7 @@ class ReadinessSignalsPrioritizationTest {
                 progressRepository = mockk(relaxed = true),
                 healthIntegrationRepository = mockk(relaxed = true),
                 balanceLogDao = mockk(relaxed = true),
+                carryLogDao = mockk(relaxed = true),
                 clock = fixedClock,
                 ioDispatcher = testDispatcher,
             )

@@ -32,6 +32,31 @@ object Copy {
         const val balanceRightLabel: String = "Right leg (seconds)"
         const val balanceSaveButton: String = "Save"
         const val balanceCancelButton: String = "Cancel"
+
+        // Carry log dialog copy
+        const val carryPromptTitle: String = "Log Carry Weight"
+        const val carryWeightLabel: String = "Total weight (lbs)"
+        const val carryGuidanceHint: String =
+            "Foundation carries use lighter weights than workout carries. " +
+                "Start with 10-15% of your body weight total."
+        const val carrySaveButton: String = "Save"
+        const val carryCancelButton: String = "Cancel"
+
+        // Regress level dialog copy
+        const val regressDialogTitle: String = "Regress Level"
+        const val regressDialogConfirm: String = "Regress"
+        const val regressDialogCancel: String = "Cancel"
+
+        /**
+         * Returns the regress dialog message for a given category and level.
+         */
+        fun regressDialogMessage(categoryName: String, currentLevel: Int): String =
+            if (currentLevel > 1) {
+                "Move $categoryName from Level $currentLevel to Level ${currentLevel - 1}? " +
+                    "Your progress counter will reset."
+            } else {
+                "$categoryName is already at Level 1."
+            }
     }
 
     object Onboarding {

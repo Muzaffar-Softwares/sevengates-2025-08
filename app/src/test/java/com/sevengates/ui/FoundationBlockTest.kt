@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import com.sevengates.data.FoundationCategory
 import com.sevengates.data.FoundationDrill
 import com.sevengates.data.FoundationProgress
@@ -71,6 +72,7 @@ class FoundationBlockTest {
                     onDrillClick = {},
                     onComplete = {},
                     onBalanceLog = { _, _ -> },
+                    onCarryLog = {},
                 )
             }
         }
@@ -92,6 +94,7 @@ class FoundationBlockTest {
                     onDrillClick = {},
                     onComplete = {},
                     onBalanceLog = { _, _ -> },
+                    onCarryLog = {},
                 )
             }
         }
@@ -113,6 +116,7 @@ class FoundationBlockTest {
                     onDrillClick = {},
                     onComplete = {},
                     onBalanceLog = { _, _ -> },
+                    onCarryLog = {},
                 )
             }
         }
@@ -133,6 +137,7 @@ class FoundationBlockTest {
                     onDrillClick = {},
                     onComplete = {},
                     onBalanceLog = { _, _ -> },
+                    onCarryLog = {},
                 )
             }
         }
@@ -219,6 +224,7 @@ class FoundationBlockTest {
                     onDrillClick = {},
                     onComplete = {},
                     onBalanceLog = { _, _ -> },
+                    onCarryLog = {},
                 )
             }
         }
@@ -240,6 +246,7 @@ class FoundationBlockTest {
                     onDrillClick = {},
                     onComplete = {},
                     onBalanceLog = { _, _ -> },
+                    onCarryLog = {},
                 )
             }
         }
@@ -263,6 +270,7 @@ class FoundationBlockTest {
                     onDrillClick = {},
                     onComplete = { completed = true },
                     onBalanceLog = { _, _ -> },
+                    onCarryLog = {},
                 )
             }
         }
@@ -287,5 +295,139 @@ class FoundationBlockTest {
         composeTestRule.onNodeWithText("Second cue").assertIsDisplayed()
         composeTestRule.onNodeWithText("3.").assertIsDisplayed()
         composeTestRule.onNodeWithText("Third cue").assertIsDisplayed()
+    }
+
+    // CarryLogDialog tests - Requirements: 5.1, 5.2
+
+    @Test
+    fun `CarryLogDialog displays title and guidance hint`() {
+        composeTestRule.setContent {
+            SevenTheme {
+                CarryLogDialog(
+                    onSave = {},
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("CarryLogDialog").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Log Carry Weight").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("CarryLogDialog-GuidanceHint").assertIsDisplayed()
+    }
+
+    @Test
+    fun `CarryLogDialog triggers onSave with valid weight`() {
+        var savedWeight: Int? = null
+
+        composeTestRule.setContent {
+            SevenTheme {
+                CarryLogDialog(
+                    onSave = { savedWeight = it },
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("CarryLogDialog-WeightInput").performTextInput("25")
+        composeTestRule.onNodeWithTag("CarryLogDialog-SaveButton").performClick()
+
+        assertEquals(25, savedWeight)
+    }
+
+    @Test
+    fun `CarryLogDialog triggers onDismiss when cancel clicked`() {
+        var dismissed = false
+
+        composeTestRule.setContent {
+            SevenTheme {
+                CarryLogDialog(
+                    onSave = {},
+                    onDismiss = { dismissed = true },
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("CarryLogDialog-CancelButton").performClick()
+
+        assertTrue(dismissed)
+    }
+
+    @Test
+    fun `CarryLogDialog shows error for empty input on save`() {
+        var savedWeight: Int? = null
+
+        composeTestRule.setContent {
+            SevenTheme {
+                CarryLogDialog(
+                    onSave = { savedWeight = it },
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("CarryLogDialog-SaveButton").performClick()
+
+        // Should not save with empty input
+        assertEquals(null, savedWeight)
+        composeTestRule.onNodeWithText("Required").assertIsDisplayed()
+    }
+
+    @Test
+    fun `CarryLogDialog shows error for weight above 500`() {
+        var savedWeight: Int? = null
+
+        composeTestRule.setContent {
+            SevenTheme {
+                CarryLogDialog(
+                    onSave = { savedWeight = it },
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("CarryLogDialog-WeightInput").performTextInput("501")
+        composeTestRule.onNodeWithTag("CarryLogDialog-SaveButton").performClick()
+
+        // Should not save with out-of-range input
+        assertEquals(null, savedWeight)
+        composeTestRule.onNodeWithText("Max 500 lbs").assertIsDisplayed()
+    }
+
+    @Test
+    fun `CarryLogDialog accepts boundary value 0`() {
+        var savedWeight: Int? = null
+
+        composeTestRule.setContent {
+            SevenTheme {
+                CarryLogDialog(
+                    onSave = { savedWeight = it },
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("CarryLogDialog-WeightInput").performTextInput("0")
+        composeTestRule.onNodeWithTag("CarryLogDialog-SaveButton").performClick()
+
+        assertEquals(0, savedWeight)
+    }
+
+    @Test
+    fun `CarryLogDialog accepts boundary value 500`() {
+        var savedWeight: Int? = null
+
+        composeTestRule.setContent {
+            SevenTheme {
+                CarryLogDialog(
+                    onSave = { savedWeight = it },
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("CarryLogDialog-WeightInput").performTextInput("500")
+        composeTestRule.onNodeWithTag("CarryLogDialog-SaveButton").performClick()
+
+        assertEquals(500, savedWeight)
     }
 }

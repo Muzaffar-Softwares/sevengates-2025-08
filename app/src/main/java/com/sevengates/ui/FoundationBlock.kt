@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package com.sevengates.ui
 
 import androidx.compose.animation.AnimatedVisibility
@@ -5,7 +7,9 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,15 +51,18 @@ import com.sevengates.designsystem.components.SevenTextStyle
 
 /**
  * Displays a single drill with expandable coaching cues.
+ * Long-press to access regress level option.
  *
- * Requirements: 2.1, 2.2, 2.3, 2.4
+ * Requirements: 2.1, 2.2, 2.3, 2.4, 3.1
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Suppress("FunctionName")
 @Composable
 fun DrillCard(
     drill: FoundationDrill,
     isExpanded: Boolean,
     onClick: () -> Unit,
+    onLongClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val rotationAngle = if (isExpanded) 180f else 0f
@@ -64,8 +71,11 @@ fun DrillCard(
         modifier =
             modifier
                 .fillMaxWidth()
-                .testTag("DrillCard-${drill.id}"),
-        onClick = onClick,
+                .testTag("DrillCard-${drill.id}")
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                ),
     ) {
         // Header row with drill name, level badge, and expand icon
         Row(
@@ -192,6 +202,94 @@ fun DrillCuesList(
 }
 
 /**
+ * Dialog for logging carry drill performance (total weight carried).
+ *
+ * Requirements: 5.1, 5.2
+ */
+@Suppress("FunctionName", "LongMethod")
+@Composable
+fun CarryLogDialog(
+    onSave: (weightLbs: Int) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var weightInput by remember { mutableStateOf("") }
+    var weightError by remember { mutableStateOf<String?>(null) }
+
+    fun validateWeight(input: String): Pair<Int?, String?> {
+        if (input.isBlank()) return null to "Required"
+        val value = input.toIntOrNull()
+        return when {
+            value == null -> null to "Enter a number"
+            value < 0 -> null to "Must be 0 or more"
+            value > 500 -> null to "Max 500 lbs"
+            else -> value to null
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = modifier.testTag("CarryLogDialog"),
+        title = {
+            SevenText(
+                text = Copy.Foundation.carryPromptTitle,
+                sevenStyle = SevenTextStyle.TitleLarge,
+            )
+        },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+            ) {
+                SevenText(
+                    text = Copy.Foundation.carryGuidanceHint,
+                    sevenStyle = SevenTextStyle.BodySmall,
+                    color = SevenTheme.colors.onSurfaceVariant,
+                    modifier = Modifier.testTag("CarryLogDialog-GuidanceHint"),
+                )
+                OutlinedTextField(
+                    value = weightInput,
+                    onValueChange = {
+                        weightInput = it
+                        weightError = validateWeight(it).second
+                    },
+                    label = { SevenText(text = Copy.Foundation.carryWeightLabel) },
+                    isError = weightError != null,
+                    supportingText = weightError?.let { { SevenText(text = it, color = SevenTheme.colors.error) } },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .testTag("CarryLogDialog-WeightInput"),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val (weightValue, weightErr) = validateWeight(weightInput)
+                    weightError = weightErr
+                    if (weightValue != null) {
+                        onSave(weightValue)
+                    }
+                },
+                modifier = Modifier.testTag("CarryLogDialog-SaveButton"),
+            ) {
+                SevenText(text = Copy.Foundation.carrySaveButton)
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("CarryLogDialog-CancelButton"),
+            ) {
+                SevenText(text = Copy.Foundation.carryCancelButton)
+            }
+        },
+    )
+}
+
+/**
  * Dialog for logging balance drill performance (left and right leg duration).
  *
  * Requirements: 3.1, 3.2
@@ -294,9 +392,67 @@ fun BalanceLogDialog(
 }
 
 /**
+ * Dialog for confirming level regression for a Foundation category.
+ *
+ * Requirements: 3.1
+ */
+@Suppress("FunctionName")
+@Composable
+fun RegressLevelDialog(
+    category: FoundationCategory,
+    currentLevel: Int,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val categoryName = category.name.lowercase().replaceFirstChar { it.uppercase() }.replace("_", " ")
+    val canRegress = currentLevel > 1
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = modifier.testTag("RegressLevelDialog"),
+        title = {
+            SevenText(
+                text = Copy.Foundation.regressDialogTitle,
+                sevenStyle = SevenTextStyle.TitleLarge,
+            )
+        },
+        text = {
+            SevenText(
+                text = Copy.Foundation.regressDialogMessage(categoryName, currentLevel),
+                sevenStyle = SevenTextStyle.BodyMedium,
+                modifier = Modifier.testTag("RegressLevelDialog-Message"),
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    if (canRegress) {
+                        onConfirm()
+                    }
+                    onDismiss()
+                },
+                enabled = canRegress,
+                modifier = Modifier.testTag("RegressLevelDialog-ConfirmButton"),
+            ) {
+                SevenText(text = Copy.Foundation.regressDialogConfirm)
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("RegressLevelDialog-CancelButton"),
+            ) {
+                SevenText(text = Copy.Foundation.regressDialogCancel)
+            }
+        },
+    )
+}
+
+/**
  * The main Foundation block UI component displaying the daily stability routine.
  *
- * Requirements: 1.1, 4.1, 5.3, 9.1, 9.2
+ * Requirements: 1.1, 3.1, 4.1, 5.1, 5.3, 9.1, 9.2
  */
 @Suppress("FunctionName", "LongParameterList")
 @Composable
@@ -309,10 +465,59 @@ fun FoundationBlock(
     onDrillClick: (FoundationDrill) -> Unit,
     onComplete: () -> Unit,
     onBalanceLog: (leftSeconds: Int, rightSeconds: Int) -> Unit,
+    onCarryLog: (weightLbs: Int) -> Unit,
+    onRegress: (FoundationCategory) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var showBalanceDialog by remember { mutableStateOf(false) }
+    var showCarryDialog by remember { mutableStateOf(false) }
+    var regressDrill by remember { mutableStateOf<FoundationDrill?>(null) }
 
+    FoundationBlockContent(
+        drills = drills,
+        progress = progress,
+        tagline = tagline,
+        isCompleted = isCompleted,
+        expandedDrillId = expandedDrillId,
+        onDrillClick = onDrillClick,
+        onComplete = onComplete,
+        onShowBalanceDialog = { showBalanceDialog = true },
+        onShowCarryDialog = { showCarryDialog = true },
+        onShowRegressDialog = { regressDrill = it },
+        modifier = modifier,
+    )
+
+    FoundationDialogs(
+        showBalanceDialog = showBalanceDialog,
+        showCarryDialog = showCarryDialog,
+        regressDrill = regressDrill,
+        onBalanceLog = onBalanceLog,
+        onCarryLog = onCarryLog,
+        onRegress = onRegress,
+        onDismissBalance = { showBalanceDialog = false },
+        onDismissCarry = { showCarryDialog = false },
+        onDismissRegress = { regressDrill = null },
+    )
+}
+
+/**
+ * Main content layout for the Foundation block.
+ */
+@Suppress("FunctionName", "LongParameterList")
+@Composable
+private fun FoundationBlockContent(
+    drills: List<FoundationDrill>,
+    progress: FoundationProgress,
+    tagline: String,
+    isCompleted: Boolean,
+    expandedDrillId: String?,
+    onDrillClick: (FoundationDrill) -> Unit,
+    onComplete: () -> Unit,
+    onShowBalanceDialog: () -> Unit,
+    onShowCarryDialog: () -> Unit,
+    onShowRegressDialog: (FoundationDrill) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier =
             modifier
@@ -320,50 +525,77 @@ fun FoundationBlock(
                 .testTag("FoundationBlock"),
         verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
     ) {
-        // Header with title and tagline
-        FoundationHeader(
-            tagline = tagline,
-            streakDays = progress.streakDays,
-        )
+        FoundationHeader(tagline = tagline, streakDays = progress.streakDays)
 
-        // List of 7 DrillCards
         drills.forEach { drill ->
             DrillCard(
                 drill = drill,
                 isExpanded = expandedDrillId == drill.id,
                 onClick = {
                     onDrillClick(drill)
-                    // Trigger balance dialog after Balance drill is collapsed
                     if (drill.category == FoundationCategory.BALANCE && expandedDrillId == drill.id) {
-                        showBalanceDialog = true
+                        onShowBalanceDialog()
+                    }
+                    if (drill.category == FoundationCategory.CARRIES && expandedDrillId == drill.id) {
+                        onShowCarryDialog()
                     }
                 },
+                onLongClick = { onShowRegressDialog(drill) },
             )
         }
 
-        // Complete Foundation button
         SevenButton(
             onClick = onComplete,
             enabled = !isCompleted,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .testTag("FoundationBlock-CompleteButton"),
+            modifier = Modifier.fillMaxWidth().testTag("FoundationBlock-CompleteButton"),
         ) {
-            SevenText(
-                text = if (isCompleted) "✓ Completed" else Copy.Foundation.completeButton,
-            )
+            SevenText(text = if (isCompleted) "✓ Completed" else Copy.Foundation.completeButton)
         }
     }
+}
 
-    // Balance log dialog
+/**
+ * Dialogs for balance logging, carry logging, and level regression.
+ */
+@Suppress("FunctionName", "LongParameterList")
+@Composable
+private fun FoundationDialogs(
+    showBalanceDialog: Boolean,
+    showCarryDialog: Boolean,
+    regressDrill: FoundationDrill?,
+    onBalanceLog: (leftSeconds: Int, rightSeconds: Int) -> Unit,
+    onCarryLog: (weightLbs: Int) -> Unit,
+    onRegress: (FoundationCategory) -> Unit,
+    onDismissBalance: () -> Unit,
+    onDismissCarry: () -> Unit,
+    onDismissRegress: () -> Unit,
+) {
     if (showBalanceDialog) {
         BalanceLogDialog(
             onSave = { left, right ->
                 onBalanceLog(left, right)
-                showBalanceDialog = false
+                onDismissBalance()
             },
-            onDismiss = { showBalanceDialog = false },
+            onDismiss = onDismissBalance,
+        )
+    }
+
+    if (showCarryDialog) {
+        CarryLogDialog(
+            onSave = { weightLbs ->
+                onCarryLog(weightLbs)
+                onDismissCarry()
+            },
+            onDismiss = onDismissCarry,
+        )
+    }
+
+    regressDrill?.let { drill ->
+        RegressLevelDialog(
+            category = drill.category,
+            currentLevel = drill.level,
+            onConfirm = { onRegress(drill.category) },
+            onDismiss = onDismissRegress,
         )
     }
 }

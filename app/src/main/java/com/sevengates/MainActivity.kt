@@ -97,6 +97,7 @@ class MainActivity : ComponentActivity() {
                 progressRepository = progressRepository,
                 healthIntegrationRepository = healthIntegrationRepository,
                 balanceLogDao = db.balanceLogDao(),
+                carryLogDao = db.carryLogDao(),
                 snackWorkController = AndroidMovementSnackWorkController(applicationContext),
             )
 
@@ -198,6 +199,12 @@ class MainActivity : ComponentActivity() {
                         onFoundationBalanceLog = { left, right ->
                             viewModel.onFoundationBalanceLog(left, right)
                         },
+                        onFoundationCarryLog = { weightLbs ->
+                            viewModel.onFoundationCarryLog(weightLbs)
+                        },
+                        onFoundationRegress = { category ->
+                            viewModel.onFoundationRegress(category)
+                        },
                     )
                 }
             }
@@ -279,6 +286,8 @@ private fun renderAppState(
     onFoundationDrillClick: (com.sevengates.data.FoundationDrill) -> Unit = {},
     onFoundationComplete: () -> Unit = {},
     onFoundationBalanceLog: (Int, Int) -> Unit = { _, _ -> },
+    onFoundationCarryLog: (Int) -> Unit = {},
+    onFoundationRegress: (com.sevengates.data.FoundationCategory) -> Unit = {},
 ) {
     when (val route = uiState.route) {
         AppRoute.Loading -> loadingScreen()
@@ -303,6 +312,8 @@ private fun renderAppState(
                 onFoundationDrillClick = onFoundationDrillClick,
                 onFoundationComplete = onFoundationComplete,
                 onFoundationBalanceLog = onFoundationBalanceLog,
+                onFoundationCarryLog = onFoundationCarryLog,
+                onFoundationRegress = onFoundationRegress,
             )
         AppRoute.LogSession ->
             LogSessionRoute(
@@ -322,6 +333,8 @@ private fun renderAppState(
                 onFoundationDrillClick = onFoundationDrillClick,
                 onFoundationComplete = onFoundationComplete,
                 onFoundationBalanceLog = onFoundationBalanceLog,
+                onFoundationCarryLog = onFoundationCarryLog,
+                onFoundationRegress = onFoundationRegress,
             )
         AppRoute.SessionSummary ->
             SessionSummaryRoute(
@@ -421,6 +434,8 @@ private fun TabRoute(
     onFoundationDrillClick: (com.sevengates.data.FoundationDrill) -> Unit = {},
     onFoundationComplete: () -> Unit = {},
     onFoundationBalanceLog: (Int, Int) -> Unit = { _, _ -> },
+    onFoundationCarryLog: (Int) -> Unit = {},
+    onFoundationRegress: (com.sevengates.data.FoundationCategory) -> Unit = {},
 ) {
     MainScaffold(
         uiState = uiState,
@@ -435,6 +450,8 @@ private fun TabRoute(
         onFoundationDrillClick = onFoundationDrillClick,
         onFoundationComplete = onFoundationComplete,
         onFoundationBalanceLog = onFoundationBalanceLog,
+        onFoundationCarryLog = onFoundationCarryLog,
+        onFoundationRegress = onFoundationRegress,
     )
 }
 
@@ -457,6 +474,8 @@ private fun LogSessionRoute(
     onFoundationDrillClick: (com.sevengates.data.FoundationDrill) -> Unit = {},
     onFoundationComplete: () -> Unit = {},
     onFoundationBalanceLog: (Int, Int) -> Unit = { _, _ -> },
+    onFoundationCarryLog: (Int) -> Unit = {},
+    onFoundationRegress: (com.sevengates.data.FoundationCategory) -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     uiState.sessionDraft?.let {
@@ -478,6 +497,8 @@ private fun LogSessionRoute(
             onFoundationDrillClick = onFoundationDrillClick,
             onFoundationComplete = onFoundationComplete,
             onFoundationBalanceLog = onFoundationBalanceLog,
+            onFoundationCarryLog = onFoundationCarryLog,
+            onFoundationRegress = onFoundationRegress,
         )
     } ?: loadingScreen()
 }
@@ -510,6 +531,8 @@ private fun MainScaffold(
     onFoundationDrillClick: (com.sevengates.data.FoundationDrill) -> Unit = {},
     onFoundationComplete: () -> Unit = {},
     onFoundationBalanceLog: (Int, Int) -> Unit = { _, _ -> },
+    onFoundationCarryLog: (Int) -> Unit = {},
+    onFoundationRegress: (com.sevengates.data.FoundationCategory) -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -535,6 +558,8 @@ private fun MainScaffold(
                         onFoundationDrillClick = onFoundationDrillClick,
                         onFoundationComplete = onFoundationComplete,
                         onFoundationBalanceLog = onFoundationBalanceLog,
+                        onFoundationCarryLog = onFoundationCarryLog,
+                        onFoundationRegress = onFoundationRegress,
                     )
                 AppTab.Train -> TrainTabContent(uiState)
                 AppTab.Progress -> ProgressTabContent(uiState, currentTab)

@@ -35,6 +35,7 @@ class HeroStateCalculatorTest {
                 progressRepository = mockk(relaxed = true),
                 healthIntegrationRepository = mockk(relaxed = true),
                 balanceLogDao = mockk(relaxed = true),
+                carryLogDao = mockk(relaxed = true),
                 clock = fixedClock,
                 ioDispatcher = testDispatcher,
             )
@@ -115,6 +116,7 @@ class HeroStateCalculatorTest {
                 progressRepository = mockk(relaxed = true),
                 healthIntegrationRepository = mockk(relaxed = true),
                 balanceLogDao = mockk(relaxed = true),
+                carryLogDao = mockk(relaxed = true),
                 clock = saturdayClock,
             )
 
