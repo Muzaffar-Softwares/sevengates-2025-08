@@ -85,80 +85,133 @@
     - **Property 3: Level-Matched Drills**
     - **Validates: Requirements 1.3**
 
-- [ ] 4. Implement FoundationProgressService
-  - [ ] 4.1 Create FoundationProgressService class
+- [x] 4. Implement FoundationProgressService
+
+
+
+
+
+  - [x] 4.1 Create FoundationProgressService class
+
+
     - Inject PreferencesRepository, BalanceLogDao, Clock
     - Expose progressFlow: Flow<FoundationProgress>
     - _Requirements: 4.1, 5.1, 6.1_
-  - [ ] 4.2 Implement streak calculation logic
+  - [x] 4.2 Implement streak calculation logic
+
+
     - Implement calculateStreak(completionDates, today) function
     - Increment on consecutive days, reset on gaps
     - _Requirements: 5.1, 5.2_
-  - [ ] 4.3 Write property test for streak calculation
+  - [x] 4.3 Write property test for streak calculation
+
+
 
     - **Property 8: Streak Calculation**
     - **Validates: Requirements 5.1, 5.2**
-  - [ ] 4.4 Implement markComplete function
+  - [x] 4.4 Implement markComplete function
+
+
     - Record completion date to preferences
     - Update streak count
     - _Requirements: 4.1, 4.2_
-  - [ ] 4.5 Implement level advancement logic
+
+  - [x] 4.5 Implement level advancement logic
+
     - Implement advanceCategoryIfEligible(category) function
     - Advance if consecutiveDaysAtLevel >= 7 and level < 3
     - Cap at level 3
     - _Requirements: 6.1, 6.3_
-  - [ ] 4.6 Write property test for level advancement with bounds
+  - [x] 4.6 Write property test for level advancement with bounds
+
+
 
     - **Property 9: Level Advancement with Bounds**
     - **Validates: Requirements 6.1, 6.3, 6.4**
-  - [ ] 4.7 Implement level regression logic
+  - [x] 4.7 Implement level regression logic
+
+
     - Implement regressCategory(category) function
     - Decrease level by 1 (min 1), reset daysAtLevel to 0
     - _Requirements: 7.1, 7.2, 7.3_
-  - [ ] 4.8 Write property test for level regression with bounds
+  - [x] 4.8 Write property test for level regression with bounds
+
+
 
     - **Property 10: Level Regression with Bounds**
     - **Validates: Requirements 7.1, 7.2, 7.3**
-  - [ ] 4.9 Implement balance logging
+  - [x] 4.9 Implement balance logging
+
+
     - Implement logBalancePerformance(leftSeconds, rightSeconds, epochDay)
     - Validate input range [0, 300]
     - _Requirements: 3.1, 3.2, 3.3_
-  - [ ] 4.10 Write property test for balance input validation
+  - [x] 4.10 Write property test for balance input validation
+
+
 
     - **Property 5: Balance Input Validation**
     - **Validates: Requirements 3.2**
 
-- [ ] 5. Checkpoint - Ensure all tests pass
+
+- [x] 5. Checkpoint - Ensure all tests pass
+
+
+
+
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 6. Add Foundation copy to Copy.kt
-  - [ ] 6.1 Add Copy.Foundation object
+
+- [x] 6. Add Foundation copy to Copy.kt
+
+
+
+
+  - [x] 6.1 Add Copy.Foundation object
+
+
     - Add title constant "THE FOUNDATION"
     - Add 7 motivational taglines list
     - Add taglineForDay(epochDay) function using modulo rotation
     - Add button labels and prompt strings
     - _Requirements: 9.1, 9.2, 9.3, 9.4_
-  - [ ] 6.2 Write property test for tagline rotation
+  - [x] 6.2 Write property test for tagline rotation
+
+
 
     - **Property 12: Tagline Rotation**
     - **Validates: Requirements 9.2, 9.3, 9.4**
 
-- [ ] 7. Implement FoundationBlock UI composables
-  - [ ] 7.1 Create DrillCard composable
+- [x] 7. Implement FoundationBlock UI composables
+
+
+
+  - [x] 7.1 Create DrillCard composable
+
+
     - Display drill name, level badge (L1/L2/L3), prescription
     - Support expanded/collapsed state
     - Show numbered coaching cues when expanded
     - _Requirements: 2.1, 2.2, 2.3, 2.4_
-  - [ ] 7.2 Create DrillCuesList composable
+
+  - [x] 7.2 Create DrillCuesList composable
+
+
     - Display cues as numbered list
     - Style for readability
     - _Requirements: 2.3, 2.4_
-  - [ ] 7.3 Create BalanceLogDialog composable
+  - [x] 7.3 Create BalanceLogDialog composable
+
+
     - Input fields for left and right leg duration (0-300 seconds)
     - Validation feedback
     - Save and cancel buttons
     - _Requirements: 3.1, 3.2_
-  - [ ] 7.4 Create FoundationBlock composable
+
+
+  - [x] 7.4 Create FoundationBlock composable
+
+
     - Header with title and rotating tagline
     - Streak display
     - List of 7 DrillCards
@@ -166,34 +219,59 @@
     - Handle drill expansion (one at a time)
     - Trigger BalanceLogDialog after Balance drill
     - _Requirements: 1.1, 4.1, 5.3, 9.1, 9.2_
-  - [ ] 7.5 Write unit tests for FoundationBlock UI states
+  - [x] 7.5 Write unit tests for FoundationBlock UI states
+
+
 
     - Test completed vs incomplete states
     - Test drill expansion behavior
     - Test streak display
     - _Requirements: 4.3, 5.3_
 
-- [ ] 8. Integrate Foundation into Today screen
-  - [ ] 8.1 Add FoundationBlock to TodayScreen
+
+- [x] 8. Integrate Foundation into Today screen
+
+
+
+
+
+  - [x] 8.1 Add FoundationBlock to TodayScreen
+
     - Wire up FoundationProgressService
     - Wire up FoundationDrillSelector
     - Handle completion callback
     - _Requirements: 1.1, 4.1_
-  - [ ] 8.2 Write integration test for Today screen Foundation display
+
+  - [x] 8.2 Write integration test for Today screen Foundation display
+
 
     - Verify 7 drills displayed
     - Verify completion flow
     - _Requirements: 1.1, 4.1_
 
-- [ ] 9. Integrate Foundation into session flow
-  - [ ] 9.1 Add FoundationBlock to session screen
+- [x] 9. Integrate Foundation into session flow
+
+
+
+
+
+
+
+  - [x] 9.1 Add FoundationBlock to session screen
     - Display Foundation block before other session content
     - Use same drill selection as Today screen
     - _Requirements: 8.1, 8.2_
-  - [ ] 9.2 Write property test for session drill consistency
+  - [x] 9.2 Write property test for session drill consistency
+
+
 
     - **Property 11: Session Drill Consistency**
     - **Validates: Requirements 8.2**
 
-- [ ] 10. Final Checkpoint - Ensure all tests pass
+
+- [x] 10. Final Checkpoint - Ensure all tests pass
+
+
+
+
   - Ensure all tests pass, ask the user if questions arise.
