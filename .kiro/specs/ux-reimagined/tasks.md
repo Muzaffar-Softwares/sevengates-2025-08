@@ -354,14 +354,17 @@
   - Verify deviation tracking and RPE feedback work correctly
   - Ask the user if questions arise
 
-- [ ] 9. Write failing tests for onboarding hero screen
+- [x] 9. Write failing tests for onboarding hero screen
+
+
   - Write test for value proposition display (verify it fails)
   - Write test for time commitment messaging (verify it fails)
   - Write test for "here's what happens next" paragraph (verify it fails)
   - Write test for progress indicator initialization (verify it fails)
   - _Requirements: 1.1, 1.2_
 
-- [ ] 9.1 Implement onboarding hero screen to pass tests
+- [x] 9.1 Implement onboarding hero screen to pass tests
+
   - Add hero screen before existing configuration cards
   - Display longevity value proposition
   - Show estimated time commitment
@@ -370,14 +373,14 @@
   - Verify all tests pass
   - _Requirements: 1.1, 1.2_
 
-- [ ] 9.2 Write failing tests for Today preview screen in onboarding
+- [x] 9.2 Write failing tests for Today preview screen in onboarding
   - Write test for personalized dashboard preview (verify it fails)
   - Write test for 24-week milestone markers (verify it fails)
   - Write test for safety badge display (verify it fails)
   - Write test for "Commit & Continue" CTA (verify it fails)
   - _Requirements: 1.3_
 
-- [ ] 9.3 Implement Today preview screen to pass tests
+- [x] 9.3 Implement Today preview screen to pass tests
   - Display personalized Today dashboard preview after configuration
   - Show 24-week milestone markers
   - Add safety badge if applicable
@@ -385,37 +388,58 @@
   - Verify all tests pass
   - _Requirements: 1.3_
 
-- [ ] 9.4 Write failing tests for session length default recommendation
+- [x] 9.4 Write failing tests for session length default recommendation
+
   - Write test for 30-minute default prefill (verify it fails)
   - Write test for recommendation display (verify it fails)
   - Write test for weekly time commitment calculation (verify it fails)
   - _Requirements: 11.1, 11.2, 11.5_
 
-- [ ] 9.5 Implement session length default recommendation to pass tests
+- [x] 9.5 Implement session length default recommendation to pass tests
   - Prefill 30-minute default in session length selector
   - Display recommendation clearly
   - Calculate and show weekly time commitment
   - Verify all tests pass
   - _Requirements: 11.1, 11.2, 11.5_
 
-- [ ]* 9.5.1 Write property test for weekly time commitment calculation
+- [x] 9.5.1 Write property test for weekly time commitment calculation
+
+
+
+
+
+
+
   - **Property 15: Weekly Time Commitment Calculation**
   - For any session duration, weekly commitment = duration × frequency
   - **Validates: Requirements 11.5**
 
-- [ ] 9.6 Checkpoint - Onboarding Enhancements Complete
+- [x] 9.6 Checkpoint - Onboarding Enhancements Complete
   - Ensure all onboarding enhancement tests pass
   - Verify hero screen and preview work correctly
   - Ask the user if questions arise
 
-- [ ] 10. Write failing tests for WeekScorecard inline expansion
+
+
+- [x] 10. Write failing tests for WeekScorecard inline expansion
+
+
+
+
+
+
+
   - Write test for gate tile inline expansion capability (verify it fails)
   - Write test for "What you did" and "What's next" sections (verify it fails)
   - Write test for maintaining existing progress indicators (verify it fails)
   - Write test for preserving PlyoBudgetCard with tooltip (verify it fails)
   - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
-- [ ] 10.1 Implement WeekScorecard inline expansion to pass tests
+- [x] 10.1 Implement WeekScorecard inline expansion to pass tests
+
+
+
+
   - Add inline expansion capability to gate tiles
   - Display "What you did" and "What's next" sections inline on tap
   - Maintain existing progress indicators and status badges
@@ -424,12 +448,23 @@
   - Verify all tests pass
   - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
-- [ ]* 10.1.1 Write property test for gate tile expansion
+- [x] 10.1.1 Write property test for gate tile expansion
+
+
+
+
+
+
   - **Property 17: Gate Tile Expansion Toggle**
   - For any gate tile tap, state toggles and sections appear
   - **Validates: Requirements 7.2**
 
-- [ ] 11. Verify safety messaging implementation
+
+- [x] 11. Verify safety messaging implementation
+
+
+
+
   - Verify existing safety warnings maintain alternative action recommendations
   - Verify Plyo Budget exceeded shows low-impact plyometric substitutions
   - Verify safety messages use positive language from Copy.Cards.Safety
@@ -437,14 +472,24 @@
   - Verify existing reassurance copy emphasizes continued progress
   - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5_
 
-- [ ] 12. Verify RPE feedback loop implementation
+
+- [x] 12. Verify RPE feedback loop implementation
+
+
+
+
   - Verify existing RPE logging displays explanatory text about impact
   - Verify existing "We will tune next session volume based on this" microcopy
   - Verify existing RPE slider with anchor labels and descriptive text
   - Verify RPE data flows to Gate Engine for readiness calculations
   - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5_
 
-- [ ] 13. Write failing tests for contextual help system
+
+- [x] 13. Write failing tests for contextual help system
+
+
+
+
   - Write test for inline help icons on technical terms (verify it fails)
   - Write test for tooltip display on tap (verify it fails)
   - Write test for plain language tooltip content (verify it fails)
@@ -452,7 +497,9 @@
   - Write test for tooltip dismissal on outside tap (verify it fails)
   - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
 
-- [ ] 13.1 Implement contextual help system to pass tests
+- [x] 13.1 Implement contextual help system to pass tests
+
+
   - Add inline help icons for technical terms in readiness details and safety warnings
   - Display tooltip content on tap without navigation
   - Ensure tooltip content uses plain language matching Copy object style
@@ -461,12 +508,17 @@
   - Verify all tests pass
   - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
 
-- [ ]* 13.1.1 Write property test for tooltip dismissal
+- [x] 13.1.1 Write property test for tooltip dismissal
+
+
+
   - **Property 16: Tooltip Dismissal on Outside Tap**
   - For any visible tooltip, outside tap dismisses it
   - **Validates: Requirements 12.5, 15.5**
 
-- [ ] 13.2 Write failing tests for Gate Engine rationale drawer
+- [x] 13.2 Write failing tests for Gate Engine rationale drawer
+
+
   - Write test for expandable drawer on readiness detail chip tap (verify it fails)
   - Write test for Gate Engine rationale explanation (verify it fails)
   - Write test for plain-language factor explanations (verify it fails)
@@ -474,7 +526,9 @@
   - Write test for drawer dismissal (verify it fails)
   - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5_
 
-- [ ] 13.3 Implement Gate Engine rationale drawer to pass tests
+- [x] 13.3 Implement Gate Engine rationale drawer to pass tests
+
+
   - Add expandable drawer when user taps readiness detail chip
   - Display Gate Engine rationale for recommendations
   - Provide plain-language explanations of ACWR, sleep debt, and tendon load impacts
@@ -483,12 +537,19 @@
   - Verify all tests pass
   - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5_
 
-- [ ] 13.4 Checkpoint - Contextual Help Complete
+- [x] 13.4 Checkpoint - Contextual Help Complete
+
+
   - Ensure all contextual help tests pass
   - Verify tooltips and rationale drawer work correctly
   - Ask the user if questions arise
 
-- [ ] 14. Final integration and accessibility verification
+- [x] 14. Final integration and accessibility verification
+
+
+
+
+
   - Run complete test suite to verify all requirements are met
   - Verify accessibility features (touch targets, content descriptions, contrast)
   - Test complete user flows from onboarding through daily usage

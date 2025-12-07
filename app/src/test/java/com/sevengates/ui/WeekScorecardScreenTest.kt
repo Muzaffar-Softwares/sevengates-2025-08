@@ -185,6 +185,61 @@ class WeekScorecardScreenTest {
             ).assertExists()
     }
 
+    // Task 10: Test for status badges maintained during expansion (Requirement 7.3)
+    @Test
+    fun `gate tile maintains status badge when expanded`() {
+        val states = buildStatesFromFixture("gates/vo2_unlock.json")
+        composeTestRule.setContent {
+            WeekScorecard(states = states)
+        }
+
+        // Status badge should exist for VO2 gate before expansion
+        composeTestRule
+            .onNodeWithTag("GateTile-VO2-Status-Green", useUnmergedTree = true)
+            .assertExists()
+
+        // Expand the tile
+        composeTestRule
+            .onNodeWithTag("GateTile-VO2-Header", useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.waitForIdle()
+
+        // Status badge should still exist for VO2 gate after expansion (Requirement 7.3)
+        composeTestRule
+            .onNodeWithTag("GateTile-VO2-Status-Green", useUnmergedTree = true)
+            .assertExists()
+    }
+
+    // Task 10: Test for PlyoBudgetCard preserved in WeekScorecard (Requirement 7.4)
+    @Test
+    fun `week scorecard preserves plyo budget card with progress bar and tooltip`() {
+        val states = buildStatesFromFixture("gates/vo2_unlock.json")
+        val plyoBudget = PlyoBudgetUi(used = 80, target = 120)
+        composeTestRule.setContent {
+            WeekScorecard(states = states, plyoBudget = plyoBudget)
+        }
+
+        // PlyoBudgetCard should display progress tally
+        composeTestRule
+            .onNodeWithText(Copy.Cards.PlyoBudget.tallyText(80, 120))
+            .assertIsDisplayed()
+
+        // "Why it matters" button should be visible
+        composeTestRule
+            .onNodeWithText(Copy.Cards.PlyoBudget.whyItMatters)
+            .assertIsDisplayed()
+
+        // Tap to show tooltip
+        composeTestRule
+            .onNodeWithText(Copy.Cards.PlyoBudget.whyItMatters)
+            .performSemanticsAction(SemanticsActions.OnClick)
+
+        // Safety tooltip should be displayed (Requirement 7.4)
+        composeTestRule
+            .onNodeWithText(Copy.Cards.PlyoBudget.safetyTooltip)
+            .assertIsDisplayed()
+    }
+
     private fun buildStatesFromFixture(path: String): List<GateTileState> {
         return buildWeekScorecardStatesFromFixture(path)
     }

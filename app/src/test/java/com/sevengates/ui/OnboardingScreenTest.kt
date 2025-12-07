@@ -269,6 +269,26 @@ class OnboardingScreenTest {
     }
 
     @Test
+    fun sessionLength_displaysWeeklyTimeCommitment() {
+        composeRule.setContent {
+            SevenTheme {
+                OnboardingScreen(
+                    state = OnboardingUiState(currentStep = OnboardingStep.EQUIPMENT, defaultSessionMinutes = 30),
+                    onMinutesSelected = {},
+                    onCautionToggle = {},
+                    onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
+                )
+            }
+        }
+
+        // Weekly time commitment should be displayed (30 min × 3-4 sessions = 90-120 min/week)
+        composeRule.onNodeWithText("per week", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun safetyAlternativesVisibleWhenCautionEnabled() {
         composeRule.setContent {
             SevenTheme {

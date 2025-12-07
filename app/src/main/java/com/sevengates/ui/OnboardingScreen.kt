@@ -875,6 +875,26 @@ private fun MovementSnackCard(
     }
 }
 
+/**
+ * Formats a weekly time range (min–max minutes) into a human-readable string.
+ * Examples: "60–80m", "1h 30m–2h", "2–3h"
+ */
+private fun formatWeeklyTimeRange(
+    minMinutes: Int,
+    maxMinutes: Int,
+): String {
+    fun formatTime(minutes: Int): String {
+        val hours = minutes / 60
+        val mins = minutes % 60
+        return when {
+            hours > 0 && mins > 0 -> "${hours}h ${mins}m"
+            hours > 0 -> "${hours}h"
+            else -> "${mins}m"
+        }
+    }
+    return "${formatTime(minMinutes)}–${formatTime(maxMinutes)} per week"
+}
+
 private fun EquipmentOption.displayName(): String =
     when (this) {
         EquipmentOption.BODYWEIGHT -> "Bodyweight only"
@@ -1499,6 +1519,16 @@ private fun OnboardingEquipmentScreen(
                             }
                         }
                     }
+                    // Weekly time commitment display (Requirement 11.5)
+                    // Hero copy promises 3-4 sessions per week, so show a range
+                    val minWeeklyMinutes = state.defaultSessionMinutes * 3
+                    val maxWeeklyMinutes = state.defaultSessionMinutes * 4
+                    val weeklyText = formatWeeklyTimeRange(minWeeklyMinutes, maxWeeklyMinutes)
+                    SevenText(
+                        text = "≈ $weeklyText (3–4 sessions)",
+                        sevenStyle = SevenTextStyle.BodySmall,
+                        color = SevenTheme.colors.secondary,
+                    )
                 }
             }
 
