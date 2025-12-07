@@ -1499,6 +1499,23 @@ private fun OnboardingEquipmentScreen(
                             }
                         }
                     }
+                    // Weekly time commitment display (Requirement 11.5)
+                    val weeklyMinutes = state.defaultSessionMinutes * 3 // 3 sessions per week
+                    val weeklyHours = weeklyMinutes / 60
+                    val remainingMinutes = weeklyMinutes % 60
+                    val weeklyText =
+                        if (weeklyHours > 0 && remainingMinutes > 0) {
+                            "${weeklyHours}h ${remainingMinutes}m per week"
+                        } else if (weeklyHours > 0) {
+                            "${weeklyHours}h per week"
+                        } else {
+                            "${weeklyMinutes}m per week"
+                        }
+                    SevenText(
+                        text = "≈ $weeklyText (3 sessions)",
+                        sevenStyle = SevenTextStyle.BodySmall,
+                        color = SevenTheme.colors.secondary,
+                    )
                 }
             }
 
