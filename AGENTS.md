@@ -2,6 +2,13 @@
 
 This document is the canonical source of truth for all repo processes and policies; defer to it whenever other guidance conflicts.
 
+## Project Snapshot
+- Single Android app (Compose) using Kotlin, Gradle 8.9, JDK 17, and Android SDK Platform 34/Build Tools 34.0.0.
+- Domain logic and UI live in `app/src/main/java`; design system wrappers live in `app/src/main/java/com/sevengates/designsystem/components`; resources sit in `app/src/main/res`.
+- JVM/Robolectric tests are under `app/src/test/java`; fixtures sit in `app/tests/fixtures`; bash hook tests live in `app/src/test/bash/`; Room schemas are exported to `app/schemas`.
+- Docs: checklists (`docs/DEVELOPMENT_CHECKLIST.md`), CI/PR rules (`docs/CI_AND_PR_RULES.md`), ADRs (`docs/adr/**`), templates (`docs/templates/**`); automation lives in `scripts/`.
+- Fast navigation: `rg -n "<term>" app/src` for code and `rg -n "<term>" docs` for policy; module-specific guidance lives in `app/AGENTS.md`.
+
 ## Using This Document
 - Start with the quick-start checklist below to align on environment, scope, and review gates.
 - Each section title maps to a discipline (structure, workflow, testing, security, etc.); follow links or notes inside for deeper docs in `docs/**`.
@@ -52,7 +59,7 @@ Verify the setup with `gh repo set-default --view` (should output `Muzaffar-Soft
 AI coding agents (Kiro, Claude Code, Codex CLI, Factory Droid, etc.) need GitHub API access to push commits, create branches, and open PRs. This section documents the setup for WSL 2 environments.
 
 ### Token Requirements
-Create a fine-grained PAT at GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens:
+Create a fine-grained PAT at GitHub > Settings > Developer settings > Personal access tokens > Fine-grained tokens:
 - **Resource owner**: Select `Muzaffar-Softwares` (the organization, not your personal account)
 - **Repository access**: All repositories (or select `sevengates-2025-08`)
 - **Permissions**: Contents (Read and write), Pull requests (Read and write), Metadata (Read)
@@ -117,7 +124,7 @@ The `-lc` flag makes bash act as a login shell, sourcing `~/.profile` where the 
 
 ## Testing
 ### Principles
-- Practice strict TDD: add a failing test first, confirm the failure, then implement the minimal fix. When a spec exists (see ADR-0002), use it to identify test scenarios and edge cases—but TDD discipline remains unchanged.
+- Practice strict TDD: add a failing test first, confirm the failure, then implement the minimal fix. When a spec exists (see ADR-0002), use it to identify test scenarios and edge cases - but TDD discipline remains unchanged.
 - Keep tests deterministic: inject clocks/random providers, isolate file I/O, and avoid real network or wall-clock calls.
 
 ### JVM & Domain
@@ -138,6 +145,12 @@ The `-lc` flag makes bash act as a login shell, sourcing `~/.profile` where the 
 - Run bash tests with `bats app/src/test/bash/` before modifying the pre-commit hook.
 - Use test helpers in `test_helper.bash` for git mocking and common assertions.
 - Bash tests are not part of the Gradle build; run them manually when working on hook logic.
+
+## Definition of Done (pre-PR)
+- Work on a feature branch (never `main`) with specs drafted for non-trivial work.
+- New or updated tests cover behaviour changes; refresh snapshots and Room schemas when touched.
+- Local gates are green: `./gradlew check`, `./gradlew assembleDebug`, and `./gradlew connectedDebugAndroidTest` when UI/platform behaviour changes.
+- Docs and `CHANGELOG.md` are updated as needed, with a PR/test plan ready before pushing.
 
 ## Branching, Commits, and PRs
 - **Direct pushes to `main` are prohibited**; all changes must go through a feature branch and PR. This ensures CI validates every change before it lands.
