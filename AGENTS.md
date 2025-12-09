@@ -100,6 +100,29 @@ The `-lc` flag makes bash act as a login shell, sourcing `~/.profile` where the 
 - **Token not loaded**: Verify with `bash -lc 'echo $GITHUB_PERSONAL_ACCESS_TOKEN'`. If empty, add to `~/.profile`.
 - **Wrong MCP package**: Use `@modelcontextprotocol/server-github` (npm), not `mcp-server-github` (wrong PyPI package).
 
+## Research Guidelines (Exa + Ref MCP)
+- Use this flow for external research; prefer internal sources first (docs/**, ADRs, `app/AGENTS.md`, and code via `rg -n "<term>" docs` / `rg -n "<term>" app/src`).
+- Never paste proprietary code or secrets into external queries; describe errors or APIs instead.
+
+### Priority Order
+1. Search internal repo context first.
+2. Exa `get_code_context_exa` with a precise, code-aware query.
+3. Exa `web_search_exa` only if `get_code_context_exa` does not surface useful results or recency is needed.
+4. Ref only when the user requests official docs, Exa results conflict or look stale, or after two unsuccessful external passes where documentation drift is suspected.
+
+### Ref Usage Rules
+- Use only `ref_search_documentation` to locate docs; never `search_docs` or `my_docs`.
+- Open selected primary docs/quickstarts/API pages with `ref_read_url` when they materially clarify or validate details.
+- Keep queries specific; favor several small, targeted queries over one broad query.
+- Pull only what you need and note source URLs/versions when code depends on them.
+
+### Operational Flow
+1. Internal search -> Exa `get_code_context_exa`.
+2. If unclear, Exa `web_search_exa` for targeted top sources.
+3. If integration still fails or you need authoritative docs, Ref `ref_search_documentation` (specify library/framework and version when known) -> open with `ref_read_url`.
+4. When code relies on doc details, annotate critical links/versions in comments or PR notes.
+5. After two unproductive external passes, stop and surface the gap/ask for clarification.
+
 ## Development Workflow
 1. **Verify you are NOT on `main`** before making any changes. Run `git branch --show-current` and confirm the output is a feature branch, not `main`. If on `main`, create or switch to a feature branch first.
 2. **Create a feature branch** using the `feature/<TASK-ID>-short-description` pattern. Branch from `main` for standalone work, or from another feature branch when stacking diffs (see Branching, Commits, and PRs for guardrails).
