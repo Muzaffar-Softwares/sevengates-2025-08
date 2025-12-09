@@ -1,5 +1,5 @@
 {
-  "servers": {
+  "mcpServers": {
     "sequential-thinking": {
       "command": "npx",
       "args": [
@@ -7,14 +7,11 @@
         "@modelcontextprotocol/server-sequential-thinking"
       ]
     },
-    "supabase": {
-      "url": "https://mcp.supabase.com/mcp"
-    },
     "github": {
       "command": "wsl",
       "args": ["-e", "/home/satria/.local/bin/uvx", "mcp-server-github"],
       "env": {
-        "GITHUB_TOKEN": "YOUR_GITHUB_TOKEN_HERE"
+        "GITHUB_TOKEN": "$GITHUB_PERSONAL_ACCESS_TOKEN"
       }
     }
   }

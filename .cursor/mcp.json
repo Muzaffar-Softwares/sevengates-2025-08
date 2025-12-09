@@ -1,13 +1,3 @@
 {
-  "mcpServers": {
-    "github": {
-      "command": "wsl",
-      "args": ["-e", "/home/satria/.local/bin/uvx", "mcp-server-github"],
-      "env": {
-        "GITHUB_TOKEN": "YOUR_GITHUB_TOKEN_HERE"
-      },
-      "disabled": false,
-      "autoApprove": []
-    }
-  }
+  "mcpServers": {}
 }
