@@ -501,16 +501,6 @@ class AppViewModel(
         }
     }
 
-    fun adjustSetWeight(
-        setId: String,
-        delta: Float,
-    ) {
-        val draft = _uiState.value.sessionDraft ?: return
-        val target = draft.sets.find { it.id == setId } ?: return
-        val newWeight = (target.weightKg + delta).coerceAtLeast(0f)
-        updateSetWeight(setId, newWeight)
-    }
-
     fun updateSetRir(
         setId: String,
         rirValue: Int,

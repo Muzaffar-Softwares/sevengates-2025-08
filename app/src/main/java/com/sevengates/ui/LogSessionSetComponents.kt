@@ -18,7 +18,6 @@ import com.sevengates.designsystem.SevenTheme
 import com.sevengates.designsystem.components.SevenCard
 import com.sevengates.designsystem.components.SevenText
 import com.sevengates.designsystem.components.SevenTextStyle
-import java.util.Locale
 
 @Suppress("LongParameterList", "FunctionName")
 @Composable
@@ -28,7 +27,6 @@ internal fun ExerciseSetList(
     missingRirIds: Set<String>,
     onRepsChange: (String, Int) -> Unit,
     onWeightChange: (String, Float) -> Unit,
-    onWeightDelta: (String, Float) -> Unit,
     onRirChange: (String, Int) -> Unit,
     onSecondsChange: (String, Int) -> Unit,
     onToggleSide: (String) -> Unit,
@@ -40,7 +38,6 @@ internal fun ExerciseSetList(
             missingRir = set.id in missingRirIds,
             onRepsChange = onRepsChange,
             onWeightChange = onWeightChange,
-            onWeightDelta = onWeightDelta,
             onRirChange = onRirChange,
             onSecondsChange = onSecondsChange,
             onToggleSide = onToggleSide,
@@ -55,7 +52,6 @@ internal fun SetEditorCard(
     missingRir: Boolean,
     onRepsChange: (String, Int) -> Unit,
     onWeightChange: (String, Float) -> Unit,
-    onWeightDelta: (String, Float) -> Unit,
     onRirChange: (String, Int) -> Unit,
     onSecondsChange: (String, Int) -> Unit,
     onToggleSide: (String) -> Unit,
@@ -75,7 +71,6 @@ internal fun SetEditorCard(
             set = set,
             onRepsChange = onRepsChange,
             onWeightChange = onWeightChange,
-            onWeightDelta = onWeightDelta,
             onRirChange = onRirChange,
             onSecondsChange = onSecondsChange,
             onToggleSide = onToggleSide,
@@ -90,7 +85,6 @@ private fun SetControlRows(
     set: SetLogDraft,
     onRepsChange: (String, Int) -> Unit,
     onWeightChange: (String, Float) -> Unit,
-    onWeightDelta: (String, Float) -> Unit,
     onRirChange: (String, Int) -> Unit,
     onSecondsChange: (String, Int) -> Unit,
     onToggleSide: (String) -> Unit,
@@ -123,7 +117,6 @@ private fun SetControlRows(
         rowDescription = "Adjust weight for ${set.exercise} set ${set.setNumber}",
         tag = "Weight",
     )
-    WeightQuickAdjustRow(setId = set.id, onWeightDelta = onWeightDelta)
 
     if (set.rirRequired) {
         RirChipRow(
@@ -163,30 +156,6 @@ private fun PrevBubbleRow(set: SetLogDraft) {
                     )
                 }
             }
-        }
-    }
-}
-
-@Suppress("FunctionName")
-@Composable
-private fun WeightQuickAdjustRow(
-    setId: String,
-    onWeightDelta: (String, Float) -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SevenText(text = "Quick adjust", sevenStyle = SevenTextStyle.LabelSmall)
-        listOf(-5f, -2.5f, 2.5f, 5f).forEach { delta ->
-            val formattedDelta = String.format(Locale.US, "%.1f kg", delta)
-            val label = if (delta > 0f) "+$formattedDelta" else formattedDelta
-            AssistChip(
-                onClick = { onWeightDelta(setId, delta) },
-                label = { Text(label) },
-                modifier = Modifier.testTag("LogSession-WeightDelta-$setId-$delta"),
-            )
         }
     }
 }
