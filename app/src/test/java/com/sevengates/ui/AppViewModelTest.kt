@@ -645,10 +645,11 @@ class AppViewModelTest {
                     equipment = EquipmentOption.DUMBBELLS,
                 )
 
-            viewModel.completeOnboarding(onboardingProfile)
+            viewModel.completeOnboarding(onboardingProfile, UnitSystem.Metric)
             drainPendingTasks()
 
             coVerify(exactly = 1) { preferencesRepository.saveProfile(onboardingProfile) }
+            coVerify(exactly = 1) { preferencesRepository.updateUnitSystem(UnitSystem.Metric) }
             val uiState = viewModel.uiState.value
             assertEquals(AppRoute.Tab(AppTab.Daily), uiState.route)
             assertEquals(onboardingProfile, uiState.profile)

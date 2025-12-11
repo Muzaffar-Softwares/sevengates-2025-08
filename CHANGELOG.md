@@ -6,6 +6,14 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Added
+- TASK-ONBOARD-002: Onboarding weight input with decimal precision and unit selection
+  - Added WeightConverter utility for kg/lbs conversion with two decimal precision
+  - Added WeightValidator for weight range validation (20-300 kg / 45-661 lbs)
+  - Added UnitToggle component for kg/lbs selection
+  - Enhanced WeightInputCard to support decimal input and unit conversion
+  - Added unit preference persistence through onboarding completion
+  - Added property-based tests for decimal truncation, unit conversion round-trip, range validation, and preference persistence
+  - Requirements: 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3, 3.4, 4.1, 4.2
 - TASK-FOUND-001: Foundation drill selector and persistence layer
   - Added FoundationDrillSelector with fixed 7-category order (BREATHING, BALANCE, FEET_TOES, SPINE, SCAPULAR, CARRIES, HIP_HINGE)
   - Added BalanceLogEntity and BalanceLogDao for balance performance tracking
@@ -218,4 +226,3 @@ The format is based on Keep a Changelog.
 - TASK-DOCS-001: Establish documentation index and expand contributing guidance.
 - TASK-DOCS-003: Add visual acceptance checklist to the PR template.
 - TASK-DOCS-002: Document release process and Keep a Changelog workflow.
-

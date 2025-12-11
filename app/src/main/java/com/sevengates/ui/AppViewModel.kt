@@ -338,9 +338,13 @@ class AppViewModel(
         }
     }
 
-    fun completeOnboarding(profile: UserProfile) {
+    fun completeOnboarding(
+        profile: UserProfile,
+        unitSystem: UnitSystem,
+    ) {
         viewModelScope.launch {
             preferencesRepository.saveProfile(profile)
+            preferencesRepository.updateUnitSystem(unitSystem)
         }
     }
 

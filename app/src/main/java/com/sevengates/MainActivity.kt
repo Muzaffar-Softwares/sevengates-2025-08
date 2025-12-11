@@ -143,15 +143,18 @@ class MainActivity : ComponentActivity() {
                         onUpdateOnboarding = { onboardingState = it },
                         onCompleteOnboarding = {
                             viewModel.completeOnboarding(
-                                UserProfile(
-                                    sessionMinutes = onboardingState.defaultSessionMinutes,
-                                    caution = onboardingState.caution,
-                                    equipment = onboardingState.equipment,
-                                ),
+                                profile =
+                                    UserProfile(
+                                        sessionMinutes = onboardingState.defaultSessionMinutes,
+                                        caution = onboardingState.caution,
+                                        equipment = onboardingState.equipment,
+                                    ),
+                                unitSystem = onboardingState.weightUnitSystem,
                             )
                         },
                         onToggleAdvancedEquipment = { expanded ->
-                            onboardingState = onboardingState.copy(showAdvancedEquipment = expanded)
+                            onboardingState =
+                                onboardingState.copy(showAdvancedEquipment = expanded)
                         },
                         onStartSession = {
                             viewModel.startSession { pausedSnacks ->
@@ -363,6 +366,9 @@ private fun OnboardingRoute(
         },
         onWeightChanged = { weight ->
             onUpdateOnboarding(onboardingState.copy(weightKg = weight))
+        },
+        onWeightUnitChanged = { unitSystem ->
+            onUpdateOnboarding(onboardingState.copy(weightUnitSystem = unitSystem))
         },
         onDecathlonGoalsChanged = { goals ->
             onUpdateOnboarding(onboardingState.copy(decathlonGoals = goals))
