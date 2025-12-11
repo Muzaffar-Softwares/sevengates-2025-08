@@ -9,6 +9,7 @@ import com.sevengates.data.TextScalePreference
 import com.sevengates.data.ThemePreference
 import com.sevengates.data.UnitSystem
 import com.sevengates.data.UserDecathlonGoals
+import com.sevengates.domain.WeightValidator
 import com.sevengates.domain.logger.SetAdvice
 import com.sevengates.domain.logger.SetLogHistoryEntry
 import com.sevengates.domain.logger.UnilateralSide
@@ -426,8 +427,16 @@ data class OnboardingUiState(
     // UI state
     val showAdvancedEquipment: Boolean = false,
 ) : Parcelable {
+    val isWeightValid: Boolean
+        get() = weightKg?.let { WeightValidator.isValid(it, UnitSystem.Metric) } == true
+
     val personalDetailsComplete: Boolean
-        get() = age != null && sex != null && heightCm != null && weightKg != null
+        get() =
+            age != null &&
+                sex != null &&
+                heightCm != null &&
+                weightKg != null &&
+                isWeightValid
 
     val decathlonGoalsComplete: Boolean
         get() = decathlonGoals.hasMinimumGoals
