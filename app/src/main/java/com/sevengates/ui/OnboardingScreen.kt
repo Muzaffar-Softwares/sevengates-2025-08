@@ -41,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +62,7 @@ import com.sevengates.data.DecathlonTaskLibrary
 import com.sevengates.data.EquipmentCategory
 import com.sevengates.data.EquipmentItem
 import com.sevengates.data.Sex
+import com.sevengates.data.UnitSystem
 import com.sevengates.data.UserDecathlonGoals
 import com.sevengates.data.Vo2ProxyLevel
 import com.sevengates.designsystem.SevenTheme
@@ -69,7 +71,11 @@ import com.sevengates.designsystem.components.SevenCard
 import com.sevengates.designsystem.components.SevenSection
 import com.sevengates.designsystem.components.SevenText
 import com.sevengates.designsystem.components.SevenTextStyle
+import com.sevengates.domain.WeightConverter
+import com.sevengates.domain.WeightValidator
 import com.sevengates.ui.components.BackTopAppBar
+import com.sevengates.ui.components.UnitToggle
+import java.util.Locale
 
 @Suppress("FunctionName", "LongParameterList", "LongMethod")
 @Composable
@@ -79,6 +85,7 @@ fun OnboardingScreen(
     onSexSelected: (Sex) -> Unit = {},
     onHeightChanged: (Float?) -> Unit = {},
     onWeightChanged: (Float?) -> Unit = {},
+    onWeightUnitChanged: (UnitSystem) -> Unit = {},
     onDecathlonGoalsChanged: (UserDecathlonGoals) -> Unit = {},
     onBaselineChanged: (BaselineAssessment) -> Unit = {},
     onBaselineSkipped: () -> Unit = {},
@@ -103,6 +110,7 @@ fun OnboardingScreen(
                 onSexSelected = onSexSelected,
                 onHeightChanged = onHeightChanged,
                 onWeightChanged = onWeightChanged,
+                onWeightUnitChanged = onWeightUnitChanged,
                 onContinue = { onAdvanceStep(OnboardingStep.DECATHLON) },
                 onBack = { onAdvanceStep(OnboardingStep.HERO) },
             )
@@ -265,7 +273,7 @@ private fun HeroCta(onContinue: () -> Unit) {
 /**
  * About You screen for collecting personal details (age, sex, height, weight).
  */
-@Suppress("FunctionName", "LongParameterList")
+@Suppress("FunctionName", "LongParameterList", "UnusedParameter")
 @Composable
 private fun OnboardingAboutYouScreen(
     state: OnboardingUiState,
@@ -273,6 +281,7 @@ private fun OnboardingAboutYouScreen(
     onSexSelected: (Sex) -> Unit,
     onHeightChanged: (Float?) -> Unit,
     onWeightChanged: (Float?) -> Unit,
+    onWeightUnitChanged: (UnitSystem) -> Unit,
     onContinue: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -320,7 +329,9 @@ private fun OnboardingAboutYouScreen(
             )
             WeightInputCard(
                 weightKg = state.weightKg,
+                unitSystem = state.weightUnitSystem,
                 onWeightChanged = onWeightChanged,
+                onUnitChanged = onWeightUnitChanged,
             )
 
             Spacer(modifier = Modifier.height(SevenTheme.spacing.md))
@@ -449,8 +460,14 @@ private fun HeightInputCard(
 @Composable
 private fun WeightInputCard(
     weightKg: Float?,
+    unitSystem: UnitSystem,
     onWeightChanged: (Float?) -> Unit,
+    onUnitChanged: (UnitSystem) -> Unit,
 ) {
+    val displayValue = rememberDisplayValue(weightKg, unitSystem)
+    var textValue by rememberTextValue(displayValue)
+    val validationError = rememberValidationError(weightKg, unitSystem)
+
     SevenCard(
         modifier =
             Modifier
@@ -462,22 +479,136 @@ private fun WeightInputCard(
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
             SevenText(text = "Weight", sevenStyle = SevenTextStyle.TitleMedium)
-            OutlinedTextField(
-                value = weightKg?.toInt()?.toString() ?: "",
-                onValueChange = { value ->
-                    val parsed = value.filter { it.isDigit() }.take(3).toIntOrNull()?.toFloat()
-                    onWeightChanged(parsed)
+
+            UnitToggle(
+                selectedUnit = unitSystem,
+                onUnitSelected = onUnitChanged,
+            )
+
+            WeightTextField(
+                textValue = textValue,
+                onTextValueChange = { newValue ->
+                    textValue = newValue
+                    handleWeightChange(newValue, unitSystem, onWeightChanged)
                 },
-                label = { Text("kg") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .testTag("Onboarding-Weight-Input"),
+                unitSystem = unitSystem,
+                validationError = validationError,
             )
         }
     }
+}
+
+@Composable
+private fun rememberDisplayValue(
+    weightKg: Float?,
+    unitSystem: UnitSystem,
+): Float? =
+    remember(weightKg, unitSystem) {
+        weightKg?.let { kg ->
+            when (unitSystem) {
+                UnitSystem.Metric -> kg
+                UnitSystem.Imperial -> WeightConverter.kgToLbs(kg)
+            }
+        }
+    }
+
+@Composable
+private fun rememberTextValue(displayValue: Float?): MutableState<String> =
+    remember(displayValue) {
+        mutableStateOf(
+            displayValue?.let { formatWeightDisplay(it) } ?: "",
+        )
+    }
+
+private fun formatWeightDisplay(value: Float): String =
+    if (value % 1 == 0f) {
+        value.toInt().toString()
+    } else {
+        String.format(Locale.US, "%.2f", value).trimEnd('0').trimEnd('.')
+    }
+
+@Composable
+private fun rememberValidationError(
+    weightKg: Float?,
+    unitSystem: UnitSystem,
+): String? =
+    remember(weightKg, unitSystem) {
+        weightKg?.let { WeightValidator.getValidationError(it, unitSystem) }
+    }
+
+@Suppress("FunctionName")
+@Composable
+private fun WeightTextField(
+    textValue: String,
+    onTextValueChange: (String) -> Unit,
+    unitSystem: UnitSystem,
+    validationError: String?,
+) {
+    OutlinedTextField(
+        value = textValue,
+        onValueChange = { value ->
+            val filtered = filterWeightInput(value)
+            onTextValueChange(filtered)
+        },
+        label = {
+            Text(
+                when (unitSystem) {
+                    UnitSystem.Metric -> "kg"
+                    UnitSystem.Imperial -> "lbs"
+                },
+            )
+        },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        singleLine = true,
+        isError = validationError != null,
+        supportingText =
+            validationError?.let {
+                { Text(it) }
+            },
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("Onboarding-Weight-Input"),
+    )
+}
+
+private fun filterWeightInput(value: String): String =
+    value.filter { it.isDigit() || it == '.' }
+        .let { ensureSingleDecimalPoint(it) }
+        .let { limitDecimalPlaces(it) }
+
+private fun ensureSingleDecimalPoint(str: String): String {
+    val firstDot = str.indexOf('.')
+    return if (firstDot >= 0) {
+        str.substring(0, firstDot + 1) + str.substring(firstDot + 1).replace(".", "")
+    } else {
+        str
+    }
+}
+
+private fun limitDecimalPlaces(str: String): String {
+    val dotIndex = str.indexOf('.')
+    return if (dotIndex >= 0 && str.length > dotIndex + 3) {
+        str.substring(0, dotIndex + 3)
+    } else {
+        str
+    }
+}
+
+private fun handleWeightChange(
+    textValue: String,
+    unitSystem: UnitSystem,
+    onWeightChanged: (Float?) -> Unit,
+) {
+    val parsed = textValue.toFloatOrNull()
+    val weightInKg =
+        parsed?.let { displayWeight ->
+            when (unitSystem) {
+                UnitSystem.Metric -> displayWeight
+                UnitSystem.Imperial -> WeightConverter.lbsToKg(displayWeight)
+            }
+        }
+    onWeightChanged(weightInKg)
 }
 
 @Suppress("FunctionName")

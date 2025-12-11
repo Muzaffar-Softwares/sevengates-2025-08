@@ -409,6 +409,7 @@ data class OnboardingUiState(
     val sex: Sex? = null,
     val heightCm: Float? = null,
     val weightKg: Float? = null,
+    val weightUnitSystem: UnitSystem = UnitSystem.Metric,
     // Step 3: Decathlon goals
     val decathlonGoals: UserDecathlonGoals = UserDecathlonGoals(),
     // Step 4: Baseline assessment
