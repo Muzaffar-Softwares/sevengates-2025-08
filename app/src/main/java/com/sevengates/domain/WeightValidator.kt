@@ -1,6 +1,8 @@
 package com.sevengates.domain
 
 import com.sevengates.data.UnitSystem
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /**
  * Pure Kotlin utility for validating weight values.
@@ -9,7 +11,7 @@ import com.sevengates.data.UnitSystem
  * localized error messages based on the user's unit preference.
  *
  * **Feature: onboarding-weight-input**
- * **Validates: Requirements 3.1, 3.2, 3.3, 3.4**
+ * **Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5**
  */
 object WeightValidator {
     /**
@@ -26,15 +28,17 @@ object WeightValidator {
 
     /**
      * Minimum acceptable weight in pounds (derived from MIN_WEIGHT_KG).
-     * Used for display purposes in error messages.
+     * Uses ceiling to ensure the displayed limit is never below the actual kg threshold.
+     * 20 kg * 2.20462 = 44.09 lbs -> ceiling -> 45 lbs
      */
-    val MIN_WEIGHT_LBS: Int = (MIN_WEIGHT_KG * WeightConverter.LBS_PER_KG).toInt()
+    val MIN_WEIGHT_LBS: Int = ceil(MIN_WEIGHT_KG * WeightConverter.LBS_PER_KG).toInt()
 
     /**
      * Maximum acceptable weight in pounds (derived from MAX_WEIGHT_KG).
-     * Used for display purposes in error messages.
+     * Uses floor to ensure the displayed limit is never above the actual kg threshold.
+     * 300 kg * 2.20462 = 661.39 lbs -> floor -> 661 lbs
      */
-    val MAX_WEIGHT_LBS: Int = (MAX_WEIGHT_KG * WeightConverter.LBS_PER_KG).toInt()
+    val MAX_WEIGHT_LBS: Int = floor(MAX_WEIGHT_KG * WeightConverter.LBS_PER_KG).toInt()
 
     /**
      * Validates whether a weight value in kilograms is within the acceptable range.

@@ -428,7 +428,7 @@ data class OnboardingUiState(
     val showAdvancedEquipment: Boolean = false,
 ) : Parcelable {
     val isWeightValid: Boolean
-        get() = weightKg?.let { WeightValidator.isValid(it, UnitSystem.Metric) } == true
+        get() = weightKg?.let { WeightValidator.isValid(it) } == true
 
     val personalDetailsComplete: Boolean
         get() =

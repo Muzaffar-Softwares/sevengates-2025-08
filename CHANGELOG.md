@@ -8,7 +8,7 @@ The format is based on Keep a Changelog.
 ### Added
 - TASK-ONBOARD-002: Onboarding weight input with decimal precision and unit selection
   - Added WeightConverter utility for kg/lbs conversion with two decimal precision
-  - Added WeightValidator for weight range validation (20-300 kg / 44-661 lbs)
+  - Added WeightValidator for weight range validation (20-300 kg / 45-661 lbs)
   - Added UnitToggle component for kg/lbs selection
   - Enhanced WeightInputCard to support decimal input and unit conversion
   - Added unit preference persistence through onboarding completion
@@ -226,4 +226,3 @@ The format is based on Keep a Changelog.
 - TASK-DOCS-001: Establish documentation index and expand contributing guidance.
 - TASK-DOCS-003: Add visual acceptance checklist to the PR template.
 - TASK-DOCS-002: Document release process and Keep a Changelog workflow.
-

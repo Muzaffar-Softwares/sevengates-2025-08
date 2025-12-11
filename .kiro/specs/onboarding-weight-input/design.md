@@ -184,7 +184,7 @@ Based on the prework analysis, the following properties have been identified aft
 
 | Condition | Error Message (kg) | Error Message (lbs) |
 |-----------|-------------------|---------------------|
-| Weight < 20 kg | "Weight must be at least 20 kg" | "Weight must be at least 44 lbs" |
+| Weight < 20 kg | "Weight must be at least 20 kg" | "Weight must be at least 45 lbs" |
 | Weight > 300 kg | "Weight must be at most 300 kg" | "Weight must be at most 661 lbs" |
 | Empty input | "Please enter your weight" | "Please enter your weight" |
 | Non-numeric input | Input is filtered to only allow digits and decimal point | Same |

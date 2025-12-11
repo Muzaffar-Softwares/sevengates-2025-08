@@ -113,8 +113,8 @@ class WeightConverterPropertyTest {
     @Test
     fun `Property 2 - Unit Conversion Round-Trip - lbs to kg to lbs preserves value within tolerance`() =
         runTest {
-            // Valid range in lbs: 20 * 2.20462 to 300 * 2.20462 ≈ 44 to 661 lbs
-            val validWeightLbsArb: Arb<Float> = Arb.float(44f..661f)
+            // Valid display range in lbs: ceil(20 * 2.20462) to floor(300 * 2.20462) = 45 to 661 lbs
+            val validWeightLbsArb: Arb<Float> = Arb.float(45f..661f)
 
             checkAll(100, validWeightLbsArb) { originalLbs ->
                 // When converting lbs -> kg -> lbs

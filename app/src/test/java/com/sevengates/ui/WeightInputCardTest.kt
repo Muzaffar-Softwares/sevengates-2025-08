@@ -211,7 +211,7 @@ class WeightInputCardTest {
         }
 
         // Should display validation error in lbs - scroll to it first
-        composeRule.onNodeWithText("Weight must be at least 44 lbs").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Weight must be at least 45 lbs").performScrollTo().assertIsDisplayed()
     }
 
     @Test

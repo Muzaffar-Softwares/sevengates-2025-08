@@ -42,10 +42,11 @@ This feature enhances the weight input during onboarding to support decimal prec
 
 #### Acceptance Criteria
 
-1. WHEN a user enters a weight below 20 kg (44 lbs) THEN the Weight_Input_Component SHALL indicate the value is outside the valid range
+1. WHEN a user enters a weight below 20 kg (45 lbs) THEN the Weight_Input_Component SHALL indicate the value is outside the valid range
 2. WHEN a user enters a weight above 300 kg (661 lbs) THEN the Weight_Input_Component SHALL indicate the value is outside the valid range
 3. WHEN a user attempts to continue with an invalid weight THEN the system SHALL prevent progression and display a validation message
 4. WHEN a user enters a valid weight THEN the system SHALL enable the continue action
+5. WHEN displaying imperial validation messages THEN the system SHALL use ceiling-rounded minimum (45 lbs) and floor-rounded maximum (661 lbs) thresholds to ensure displayed limits match the actual kg-based validation
 
 ### Requirement 4
 
