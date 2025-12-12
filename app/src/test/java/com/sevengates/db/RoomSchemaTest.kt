@@ -93,7 +93,6 @@ class RoomSchemaTest {
                 date = baseDate,
                 type = SessionType.STRENGTH,
                 durationMinutes = 45,
-                perceivedExertion = 7,
             )
         val sessionId = db.sessionDao().insert(session)
         val loaded = db.sessionDao().getById(sessionId)
@@ -101,6 +100,5 @@ class RoomSchemaTest {
         assertEquals(baseDate, loaded!!.date)
         assertEquals(SessionType.STRENGTH, loaded.type)
         assertEquals(45, loaded.durationMinutes)
-        assertEquals(7, loaded.perceivedExertion)
     }
 }

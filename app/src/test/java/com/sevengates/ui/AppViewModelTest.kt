@@ -750,16 +750,11 @@ class AppViewModelTest {
             viewModel.updateSetReps(firstSetId, -3)
             viewModel.updateSetWeight(firstSetId, -12f)
             drainPendingTasks()
-            viewModel.updateSessionRpe(11)
-            drainPendingTasks()
-            viewModel.updateSessionRpe(0)
-            drainPendingTasks()
 
             val updatedDraft = requireNotNull(viewModel.uiState.value.sessionDraft)
             val updatedSet = updatedDraft.sets.first { it.id == firstSetId }
             assertEquals(0, updatedSet.completedReps)
             assertEquals(0f, updatedSet.weightKg, 0.001f)
-            assertEquals(1, updatedDraft.perceivedExertion)
         }
 
     @Test

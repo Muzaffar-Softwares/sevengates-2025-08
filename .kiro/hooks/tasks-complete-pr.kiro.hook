@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Tasks Complete - Run Gates & Open PR",
+  "description": "When all tasks in a tasks.md file are completed, automatically run all local gates (ktlintCheck, detekt, testDebugUnitTest, jacocoTestCoverageVerification, assembleDebug), resolve any issues found, commit and push changes, then open a pull request.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/tasks.md"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "The tasks.md file has been edited. Check if all tasks are now completed (all checkboxes marked as [x]).\n\nIf all tasks are complete:\n1. Run all local quality gates in sequence:\n   - ./gradlew ktlintCheck\n   - ./gradlew detekt\n   - ./gradlew testDebugUnitTest\n   - ./gradlew jacocoTestCoverageVerification\n   - ./gradlew assembleDebug\n\n2. If any gate fails, analyze the error and fix the issues. Re-run the failed gate to confirm the fix.\n\n3. Once all gates pass:\n   - Stage all changes: git add -A\n   - Commit with an appropriate conventional commit message based on the work done\n   - Push the branch to origin\n   - Create a pull request using: gh pr create --fill\n\n4. Report the PR URL when complete.\n\nIf tasks are NOT all complete, do nothing and report that tasks are still pending."
+  }
+}

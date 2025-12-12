@@ -45,7 +45,6 @@ class SessionRepositoryTest {
                 date = LocalDate.of(2025, 1, 3),
                 type = SessionType.STRENGTH,
                 durationMinutes = 30,
-                perceivedExertion = 5,
             )
         val id =
             repo.saveSessionWithSets(
@@ -136,7 +135,6 @@ class SessionRepositoryTest {
                 date = LocalDate.of(2025, 1, 4),
                 type = SessionType.STRENGTH,
                 durationMinutes = 40,
-                perceivedExertion = 6,
             )
         repo.saveSessionWithSets(
             session = session,
