@@ -69,7 +69,6 @@ class ProgressRepositoryTest {
                             date = sessionDate,
                             type = SessionType.STRENGTH,
                             durationMinutes = 45,
-                            perceivedExertion = 7,
                         ),
                     )
                 strengthSetDao.insertAll(buildStrengthSets(sessionId))

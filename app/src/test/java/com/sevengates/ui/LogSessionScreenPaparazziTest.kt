@@ -25,7 +25,6 @@ class LogSessionScreenPaparazziTest {
                     onToggleSide = {},
                     onAddSet = {},
                     onCompleteExercise = {},
-                    onRpeChange = {},
                     onSave = {},
                     onScheduleSnack = {},
                     onBack = {},
@@ -47,7 +46,6 @@ class LogSessionScreenPaparazziTest {
                     onToggleSide = {},
                     onAddSet = {},
                     onCompleteExercise = {},
-                    onRpeChange = {},
                     onSave = {},
                     onScheduleSnack = {},
                     onBack = {},
@@ -83,7 +81,6 @@ class LogSessionScreenPaparazziTest {
                     ),
                 ),
             durationMinutes = 30,
-            perceivedExertion = 6,
             activeToast =
                 CoachToastUi(
                     setId = "set-1",
