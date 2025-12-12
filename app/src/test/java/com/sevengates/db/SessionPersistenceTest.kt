@@ -40,7 +40,6 @@ class SessionPersistenceTest {
                     date = LocalDate.of(2024, 12, 31),
                     type = SessionType.STRENGTH,
                     durationMinutes = 45,
-                    perceivedExertion = 6,
                 ),
             )
         val loaded = dao.getById(id)
@@ -48,6 +47,5 @@ class SessionPersistenceTest {
         assertEquals(LocalDate.of(2024, 12, 31), loaded!!.date)
         assertEquals(SessionType.STRENGTH, loaded.type)
         assertEquals(45, loaded.durationMinutes)
-        assertEquals(6, loaded.perceivedExertion)
     }
 }

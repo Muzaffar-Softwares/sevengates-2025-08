@@ -42,7 +42,6 @@ class StrengthSetDaoTest {
                     date = LocalDate.of(2025, 1, 1),
                     type = SessionType.STRENGTH,
                     durationMinutes = 50,
-                    perceivedExertion = 7,
                 ),
             )
 
@@ -80,7 +79,6 @@ class StrengthSetDaoTest {
                     date = LocalDate.of(2025, 1, 2),
                     type = SessionType.STRENGTH,
                     durationMinutes = 40,
-                    perceivedExertion = 6,
                 ),
             )
         setDao.insertAll(
@@ -102,7 +100,6 @@ class StrengthSetDaoTest {
                     date = LocalDate.of(2025, 1, 3),
                     type = SessionType.STRENGTH,
                     durationMinutes = 35,
-                    perceivedExertion = 7,
                 ),
             )
         setDao.insertAll(

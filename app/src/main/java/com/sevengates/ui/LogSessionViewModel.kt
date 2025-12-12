@@ -16,7 +16,6 @@ class LogSessionViewModel(
                 date = LocalDate.now(),
                 type = SessionType.STRENGTH,
                 durationMinutes = 45,
-                perceivedExertion = 6,
             )
         val sets =
             listOf(

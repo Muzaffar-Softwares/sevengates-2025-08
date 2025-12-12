@@ -13,7 +13,6 @@ data class Session(
     val date: LocalDate,
     val type: SessionType,
     val durationMinutes: Int,
-    val perceivedExertion: Int,
 )
 
 enum class SessionType {

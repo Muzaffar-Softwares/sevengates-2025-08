@@ -16,8 +16,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateMapOf
@@ -37,7 +35,6 @@ import com.sevengates.designsystem.components.SevenSection
 import com.sevengates.designsystem.components.SevenText
 import com.sevengates.designsystem.components.SevenTextStyle
 import com.sevengates.ui.components.BackTopAppBar
-import kotlin.math.roundToInt
 
 @Suppress("LongParameterList", "FunctionName")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,7 +49,6 @@ fun LogSessionScreen(
     onToggleSide: (String) -> Unit,
     onAddSet: (String) -> Unit,
     onCompleteExercise: (String) -> Unit,
-    onRpeChange: (Int) -> Unit,
     onSave: () -> Unit,
     onScheduleSnack: () -> Unit,
     onBack: () -> Unit,
@@ -82,7 +78,6 @@ fun LogSessionScreen(
             onToggleSide = onToggleSide,
             onAddSet = onAddSet,
             onCompleteExercise = onCompleteExercise,
-            onRpeChange = onRpeChange,
             onSave = onSave,
             onScheduleSnack = onScheduleSnack,
             onFoundationDrillClick = onFoundationDrillClick,
@@ -107,7 +102,6 @@ private fun LogSessionContent(
     onToggleSide: (String) -> Unit,
     onAddSet: (String) -> Unit,
     onCompleteExercise: (String) -> Unit,
-    onRpeChange: (Int) -> Unit,
     onSave: () -> Unit,
     onScheduleSnack: () -> Unit,
     onFoundationDrillClick: (com.sevengates.data.FoundationDrill) -> Unit,
@@ -153,7 +147,6 @@ private fun LogSessionContent(
             onAddSet = onAddSet,
             onCompleteExercise = onCompleteExercise,
         )
-        RpeCard(perceivedExertion = draft.perceivedExertion, onRpeChange = onRpeChange)
         MissingRirReminder(hasMissingRir = draft.missingRirSetIds.isNotEmpty())
         LogSessionActions(
             hasMissingRir = draft.missingRirSetIds.isNotEmpty(),
@@ -375,54 +368,6 @@ private fun CoachToastCard(toast: CoachToastUi) {
                 sevenStyle = SevenTextStyle.BodySmall,
                 color = SevenTheme.colors.onSurfaceVariant,
             )
-        }
-    }
-}
-
-@Suppress("FunctionName")
-@Composable
-private fun RpeCard(
-    perceivedExertion: Int,
-    onRpeChange: (Int) -> Unit,
-) {
-    SevenCard(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .testTag("LogSession-RPECard"),
-    ) {
-        Column(
-            modifier = Modifier.padding(SevenTheme.spacing.md),
-            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
-        ) {
-            SevenText(text = "Session RPE", sevenStyle = SevenTextStyle.TitleMedium)
-            SevenText(
-                text = "How hard did it feel today?",
-                sevenStyle = SevenTextStyle.BodySmall,
-                color = SevenTheme.colors.onSurfaceVariant,
-            )
-            Slider(
-                value = perceivedExertion.toFloat(),
-                onValueChange = { onRpeChange(it.roundToInt().coerceIn(1, 10)) },
-                valueRange = 1f..10f,
-                steps = 8,
-                modifier = Modifier.testTag("LogSession-RPE"),
-                colors = SliderDefaults.colors(thumbColor = SevenTheme.colors.primary),
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                SevenText(text = "1 Very easy", sevenStyle = SevenTextStyle.LabelSmall)
-                SevenText(text = "5 Hard", sevenStyle = SevenTextStyle.LabelSmall)
-                SevenText(text = "10 Max", sevenStyle = SevenTextStyle.LabelSmall)
-            }
-            SevenText(
-                text = "We will tune next session volume based on this",
-                sevenStyle = SevenTextStyle.BodySmall,
-                color = SevenTheme.colors.onSurfaceVariant,
-            )
-            SevenText(text = "RPE $perceivedExertion", sevenStyle = SevenTextStyle.LabelLarge)
         }
     }
 }
