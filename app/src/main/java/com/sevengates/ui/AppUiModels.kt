@@ -329,6 +329,7 @@ data class SessionLogDraft(
     val draftId: String,
     val sets: List<SetLogDraft>,
     val durationMinutes: Int,
+    val perceivedExertion: Int,
     val activeToast: CoachToastUi? = null,
     val missingRirSetIds: Set<String> = emptySet(),
     val foundationState: FoundationUiState? = null,

@@ -617,6 +617,11 @@ class AppViewModel(
         _uiState.value = _uiState.value.copy(sessionDraft = draft.copy(activeToast = toast))
     }
 
+    fun updateSessionRpe(newRpe: Int) {
+        val draft = _uiState.value.sessionDraft ?: return
+        _uiState.value = _uiState.value.copy(sessionDraft = draft.copy(perceivedExertion = newRpe.coerceIn(1, 10)))
+    }
+
     fun saveSession(
         onSaved: (Long) -> Unit = {},
         onSnacksPaused: (List<SnackScheduleInfo>) -> Unit = {},
@@ -895,6 +900,7 @@ class AppViewModel(
                         date = todayDate,
                         type = SessionType.STRENGTH,
                         durationMinutes = draft.durationMinutes,
+                        perceivedExertion = draft.perceivedExertion,
                     ),
                 setInputs = toStrengthSetInputs(draft),
                 draftId = draft.draftId,
@@ -980,6 +986,7 @@ class AppViewModel(
             draftId = draftId,
             sets = recalculatedSets,
             durationMinutes = profile.sessionMinutes,
+            perceivedExertion = 6,
             activeToast = null,
             missingRirSetIds = missingRir,
         )

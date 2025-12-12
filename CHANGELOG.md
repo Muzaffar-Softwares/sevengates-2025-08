@@ -5,15 +5,6 @@ All notable changes to this project will be documented in this file.
 The format is based on Keep a Changelog.
 
 ## Unreleased
-### Changed
-- TASK-UX-017: Removed redundant Session RPE card from Log Strength Session screen
-  - Removed RpeCard composable and SessionLoggerRpeCard from UI
-  - Removed perceivedExertion field from Session entity and SessionLogDraft
-  - Removed updateSessionRpe function from AppViewModel
-  - Updated Room database schema to version 18 with destructive migration fallback
-  - Updated all tests to remove RPE-related assertions and test data
-  - Requirements: 1.1, 1.2, 2.1, 2.2, 2.3, 2.4, 2.5
-
 ### Added
 - TASK-ONBOARD-002: Onboarding weight input with decimal precision and unit selection
   - Added WeightConverter utility for kg/lbs conversion with two decimal precision

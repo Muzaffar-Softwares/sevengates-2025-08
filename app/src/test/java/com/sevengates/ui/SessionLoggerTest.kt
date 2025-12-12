@@ -174,6 +174,7 @@ class SessionLoggerTest {
                                 ),
                         ),
                     onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
                     onSave = {},
                     onBack = {},
                 )
@@ -199,6 +200,7 @@ class SessionLoggerTest {
                                 ),
                         ),
                     onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
                     onSave = {},
                     onBack = {},
                     onToggleExpand = { expandedState = !expandedState },
@@ -228,6 +230,7 @@ class SessionLoggerTest {
                                 ),
                         ),
                     onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
                     onSave = {},
                     onBack = {},
                 )
@@ -276,6 +279,7 @@ class SessionLoggerTest {
                                 ),
                         ),
                     onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
                     onSave = {},
                     onBack = {},
                 )
@@ -319,6 +323,7 @@ class SessionLoggerTest {
                                 ),
                         ),
                     onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
                     onSave = {},
                     onBack = {},
                 )
@@ -359,6 +364,7 @@ class SessionLoggerTest {
                             deviations = emptyList(), // No significant deviations
                         ),
                     onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
                     onSave = {},
                     onBack = {},
                 )
@@ -367,6 +373,68 @@ class SessionLoggerTest {
 
         // No deviation indicator should be shown
         composeTestRule.onNodeWithTag("SessionLogger-DeviationIndicator-squat-1-0").assertDoesNotExist()
+    }
+
+    // ========================================
+    // RPE slider anchor labels tests
+    // ========================================
+
+    @Test
+    fun `RPE slider displays anchor labels at 1, 5, and 10`() {
+        composeTestRule.setContent {
+            SevenTheme {
+                SessionLoggerScreen(
+                    state = createTestSessionLogState(),
+                    onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
+                    onSave = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        // Verify anchor labels are displayed
+        composeTestRule.onNodeWithText("1 Very easy").assertIsDisplayed()
+        composeTestRule.onNodeWithText("5 Hard").assertIsDisplayed()
+        composeTestRule.onNodeWithText("10 Max").assertIsDisplayed()
+    }
+
+    @Test
+    fun `RPE slider shows current value prominently`() {
+        composeTestRule.setContent {
+            SevenTheme {
+                SessionLoggerScreen(
+                    state = createTestSessionLogState(overallRpe = 7),
+                    onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
+                    onSave = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        // Current RPE value should be displayed - check for the RPE card
+        composeTestRule.onNodeWithTag("SessionLogger-RPECard").assertIsDisplayed()
+        // The Session RPE title should be visible
+        composeTestRule.onNodeWithText("Session RPE").assertIsDisplayed()
+    }
+
+    @Test
+    fun `RPE slider has descriptive text about impact`() {
+        composeTestRule.setContent {
+            SevenTheme {
+                SessionLoggerScreen(
+                    state = createTestSessionLogState(),
+                    onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
+                    onSave = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        // Descriptive text about RPE impact should be visible
+        composeTestRule.onNodeWithText("We will tune next session volume based on this").assertIsDisplayed()
     }
 
     // ========================================
@@ -380,6 +448,7 @@ class SessionLoggerTest {
                 SessionLoggerScreen(
                     state = createTestSessionLogState(),
                     onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
                     onSave = {},
                     onBack = {},
                 )
@@ -398,6 +467,7 @@ class SessionLoggerTest {
                 SessionLoggerScreen(
                     state = createTestSessionLogState(),
                     onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
                     onSave = {},
                     onBack = {},
                     onSecondaryAction = {},
@@ -417,6 +487,7 @@ class SessionLoggerTest {
                 SessionLoggerScreen(
                     state = createTestSessionLogState(showSnackSchedulingSuggestion = true),
                     onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
                     onSave = {},
                     onBack = {},
                     onScheduleSnack = {},
@@ -436,6 +507,7 @@ class SessionLoggerTest {
                 SessionLoggerScreen(
                     state = createTestSessionLogState(showSnackSchedulingSuggestion = false),
                     onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
                     onSave = {},
                     onBack = {},
                     onScheduleSnack = {},
@@ -458,6 +530,7 @@ class SessionLoggerTest {
                             exercises = emptyList(), // Minimal state to ensure button is visible
                         ),
                     onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
                     onSave = { saveCalled = true },
                     onBack = {},
                 )
@@ -472,6 +545,88 @@ class SessionLoggerTest {
         // The actual click behavior is tested through integration tests
         // This test verifies the button is present and properly styled
         assertTrue(true) // Button exists and is styled correctly
+    }
+
+    // ========================================
+    // RPE feedback loop tests (Requirements: 13.1, 13.2, 13.3)
+    // ========================================
+
+    @Test
+    fun `RPE impact explanation is displayed when RPE is adjusted`() {
+        composeTestRule.setContent {
+            SevenTheme {
+                SessionLoggerScreen(
+                    state = createTestSessionLogState(overallRpe = 8),
+                    onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
+                    onSave = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        // Impact explanation should be visible when RPE is set
+        // This tests that the user understands how their RPE affects future sessions
+        composeTestRule.onNodeWithTag("SessionLogger-RPE-ImpactExplanation").assertExists()
+    }
+
+    @Test
+    fun `RPE shows connection to next session prescription`() {
+        composeTestRule.setContent {
+            SevenTheme {
+                SessionLoggerScreen(
+                    state = createTestSessionLogState(overallRpe = 9),
+                    onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
+                    onSave = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        // Connection to next session should be displayed
+        // High RPE (9) should show that volume will be reduced
+        composeTestRule.onNodeWithTag("SessionLogger-RPE-NextSessionConnection").assertExists()
+    }
+
+    @Test
+    fun `RPE Why this matters tooltip is available`() {
+        composeTestRule.setContent {
+            SevenTheme {
+                SessionLoggerScreen(
+                    state = createTestSessionLogState(),
+                    onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
+                    onSave = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        // "Why this matters" help icon should be available
+        composeTestRule.onNodeWithTag("SessionLogger-RPE-WhyThisMatters").assertExists()
+    }
+
+    @Test
+    fun `RPE Why this matters tooltip shows content on tap`() {
+        composeTestRule.setContent {
+            SevenTheme {
+                SessionLoggerScreen(
+                    state = createTestSessionLogState(),
+                    onSetUpdate = { _, _ -> },
+                    onRpeChange = {},
+                    onSave = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        // Tap the "Why this matters" icon
+        composeTestRule.onNodeWithTag("SessionLogger-RPE-WhyThisMatters").performClick()
+        composeTestRule.waitForIdle()
+
+        // Tooltip content should be displayed
+        composeTestRule.onNodeWithTag("SessionLogger-RPE-WhyThisMattersTooltip").assertExists()
     }
 
     // ========================================

@@ -286,36 +286,6 @@ fun migration16To17(): Migration =
         }
     }
 
-fun migration17To18(): Migration =
-    object : Migration(17, 18) {
-        override fun migrate(database: SupportSQLiteDatabase) {
-            database.removePerceivedExertionFromSessions()
-        }
-    }
-
-private fun SupportSQLiteDatabase.removePerceivedExertionFromSessions() {
-    // SQLite doesn't support DROP COLUMN directly, so we recreate the table
-    execSQL(
-        """
-        CREATE TABLE IF NOT EXISTS sessions_new (
-            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-            date INTEGER NOT NULL,
-            type TEXT NOT NULL,
-            durationMinutes INTEGER NOT NULL
-        )
-        """.trimIndent(),
-    )
-    execSQL(
-        """
-        INSERT INTO sessions_new (id, date, type, durationMinutes)
-        SELECT id, date, type, durationMinutes
-        FROM sessions
-        """.trimIndent(),
-    )
-    execSQL("DROP TABLE IF EXISTS sessions")
-    execSQL("ALTER TABLE sessions_new RENAME TO sessions")
-}
-
 private fun SupportSQLiteDatabase.createCarryLogTable() {
     execSQL(
         """

@@ -23,7 +23,7 @@ import com.sevengates.db.analytics.AnalyticsEventEntity
             BalanceLogEntity::class,
             CarryLogEntity::class,
         ],
-    version = 18,
+    version = 17,
     exportSchema = true,
 )
 @TypeConverters(
@@ -78,7 +78,6 @@ abstract class AppDatabase : RoomDatabase() {
                 migration14To15(),
                 migration15To16(),
                 migration16To17(),
-                migration17To18(),
             )
     }
 }
