@@ -2,8 +2,6 @@ package com.sevengates
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -27,21 +25,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.work.ExistingWorkPolicy
 import com.sevengates.data.EquipmentInventory
 import com.sevengates.data.PreferencesRepository
 import com.sevengates.db.DatabaseProvider
 import com.sevengates.health.StubHealthConnectAdapter
 import com.sevengates.metrics.RoomEventLogger
-import com.sevengates.notifications.MovementSnackNotificationManager
 import com.sevengates.progress.ProgressRepository
 import com.sevengates.repository.DefaultHealthIntegrationRepository
 import com.sevengates.repository.EquipmentRepository
 import com.sevengates.repository.LessonRepository
 import com.sevengates.repository.RoomHealthSnapshotStore
 import com.sevengates.repository.SessionRepository
+import com.sevengates.snacks.AlarmRecoveryManager
 import com.sevengates.snacks.AndroidMovementSnackWorkController
-import com.sevengates.snacks.MovementSnackScheduler
+import com.sevengates.snacks.MovementSnackAlarmScheduler
 import com.sevengates.ui.AppBottomNavigation
 import com.sevengates.ui.AppRoute
 import com.sevengates.ui.AppTab
@@ -58,6 +55,10 @@ import com.sevengates.ui.SessionSummaryScreen
 import com.sevengates.ui.SnackScheduleInfo
 import com.sevengates.ui.UserProfile
 import com.sevengates.ui.components.BackTopAppBar
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val requestNotifPermission =
@@ -66,8 +67,8 @@ class MainActivity : ComponentActivity() {
     @Suppress("LongMethod")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ensureNotificationChannel()
         ensureNotificationPermission()
+        ensureAlarmRecovery()
 
         val db = DatabaseProvider.get(this)
         val sessionRepository = SessionRepository(db)
@@ -135,6 +136,7 @@ class MainActivity : ComponentActivity() {
                                 viewModel.onMovementSnacksWindowSelected(start, end)
                             },
                             onSelectSnackSound = { viewModel.onMovementSnackSoundSelected(it) },
+                            onSelectAlarmMode = { viewModel.onMovementSnackAlarmModeSelected(it) },
                         )
 
                     renderAppState(
@@ -206,22 +208,10 @@ class MainActivity : ComponentActivity() {
                         onFoundationRegress = { category ->
                             viewModel.onFoundationRegress(category)
                         },
+                        onToggleSnacksExpanded = { viewModel.toggleSnacksExpanded() },
                     )
                 }
             }
-        }
-    }
-
-    private fun ensureNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val mgr = getSystemService(NotificationManager::class.java)
-            val channel =
-                NotificationChannel(
-                    MovementSnackNotificationManager.CHANNEL_ID,
-                    "Movement Snacks",
-                    NotificationManager.IMPORTANCE_DEFAULT,
-                )
-            mgr.createNotificationChannel(channel)
         }
     }
 
@@ -247,13 +237,24 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("MissingPermission")
     private fun handleSnackScheduling(info: SnackScheduleInfo) {
         if (info.snackId <= 0L) return
-        MovementSnackScheduler.enqueueSnack(
+        MovementSnackAlarmScheduler.scheduleAlarm(
             context = this,
             snackId = info.snackId,
-            showAtEpochMillis = info.showAtEpochMillis,
-            followUpDelayMillis = info.followUpDelayMillis,
-            existingPolicy = ExistingWorkPolicy.REPLACE,
+            triggerAtMillis = info.showAtEpochMillis,
         )
+    }
+
+    /**
+     * Ensures that movement snack alarms are recovered on app start.
+     * This handles cases where:
+     * - The app was killed and restarted
+     * - The device was rebooted (though BootCompletedReceiver also handles this)
+     * - Alarms were cleared for any reason
+     */
+    private fun ensureAlarmRecovery() {
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            AlarmRecoveryManager.ensureAlarmScheduled(applicationContext)
+        }
     }
 }
 
@@ -287,6 +288,7 @@ private fun renderAppState(
     onFoundationBalanceLog: (Int, Int) -> Unit = { _, _ -> },
     onFoundationCarryLog: (Int) -> Unit = {},
     onFoundationRegress: (com.sevengates.data.FoundationCategory) -> Unit = {},
+    onToggleSnacksExpanded: () -> Unit = {},
 ) {
     when (val route = uiState.route) {
         AppRoute.Loading -> loadingScreen()
@@ -313,6 +315,7 @@ private fun renderAppState(
                 onFoundationBalanceLog = onFoundationBalanceLog,
                 onFoundationCarryLog = onFoundationCarryLog,
                 onFoundationRegress = onFoundationRegress,
+                onToggleSnacksExpanded = onToggleSnacksExpanded,
             )
         AppRoute.LogSession ->
             LogSessionRoute(
@@ -436,6 +439,7 @@ private fun TabRoute(
     onFoundationBalanceLog: (Int, Int) -> Unit = { _, _ -> },
     onFoundationCarryLog: (Int) -> Unit = {},
     onFoundationRegress: (com.sevengates.data.FoundationCategory) -> Unit = {},
+    onToggleSnacksExpanded: () -> Unit = {},
 ) {
     MainScaffold(
         uiState = uiState,
@@ -452,6 +456,7 @@ private fun TabRoute(
         onFoundationBalanceLog = onFoundationBalanceLog,
         onFoundationCarryLog = onFoundationCarryLog,
         onFoundationRegress = onFoundationRegress,
+        onToggleSnacksExpanded = onToggleSnacksExpanded,
     )
 }
 
@@ -529,6 +534,7 @@ private fun MainScaffold(
     onFoundationBalanceLog: (Int, Int) -> Unit = { _, _ -> },
     onFoundationCarryLog: (Int) -> Unit = {},
     onFoundationRegress: (com.sevengates.data.FoundationCategory) -> Unit = {},
+    onToggleSnacksExpanded: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -551,6 +557,7 @@ private fun MainScaffold(
                         onDailyLogChange = onDailyLogChange,
                         onStartSession = onStartSession,
                         onScheduleSnack = onScheduleSnack,
+                        onToggleSnacksExpanded = onToggleSnacksExpanded,
                         onFoundationDrillClick = onFoundationDrillClick,
                         onFoundationComplete = onFoundationComplete,
                         onFoundationBalanceLog = onFoundationBalanceLog,

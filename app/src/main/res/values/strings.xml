@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SevenGates</string>
+    
+    <!-- Movement Snack Alarm -->
+    <string name="movement_snack_alarm_title">Movement Snack</string>
+    <string name="movement_snack_alarm_text">Time for a movement break</string>
+    <string name="movement_snack_alarm_channel_name">Movement Snack Alarms</string>
+    <string name="movement_snack_alarm_channel_description">Full-screen alarms for movement snack reminders</string>
 </resources>

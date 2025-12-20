@@ -35,9 +35,7 @@ import com.sevengates.designsystem.components.SevenSection
 import com.sevengates.designsystem.components.SevenText
 import com.sevengates.designsystem.components.SevenTextStyle
 
-private const val SNACK_TARGET = 3
-
-@Suppress("FunctionName", "LongParameterList")
+@Suppress("FunctionName", "LongParameterList", "LongMethod", "UnusedParameter")
 @Composable
 fun TodayScreen(
     state: TodayUiState,
@@ -53,6 +51,7 @@ fun TodayScreen(
     onFoundationBalanceLog: (leftSeconds: Int, rightSeconds: Int) -> Unit = { _, _ -> },
     onFoundationCarryLog: (weightLbs: Int) -> Unit = {},
     onFoundationRegress: (com.sevengates.data.FoundationCategory) -> Unit = {},
+    onToggleSnacksExpanded: () -> Unit = {},
     scrollState: ScrollState = rememberScrollState(),
     dailyLogOffsetProvider: ((Int) -> Unit)? = null,
 ) {
@@ -109,7 +108,20 @@ fun TodayScreen(
             onStartSession = onStartSession,
             onSwapSession = onSwapSession,
         )
-        SnacksCard(snackCount = state.snackDueCount, onScheduleSnack = onScheduleSnack)
+        CollapsibleSnacksCard(
+            completedCount = state.snackTimelineItems.count { it.status == SnackStatus.COMPLETED },
+            totalCount = state.snackTimelineItems.size,
+            isExpanded = state.snacksCardExpanded,
+            onToggleExpand = onToggleSnacksExpanded,
+            content = {
+                VerticalSnackTimeline(
+                    snacks = state.snackTimelineItems,
+                    startHour = 9,
+                    endHour = 18,
+                    currentTime = java.time.LocalTime.now(),
+                )
+            },
+        )
         DailyLogCard(
             state = state.dailyLog,
             onDailyLogChange = onDailyLogChange,
@@ -140,6 +152,7 @@ fun TodayScreen(onStartSession: () -> Unit) {
         onStartSession = onStartSession,
         onScheduleSnack = {},
         onViewSession = onStartSession,
+        onToggleSnacksExpanded = {},
     )
 }
 
@@ -337,37 +350,6 @@ private fun DailyLogCard(
                 onCreatineChange = { onDailyLogChange(state.copy(creatineTaken = it)) },
                 onSleepChange = { onDailyLogChange(state.copy(sleepHours = it)) },
             )
-        }
-    }
-}
-
-@Suppress("FunctionName")
-@Composable
-private fun SnacksCard(
-    snackCount: Int,
-    onScheduleSnack: () -> Unit,
-) {
-    val completed = (SNACK_TARGET - snackCount).coerceIn(0, SNACK_TARGET)
-    val progress = if (SNACK_TARGET == 0) 1f else completed.toFloat() / SNACK_TARGET.toFloat()
-    val remaining = SNACK_TARGET - completed
-
-    SevenCard(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .testTag("Today-SnacksCard"),
-    ) {
-        Column(
-            modifier = Modifier.padding(SevenTheme.spacing.md),
-            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
-        ) {
-            SnackProgressRow(
-                completed = completed,
-                remaining = remaining,
-                target = SNACK_TARGET,
-                progressFraction = progress,
-            )
-            SnackScheduleButton(snackCount = snackCount, onScheduleSnack = onScheduleSnack)
         }
     }
 }

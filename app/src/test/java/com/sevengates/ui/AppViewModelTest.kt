@@ -1337,4 +1337,16 @@ private class FakeMovementSnackDao : MovementSnackDao {
     ) {
         snacks[id] = snacks[id]?.copy(dismissedAtEpochMillis = dismissedAtEpochMillis) ?: return
     }
+
+    override fun getSnacksForDay(
+        startOfDayMillis: Long,
+        endOfDayMillis: Long,
+    ): List<MovementSnack> =
+        snacks
+            .values
+            .filter {
+                it.scheduledAtEpochMillis >= startOfDayMillis &&
+                    it.scheduledAtEpochMillis < endOfDayMillis
+            }
+            .sortedBy { it.scheduledAtEpochMillis }
 }

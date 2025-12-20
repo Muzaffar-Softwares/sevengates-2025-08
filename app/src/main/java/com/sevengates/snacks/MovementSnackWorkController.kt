@@ -1,8 +1,6 @@
 package com.sevengates.snacks
 
 import android.content.Context
-import androidx.work.ExistingWorkPolicy
-import androidx.work.WorkManager
 
 interface MovementSnackWorkController {
     fun rescheduleSnack(
@@ -30,14 +28,9 @@ class AndroidMovementSnackWorkController(
         showAtEpochMillis: Long,
         followUpDelayMillis: Long,
     ) {
-        val workManager = WorkManager.getInstance(context)
-        workManager.cancelUniqueWork(MovementSnackScheduler.uniqueWorkNameFor(snackId))
-        MovementSnackScheduler.enqueueSnack(
-            context = context,
-            snackId = snackId,
-            showAtEpochMillis = showAtEpochMillis,
-            followUpDelayMillis = followUpDelayMillis,
-            existingPolicy = ExistingWorkPolicy.REPLACE,
-        )
+        // Cancel any existing alarm for this snack
+        MovementSnackAlarmScheduler.cancelAlarm(context, snackId)
+        // Schedule new alarm at the specified time
+        MovementSnackAlarmScheduler.scheduleAlarm(context, snackId, showAtEpochMillis)
     }
 }

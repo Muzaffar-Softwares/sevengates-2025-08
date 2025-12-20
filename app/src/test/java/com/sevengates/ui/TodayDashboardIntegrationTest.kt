@@ -1,5 +1,9 @@
 package com.sevengates.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -212,15 +216,15 @@ class TodayDashboardIntegrationTest {
     }
 
     // ============================================================================
-    // ProgressRing Visualization Integration Tests (Requirement 5.1)
+    // CollapsibleSnacksCard Visualization Integration Tests (Requirement 5.1)
     // ============================================================================
 
     /**
-     * Requirement 5.1: ProgressRing visualization renders properly in dashboard
+     * Requirement 5.1: CollapsibleSnacksCard visualization renders properly in dashboard
      * Verifies that the snack progress visualization is displayed.
      */
     @Test
-    fun `ProgressRing visualization renders in SnacksCard in dashboard`() {
+    fun `CollapsibleSnacksCard visualization renders in dashboard`() {
         val state = createTodayStateWithSnacks(completed = 1, target = 3)
 
         composeTestRule.setContent {
@@ -234,19 +238,19 @@ class TodayDashboardIntegrationTest {
             }
         }
 
-        // Scroll to and verify SnacksCard is displayed
-        composeTestRule.onNodeWithTag("Today-SnacksCard").performScrollTo().assertIsDisplayed()
+        // Scroll to and verify CollapsibleSnacksCard is displayed
+        composeTestRule.onNodeWithTag("CollapsibleSnacksCard").performScrollTo().assertIsDisplayed()
 
         // Verify progress text is displayed (completed count)
         composeTestRule.onNodeWithText("Movement snacks").assertIsDisplayed()
-        composeTestRule.onNodeWithText("2 remaining today").assertIsDisplayed()
+        composeTestRule.onNodeWithText("1/3 completed").assertIsDisplayed()
     }
 
     /**
-     * Requirement 5.1: ProgressRing shows correct remaining count
+     * Requirement 5.1: CollapsibleSnacksCard shows correct completion count
      */
     @Test
-    fun `ProgressRing shows correct remaining snacks count in dashboard`() {
+    fun `CollapsibleSnacksCard shows correct completion count in dashboard`() {
         val state = createTodayStateWithSnacks(completed = 2, target = 3)
 
         composeTestRule.setContent {
@@ -260,37 +264,45 @@ class TodayDashboardIntegrationTest {
             }
         }
 
-        // Scroll to SnacksCard first
-        composeTestRule.onNodeWithTag("Today-SnacksCard").performScrollTo()
+        // Scroll to CollapsibleSnacksCard first
+        composeTestRule.onNodeWithTag("CollapsibleSnacksCard").performScrollTo()
 
-        // Verify remaining count is displayed (3 - 2 = 1 remaining)
-        composeTestRule.onNodeWithText("1 remaining today").assertIsDisplayed()
+        // Verify completion count is displayed (2/3 completed)
+        composeTestRule.onNodeWithText("2/3 completed").assertIsDisplayed()
     }
 
     /**
-     * Requirement 5.1: ProgressRing schedule button triggers callback
+     * Requirement 5.1: CollapsibleSnacksCard expands to show timeline
      */
     @Test
-    fun `ProgressRing schedule button triggers callback in dashboard`() {
-        var scheduleClicked = false
+    fun `CollapsibleSnacksCard expands to show timeline in dashboard`() {
         val state = createTodayStateWithSnacks(completed = 0, target = 3)
 
         composeTestRule.setContent {
             SevenTheme {
+                var expanded by remember { mutableStateOf(state.snacksCardExpanded) }
                 TodayScreen(
-                    state = state,
+                    state = state.copy(snacksCardExpanded = expanded),
                     onDailyLogChange = {},
                     onStartSession = {},
-                    onScheduleSnack = { scheduleClicked = true },
+                    onScheduleSnack = {},
+                    onToggleSnacksExpanded = { expanded = !expanded },
                 )
             }
         }
 
-        // Scroll to and click the schedule snack button
-        composeTestRule.onNodeWithTag("Today-ScheduleSnack").performScrollTo().performClick()
+        // Scroll to and verify CollapsibleSnacksCard is displayed
+        composeTestRule.onNodeWithTag("CollapsibleSnacksCard").performScrollTo().assertIsDisplayed()
+
+        // Verify the card is initially collapsed (timeline not visible)
+        composeTestRule.onNodeWithTag("VerticalSnackTimeline").assertDoesNotExist()
+
+        // Click to expand
+        composeTestRule.onNodeWithTag("CollapsibleSnacksCard-Header").performClick()
         composeTestRule.waitForIdle()
 
-        assertTrue("Schedule snack callback should be invoked", scheduleClicked)
+        // Verify timeline is now visible
+        composeTestRule.onNodeWithTag("VerticalSnackTimeline").assertExists()
     }
 
     // ============================================================================
@@ -446,7 +458,7 @@ class TodayDashboardIntegrationTest {
         // Verify all main components are displayed (scroll to each)
         composeTestRule.onNodeWithTag("Today-ReadinessCard").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("Today-SessionPreview").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("Today-SnacksCard").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("CollapsibleSnacksCard").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("Today-DailyLog").performScrollTo().assertIsDisplayed()
     }
 
@@ -635,6 +647,23 @@ class TodayDashboardIntegrationTest {
     ): TodayUiState {
         // snackDueCount represents remaining snacks (target - completed)
         val remaining = target - completed
+
+        // Create timeline items for testing
+        val now = java.time.LocalTime.now()
+        val snackTimelineItems =
+            (0 until target).map { index ->
+                val scheduledTime = now.plusMinutes((index * 30).toLong())
+                val status = if (index < completed) SnackStatus.COMPLETED else SnackStatus.PENDING
+                val completedTime = if (index < completed) scheduledTime.plusMinutes(5) else null
+
+                SnackTimelineItem(
+                    id = index.toLong(),
+                    scheduledTime = scheduledTime,
+                    completedTime = completedTime,
+                    status = status,
+                )
+            }
+
         return TodayUiState(
             readiness =
                 ReadinessSummary(
@@ -649,6 +678,7 @@ class TodayDashboardIntegrationTest {
                 ),
             snackDueCount = remaining,
             dailyLog = DailyLogEntry(),
+            snackTimelineItems = snackTimelineItems,
         )
     }
 
