@@ -1,5 +1,6 @@
 package com.sevengates.snacks
 
+import android.app.AlarmManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.sevengates.data.MovementSnackConfig
@@ -11,28 +12,34 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowAlarmManager.ScheduledAlarm
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
 class AlarmRecoveryManagerTest {
     private lateinit var context: Context
     private lateinit var prefs: PreferencesRepository
+    private lateinit var alarmManager: AlarmManager
+    private val shadowAlarmManager by lazy { Shadows.shadowOf(alarmManager) }
 
     @Before
     fun setup() {
         context = ApplicationProvider.getApplicationContext()
         prefs = PreferencesRepository(context)
+        alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        resetState()
     }
 
     @After
     fun tearDown() {
-        val db = DatabaseProvider.get(context)
-        db.clearAllTables()
+        resetState()
     }
 
     @Test
@@ -56,6 +63,7 @@ class AlarmRecoveryManagerTest {
             val dao = db.movementSnackDao()
             val latest = dao.getLatest()
             assertNull("No snack should be created when disabled", latest)
+            assertTrue("No alarms should be scheduled when disabled", shadowAlarmManager.scheduledAlarms.isEmpty())
         }
 
     @Test
@@ -87,7 +95,7 @@ class AlarmRecoveryManagerTest {
         }
 
     @Test
-    fun `ensureAlarmScheduled does not schedule when pending alarm exists`() =
+    fun `ensureAlarmScheduled re-registers next pending alarm`() =
         runBlocking {
             // Given snacks are enabled
             prefs.updateMovementSnackConfig(
@@ -99,28 +107,55 @@ class AlarmRecoveryManagerTest {
                 ),
             )
 
-            // And a pending alarm already exists
+            // And two pending alarms already exist
             val db = DatabaseProvider.get(context)
             val dao = db.movementSnackDao()
             val futureTime = System.currentTimeMillis() + (60 * 60 * 1000) // 1 hour from now
-            val existingSnackId =
+            val earlierTime = System.currentTimeMillis() + (30 * 60 * 1000) // 30 minutes from now
+            val laterSnackId =
                 dao.insert(
                     MovementSnack(
                         scheduledAtEpochMillis = futureTime,
+                    ),
+                )
+            val earlierSnackId =
+                dao.insert(
+                    MovementSnack(
+                        scheduledAtEpochMillis = earlierTime,
                     ),
                 )
 
             // When we ensure alarm is scheduled
             AlarmRecoveryManager.ensureAlarmScheduled(context)
 
-            // Then no new snack should be created
+            // Then the earliest pending snack should be scheduled without creating a new one
+            val scheduledAlarms = shadowAlarmManager.scheduledAlarms
+            assertEquals("Only one alarm should be scheduled", 1, scheduledAlarms.size)
+            val scheduledAlarm = scheduledAlarms.single()
+            val alarmClockInfo = scheduledAlarm.alarmClockInfo
+            assertNotNull("Alarm clock info should be present", alarmClockInfo)
+            assertEquals(
+                "Should schedule the next upcoming snack",
+                earlierSnackId,
+                scheduledAlarm.snackId(),
+            )
+            assertEquals(
+                "Alarm time should match the pending snack schedule",
+                earlierTime,
+                alarmClockInfo!!.triggerTime,
+            )
             val latest = dao.getLatest()
             assertNotNull("Latest snack should exist", latest)
             assertEquals(
-                "Should be the same snack we created",
-                existingSnackId,
+                "Should not create a new snack record",
+                earlierSnackId, // highest ID belongs to the last inserted snack
                 latest!!.id,
             )
+            val farFuture = System.currentTimeMillis() + (365L * 24 * 60 * 60 * 1000)
+            val activeSnacks = dao.getActiveScheduledBefore(farFuture)
+            assertEquals("No new snacks should be added", 2, activeSnacks.size)
+            val activeIds = activeSnacks.map { it.id }
+            assertTrue(activeIds.containsAll(listOf(earlierSnackId, laterSnackId)))
         }
 
     @Test
@@ -200,4 +235,17 @@ class AlarmRecoveryManagerTest {
                 "Should be a new snack, not the completed one"
             }
         }
+
+    private fun resetState() {
+        val db = DatabaseProvider.get(context)
+        db.clearAllTables()
+        shadowAlarmManager.scheduledAlarms.clear()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun ScheduledAlarm.snackId(): Long? =
+        operation
+            ?.let { Shadows.shadowOf(it).savedIntent }
+            ?.getLongExtra(MovementSnackAlarmReceiver.EXTRA_SNACK_ID, -1L)
+            ?.takeIf { it != -1L }
 }
