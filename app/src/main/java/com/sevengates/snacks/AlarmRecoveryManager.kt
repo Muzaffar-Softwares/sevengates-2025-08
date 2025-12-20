@@ -12,9 +12,8 @@ import kotlinx.coroutines.flow.first
  */
 object AlarmRecoveryManager {
     /**
-     * Ensures that the next movement snack alarm is scheduled if:
-     * 1. Movement snacks are enabled
-     * 2. No pending alarm exists (no active snacks scheduled in the future)
+     * Ensures that the next movement snack alarm is registered when snacks are enabled.
+     * Re-registers the earliest pending snack if one exists; otherwise schedules a new one.
      *
      * This should be called on app initialization and after device boot.
      *
@@ -38,11 +37,21 @@ object AlarmRecoveryManager {
         val activeSnacks = dao.getActiveScheduledBefore(farFuture)
 
         // Filter to only future snacks (pending alarms)
-        val pendingSnacks = activeSnacks.filter { it.scheduledAtEpochMillis > now }
+        val pendingSnacks =
+            activeSnacks
+                .filter { it.scheduledAtEpochMillis > now }
+                .sortedBy { it.scheduledAtEpochMillis }
 
-        // If no pending alarm exists, schedule the next one
-        if (pendingSnacks.isEmpty()) {
-            MovementSnackAlarmScheduler.scheduleNextSnack(context, now)
+        if (pendingSnacks.isNotEmpty()) {
+            val nextSnack = pendingSnacks.first()
+            MovementSnackAlarmScheduler.scheduleAlarm(
+                context = context,
+                snackId = nextSnack.id,
+                triggerAtMillis = nextSnack.scheduledAtEpochMillis,
+            )
+            return
         }
+
+        MovementSnackAlarmScheduler.scheduleNextSnack(context, now)
     }
 }
