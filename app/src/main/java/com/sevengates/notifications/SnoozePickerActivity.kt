@@ -17,13 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.sevengates.db.DatabaseProvider
 import com.sevengates.db.MovementSnack
-import com.sevengates.snacks.MovementSnackScheduler
+import com.sevengates.snacks.MovementSnackAlarmScheduler
 
 class SnoozePickerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val snackId = intent.getLongExtra(MovementSnackNotificationManager.EXTRA_SNACK_ID, -1L)
+        val snackId = intent.getLongExtra(EXTRA_SNACK_ID, -1L)
         if (snackId <= 0L) {
             setResult(Activity.RESULT_CANCELED)
             finish()
@@ -76,18 +76,17 @@ class SnoozePickerActivity : ComponentActivity() {
         val now = System.currentTimeMillis()
         val newWhen = now + durationMillis
         dao.markSnoozed(snackId, newWhen)
-        MovementSnackScheduler.enqueueSnack(
+        MovementSnackAlarmScheduler.scheduleAlarm(
             context = this,
             snackId = snackId,
-            showAtEpochMillis = newWhen,
-            followUpDelayMillis = MovementSnackActionsReceiver.FOLLOW_UP_DELAY_MILLIS,
-            existingPolicy = androidx.work.ExistingWorkPolicy.REPLACE,
+            triggerAtMillis = newWhen,
         )
         setResult(Activity.RESULT_OK)
         finish()
     }
 
     companion object {
+        const val EXTRA_SNACK_ID = "extra_snack_id"
         const val EXTRA_SNOOZE_DURATION_MILLIS = "extra_snooze_duration_millis"
 
         private const val ONE_HOUR = 60 * 60 * 1000L

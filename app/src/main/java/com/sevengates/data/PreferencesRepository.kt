@@ -114,12 +114,19 @@ class PreferencesRepository(
     // Movement snack configuration
     val movementSnackConfigFlow: Flow<MovementSnackConfig> =
         dataStore.data.map { prefs ->
+            val alarmModeValue = prefs[KEY_SNACK_ALARM_MODE]
+            val alarmMode =
+                AlarmMode
+                    .values()
+                    .firstOrNull { it.storageValue == alarmModeValue }
+                    ?: DEFAULT_SNACK_ALARM_MODE
             MovementSnackConfig(
                 enabled = prefs[KEY_SNACK_ENABLED] ?: DEFAULT_SNACK_ENABLED,
                 activeDaysBitmask = prefs[KEY_SNACK_DAYS_MASK] ?: DEFAULT_SNACK_DAYS_MASK,
                 startHour = prefs[KEY_SNACK_START_HOUR] ?: DEFAULT_SNACK_START_HOUR,
                 endHour = prefs[KEY_SNACK_END_HOUR] ?: DEFAULT_SNACK_END_HOUR,
                 soundUri = prefs[KEY_SNACK_SOUND_URI],
+                alarmMode = alarmMode,
             )
         }
 
@@ -129,6 +136,7 @@ class PreferencesRepository(
             prefs[KEY_SNACK_DAYS_MASK] = config.activeDaysBitmask
             prefs[KEY_SNACK_START_HOUR] = config.startHour
             prefs[KEY_SNACK_END_HOUR] = config.endHour
+            prefs[KEY_SNACK_ALARM_MODE] = config.alarmMode.storageValue
             if (config.soundUri != null) {
                 prefs[KEY_SNACK_SOUND_URI] = config.soundUri
             } else {
@@ -444,6 +452,7 @@ class PreferencesRepository(
         private val KEY_SNACK_START_HOUR = intPreferencesKey("snack_start_hour")
         private val KEY_SNACK_END_HOUR = intPreferencesKey("snack_end_hour")
         private val KEY_SNACK_SOUND_URI = stringPreferencesKey("snack_sound_uri")
+        private val KEY_SNACK_ALARM_MODE = stringPreferencesKey("snack_alarm_mode")
         private val KEY_SNACK_PAUSE_UNTIL = longPreferencesKey("snack_pause_until")
 
         private val KEY_PERSONA = stringPreferencesKey("persona")
@@ -498,6 +507,7 @@ class PreferencesRepository(
         private const val DEFAULT_SNACK_DAYS_MASK = 0b1111111
         private const val DEFAULT_SNACK_START_HOUR = 9
         private const val DEFAULT_SNACK_END_HOUR = 18
+        private val DEFAULT_SNACK_ALARM_MODE = AlarmMode.SOUND_AND_VIBRATE
     }
 }
 
@@ -551,10 +561,17 @@ data class HealthIntegrationSettings(
     val lastErrorMessage: String?,
 )
 
+enum class AlarmMode(val storageValue: String) {
+    SOUND_AND_VIBRATE("sound_and_vibrate"),
+    SOUND_ONLY("sound_only"),
+    VIBRATE_ONLY("vibrate_only"),
+}
+
 data class MovementSnackConfig(
     val enabled: Boolean,
     val activeDaysBitmask: Int,
     val startHour: Int,
     val endHour: Int,
     val soundUri: String? = null,
+    val alarmMode: AlarmMode = AlarmMode.SOUND_AND_VIBRATE,
 )

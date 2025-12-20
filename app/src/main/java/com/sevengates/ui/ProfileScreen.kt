@@ -355,6 +355,11 @@ internal fun MovementSnacksSettingsSection(
                 currentSoundUri = current.soundUri,
                 onSelectSnackSound = callbacks.onSelectSnackSound,
             )
+            Spacer(modifier = Modifier.height(16.dp))
+            MovementSnackAlarmModeSelector(
+                currentAlarmMode = current.alarmMode,
+                onSelectAlarmMode = callbacks.onSelectAlarmMode,
+            )
         }
     }
 }
@@ -510,6 +515,51 @@ private fun MovementSnackSoundPicker(
     }
 }
 
+@Suppress("FunctionName")
+@Composable
+private fun MovementSnackAlarmModeSelector(
+    currentAlarmMode: com.sevengates.data.AlarmMode,
+    onSelectAlarmMode: (com.sevengates.data.AlarmMode) -> Unit,
+) {
+    Text(
+        text = "Alarm mode",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Medium,
+    )
+
+    val alarmModes =
+        listOf(
+            com.sevengates.data.AlarmMode.SOUND_AND_VIBRATE,
+            com.sevengates.data.AlarmMode.SOUND_ONLY,
+            com.sevengates.data.AlarmMode.VIBRATE_ONLY,
+        )
+
+    alarmModes.forEach { mode ->
+        val label =
+            when (mode) {
+                com.sevengates.data.AlarmMode.SOUND_AND_VIBRATE -> "Sound and vibrate"
+                com.sevengates.data.AlarmMode.SOUND_ONLY -> "Sound only"
+                com.sevengates.data.AlarmMode.VIBRATE_ONLY -> "Vibrate only"
+            }
+        val description =
+            when (mode) {
+                com.sevengates.data.AlarmMode.SOUND_AND_VIBRATE -> "Play alarm sound with vibration."
+                com.sevengates.data.AlarmMode.SOUND_ONLY -> "Play alarm sound without vibration."
+                com.sevengates.data.AlarmMode.VIBRATE_ONLY -> "Vibrate without playing sound."
+            }
+        SettingsRadioRow(
+            metadata =
+                SettingsRowMetadata(
+                    label = label,
+                    description = description,
+                    testTag = "ProfileSettings-Snacks-AlarmMode-${mode.storageValue}",
+                ),
+            selected = mode == currentAlarmMode,
+            onClick = { onSelectAlarmMode(mode) },
+        )
+    }
+}
+
 @Suppress("FunctionName", "TooManyFunctions")
 @Composable
 private fun RestSettingsSection(
@@ -567,6 +617,7 @@ data class ProfileScreenCallbacks(
     val onSelectSnackDaysMask: (Int) -> Unit,
     val onSelectSnackWindow: (Int, Int) -> Unit,
     val onSelectSnackSound: (String?) -> Unit,
+    val onSelectAlarmMode: (com.sevengates.data.AlarmMode) -> Unit,
 )
 
 @Suppress("FunctionName")

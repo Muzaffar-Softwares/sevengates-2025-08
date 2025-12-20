@@ -373,6 +373,21 @@ class AppViewModel(
     }
 
     /**
+     * Toggles the expansion state of the snacks card.
+     * Requirements: 2.1, 2.3
+     */
+    fun toggleSnacksExpanded() {
+        _uiState.update { state ->
+            state.copy(
+                today =
+                    state.today?.copy(
+                        snacksCardExpanded = !state.today.snacksCardExpanded,
+                    ),
+            )
+        }
+    }
+
+    /**
      * Handles drill card click to toggle expansion state.
      * Only one drill can be expanded at a time.
      * Requirements: 2.2
@@ -734,6 +749,14 @@ class AppViewModel(
             val current = loadMovementSnackConfig()
             preferencesRepository.updateMovementSnackConfig(current.copy(soundUri = uri))
             eventLogger.logSettingsChanged("movement_snacks_sound", mapOf("uri" to (uri ?: "null")))
+        }
+    }
+
+    fun onMovementSnackAlarmModeSelected(alarmMode: com.sevengates.data.AlarmMode) {
+        viewModelScope.launch(ioDispatcher) {
+            val current = loadMovementSnackConfig()
+            preferencesRepository.updateMovementSnackConfig(current.copy(alarmMode = alarmMode))
+            eventLogger.logSettingsChanged("movement_snacks_alarm_mode", mapOf("mode" to alarmMode.storageValue))
         }
     }
 
@@ -1647,6 +1670,8 @@ class AppViewModel(
         val signals = prioritizeReadinessSignals(log)
         val weekSummary = calculateWeekSummary()
         val foundationState = buildFoundationState(foundationProgress)
+        val timelineItems = loadSnackTimelineItems()
+        val snacksExpanded = _uiState.value.today?.snacksCardExpanded ?: false
         return TodayUiState(
             readiness = readiness,
             sessionPreview = sessionPreview,
@@ -1656,6 +1681,8 @@ class AppViewModel(
             readinessSignals = signals,
             weekSummary = weekSummary,
             foundationState = foundationState,
+            snackTimelineItems = timelineItems,
+            snacksCardExpanded = snacksExpanded,
         )
     }
 
@@ -2297,6 +2324,50 @@ class AppViewModel(
     private fun loadSnackCount(): Int {
         val now = clock.instant().toEpochMilli()
         return movementSnackDao.countDue(now)
+    }
+
+    /**
+     * Loads movement snacks for the current day and converts them to timeline items.
+     * Requirements: 2.4, 2.5
+     */
+    private fun loadSnackTimelineItems(): List<SnackTimelineItem> {
+        val today = LocalDate.now(clock)
+        val zoneId = ZoneId.systemDefault()
+        val startOfDay = today.atStartOfDay(zoneId).toInstant().toEpochMilli()
+        val endOfDay = today.plusDays(1).atStartOfDay(zoneId).toInstant().toEpochMilli()
+
+        val snacks = movementSnackDao.getSnacksForDay(startOfDay, endOfDay)
+
+        return snacks.map { snack ->
+            val scheduledTime =
+                Instant
+                    .ofEpochMilli(snack.scheduledAtEpochMillis)
+                    .atZone(zoneId)
+                    .toLocalTime()
+
+            val completedTime =
+                snack.doneAtEpochMillis?.let {
+                    Instant
+                        .ofEpochMilli(it)
+                        .atZone(zoneId)
+                        .toLocalTime()
+                }
+
+            val status =
+                when {
+                    snack.doneAtEpochMillis != null -> SnackStatus.COMPLETED
+                    snack.dismissedAtEpochMillis != null -> SnackStatus.DISMISSED
+                    snack.missedAtEpochMillis != null -> SnackStatus.MISSED
+                    else -> SnackStatus.PENDING
+                }
+
+            SnackTimelineItem(
+                id = snack.id,
+                scheduledTime = scheduledTime,
+                completedTime = completedTime,
+                status = status,
+            )
+        }
     }
 
     private suspend fun seedEquipmentProfilesIfEmpty() {

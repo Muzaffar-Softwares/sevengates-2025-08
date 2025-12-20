@@ -164,6 +164,8 @@ data class TodayUiState(
     val readinessSignals: List<ReadinessSignal> = emptyList(),
     val weekSummary: WeekSummary? = null,
     val foundationState: FoundationUiState? = null,
+    val snackTimelineItems: List<SnackTimelineItem> = emptyList(),
+    val snacksCardExpanded: Boolean = false,
 )
 
 data class WeekSummary(

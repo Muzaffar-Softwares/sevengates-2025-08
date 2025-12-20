@@ -60,4 +60,15 @@ interface MovementSnackDao {
         id: Long,
         dismissedAtEpochMillis: Long,
     )
+
+    @Query(
+        "SELECT * FROM movement_snacks " +
+            "WHERE scheduledAtEpochMillis >= :startOfDayMillis " +
+            "AND scheduledAtEpochMillis < :endOfDayMillis " +
+            "ORDER BY scheduledAtEpochMillis ASC",
+    )
+    fun getSnacksForDay(
+        startOfDayMillis: Long,
+        endOfDayMillis: Long,
+    ): List<MovementSnack>
 }
