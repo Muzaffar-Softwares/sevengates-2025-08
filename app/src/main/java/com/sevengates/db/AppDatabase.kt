@@ -22,8 +22,11 @@ import com.sevengates.db.analytics.AnalyticsEventEntity
             PersonaProfileEntity::class,
             BalanceLogEntity::class,
             CarryLogEntity::class,
+            MicrodoseReadinessCheckEntity::class,
+            MicrodoseDailyRecommendationEntity::class,
+            Zone5SessionLogEntity::class,
         ],
-    version = 18,
+    version = 19,
     exportSchema = true,
 )
 @TypeConverters(
@@ -59,6 +62,12 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun carryLogDao(): CarryLogDao
 
+    abstract fun microdoseReadinessDao(): MicrodoseReadinessDao
+
+    abstract fun microdoseRecommendationDao(): MicrodoseRecommendationDao
+
+    abstract fun zone5SessionLogDao(): Zone5SessionLogDao
+
     companion object {
         fun allMigrations() =
             arrayOf(
@@ -79,6 +88,7 @@ abstract class AppDatabase : RoomDatabase() {
                 migration15To16(),
                 migration16To17(),
                 migration17To18(),
+                MIGRATION_18_19,
             )
     }
 }
