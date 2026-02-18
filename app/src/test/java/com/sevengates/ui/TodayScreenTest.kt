@@ -1,10 +1,11 @@
-﻿package com.sevengates.ui
+package com.sevengates.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.sevengates.designsystem.SevenTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -73,6 +74,7 @@ class TodayScreenTest {
             )
         }
 
+        composeTestRule.onNodeWithTag("Today-SessionPreview").performScrollTo()
         composeTestRule.onNodeWithTag("SwapFilter-barbell").assertIsDisplayed()
         composeTestRule.onNodeWithTag("SwapFilter-dumbbell").assertIsDisplayed()
         composeTestRule.onNodeWithText("Barbell (2)").assertIsDisplayed()
@@ -248,6 +250,78 @@ class TodayScreenTest {
 
         composeTestRule.onNodeWithTag("Today-ReadinessSection").assertIsDisplayed()
         composeTestRule.onNodeWithText("🔋 Readiness Snapshot").assertIsDisplayed()
+    }
+
+    @Test
+    fun `before readiness submit shows readiness card and hides recommendation card`() {
+        val state =
+            TodayUiState(
+                readiness = ReadinessSummary(headline = "Ready", details = emptyList()),
+                sessionPreview =
+                    SessionPlanPreview(
+                        headline = "Strength",
+                        bulletPoints = emptyList(),
+                        primaryActionLabel = "Start",
+                    ),
+                snackDueCount = 0,
+                dailyLog = DailyLogEntry(),
+                microdoseReadiness = MicrodoseReadinessUiState(submittedForToday = false),
+                microdoseRecommendation =
+                    MicrodoseRecommendationUiState(
+                        sessionTypeLabel = "Zone 5",
+                        durationMinutes = 15,
+                        reasonText = "Should stay hidden until readiness is submitted.",
+                    ),
+            )
+
+        composeTestRule.setContent {
+            TodayScreen(
+                state = state,
+                onDailyLogChange = {},
+                onStartSession = {},
+                onScheduleSnack = {},
+            )
+        }
+
+        composeTestRule.onNodeWithTag("Today-MicrodoseReadinessCard").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("Today-MicrodoseRecommendationCard").assertDoesNotExist()
+    }
+
+    @Test
+    fun `after readiness submit shows recommendation and reason text`() {
+        val reason = "Zone 5 intervals recommended to improve VO2max."
+        val state =
+            TodayUiState(
+                readiness = ReadinessSummary(headline = "Ready", details = emptyList()),
+                sessionPreview =
+                    SessionPlanPreview(
+                        headline = "Strength",
+                        bulletPoints = emptyList(),
+                        primaryActionLabel = "Start",
+                    ),
+                snackDueCount = 0,
+                dailyLog = DailyLogEntry(),
+                microdoseReadiness = MicrodoseReadinessUiState(submittedForToday = true),
+                microdoseRecommendation =
+                    MicrodoseRecommendationUiState(
+                        sessionTypeLabel = "Zone 5",
+                        durationMinutes = 15,
+                        reasonText = reason,
+                    ),
+            )
+
+        composeTestRule.setContent {
+            TodayScreen(
+                state = state,
+                onDailyLogChange = {},
+                onStartSession = {},
+                onScheduleSnack = {},
+            )
+        }
+
+        composeTestRule.onNodeWithTag("Today-MicrodoseRecommendationCard").performScrollTo()
+        composeTestRule.onNodeWithTag("Today-MicrodoseRecommendationCard").assertIsDisplayed()
+        composeTestRule.onNodeWithText(reason).assertIsDisplayed()
     }
 
     @Test

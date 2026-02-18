@@ -16,15 +16,34 @@ import com.sevengates.data.UserSettings
 import com.sevengates.db.BalanceLogDao
 import com.sevengates.db.DayLog
 import com.sevengates.db.DayLogDao
+import com.sevengates.db.MicrodoseDailyRecommendationEntity
+import com.sevengates.db.MicrodoseReadinessCheckEntity
+import com.sevengates.db.MicrodoseReadinessDao
+import com.sevengates.db.MicrodoseRecommendationDao
 import com.sevengates.db.MovementSnack
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.db.Session
+import com.sevengates.db.SessionDao
 import com.sevengates.db.SessionType
 import com.sevengates.db.SetLogWalEntry
+import com.sevengates.db.Zone5SessionLogDao
+import com.sevengates.db.Zone5SessionLogEntity
 import com.sevengates.domain.logger.SetAdvice
 import com.sevengates.domain.logger.SetAdviceCalculator
 import com.sevengates.domain.logger.SetLogHistoryEntry
 import com.sevengates.domain.logger.UnilateralSide
+import com.sevengates.domain.microdose.EffortBucket
+import com.sevengates.domain.microdose.EnergyLevel
+import com.sevengates.domain.microdose.MicrodoseDecisionInput
+import com.sevengates.domain.microdose.MicrodoseEngine
+import com.sevengates.domain.microdose.MicrodoseReadinessCheck
+import com.sevengates.domain.microdose.MicrodoseRulesConfig
+import com.sevengates.domain.microdose.MicrodoseSessionType
+import com.sevengates.domain.microdose.MicrodoseTrainingAge
+import com.sevengates.domain.microdose.PainLevel
+import com.sevengates.domain.microdose.PainRegion
+import com.sevengates.domain.microdose.RollingDoneCounts
+import com.sevengates.domain.microdose.RollingTargetCounts
 import com.sevengates.domain.progression.DeloadHeuristic
 import com.sevengates.domain.progression.DeloadSignals
 import com.sevengates.domain.progression.DoubleProgressionRuleset
@@ -104,6 +123,11 @@ class AppViewModel(
     private val healthIntegrationRepository: HealthIntegrationRepository,
     private val balanceLogDao: BalanceLogDao,
     private val carryLogDao: com.sevengates.db.CarryLogDao,
+    private val sessionDao: SessionDao,
+    private val microdoseReadinessDao: MicrodoseReadinessDao,
+    private val microdoseRecommendationDao: MicrodoseRecommendationDao,
+    private val zone5SessionLogDao: Zone5SessionLogDao,
+    private val microdoseRulesConfig: MicrodoseRulesConfig,
     private val planner: TimeBoxedSessionPlanner = TimeBoxedSessionPlanner(),
     private val clock: Clock = Clock.systemUTC(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -119,6 +143,7 @@ class AppViewModel(
     private val progressionRuleset = DoubleProgressionRuleset()
     private val warmupGenerator = WarmupLadderGenerator()
     private val deloadHeuristic = DeloadHeuristic()
+    private val microdoseEngine = MicrodoseEngine(microdoseRulesConfig)
     private val equipmentProfiles = MutableStateFlow<List<EquipmentProfile>>(emptyList())
     private val lessonProgress = MutableStateFlow<List<LessonWithProgress>>(emptyList())
     private val foundationProgressService =
@@ -195,6 +220,9 @@ class AppViewModel(
     private var lastUserSettings: UserSettings? = null
     private var lastHealthIntegration: HealthIntegrationState = HealthIntegrationState()
     private var lastSnackConfig: com.sevengates.data.MovementSnackConfig? = null
+    private var lastMicrodoseTrainingAge: MicrodoseTrainingAge = MicrodoseTrainingAge.INTERMEDIATE
+    private var lastSymptomFlagsAny: Boolean = false
+    private var lastZone5PausedUntilEpochDay: Long? = null
     private val syncStatusFormatter =
         DateTimeFormatter
             .ofPattern("MMM d, HH:mm")
@@ -210,6 +238,7 @@ class AppViewModel(
         observeEquipmentProfiles()
         observeLessons()
         observeHealthIntegration()
+        observeMicrodosePreferences()
         observeFoundationProgress()
         refreshSnackCount()
         refreshHealthSync()
@@ -222,6 +251,9 @@ class AppViewModel(
                 val targetTab = if (profile == null) previousState.currentTab else AppTab.Daily
                 val route = if (profile == null) AppRoute.Onboarding else AppRoute.Tab(targetTab)
                 val existingFoundationProgress = previousState.today?.foundationState?.progress
+                if (profile != null) {
+                    ensureTodayMicrodoseRecommendation(LocalDate.now(clock).toEpochDay())
+                }
                 val today = profile?.let { buildTodayState(it, foundationProgress = existingFoundationProgress) }
                 val train = profile?.let { buildTrainState(it) }
                 val nextState =
@@ -233,6 +265,7 @@ class AppViewModel(
                         currentTab = targetTab,
                         route = route,
                         sessionDraft = null,
+                        zone5Session = null,
                         summary = null,
                     )
                 _uiState.value = nextState
@@ -260,6 +293,27 @@ class AppViewModel(
             preferencesRepository.movementSnackConfigFlow.collectLatest { config ->
                 lastSnackConfig = config
                 updateProfileUi()
+            }
+        }
+    }
+
+    private fun observeMicrodosePreferences() {
+        viewModelScope.launch {
+            preferencesRepository.microdoseTrainingAgeFlow.collectLatest { trainingAge ->
+                lastMicrodoseTrainingAge = trainingAge
+                refreshTodayForCurrentProfile()
+            }
+        }
+        viewModelScope.launch {
+            preferencesRepository.symptomFlagsAnyFlow.collectLatest { symptomFlagsAny ->
+                lastSymptomFlagsAny = symptomFlagsAny
+                refreshTodayForCurrentProfile()
+            }
+        }
+        viewModelScope.launch {
+            preferencesRepository.zone5PausedUntilEpochDayFlow.collectLatest { pausedUntil ->
+                lastZone5PausedUntilEpochDay = pausedUntil
+                refreshTodayForCurrentProfile()
             }
         }
     }
@@ -335,6 +389,14 @@ class AppViewModel(
         val settings = lastUserSettings ?: return
         _uiState.update { state ->
             state.copy(profileUi = buildProfileUi(settings, lastHealthIntegration, lastSnackConfig))
+        }
+    }
+
+    private fun refreshTodayForCurrentProfile() {
+        val profile = _uiState.value.profile ?: return
+        val foundationProgress = _uiState.value.today?.foundationState?.progress
+        _uiState.update { state ->
+            state.copy(today = buildTodayState(profile, foundationProgress = foundationProgress))
         }
     }
 
@@ -461,9 +523,32 @@ class AppViewModel(
         }
     }
 
+    @Suppress("ReturnCount")
     fun startSession(onSnacksPaused: (List<SnackScheduleInfo>) -> Unit = {}) {
         val profile = _uiState.value.profile ?: return
         val today = _uiState.value.today ?: return
+        val todayEpochDay = LocalDate.now(clock).toEpochDay()
+        val recommendation = microdoseRecommendationDao.getByDate(todayEpochDay)
+        if (recommendation?.sessionType == MicrodoseSessionType.ZONE5.name) {
+            viewModelScope.launch(ioDispatcher) {
+                val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
+                val pausedSnacks = pauseMovementSnacks(pauseUntil)
+                val zone5State = buildZone5SessionState()
+                withContext(Dispatchers.Main) {
+                    _uiState.value =
+                        _uiState.value.copy(
+                            zone5Session = zone5State,
+                            route = AppRoute.Zone5Session,
+                            today = today.copy(snackDueCount = loadSnackCount()),
+                            sessionDraft = null,
+                            summary = null,
+                        )
+                    onSnacksPaused(pausedSnacks)
+                }
+            }
+            return
+        }
+
         val draftId = resolveDraftId()
         val existing = _uiState.value.sessionDraft
         if (existing != null && existing.draftId == draftId) {
@@ -482,12 +567,151 @@ class AppViewModel(
                     _uiState.value =
                         _uiState.value.copy(
                             sessionDraft = draft,
+                            zone5Session = null,
                             route = AppRoute.LogSession,
                             today = today.copy(snackDueCount = snackCount),
                             summary = null,
                         )
                     onSnacksPaused(pausedSnacks)
                 }
+            }
+        }
+    }
+
+    fun onMicrodoseReadinessSubmitted(
+        painLevel: PainLevel,
+        painRegion: PainRegion?,
+        energy: EnergyLevel,
+    ) {
+        viewModelScope.launch(ioDispatcher) {
+            val todayEpochDay = LocalDate.now(clock).toEpochDay()
+            val now = nowMillis()
+            val existing = microdoseReadinessDao.getByDate(todayEpochDay)
+            microdoseReadinessDao.upsert(
+                MicrodoseReadinessCheckEntity(
+                    dateEpochDay = todayEpochDay,
+                    painLevel = painLevel.name,
+                    painRegion = painRegion?.name,
+                    energy = energy.name,
+                    createdAtEpochMillis = existing?.createdAtEpochMillis ?: now,
+                    updatedAtEpochMillis = now,
+                ),
+            )
+            ensureTodayMicrodoseRecommendation(todayEpochDay)
+            withContext(Dispatchers.Main) {
+                refreshTodayForCurrentProfile()
+            }
+        }
+    }
+
+    fun onZone5ModalitySelected(modality: String) {
+        _uiState.update { state ->
+            state.copy(
+                zone5Session = state.zone5Session?.copy(selectedModality = modality),
+            )
+        }
+    }
+
+    fun onZone5EffortSelected(effortBucket: EffortBucket?) {
+        _uiState.update { state ->
+            state.copy(
+                zone5Session = state.zone5Session?.copy(effortBucket = effortBucket),
+            )
+        }
+    }
+
+    fun onZone5PainLevelSelected(painLevel: PainLevel) {
+        _uiState.update { state ->
+            val zone5State = state.zone5Session
+            state.copy(
+                zone5Session =
+                    zone5State?.copy(
+                        painLevel = painLevel,
+                        painRegion = if (painLevel == PainLevel.NONE) null else zone5State.painRegion,
+                    ),
+            )
+        }
+    }
+
+    fun onZone5PainRegionSelected(painRegion: PainRegion?) {
+        _uiState.update { state ->
+            state.copy(
+                zone5Session = state.zone5Session?.copy(painRegion = painRegion),
+            )
+        }
+    }
+
+    @Suppress("LongMethod")
+    fun completeZone5Session(onSaved: (Long) -> Unit = {}) {
+        val zone5State = _uiState.value.zone5Session ?: return
+        val profile = _uiState.value.profile ?: return
+        viewModelScope.launch(ioDispatcher) {
+            val todayDate = LocalDate.now(clock)
+            val todayEpochDay = todayDate.toEpochDay()
+            val now = nowMillis()
+            val sessionId =
+                sessionDao.insert(
+                    Session(
+                        date = todayDate,
+                        type = SessionType.ZONE5,
+                        durationMinutes = zone5State.totalDurationMinutes,
+                    ),
+                )
+            zone5SessionLogDao.insert(
+                Zone5SessionLogEntity(
+                    sessionId = sessionId,
+                    templateId = zone5State.templateId,
+                    modality = zone5State.selectedModality,
+                    effortBucket = zone5State.effortBucket?.name,
+                    painLevel = zone5State.painLevel.name,
+                    painRegion = zone5State.painRegion?.name,
+                    createdAtEpochMillis = now,
+                    updatedAtEpochMillis = now,
+                ),
+            )
+            if (zone5State.painLevel == PainLevel.SIGNIFICANT) {
+                val pauseUntil = todayEpochDay + 7L
+                preferencesRepository.setZone5PausedUntilEpochDay(pauseUntil)
+                lastZone5PausedUntilEpochDay = pauseUntil
+            }
+            ensureTodayMicrodoseRecommendation(todayEpochDay)
+            val summary =
+                SessionSummaryUi(
+                    sessionId = sessionId,
+                    durationMinutes = zone5State.totalDurationMinutes,
+                    accomplishments =
+                        listOf(
+                            "Logged Zone 5 interval session",
+                            "Template ${zone5State.templateId}",
+                            "Modality ${zone5State.selectedModality}",
+                        ),
+                )
+            val foundationProgress = _uiState.value.today?.foundationState?.progress
+            val updatedToday = buildTodayState(profile, foundationProgress = foundationProgress)
+            withContext(Dispatchers.Main) {
+                _uiState.value =
+                    _uiState.value.copy(
+                        summary = summary,
+                        zone5Session = null,
+                        sessionDraft = null,
+                        route = AppRoute.SessionSummary,
+                        today = updatedToday,
+                        train = buildTrainState(profile),
+                    )
+            }
+            onSaved(sessionId)
+        }
+    }
+
+    fun cancelZone5Session() {
+        _uiState.update { state ->
+            if (state.route != AppRoute.Zone5Session) {
+                state
+            } else {
+                state.copy(
+                    route = AppRoute.Tab(state.currentTab),
+                    zone5Session = null,
+                )
             }
         }
     }
@@ -653,6 +877,7 @@ class AppViewModel(
                             summary = summary,
                             route = AppRoute.SessionSummary,
                             sessionDraft = null,
+                            zone5Session = null,
                             today = updatedToday,
                             train = updatedTrain,
                         )
@@ -685,6 +910,7 @@ class AppViewModel(
             _uiState.value.copy(
                 route = AppRoute.Tab(_uiState.value.currentTab),
                 summary = null,
+                zone5Session = null,
                 today = buildTodayState(profile, foundationProgress = existingFoundationProgress),
                 train = buildTrainState(profile),
             )
@@ -1660,6 +1886,12 @@ class AppViewModel(
         dailyLogEntry: DailyLogEntry? = null,
         foundationProgress: FoundationProgress? = null,
     ): TodayUiState {
+        val todayEpochDay = LocalDate.now(clock).toEpochDay()
+        ensureTodayMicrodoseRecommendation(todayEpochDay)
+        val readinessEntity = microdoseReadinessDao.getByDate(todayEpochDay)
+        val recommendationEntity = microdoseRecommendationDao.getByDate(todayEpochDay)
+        val rollingDone = rollingDoneCounts(todayEpochDay)
+        val rollingTargets = targetCountsFor(lastMicrodoseTrainingAge)
         val log = dailyLogEntry ?: loadCurrentDayLog()
         val streak = calculateWeeklyStreak()
         val logWithStreak = log.copy(weeklyStreak = streak)
@@ -1683,8 +1915,201 @@ class AppViewModel(
             foundationState = foundationState,
             snackTimelineItems = timelineItems,
             snacksCardExpanded = snacksExpanded,
+            microdoseReadiness = microdoseReadinessUi(readinessEntity),
+            microdoseRecommendation =
+                recommendationEntity?.let { recommendation ->
+                    MicrodoseRecommendationUiState(
+                        sessionTypeLabel = recommendation.sessionType.toMicrodoseSessionTypeLabel(),
+                        durationMinutes =
+                            estimateDurationForRecommendation(
+                                recommendation.sessionType,
+                                profile,
+                            ),
+                        reasonText = recommendation.reasonText,
+                    )
+                },
+            rollingTargets =
+                RollingTargetsUiState(
+                    strengthDone = rollingDone.strengthDone,
+                    strengthTarget = rollingTargets.strengthTarget,
+                    zone2Done = rollingDone.zone2Done,
+                    zone2Target = rollingTargets.zone2Target,
+                    mobilityDone = rollingDone.mobilityDone,
+                    mobilityTarget = rollingTargets.mobilityTarget,
+                    zone5Done = rollingDone.zone5Done,
+                    zone5Target = rollingTargets.zone5Target,
+                ),
         )
     }
+
+    private fun microdoseReadinessUi(entity: MicrodoseReadinessCheckEntity?): MicrodoseReadinessUiState {
+        if (entity == null) {
+            return MicrodoseReadinessUiState(
+                painLevel = PainLevel.NONE,
+                painRegion = null,
+                energy = EnergyLevel.OK,
+                submittedForToday = false,
+            )
+        }
+        val painLevel = parsePainLevel(entity.painLevel)
+        return MicrodoseReadinessUiState(
+            painLevel = painLevel,
+            painRegion = parsePainRegion(entity.painRegion),
+            energy = parseEnergyLevel(entity.energy),
+            submittedForToday = true,
+        )
+    }
+
+    private fun ensureTodayMicrodoseRecommendation(dateEpochDay: Long) {
+        val readinessEntity = microdoseReadinessDao.getByDate(dateEpochDay) ?: return
+        val existingRecommendation = microdoseRecommendationDao.getByDate(dateEpochDay)
+        if (existingRecommendation != null && existingRecommendation.configVersion == microdoseRulesConfig.appVersion) {
+            return
+        }
+        val decisionInput = buildMicrodoseDecisionInput(dateEpochDay, readinessEntity)
+        val decision = microdoseEngine.decide(decisionInput)
+        microdoseRecommendationDao.upsert(
+            MicrodoseDailyRecommendationEntity(
+                dateEpochDay = dateEpochDay,
+                readinessState = decision.readinessState.name,
+                sessionType = decision.sessionType.name,
+                reasonKey = decision.reasonKey,
+                reasonText = decision.reasonText,
+                configVersion = decision.configVersion,
+                computedAtEpochMillis = nowMillis(),
+                userOverrideSessionType = existingRecommendation?.userOverrideSessionType,
+            ),
+        )
+    }
+
+    private fun buildMicrodoseDecisionInput(
+        dateEpochDay: Long,
+        readinessEntity: MicrodoseReadinessCheckEntity,
+    ): MicrodoseDecisionInput {
+        val rollingDone = rollingDoneCounts(dateEpochDay)
+        val targets = targetCountsFor(lastMicrodoseTrainingAge)
+        val sessionsLast7d = sessionDao.findSince(dateEpochDay - 6L)
+        return MicrodoseDecisionInput(
+            dateEpochDay = dateEpochDay,
+            readinessCheck =
+                MicrodoseReadinessCheck(
+                    painLevel = parsePainLevel(readinessEntity.painLevel),
+                    painRegion = parsePainRegion(readinessEntity.painRegion) ?: PainRegion.NONE,
+                    energy = parseEnergyLevel(readinessEntity.energy),
+                ),
+            rollingDone = rollingDone,
+            targets = targets,
+            lastStrengthEpochDay = sessionDao.latestSessionDateEpochDayByType(SessionType.STRENGTH),
+            lastZone5EpochDay = sessionDao.latestSessionDateEpochDayByType(SessionType.ZONE5),
+            zone2SessionsCompletedTotal = sessionDao.countByType(SessionType.CARDIO),
+            symptomFlagsAny = lastSymptomFlagsAny,
+            zone5PausedUntilEpochDay = lastZone5PausedUntilEpochDay,
+            sameDayHasStrengthLogged =
+                sessionsLast7d.any { session ->
+                    session.type == SessionType.STRENGTH && session.date.toEpochDay() == dateEpochDay
+                },
+            sameDayHasPlyometricsPrimerLogged = false,
+        )
+    }
+
+    private fun rollingDoneCounts(dateEpochDay: Long): RollingDoneCounts {
+        val sessions = sessionDao.findSince(dateEpochDay - 6L)
+        return RollingDoneCounts(
+            strengthDone = sessions.count { it.type == SessionType.STRENGTH },
+            zone2Done = sessions.count { it.type == SessionType.CARDIO },
+            mobilityDone = sessions.count { it.type == SessionType.MOBILITY },
+            zone5Done = sessions.count { it.type == SessionType.ZONE5 },
+        )
+    }
+
+    private fun targetCountsFor(trainingAge: MicrodoseTrainingAge): RollingTargetCounts {
+        val baseTargets =
+            microdoseRulesConfig.weeklyTargets.byTrainingAge[trainingAge]
+                ?: microdoseRulesConfig.weeklyTargets.byTrainingAge[MicrodoseTrainingAge.INTERMEDIATE]
+        val zone5Default =
+            microdoseRulesConfig.weeklyTargets.zone5Defaults[trainingAge]
+                ?: microdoseRulesConfig.weeklyTargets.zone5Defaults[MicrodoseTrainingAge.INTERMEDIATE]
+                ?: 0
+        return RollingTargetCounts(
+            strengthTarget = baseTargets?.strength ?: 3,
+            zone2Target = baseTargets?.zone2 ?: 2,
+            mobilityTarget = baseTargets?.mobility ?: 1,
+            zone5Target = zone5Default.coerceAtMost(microdoseRulesConfig.weeklyTargets.zone5MaxPerWeek),
+        )
+    }
+
+    private fun buildZone5SessionState(): Zone5SessionUiState {
+        val template = microdoseEngine.zone5TemplateFor(lastMicrodoseTrainingAge)
+        val modalities =
+            microdoseRulesConfig.patterns.zone5.defaultModalityPriority
+                .ifEmpty { listOf("bike") }
+        val totalDurationSeconds = template.reps * (template.hardSeconds + template.easySeconds)
+        return Zone5SessionUiState(
+            templateId = template.id,
+            hardSeconds = template.hardSeconds,
+            easySeconds = template.easySeconds,
+            reps = template.reps,
+            totalDurationMinutes = ((totalDurationSeconds + 59) / 60).coerceAtLeast(1),
+            modalityOptions = modalities,
+            selectedModality = modalities.first(),
+            effortBucket = null,
+            painLevel = PainLevel.NONE,
+            painRegion = null,
+        )
+    }
+
+    private fun estimateDurationForRecommendation(
+        sessionType: String,
+        profile: UserProfile,
+    ): Int {
+        val recommendationType = parseSessionType(sessionType)
+        return when (recommendationType) {
+            MicrodoseSessionType.ZONE5 -> buildZone5SessionState().totalDurationMinutes
+            MicrodoseSessionType.ZONE2,
+            MicrodoseSessionType.ZONE2_OR_MOBILITY,
+            ->
+                midpoint(
+                    microdoseRulesConfig.patterns.zone2DurationRangeMinutes,
+                )
+            MicrodoseSessionType.MOBILITY_RECOVERY,
+            MicrodoseSessionType.REST,
+            ->
+                midpoint(
+                    microdoseRulesConfig.patterns.mobilityDurationRangeMinutes,
+                )
+            MicrodoseSessionType.STRENGTH_PLANNED,
+            MicrodoseSessionType.STRENGTH_MODIFIED,
+            -> profile.sessionMinutes
+        }
+    }
+
+    private fun String.toMicrodoseSessionTypeLabel(): String =
+        when (parseSessionType(this)) {
+            MicrodoseSessionType.STRENGTH_PLANNED -> "Strength planned"
+            MicrodoseSessionType.STRENGTH_MODIFIED -> "Strength modified"
+            MicrodoseSessionType.ZONE2 -> "Zone 2"
+            MicrodoseSessionType.ZONE2_OR_MOBILITY -> "Zone 2 or mobility"
+            MicrodoseSessionType.MOBILITY_RECOVERY -> "Mobility"
+            MicrodoseSessionType.REST -> "Rest"
+            MicrodoseSessionType.ZONE5 -> "Zone 5"
+        }
+
+    private fun parseSessionType(raw: String): MicrodoseSessionType =
+        runCatching { MicrodoseSessionType.valueOf(raw) }.getOrDefault(MicrodoseSessionType.MOBILITY_RECOVERY)
+
+    private fun parsePainLevel(raw: String): PainLevel =
+        runCatching { PainLevel.valueOf(raw) }.getOrDefault(PainLevel.NONE)
+
+    private fun parsePainRegion(raw: String?): PainRegion? {
+        if (raw.isNullOrBlank()) return null
+        val region = runCatching { PainRegion.valueOf(raw) }.getOrNull()
+        return if (region == PainRegion.NONE) null else region
+    }
+
+    private fun parseEnergyLevel(raw: String): EnergyLevel =
+        runCatching { EnergyLevel.valueOf(raw) }.getOrDefault(EnergyLevel.OK)
+
+    private fun midpoint(range: IntRange): Int = (range.first + range.last) / 2
 
     /**
      * Builds the Foundation UI state from progress data.
