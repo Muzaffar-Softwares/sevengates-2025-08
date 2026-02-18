@@ -1,0 +1,189 @@
+{
+  "app_version": "mvp_rules_v2",
+  "principles": {
+    "microdosing": {
+      "one_working_set_per_exercise": true,
+      "default_strength_exercises_per_session": [4, 6],
+      "strength_session_target_minutes": [12, 25]
+    },
+    "no_schedule_debt": true,
+    "explainability_required": true
+  },
+  "readiness": {
+    "daily_check_fields": {
+      "pain_level": ["none", "mild", "significant"],
+      "pain_regions": [
+        "none",
+        "knee",
+        "ankle_foot",
+        "achilles",
+        "hip",
+        "low_back",
+        "shoulder",
+        "wrist_elbow",
+        "other"
+      ],
+      "energy": ["low", "ok", "high"]
+    },
+    "state_rules": [
+      {
+        "state": "RED",
+        "if_any": [{ "field": "pain_level", "equals": "significant" }]
+      },
+      {
+        "state": "YELLOW",
+        "if_any": [
+          { "field": "pain_level", "equals": "mild" },
+          { "field": "energy", "equals": "low" }
+        ]
+      },
+      {
+        "state": "GREEN",
+        "otherwise": true
+      }
+    ]
+  },
+  "weekly_targets": {
+    "by_training_age": {
+      "beginner": { "strength": 2, "zone2": 2, "mobility": 1 },
+      "intermediate": { "strength": 3, "zone2": 2, "mobility": 1 },
+      "advanced": { "strength": 4, "zone2": 2, "mobility": 0 }
+    },
+    "zone5_defaults": {
+      "beginner": 0,
+      "intermediate": 1,
+      "advanced": 1
+    },
+    "zone5_max_per_week": 2,
+    "rolling_window_days": 7,
+    "min_strength_floor": 2
+  },
+  "patterns": {
+    "zone2": {
+      "type": "minutes",
+      "duration_range": [20, 45],
+      "cue": "conversational pace"
+    },
+    "mobility_recovery": {
+      "type": "minutes",
+      "duration_range": [10, 20],
+      "default_blocks": ["easy_walk", "mobility"]
+    },
+    "zone5": {
+      "type": "intervals",
+      "default_modality_priority": ["bike", "rower", "elliptical", "hill_brisk", "run_intervals"],
+      "hard_intensity_cue": "RPE ~9 (can’t talk), not an all-out sprint",
+      "rest_intensity_cue": "easy recover",
+      "templates": [
+        {
+          "id": "z5_beginner_30_90",
+          "training_age": ["beginner"],
+          "hard_seconds": 30,
+          "easy_seconds": 90,
+          "reps": 6,
+          "total_hard_seconds": 180
+        },
+        {
+          "id": "z5_intermediate_60_120",
+          "training_age": ["intermediate"],
+          "hard_seconds": 60,
+          "easy_seconds": 120,
+          "reps": 5,
+          "total_hard_seconds": 300
+        },
+        {
+          "id": "z5_advanced_120_150",
+          "training_age": ["advanced"],
+          "hard_seconds": 120,
+          "easy_seconds": 150,
+          "reps": 4,
+          "total_hard_seconds": 480
+        }
+      ]
+    }
+  },
+  "zone5": {
+    "enabled": true,
+    "eligibility": {
+      "require_readiness_state": "GREEN",
+      "min_zone2_sessions_completed": 6,
+      "pause_if_significant_pain": true,
+      "blocked_if_pain_regions_any": ["knee", "ankle_foot", "achilles", "hip", "low_back", "shoulder"],
+      "blocked_if_recent_symptom_flags_any": ["chest_pain", "fainting", "new_severe_breathlessness"]
+    },
+    "caps": {
+      "max_sessions_per_rolling_7d": 2,
+      "min_hours_between_zone5": 48
+    },
+    "stacking_blocks": {
+      "block_if_same_day_has": ["PLYOMETRICS_PRIMER", "STRENGTH_PLANNED"],
+      "allow_with": ["MOBILITY_RECOVERY", "ZONE2"],
+      "note": "Avoid stacking Zone 5 with plyos or heavy strength on the same day."
+    },
+    "yellow_red_handling": {
+      "if_yellow": "convert_to_ZONE2_or_MOBILITY",
+      "if_red": "MOBILITY_RECOVERY"
+    }
+  },
+  "session_selection": {
+    "spacing_rules": {
+      "avoid_consecutive_strength": true,
+      "min_hours_between_strength": 36
+    },
+    "decision_tree": [
+      {
+        "if_readiness_state": "RED",
+        "then": { "session_type": "MOBILITY_RECOVERY", "reason": "red_readiness" }
+      },
+      {
+        "if_readiness_state": "YELLOW",
+        "then": [
+          {
+            "if_strength_needed": true,
+            "then": { "session_type": "STRENGTH_MODIFIED", "reason": "yellow_readiness_strength_needed" }
+          },
+          {
+            "else": { "session_type": "ZONE2_OR_MOBILITY", "reason": "yellow_readiness_targets_met" }
+          }
+        ]
+      },
+      {
+        "if_readiness_state": "GREEN",
+        "then": [
+          {
+            "if_strength_needed": true,
+            "and_if_spacing_ok": true,
+            "then": { "session_type": "STRENGTH_PLANNED", "reason": "green_strength_needed" }
+          },
+          {
+            "else_if_zone5_needed": true,
+            "and_if_zone5_eligible": true,
+            "and_if_zone5_spacing_ok": true,
+            "and_if_not_stacking_blocked": true,
+            "then": { "session_type": "ZONE5", "reason": "green_zone5_needed" }
+          },
+          {
+            "else_if_zone2_needed": true,
+            "then": { "session_type": "ZONE2", "reason": "green_zone2_needed" }
+          },
+          {
+            "else": { "session_type": "MOBILITY_RECOVERY", "reason": "green_targets_met" }
+          }
+        ]
+      }
+    ]
+  },
+  "explainability": {
+    "include_reason_strings": true,
+    "reason_templates": {
+      "red_readiness": "Recovery recommended due to significant pain or very low readiness.",
+      "yellow_readiness_strength_needed": "Modified strength due to low readiness/pain flags; intensity and progressions are capped.",
+      "yellow_readiness_targets_met": "Low intensity day recommended because you are not fully recovered and weekly targets are on track.",
+      "green_strength_needed": "Strength recommended to meet your weekly target with safe spacing.",
+      "green_zone5_needed": "Zone 5 intervals recommended to improve VO₂max, selected because you’re recovered (Green) and within weekly caps.",
+      "green_zone2_needed": "Zone 2 recommended to meet your weekly cardio target.",
+      "green_targets_met": "Recovery/mobility recommended because targets are met."
+    }
+  }
+}
+
