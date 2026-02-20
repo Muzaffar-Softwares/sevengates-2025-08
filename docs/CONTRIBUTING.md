@@ -1,6 +1,6 @@
 # Contributing
 
-SevenGates follows a test-first, documentation-driven workflow. Use this guide alongside the [Documentation Index](README.md) before opening or reviewing a pull request.
+SevenDomains follows a test-first, documentation-driven workflow. Use this guide alongside the [Documentation Index](README.md) before opening or reviewing a pull request.
 
 ## Core Principles
 - **TDD first:** write a failing unit/Robolectric/androidTest before touching production code.

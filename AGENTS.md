@@ -9,6 +9,11 @@ This document is the canonical source of truth for all repo processes and polici
 - Docs: checklists (`docs/DEVELOPMENT_CHECKLIST.md`), CI/PR rules (`docs/CI_AND_PR_RULES.md`), ADRs (`docs/adr/**`), templates (`docs/templates/**`); automation lives in `scripts/`.
 - Fast navigation: `rg -n "<term>" app/src` for code and `rg -n "<term>" docs` for policy; module-specific guidance lives in `app/AGENTS.md`.
 
+### Microdose MVP Alignment
+- Treat `docs/SevenGates MVP Plan.md` as the implementation contract for the config-driven Today loop and Zone 5 microdose scope.
+- For microdose work, keep behavior deterministic from persisted inputs + config (`app/src/main/assets/rules/mvp_rules_v2.json`) and bump config `app_version` when recommendation behavior changes.
+- When changing microdose engine, recommendation persistence, or Today routing, update the corresponding domain tests (`app/src/test/java/com/sevengates/domain/microdose`), migration/data tests (`app/src/test/java/com/sevengates/db`), and Today/UI tests (`app/src/test/java/com/sevengates/ui`).
+
 ## Using This Document
 - Start with the quick-start checklist below to align on environment, scope, and review gates.
 - Each section title maps to a discipline (structure, workflow, testing, security, etc.); follow links or notes inside for deeper docs in `docs/**`.

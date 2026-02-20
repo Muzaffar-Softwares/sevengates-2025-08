@@ -1,6 +1,6 @@
-# SevenGates — Development Roadmap Checklist (Chronological)
+# SevenDomains — Development Roadmap Checklist (Chronological)
 
-Master checklist to complete SevenGates from scaffold to 0.1 release. Each item follows TDD: write failing tests first, then implement until green. Keep PRs atomic (<300 LOC).
+Master checklist to complete SevenDomains from scaffold to 0.1 release. Each item follows TDD: write failing tests first, then implement until green. Keep PRs atomic (<300 LOC).
 
 ## Milestone 0 — Foundation & CI
 - [x] Initialize git repo; set default branch `main`
