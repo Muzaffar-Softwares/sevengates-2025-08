@@ -337,9 +337,6 @@ val MIGRATION_18_19 =
                 )
                 """.trimIndent(),
             )
-            database.execSQL(
-                "CREATE INDEX IF NOT EXISTS index_zone5_session_logs_sessionId ON zone5_session_logs(sessionId)",
-            )
         }
     }
 
