@@ -18,6 +18,7 @@ data class Session(
 enum class SessionType {
     STRENGTH,
     CARDIO,
+    ZONE5,
     MOBILITY,
     OTHER,
 }
