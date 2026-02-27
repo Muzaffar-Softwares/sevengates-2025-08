@@ -1988,7 +1988,7 @@ class AppViewModel(
     ): MicrodoseDecisionInput {
         val rollingDone = rollingDoneCounts(dateEpochDay)
         val targets = targetCountsFor(lastMicrodoseTrainingAge)
-        val sessionsLast7d = sessionDao.findSince(dateEpochDay - 6L)
+        val sessionsInRollingWindow = sessionDao.findSince(rollingWindowStartEpochDay(dateEpochDay))
         return MicrodoseDecisionInput(
             dateEpochDay = dateEpochDay,
             readinessCheck =
@@ -2005,7 +2005,7 @@ class AppViewModel(
             symptomFlagsAny = lastSymptomFlagsAny,
             zone5PausedUntilEpochDay = lastZone5PausedUntilEpochDay,
             sameDayHasStrengthLogged =
-                sessionsLast7d.any { session ->
+                sessionsInRollingWindow.any { session ->
                     session.type == SessionType.STRENGTH && session.date.toEpochDay() == dateEpochDay
                 },
             sameDayHasPlyometricsPrimerLogged = false,
@@ -2013,13 +2013,18 @@ class AppViewModel(
     }
 
     private fun rollingDoneCounts(dateEpochDay: Long): RollingDoneCounts {
-        val sessions = sessionDao.findSince(dateEpochDay - 6L)
+        val sessions = sessionDao.findSince(rollingWindowStartEpochDay(dateEpochDay))
         return RollingDoneCounts(
             strengthDone = sessions.count { it.type == SessionType.STRENGTH },
             zone2Done = sessions.count { it.type == SessionType.CARDIO },
             mobilityDone = sessions.count { it.type == SessionType.MOBILITY },
             zone5Done = sessions.count { it.type == SessionType.ZONE5 },
         )
+    }
+
+    private fun rollingWindowStartEpochDay(dateEpochDay: Long): Long {
+        val rollingWindowDays = microdoseRulesConfig.weeklyTargets.rollingWindowDays.coerceAtLeast(1)
+        return dateEpochDay - (rollingWindowDays - 1).toLong()
     }
 
     private fun targetCountsFor(trainingAge: MicrodoseTrainingAge): RollingTargetCounts {
