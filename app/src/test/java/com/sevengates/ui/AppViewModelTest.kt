@@ -26,8 +26,11 @@ import com.sevengates.db.SessionType
 import com.sevengates.db.StrengthSet
 import com.sevengates.db.StrengthSetDao
 import com.sevengates.db.Zone5SessionLogDao
+import com.sevengates.domain.microdose.EnergyLevel
 import com.sevengates.domain.microdose.MicrodoseSessionType
 import com.sevengates.domain.microdose.MicrodoseTrainingAge
+import com.sevengates.domain.microdose.PainLevel
+import com.sevengates.domain.microdose.PainRegion
 import com.sevengates.fixtures.FixtureLoader
 import com.sevengates.health.HealthDataScopes
 import com.sevengates.health.HealthIntegrationState
@@ -387,6 +390,71 @@ class AppViewModelTest {
             assertEquals(AppRoute.Zone5Session, state.route)
             assertNotNull(state.zone5Session)
             assertNull(state.sessionDraft)
+        }
+
+    @Test
+    fun onMicrodoseReadinessSubmittedRecomputesRecommendationWhenReadinessChanges() =
+        runTest {
+            val todayEpochDay = LocalDate.now(clock).toEpochDay()
+            val readinessDao = mockk<MicrodoseReadinessDao>()
+            val recommendationDao = mockk<MicrodoseRecommendationDao>(relaxed = true)
+            val zone5LogDao = mockk<Zone5SessionLogDao>(relaxed = true)
+
+            var readinessEntity =
+                MicrodoseReadinessCheckEntity(
+                    dateEpochDay = todayEpochDay,
+                    painLevel = PainLevel.NONE.name,
+                    painRegion = null,
+                    energy = EnergyLevel.OK.name,
+                    createdAtEpochMillis = 1_000L,
+                    updatedAtEpochMillis = 1_000L,
+                )
+            var recommendationEntity =
+                MicrodoseDailyRecommendationEntity(
+                    dateEpochDay = todayEpochDay,
+                    readinessState = "GREEN",
+                    sessionType = MicrodoseSessionType.ZONE5.name,
+                    reasonKey = "green_zone5_needed",
+                    reasonText = "Zone 5 is due today.",
+                    configVersion = microdoseRulesConfig.appVersion,
+                    computedAtEpochMillis = 1_000L,
+                )
+
+            every { readinessDao.getByDate(todayEpochDay) } answers { readinessEntity }
+            every { readinessDao.upsert(any()) } answers {
+                readinessEntity = firstArg()
+                Unit
+            }
+            every { recommendationDao.getByDate(todayEpochDay) } answers { recommendationEntity }
+            every { recommendationDao.upsert(any()) } answers {
+                recommendationEntity = firstArg()
+                Unit
+            }
+
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel =
+                buildViewModel(
+                    microdoseReadinessDao = readinessDao,
+                    microdoseRecommendationDao = recommendationDao,
+                    zone5SessionLogDao = zone5LogDao,
+                    sessionDao = FakeInMemorySessionDao(),
+                )
+            drainPendingTasks()
+
+            viewModel.onMicrodoseReadinessSubmitted(
+                painLevel = PainLevel.SIGNIFICANT,
+                painRegion = PainRegion.LOW_BACK,
+                energy = EnergyLevel.LOW,
+            )
+            drainPendingTasks()
+
+            assertEquals(MicrodoseSessionType.MOBILITY_RECOVERY.name, recommendationEntity.sessionType)
+            assertEquals("red_readiness", recommendationEntity.reasonKey)
         }
 
     @Test

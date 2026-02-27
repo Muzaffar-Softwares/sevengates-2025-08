@@ -597,7 +597,7 @@ class AppViewModel(
                     updatedAtEpochMillis = now,
                 ),
             )
-            ensureTodayMicrodoseRecommendation(todayEpochDay)
+            ensureTodayMicrodoseRecommendation(todayEpochDay, forceRecompute = true)
             withContext(Dispatchers.Main) {
                 refreshTodayForCurrentProfile()
             }
@@ -674,7 +674,7 @@ class AppViewModel(
                 preferencesRepository.setZone5PausedUntilEpochDay(pauseUntil)
                 lastZone5PausedUntilEpochDay = pauseUntil
             }
-            ensureTodayMicrodoseRecommendation(todayEpochDay)
+            ensureTodayMicrodoseRecommendation(todayEpochDay, forceRecompute = true)
             val summary =
                 SessionSummaryUi(
                     sessionId = sessionId,
@@ -1960,10 +1960,17 @@ class AppViewModel(
         )
     }
 
-    private fun ensureTodayMicrodoseRecommendation(dateEpochDay: Long) {
+    private fun ensureTodayMicrodoseRecommendation(
+        dateEpochDay: Long,
+        forceRecompute: Boolean = false,
+    ) {
         val readinessEntity = microdoseReadinessDao.getByDate(dateEpochDay) ?: return
         val existingRecommendation = microdoseRecommendationDao.getByDate(dateEpochDay)
-        if (existingRecommendation != null && existingRecommendation.configVersion == microdoseRulesConfig.appVersion) {
+        if (
+            !forceRecompute &&
+            existingRecommendation != null &&
+            existingRecommendation.configVersion == microdoseRulesConfig.appVersion
+        ) {
             return
         }
         val decisionInput = buildMicrodoseDecisionInput(dateEpochDay, readinessEntity)
