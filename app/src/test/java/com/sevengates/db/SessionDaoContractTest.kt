@@ -42,8 +42,7 @@ class SessionDaoContractTest {
 
             override fun getById(id: Long): Session? = error("Not needed in this contract test")
 
-            override fun findSince(sinceEpochDay: Long): List<Session> =
-                error("Not needed in this contract test")
+            override fun findSince(sinceEpochDay: Long): List<Session> = error("Not needed in this contract test")
 
             override fun countByType(type: SessionType): Int = error("Not needed in this contract test")
 
