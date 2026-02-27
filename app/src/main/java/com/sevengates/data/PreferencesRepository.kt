@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.sevengates.domain.Persona
+import com.sevengates.domain.microdose.MicrodoseTrainingAge
 import com.sevengates.ui.EquipmentOption
 import com.sevengates.ui.UserProfile
 import kotlinx.coroutines.flow.Flow
@@ -149,6 +150,34 @@ class PreferencesRepository(
     val movementSnackPauseUntilFlow: Flow<Long?> =
         dataStore.data.map { prefs -> prefs[KEY_SNACK_PAUSE_UNTIL] }
 
+    val microdoseTrainingAgeFlow: Flow<MicrodoseTrainingAge> =
+        dataStore.data.map { prefs ->
+            when ((prefs[KEY_MICRODOSE_TRAINING_AGE] ?: DEFAULT_MICRODOSE_TRAINING_AGE).lowercase()) {
+                "beginner" -> MicrodoseTrainingAge.BEGINNER
+                "advanced" -> MicrodoseTrainingAge.ADVANCED
+                else -> MicrodoseTrainingAge.INTERMEDIATE
+            }
+        }
+
+    val symptomChestPainFlow: Flow<Boolean> =
+        dataStore.data.map { prefs -> prefs[KEY_SYMPTOM_CHEST_PAIN] ?: false }
+
+    val symptomFaintingFlow: Flow<Boolean> =
+        dataStore.data.map { prefs -> prefs[KEY_SYMPTOM_FAINTING] ?: false }
+
+    val symptomNewSevereBreathlessnessFlow: Flow<Boolean> =
+        dataStore.data.map { prefs -> prefs[KEY_SYMPTOM_NEW_SEVERE_BREATHLESSNESS] ?: false }
+
+    val symptomFlagsAnyFlow: Flow<Boolean> =
+        dataStore.data.map { prefs ->
+            (prefs[KEY_SYMPTOM_CHEST_PAIN] ?: false) ||
+                (prefs[KEY_SYMPTOM_FAINTING] ?: false) ||
+                (prefs[KEY_SYMPTOM_NEW_SEVERE_BREATHLESSNESS] ?: false)
+        }
+
+    val zone5PausedUntilEpochDayFlow: Flow<Long?> =
+        dataStore.data.map { prefs -> prefs[KEY_ZONE5_PAUSED_UNTIL_EPOCH_DAY] }
+
     // Personal details for personalized recommendations
     @Suppress("ComplexCondition")
     val personalDetailsFlow: Flow<PersonalDetails?> =
@@ -276,6 +305,40 @@ class PreferencesRepository(
                 prefs.remove(KEY_SNACK_PAUSE_UNTIL)
             } else {
                 prefs[KEY_SNACK_PAUSE_UNTIL] = pauseUntilEpochMillis
+            }
+        }
+    }
+
+    suspend fun setMicrodoseTrainingAge(trainingAge: MicrodoseTrainingAge) {
+        dataStore.edit { prefs ->
+            prefs[KEY_MICRODOSE_TRAINING_AGE] = trainingAge.name.lowercase()
+        }
+    }
+
+    suspend fun setSymptomChestPain(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[KEY_SYMPTOM_CHEST_PAIN] = enabled
+        }
+    }
+
+    suspend fun setSymptomFainting(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[KEY_SYMPTOM_FAINTING] = enabled
+        }
+    }
+
+    suspend fun setSymptomNewSevereBreathlessness(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[KEY_SYMPTOM_NEW_SEVERE_BREATHLESSNESS] = enabled
+        }
+    }
+
+    suspend fun setZone5PausedUntilEpochDay(epochDay: Long?) {
+        dataStore.edit { prefs ->
+            if (epochDay == null) {
+                prefs.remove(KEY_ZONE5_PAUSED_UNTIL_EPOCH_DAY)
+            } else {
+                prefs[KEY_ZONE5_PAUSED_UNTIL_EPOCH_DAY] = epochDay
             }
         }
     }
@@ -454,6 +517,12 @@ class PreferencesRepository(
         private val KEY_SNACK_SOUND_URI = stringPreferencesKey("snack_sound_uri")
         private val KEY_SNACK_ALARM_MODE = stringPreferencesKey("snack_alarm_mode")
         private val KEY_SNACK_PAUSE_UNTIL = longPreferencesKey("snack_pause_until")
+        private val KEY_MICRODOSE_TRAINING_AGE = stringPreferencesKey("microdose_training_age")
+        private val KEY_SYMPTOM_CHEST_PAIN = booleanPreferencesKey("symptom_chest_pain")
+        private val KEY_SYMPTOM_FAINTING = booleanPreferencesKey("symptom_fainting")
+        private val KEY_SYMPTOM_NEW_SEVERE_BREATHLESSNESS =
+            booleanPreferencesKey("symptom_new_severe_breathlessness")
+        private val KEY_ZONE5_PAUSED_UNTIL_EPOCH_DAY = longPreferencesKey("zone5_paused_until_epoch_day")
 
         private val KEY_PERSONA = stringPreferencesKey("persona")
 
@@ -508,6 +577,7 @@ class PreferencesRepository(
         private const val DEFAULT_SNACK_START_HOUR = 9
         private const val DEFAULT_SNACK_END_HOUR = 18
         private val DEFAULT_SNACK_ALARM_MODE = AlarmMode.SOUND_AND_VIBRATE
+        private const val DEFAULT_MICRODOSE_TRAINING_AGE = "intermediate"
     }
 }
 

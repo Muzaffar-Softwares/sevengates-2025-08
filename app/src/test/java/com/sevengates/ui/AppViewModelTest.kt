@@ -17,6 +17,7 @@ import com.sevengates.db.MovementSnack
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.db.Session
 import com.sevengates.db.SessionDao
+import com.sevengates.db.SessionType
 import com.sevengates.db.StrengthSet
 import com.sevengates.db.StrengthSetDao
 import com.sevengates.health.HealthDataScopes
@@ -1244,6 +1245,12 @@ private class FakeProgressSessionDao : SessionDao {
     override fun getById(id: Long): Session? = null
 
     override fun findSince(sinceEpochDay: Long): List<Session> = emptyList()
+
+    override fun countByType(type: SessionType): Int = 0
+
+    override fun latestDateByType(type: SessionType): LocalDate? = null
+
+    override fun latestSessionDateEpochDayByType(type: SessionType): Long? = null
 }
 
 private class FakeProgressStrengthSetDao : StrengthSetDao {
