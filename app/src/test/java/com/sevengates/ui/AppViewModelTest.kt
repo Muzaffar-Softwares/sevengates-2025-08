@@ -1363,8 +1363,7 @@ private class FakeInMemorySessionDao : SessionDao {
             .maxByOrNull { it.date.toEpochDay() }
             ?.date
 
-    override fun latestSessionDateEpochDayByType(type: SessionType): Long? =
-        latestDateByType(type)?.toEpochDay()
+    override fun latestSessionDateEpochDayByType(type: SessionType): Long? = latestDateByType(type)?.toEpochDay()
 }
 
 private class FakeProgressStrengthSetDao : StrengthSetDao {
