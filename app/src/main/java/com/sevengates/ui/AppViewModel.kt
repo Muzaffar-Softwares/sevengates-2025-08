@@ -534,12 +534,13 @@ class AppViewModel(
                 val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
                 val pausedSnacks = pauseMovementSnacks(pauseUntil)
                 val zone5State = buildZone5SessionState()
+                val snackCount = loadSnackCount()
                 withContext(Dispatchers.Main) {
                     _uiState.value =
                         _uiState.value.copy(
                             zone5Session = zone5State,
                             route = AppRoute.Zone5Session,
-                            today = today.copy(snackDueCount = loadSnackCount()),
+                            today = today.copy(snackDueCount = snackCount),
                             sessionDraft = null,
                             summary = null,
                         )
