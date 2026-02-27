@@ -22,6 +22,7 @@ import com.sevengates.db.MovementSnack
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.db.Session
 import com.sevengates.db.SessionDao
+import com.sevengates.db.SessionType
 import com.sevengates.db.StrengthSet
 import com.sevengates.db.StrengthSetDao
 import com.sevengates.db.Zone5SessionLogDao
@@ -1330,11 +1331,11 @@ private class FakeProgressSessionDao : SessionDao {
 
     override fun findSince(sinceEpochDay: Long): List<Session> = emptyList()
 
-    override fun countByType(type: com.sevengates.db.SessionType): Int = 0
+    override fun countByType(type: SessionType): Int = 0
 
-    override fun latestDateByType(type: com.sevengates.db.SessionType): LocalDate? = null
+    override fun latestDateByType(type: SessionType): LocalDate? = null
 
-    override fun latestSessionDateEpochDayByType(type: com.sevengates.db.SessionType): Long? = null
+    override fun latestSessionDateEpochDayByType(type: SessionType): Long? = null
 }
 
 private class FakeInMemorySessionDao : SessionDao {
@@ -1354,15 +1355,15 @@ private class FakeInMemorySessionDao : SessionDao {
             .filter { it.date.toEpochDay() >= sinceEpochDay }
             .sortedByDescending { it.date.toEpochDay() }
 
-    override fun countByType(type: com.sevengates.db.SessionType): Int = sessions.count { it.type == type }
+    override fun countByType(type: SessionType): Int = sessions.count { it.type == type }
 
-    override fun latestDateByType(type: com.sevengates.db.SessionType): LocalDate? =
+    override fun latestDateByType(type: SessionType): LocalDate? =
         sessions
             .filter { it.type == type }
             .maxByOrNull { it.date.toEpochDay() }
             ?.date
 
-    override fun latestSessionDateEpochDayByType(type: com.sevengates.db.SessionType): Long? =
+    override fun latestSessionDateEpochDayByType(type: SessionType): Long? =
         latestDateByType(type)?.toEpochDay()
 }
 

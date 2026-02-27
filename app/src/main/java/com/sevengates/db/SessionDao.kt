@@ -22,6 +22,5 @@ interface SessionDao {
     @Query("SELECT date FROM sessions WHERE type = :type ORDER BY date DESC LIMIT 1")
     fun latestDateByType(type: SessionType): java.time.LocalDate?
 
-    @Query("SELECT date FROM sessions WHERE type = :type ORDER BY date DESC LIMIT 1")
-    fun latestSessionDateEpochDayByType(type: SessionType): Long?
+    fun latestSessionDateEpochDayByType(type: SessionType): Long? = latestDateByType(type)?.toEpochDay()
 }

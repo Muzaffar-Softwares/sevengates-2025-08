@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 19,
-    "identityHash": "4b20299946b7fabb239ca2dfaf901794",
+    "identityHash": "d8a4662a9be5b1a6d7fd3c7e7b781ce7",
     "entities": [
       {
         "tableName": "day_logs",
@@ -880,17 +880,7 @@
             "sessionId"
           ]
         },
-        "indices": [
-          {
-            "name": "index_zone5_session_logs_sessionId",
-            "unique": false,
-            "columnNames": [
-              "sessionId"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_zone5_session_logs_sessionId` ON `${TABLE_NAME}` (`sessionId`)"
-          }
-        ],
+        "indices": [],
         "foreignKeys": [
           {
             "table": "sessions",
@@ -909,7 +899,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4b20299946b7fabb239ca2dfaf901794')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd8a4662a9be5b1a6d7fd3c7e7b781ce7')"
     ]
   }
 }
