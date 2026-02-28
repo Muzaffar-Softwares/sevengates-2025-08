@@ -210,3 +210,33 @@ The `-lc` flag makes bash act as a login shell, sourcing `~/.profile` where the 
 - Prefer semantic search (`rg`/IDE index) when triaging code to avoid missing references during refactors.
 - Escalate permissions whenever a command needs elevated access to run successfully.
 - GitHub returns 404 for private run logs without auth; export a read-only `GITHUB_API_TOKEN` and run `scripts/fetch-github-actions-log.sh --url <run-or-job-url>` to pull logs locally. Never check the token into source control.
+
+## Cursor Cloud specific instructions
+
+### Environment
+
+- **JDK 17** is installed at `/usr/lib/jvm/java-17-openjdk-amd64`. The VM also has JDK 21 but the project requires 17.
+- **Android SDK** is installed at `/opt/android-sdk` with Platform 34 and Build Tools 34.0.0.
+- Environment variables (`JAVA_HOME`, `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `PATH`) are set in `~/.bashrc`. They are sourced automatically in interactive shells but may need explicit `export` in non-login shell invocations.
+- `local.properties` (with `sdk.dir`) is gitignored and auto-created by the update script if missing.
+
+### Services
+
+This is a fully self-contained Android app with no external services (no backend, no Docker, no databases). All data uses Room (SQLite in-process) and DataStore. The only build dependency is the standard Android toolchain.
+
+### Running checks
+
+All commands from the "Build, Test, and Development Commands" table in this file work as documented. Key commands:
+
+- `./gradlew ktlintCheck` — lint
+- `./gradlew detekt` — static analysis
+- `./gradlew testDebugUnitTest` — JVM/Robolectric unit tests
+- `./gradlew jacocoTestCoverageVerification` — domain coverage gate (>=70%)
+- `./gradlew assembleDebug` — produces debug APK at `app/build/outputs/apk/debug/app-debug.apk`
+
+### Gotchas
+
+- The Gradle daemon is disabled (`org.gradle.daemon=false` in `gradle.properties`), so each invocation forks a single-use process. First invocations are slow (~2-5 min for compilation).
+- `connectedDebugAndroidTest` requires an Android emulator or connected device, which is not available in this cloud environment. Skip this task in cloud; CI handles it.
+- Paparazzi snapshot verification (`verifyPaparazziDebug`) is part of `./gradlew check`. If you only need lint + tests + coverage, run the individual tasks from the harness timeout fallback list instead.
+- JDK 21 is also installed on the VM; always ensure `JAVA_HOME` points to JDK 17 before running Gradle.
