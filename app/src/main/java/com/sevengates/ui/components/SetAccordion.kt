@@ -209,7 +209,7 @@ private fun SetRow(
 
 /**
  * Visual indicator for significant rep deviations (>2 from target).
- * Requirement 6.1: THE SevenGates System SHALL highlight the deviation with a visual indicator
+ * Requirement 6.1: THE SevenDomains System SHALL highlight the deviation with a visual indicator
  */
 @Suppress("FunctionName")
 @Composable
@@ -253,7 +253,7 @@ private fun DeviationIndicator(
 
 /**
  * Coaching tooltip for significant weight deviations (>10% from target).
- * Requirement 6.2: THE SevenGates System SHALL display coaching feedback explaining the impact
+ * Requirement 6.2: THE SevenDomains System SHALL display coaching feedback explaining the impact
  */
 @Suppress("FunctionName")
 @Composable
