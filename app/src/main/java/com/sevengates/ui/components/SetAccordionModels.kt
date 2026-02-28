@@ -84,13 +84,13 @@ object DeviationDetector {
 
     /**
      * Checks if the set has a significant rep deviation (>2 from target).
-     * Requirement 6.1: THE SevenGates System SHALL highlight the deviation with a visual indicator
+     * Requirement 6.1: THE SevenDomains System SHALL highlight the deviation with a visual indicator
      */
     fun hasSignificantRepDeviation(setLog: SetLog): Boolean = setLog.repDeviation > REP_DEVIATION_THRESHOLD
 
     /**
      * Checks if the set has a significant weight deviation (>10% from target).
-     * Requirement 6.2: THE SevenGates System SHALL display coaching feedback explaining the impact
+     * Requirement 6.2: THE SevenDomains System SHALL display coaching feedback explaining the impact
      */
     fun hasSignificantWeightDeviation(setLog: SetLog): Boolean {
         // Bodyweight exercises (0 target weight) don't have weight deviations

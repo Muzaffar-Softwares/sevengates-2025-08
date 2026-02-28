@@ -1,6 +1,6 @@
 # Database Module (`com.sevengates.db`)
 
-The database module owns all persistence for SevenGates. It exposes a Room database (`AppDatabase`) with DAOs for sessions, day logs, movement snacks, strength sets, sharpness metrics, and analytics events.
+The database module owns all persistence for SevenDomains. It exposes a Room database (`AppDatabase`) with DAOs for sessions, day logs, movement snacks, strength sets, sharpness metrics, and analytics events.
 
 ## Entities & Tables
 - `DayLog` / `day_logs`: nutrition + sleep fields (`proteinMet`, `creatineTaken`, `sleepHours`).
