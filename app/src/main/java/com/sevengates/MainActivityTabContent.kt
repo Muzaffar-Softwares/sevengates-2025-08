@@ -8,6 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.sevengates.domain.microdose.EnergyLevel
+import com.sevengates.domain.microdose.PainLevel
+import com.sevengates.domain.microdose.PainRegion
 import com.sevengates.ui.AppTab
 import com.sevengates.ui.AppUiState
 import com.sevengates.ui.DailyLogEntry
@@ -24,6 +27,7 @@ import kotlinx.coroutines.launch
 fun DailyTabContent(
     uiState: AppUiState,
     onDailyLogChange: (DailyLogEntry) -> Unit,
+    onMicrodoseReadinessSubmitted: (PainLevel, PainRegion?, EnergyLevel) -> Unit,
     onStartSession: () -> Unit,
     onScheduleSnack: () -> Unit,
     onToggleSnacksExpanded: () -> Unit = {},
@@ -44,6 +48,7 @@ fun DailyTabContent(
         TodayScreen(
             state = today,
             onDailyLogChange = onDailyLogChange,
+            onMicrodoseReadinessSubmitted = onMicrodoseReadinessSubmitted,
             onStartSession = onStartSession,
             onScheduleSnack = onScheduleSnack,
             onToggleSnacksExpanded = onToggleSnacksExpanded,

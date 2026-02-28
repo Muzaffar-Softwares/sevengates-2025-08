@@ -293,6 +293,53 @@ fun migration17To18(): Migration =
         }
     }
 
+val MIGRATION_18_19 =
+    object : Migration(18, 19) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS microdose_readiness_checks (
+                    dateEpochDay INTEGER PRIMARY KEY NOT NULL,
+                    painLevel TEXT NOT NULL,
+                    painRegion TEXT,
+                    energy TEXT NOT NULL,
+                    createdAtEpochMillis INTEGER NOT NULL,
+                    updatedAtEpochMillis INTEGER NOT NULL
+                )
+                """.trimIndent(),
+            )
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS microdose_daily_recommendations (
+                    dateEpochDay INTEGER PRIMARY KEY NOT NULL,
+                    readinessState TEXT NOT NULL,
+                    sessionType TEXT NOT NULL,
+                    reasonKey TEXT NOT NULL,
+                    reasonText TEXT NOT NULL,
+                    configVersion TEXT NOT NULL,
+                    computedAtEpochMillis INTEGER NOT NULL,
+                    userOverrideSessionType TEXT
+                )
+                """.trimIndent(),
+            )
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS zone5_session_logs (
+                    sessionId INTEGER PRIMARY KEY NOT NULL,
+                    templateId TEXT NOT NULL,
+                    modality TEXT NOT NULL,
+                    effortBucket TEXT,
+                    painLevel TEXT NOT NULL,
+                    painRegion TEXT,
+                    createdAtEpochMillis INTEGER NOT NULL,
+                    updatedAtEpochMillis INTEGER NOT NULL,
+                    FOREIGN KEY(sessionId) REFERENCES sessions(id) ON DELETE CASCADE
+                )
+                """.trimIndent(),
+            )
+        }
+    }
+
 private fun SupportSQLiteDatabase.removePerceivedExertionFromSessions() {
     // SQLite doesn't support DROP COLUMN directly, so we recreate the table
     execSQL(

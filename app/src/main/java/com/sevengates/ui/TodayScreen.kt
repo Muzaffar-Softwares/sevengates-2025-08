@@ -1,4 +1,6 @@
-﻿package com.sevengates.ui
+@file:Suppress("TooManyFunctions", "FunctionName")
+
+package com.sevengates.ui
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -15,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,16 +33,22 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.testTag
 import com.sevengates.designsystem.SevenTheme
+import com.sevengates.designsystem.components.SevenButton
 import com.sevengates.designsystem.components.SevenCard
 import com.sevengates.designsystem.components.SevenSection
 import com.sevengates.designsystem.components.SevenText
 import com.sevengates.designsystem.components.SevenTextStyle
+import com.sevengates.domain.microdose.EnergyLevel
+import com.sevengates.domain.microdose.PainLevel
+import com.sevengates.domain.microdose.PainRegion
 
 @Suppress("FunctionName", "LongParameterList", "LongMethod", "UnusedParameter")
 @Composable
 fun TodayScreen(
     state: TodayUiState,
     onDailyLogChange: (DailyLogEntry) -> Unit,
+    onMicrodoseReadinessSubmitted: (painLevel: PainLevel, painRegion: PainRegion?, energy: EnergyLevel) -> Unit =
+        { _, _, _ -> },
     onStartSession: () -> Unit,
     onScheduleSnack: () -> Unit,
     onSwapSession: () -> Unit = {},
@@ -97,8 +106,17 @@ fun TodayScreen(
             ExpandableReadinessSection(signals = state.readinessSignals)
         }
 
-        state.weekSummary?.let { weekSummary ->
-            WeekAtAGlanceCard(weekSummary = weekSummary)
+        MicrodoseReadinessCard(
+            state = state.microdoseReadiness,
+            onSubmit = onMicrodoseReadinessSubmitted,
+        )
+        if (state.microdoseReadiness.submittedForToday) {
+            state.microdoseRecommendation?.let { recommendation ->
+                MicrodoseRecommendationCard(recommendation)
+            }
+        }
+        state.rollingTargets?.let { rollingTargets ->
+            RollingTargetsCard(rollingTargets)
         }
 
         ReadinessCard(state)
@@ -149,6 +167,7 @@ fun TodayScreen(onStartSession: () -> Unit) {
     TodayScreen(
         state = stub,
         onDailyLogChange = {},
+        onMicrodoseReadinessSubmitted = { _, _, _ -> },
         onStartSession = onStartSession,
         onScheduleSnack = {},
         onViewSession = onStartSession,
@@ -406,5 +425,161 @@ private fun parseReadinessDetail(
                 monogram = "S",
                 tint = TodayTokens.ReadinessTint.Fallback,
             )
+    }
+}
+
+@Suppress("LongMethod")
+@Composable
+private fun MicrodoseReadinessCard(
+    state: MicrodoseReadinessUiState,
+    onSubmit: (PainLevel, PainRegion?, EnergyLevel) -> Unit,
+) {
+    var painLevel by
+        rememberSaveable(state.submittedForToday, state.painLevel) {
+            mutableStateOf(state.painLevel)
+        }
+    var painRegion by
+        rememberSaveable(state.submittedForToday, state.painRegion) {
+            mutableStateOf(state.painRegion)
+        }
+    var energy by
+        rememberSaveable(state.submittedForToday, state.energy) {
+            mutableStateOf(state.energy)
+        }
+
+    SevenCard(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("Today-MicrodoseReadinessCard"),
+    ) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        ) {
+            SevenText("Readiness check", sevenStyle = SevenTextStyle.TitleMedium)
+            SevenText(
+                "Pain",
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                PainLevel.entries.forEach { level ->
+                    FilterChip(
+                        selected = painLevel == level,
+                        onClick = {
+                            painLevel = level
+                            if (level == PainLevel.NONE) {
+                                painRegion = null
+                            }
+                        },
+                        label = { SevenText(level.name.lowercase(), sevenStyle = SevenTextStyle.LabelSmall) },
+                    )
+                }
+            }
+            if (painLevel != PainLevel.NONE) {
+                SevenText(
+                    "Pain region",
+                    sevenStyle = SevenTextStyle.BodySmall,
+                    color = SevenTheme.colors.onSurfaceVariant,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                    PainRegion.entries
+                        .filter { it != PainRegion.NONE }
+                        .forEach { region ->
+                            FilterChip(
+                                selected = painRegion == region,
+                                onClick = { painRegion = region },
+                                label = {
+                                    SevenText(
+                                        region.name.lowercase(),
+                                        sevenStyle = SevenTextStyle.LabelSmall,
+                                    )
+                                },
+                            )
+                        }
+                }
+            }
+            SevenText("Energy", sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                EnergyLevel.entries.forEach { level ->
+                    FilterChip(
+                        selected = energy == level,
+                        onClick = { energy = level },
+                        label = { SevenText(level.name.lowercase(), sevenStyle = SevenTextStyle.LabelSmall) },
+                    )
+                }
+            }
+            SevenButton(
+                onClick = { onSubmit(painLevel, painRegion, energy) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                SevenText(
+                    text = if (state.submittedForToday) "Update readiness" else "Save readiness",
+                    sevenStyle = SevenTextStyle.LabelLarge,
+                    color = SevenTheme.colors.onPrimary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MicrodoseRecommendationCard(recommendation: MicrodoseRecommendationUiState) {
+    SevenCard(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("Today-MicrodoseRecommendationCard"),
+    ) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+        ) {
+            SevenText("Today recommendation", sevenStyle = SevenTextStyle.TitleMedium)
+            SevenText(
+                recommendation.sessionTypeLabel,
+                sevenStyle = SevenTextStyle.TitleSmall,
+            )
+            SevenText(
+                "${recommendation.durationMinutes} min estimate",
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+            SevenText(recommendation.reasonText, sevenStyle = SevenTextStyle.BodySmall)
+        }
+    }
+}
+
+@Composable
+private fun RollingTargetsCard(rollingTargets: RollingTargetsUiState) {
+    SevenCard(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("Today-RollingTargetsCard"),
+    ) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+        ) {
+            SevenText("Rolling 7-day targets", sevenStyle = SevenTextStyle.TitleMedium)
+            SevenText(
+                "Strength ${rollingTargets.strengthDone}/${rollingTargets.strengthTarget}",
+                sevenStyle = SevenTextStyle.BodySmall,
+            )
+            SevenText(
+                "Zone 2 ${rollingTargets.zone2Done}/${rollingTargets.zone2Target}",
+                sevenStyle = SevenTextStyle.BodySmall,
+            )
+            SevenText(
+                "Mobility ${rollingTargets.mobilityDone}/${rollingTargets.mobilityTarget}",
+                sevenStyle = SevenTextStyle.BodySmall,
+            )
+            SevenText(
+                "Zone 5 ${rollingTargets.zone5Done}/${rollingTargets.zone5Target}",
+                sevenStyle = SevenTextStyle.BodySmall,
+            )
+        }
     }
 }

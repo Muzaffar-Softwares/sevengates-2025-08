@@ -57,6 +57,7 @@ class TodayDashboardIntegrationTest {
         }
 
         // Verify ReadinessCard is displayed in dashboard
+        composeTestRule.onNodeWithTag("Today-ReadinessCard").performScrollTo()
         composeTestRule.onNodeWithTag("Today-ReadinessCard").assertIsDisplayed()
 
         // Verify only first 3 factors are visible initially
@@ -125,6 +126,7 @@ class TodayDashboardIntegrationTest {
         }
 
         // Verify all 3 factors are visible
+        composeTestRule.onNodeWithTag("Today-ReadinessCard").performScrollTo()
         composeTestRule.onNodeWithTag("ReadinessDetail-0").assertIsDisplayed()
         composeTestRule.onNodeWithTag("ReadinessDetail-1").assertIsDisplayed()
         composeTestRule.onNodeWithTag("ReadinessDetail-2").assertIsDisplayed()
