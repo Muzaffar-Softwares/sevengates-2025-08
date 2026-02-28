@@ -264,7 +264,7 @@ private const val LONG_PRESS_REPEAT_COUNT = 3
  * Extends SevenStepper with haptic feedback on value changes.
  *
  * Implements Requirement 9.5:
- * WHEN the User interacts with steppers, THE SevenGates System SHALL provide haptic feedback
+ * WHEN the User interacts with steppers, THE SevenDomains System SHALL provide haptic feedback
  * on value changes
  *
  * @param value Current value
