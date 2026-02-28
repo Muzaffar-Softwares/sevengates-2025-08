@@ -1,5 +1,7 @@
 package com.sevengates.ui
 
+import com.sevengates.data.microdose.MicrodoseRulesLoader
+import com.sevengates.fixtures.FixtureLoader
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -36,6 +38,14 @@ class HeroStateCalculatorTest {
                 healthIntegrationRepository = mockk(relaxed = true),
                 balanceLogDao = mockk(relaxed = true),
                 carryLogDao = mockk(relaxed = true),
+                sessionDao = mockk(relaxed = true),
+                microdoseReadinessDao = mockk(relaxed = true),
+                microdoseRecommendationDao = mockk(relaxed = true),
+                zone5SessionLogDao = mockk(relaxed = true),
+                microdoseRulesConfig =
+                    MicrodoseRulesLoader().parse(
+                        FixtureLoader().loadText("microdose/mvp_rules_v2.json"),
+                    ),
                 clock = fixedClock,
                 ioDispatcher = testDispatcher,
             )
@@ -117,6 +127,14 @@ class HeroStateCalculatorTest {
                 healthIntegrationRepository = mockk(relaxed = true),
                 balanceLogDao = mockk(relaxed = true),
                 carryLogDao = mockk(relaxed = true),
+                sessionDao = mockk(relaxed = true),
+                microdoseReadinessDao = mockk(relaxed = true),
+                microdoseRecommendationDao = mockk(relaxed = true),
+                zone5SessionLogDao = mockk(relaxed = true),
+                microdoseRulesConfig =
+                    MicrodoseRulesLoader().parse(
+                        FixtureLoader().loadText("microdose/mvp_rules_v2.json"),
+                    ),
                 clock = saturdayClock,
             )
 

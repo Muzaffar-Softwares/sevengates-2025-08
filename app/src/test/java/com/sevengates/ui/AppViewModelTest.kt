@@ -7,12 +7,17 @@ import com.sevengates.data.TextScalePreference
 import com.sevengates.data.ThemePreference
 import com.sevengates.data.UnitSystem
 import com.sevengates.data.UserSettings
+import com.sevengates.data.microdose.MicrodoseRulesLoader
 import com.sevengates.db.DayLog
 import com.sevengates.db.DayLogDao
 import com.sevengates.db.EquipmentProfileDao
 import com.sevengates.db.EquipmentProfileEntity
 import com.sevengates.db.LessonProgressDao
 import com.sevengates.db.LessonProgressEntity
+import com.sevengates.db.MicrodoseDailyRecommendationEntity
+import com.sevengates.db.MicrodoseReadinessCheckEntity
+import com.sevengates.db.MicrodoseReadinessDao
+import com.sevengates.db.MicrodoseRecommendationDao
 import com.sevengates.db.MovementSnack
 import com.sevengates.db.MovementSnackDao
 import com.sevengates.db.Session
@@ -20,6 +25,13 @@ import com.sevengates.db.SessionDao
 import com.sevengates.db.SessionType
 import com.sevengates.db.StrengthSet
 import com.sevengates.db.StrengthSetDao
+import com.sevengates.db.Zone5SessionLogDao
+import com.sevengates.domain.microdose.EnergyLevel
+import com.sevengates.domain.microdose.MicrodoseSessionType
+import com.sevengates.domain.microdose.MicrodoseTrainingAge
+import com.sevengates.domain.microdose.PainLevel
+import com.sevengates.domain.microdose.PainRegion
+import com.sevengates.fixtures.FixtureLoader
 import com.sevengates.health.HealthDataScopes
 import com.sevengates.health.HealthIntegrationState
 import com.sevengates.health.HealthSyncState
@@ -93,6 +105,13 @@ class AppViewModelTest {
     private lateinit var settingsFlow: MutableStateFlow<UserSettings>
     private lateinit var snackConfigFlow: MutableStateFlow<MovementSnackConfig>
     private lateinit var snackPauseUntilFlow: MutableStateFlow<Long?>
+    private lateinit var microdoseTrainingAgeFlow: MutableStateFlow<MicrodoseTrainingAge>
+    private lateinit var symptomFlagsAnyFlow: MutableStateFlow<Boolean>
+    private lateinit var zone5PausedUntilEpochDayFlow: MutableStateFlow<Long?>
+    private val microdoseRulesConfig =
+        MicrodoseRulesLoader().parse(
+            FixtureLoader().loadText("microdose/mvp_rules_v2.json"),
+        )
     private val clock = Clock.fixed(Instant.parse("2024-10-01T12:00:00Z"), ZoneOffset.UTC)
 
     @BeforeEach
@@ -128,10 +147,16 @@ class AppViewModelTest {
                 ),
             )
         snackPauseUntilFlow = MutableStateFlow(null)
+        microdoseTrainingAgeFlow = MutableStateFlow(MicrodoseTrainingAge.INTERMEDIATE)
+        symptomFlagsAnyFlow = MutableStateFlow(false)
+        zone5PausedUntilEpochDayFlow = MutableStateFlow(null)
         every { preferencesRepository.profileFlow } returns profileFlow
         every { preferencesRepository.settingsFlow } returns settingsFlow
         every { preferencesRepository.movementSnackConfigFlow } returns snackConfigFlow
         every { preferencesRepository.movementSnackPauseUntilFlow } returns snackPauseUntilFlow
+        every { preferencesRepository.microdoseTrainingAgeFlow } returns microdoseTrainingAgeFlow
+        every { preferencesRepository.symptomFlagsAnyFlow } returns symptomFlagsAnyFlow
+        every { preferencesRepository.zone5PausedUntilEpochDayFlow } returns zone5PausedUntilEpochDayFlow
         coEvery { preferencesRepository.saveProfile(any()) } coAnswers {
             profileFlow.value = arg(0)
             Unit
@@ -144,6 +169,7 @@ class AppViewModelTest {
         coEvery { preferencesRepository.setHapticsEnabled(any()) } returns Unit
         coEvery { preferencesRepository.updateRestPreset(any()) } returns Unit
         coEvery { preferencesRepository.setAutoStartRest(any()) } returns Unit
+        coEvery { preferencesRepository.setZone5PausedUntilEpochDay(any()) } returns Unit
         every { sessionRepository.latestSetForExercise(any()) } returns null
         every { sessionRepository.pendingDraftEntries(any()) } returns emptyList()
     }
@@ -312,6 +338,123 @@ class AppViewModelTest {
             // For bodyweight equipment, exercises should be bodyweight-appropriate
             val exercises = draft.sets.map { it.exercise }.distinct()
             assertTrue(exercises.isNotEmpty())
+        }
+
+    @Test
+    fun startSessionRoutesToZone5WhenRecommendationIsZone5() =
+        runTest {
+            val todayEpochDay = LocalDate.now(clock).toEpochDay()
+            val readinessDao = mockk<MicrodoseReadinessDao>()
+            val recommendationDao = mockk<MicrodoseRecommendationDao>(relaxed = true)
+            val zone5LogDao = mockk<Zone5SessionLogDao>(relaxed = true)
+
+            every { readinessDao.getByDate(todayEpochDay) } returns
+                MicrodoseReadinessCheckEntity(
+                    dateEpochDay = todayEpochDay,
+                    painLevel = "NONE",
+                    painRegion = null,
+                    energy = "OK",
+                    createdAtEpochMillis = 1_000L,
+                    updatedAtEpochMillis = 1_000L,
+                )
+            every { recommendationDao.getByDate(todayEpochDay) } returns
+                MicrodoseDailyRecommendationEntity(
+                    dateEpochDay = todayEpochDay,
+                    readinessState = "GREEN",
+                    sessionType = MicrodoseSessionType.ZONE5.name,
+                    reasonKey = "green_zone5_needed",
+                    reasonText = "Zone 5 is due today.",
+                    configVersion = "mvp_rules_v2",
+                    computedAtEpochMillis = 1_000L,
+                )
+
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel =
+                buildViewModel(
+                    microdoseReadinessDao = readinessDao,
+                    microdoseRecommendationDao = recommendationDao,
+                    zone5SessionLogDao = zone5LogDao,
+                    sessionDao = FakeInMemorySessionDao(),
+                )
+            drainPendingTasks()
+
+            viewModel.startSession()
+            drainPendingTasks()
+
+            val state = viewModel.uiState.value
+            assertEquals(AppRoute.Zone5Session, state.route)
+            assertNotNull(state.zone5Session)
+            assertNull(state.sessionDraft)
+        }
+
+    @Test
+    fun onMicrodoseReadinessSubmittedRecomputesRecommendationWhenReadinessChanges() =
+        runTest {
+            val todayEpochDay = LocalDate.now(clock).toEpochDay()
+            val readinessDao = mockk<MicrodoseReadinessDao>()
+            val recommendationDao = mockk<MicrodoseRecommendationDao>(relaxed = true)
+            val zone5LogDao = mockk<Zone5SessionLogDao>(relaxed = true)
+
+            var readinessEntity =
+                MicrodoseReadinessCheckEntity(
+                    dateEpochDay = todayEpochDay,
+                    painLevel = PainLevel.NONE.name,
+                    painRegion = null,
+                    energy = EnergyLevel.OK.name,
+                    createdAtEpochMillis = 1_000L,
+                    updatedAtEpochMillis = 1_000L,
+                )
+            var recommendationEntity =
+                MicrodoseDailyRecommendationEntity(
+                    dateEpochDay = todayEpochDay,
+                    readinessState = "GREEN",
+                    sessionType = MicrodoseSessionType.ZONE5.name,
+                    reasonKey = "green_zone5_needed",
+                    reasonText = "Zone 5 is due today.",
+                    configVersion = microdoseRulesConfig.appVersion,
+                    computedAtEpochMillis = 1_000L,
+                )
+
+            every { readinessDao.getByDate(todayEpochDay) } answers { readinessEntity }
+            every { readinessDao.upsert(any()) } answers {
+                readinessEntity = firstArg()
+                Unit
+            }
+            every { recommendationDao.getByDate(todayEpochDay) } answers { recommendationEntity }
+            every { recommendationDao.upsert(any()) } answers {
+                recommendationEntity = firstArg()
+                Unit
+            }
+
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel =
+                buildViewModel(
+                    microdoseReadinessDao = readinessDao,
+                    microdoseRecommendationDao = recommendationDao,
+                    zone5SessionLogDao = zone5LogDao,
+                    sessionDao = FakeInMemorySessionDao(),
+                )
+            drainPendingTasks()
+
+            viewModel.onMicrodoseReadinessSubmitted(
+                painLevel = PainLevel.SIGNIFICANT,
+                painRegion = PainRegion.LOW_BACK,
+                energy = EnergyLevel.LOW,
+            )
+            drainPendingTasks()
+
+            assertEquals(MicrodoseSessionType.MOBILITY_RECOVERY.name, recommendationEntity.sessionType)
+            assertEquals("red_readiness", recommendationEntity.reasonKey)
         }
 
     @Test
@@ -995,9 +1138,14 @@ class AppViewModelTest {
             assertEquals(equipmentRepository.templates().size, dao.upserts.size)
         }
 
+    @Suppress("LongParameterList")
     private fun buildViewModel(
         equipmentRepository: EquipmentRepository = EquipmentRepository(FakeEquipmentProfileDao()),
         customClock: Clock = clock,
+        sessionDao: SessionDao = FakeInMemorySessionDao(),
+        microdoseReadinessDao: MicrodoseReadinessDao = mockk(relaxed = true),
+        microdoseRecommendationDao: MicrodoseRecommendationDao = mockk(relaxed = true),
+        zone5SessionLogDao: Zone5SessionLogDao = mockk(relaxed = true),
         drainAfterBuild: Boolean = true,
     ): AppViewModel {
         val lessonRepository =
@@ -1025,6 +1173,11 @@ class AppViewModelTest {
                 healthIntegrationRepository = healthIntegrationRepository,
                 balanceLogDao = mockk(relaxed = true),
                 carryLogDao = mockk(relaxed = true),
+                sessionDao = sessionDao,
+                microdoseReadinessDao = microdoseReadinessDao,
+                microdoseRecommendationDao = microdoseRecommendationDao,
+                zone5SessionLogDao = zone5SessionLogDao,
+                microdoseRulesConfig = microdoseRulesConfig,
                 planner = TimeBoxedSessionPlanner(),
                 clock = customClock,
                 ioDispatcher = dispatcher,
@@ -1251,6 +1404,34 @@ private class FakeProgressSessionDao : SessionDao {
     override fun latestDateByType(type: SessionType): LocalDate? = null
 
     override fun latestSessionDateEpochDayByType(type: SessionType): Long? = null
+}
+
+private class FakeInMemorySessionDao : SessionDao {
+    private var nextId = 1L
+    private val sessions = mutableListOf<Session>()
+
+    override fun insert(session: Session): Long {
+        val id = nextId++
+        sessions += session.copy(id = id)
+        return id
+    }
+
+    override fun getById(id: Long): Session? = sessions.firstOrNull { it.id == id }
+
+    override fun findSince(sinceEpochDay: Long): List<Session> =
+        sessions
+            .filter { it.date.toEpochDay() >= sinceEpochDay }
+            .sortedByDescending { it.date.toEpochDay() }
+
+    override fun countByType(type: SessionType): Int = sessions.count { it.type == type }
+
+    override fun latestDateByType(type: SessionType): LocalDate? =
+        sessions
+            .filter { it.type == type }
+            .maxByOrNull { it.date.toEpochDay() }
+            ?.date
+
+    override fun latestSessionDateEpochDayByType(type: SessionType): Long? = latestDateByType(type)?.toEpochDay()
 }
 
 private class FakeProgressStrengthSetDao : StrengthSetDao {

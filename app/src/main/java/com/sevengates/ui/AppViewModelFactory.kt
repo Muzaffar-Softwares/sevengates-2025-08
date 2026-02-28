@@ -6,7 +6,12 @@ import com.sevengates.data.PreferencesRepository
 import com.sevengates.db.BalanceLogDao
 import com.sevengates.db.CarryLogDao
 import com.sevengates.db.DayLogDao
+import com.sevengates.db.MicrodoseReadinessDao
+import com.sevengates.db.MicrodoseRecommendationDao
 import com.sevengates.db.MovementSnackDao
+import com.sevengates.db.SessionDao
+import com.sevengates.db.Zone5SessionLogDao
+import com.sevengates.domain.microdose.MicrodoseRulesConfig
 import com.sevengates.metrics.EventLogger
 import com.sevengates.progress.ProgressRepository
 import com.sevengates.recommendation.RecommendationService
@@ -28,6 +33,11 @@ data class AppViewModelDependencies(
     val healthIntegrationRepository: HealthIntegrationRepository,
     val balanceLogDao: BalanceLogDao,
     val carryLogDao: CarryLogDao,
+    val sessionDao: SessionDao,
+    val microdoseReadinessDao: MicrodoseReadinessDao,
+    val microdoseRecommendationDao: MicrodoseRecommendationDao,
+    val zone5SessionLogDao: Zone5SessionLogDao,
+    val microdoseRulesConfig: MicrodoseRulesConfig,
     val snackWorkController: MovementSnackWorkController,
     val recommendationService: RecommendationService = RecommendationService(),
 )
@@ -51,6 +61,11 @@ class AppViewModelFactory(
                     healthIntegrationRepository = healthIntegrationRepository,
                     balanceLogDao = balanceLogDao,
                     carryLogDao = carryLogDao,
+                    sessionDao = sessionDao,
+                    microdoseReadinessDao = microdoseReadinessDao,
+                    microdoseRecommendationDao = microdoseRecommendationDao,
+                    zone5SessionLogDao = zone5SessionLogDao,
+                    microdoseRulesConfig = microdoseRulesConfig,
                     snackWorkController = snackWorkController,
                     recommendationService = recommendationService,
                 )

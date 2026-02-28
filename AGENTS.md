@@ -5,6 +5,7 @@ This document is the canonical source of truth for all repo processes and polici
 ## Project Snapshot
 - Single Android app (Compose) using Kotlin, Gradle 8.9, JDK 17, and Android SDK Platform 34/Build Tools 34.0.0.
 - Domain logic and UI live in `app/src/main/java`; design system wrappers live in `app/src/main/java/com/sevengates/designsystem/components`; resources sit in `app/src/main/res`.
+- The config-driven microdose engine lives under `app/src/main/java/com/sevengates/domain/microdose` and loads rules from `app/src/main/assets/rules/mvp_rules_v2.json`.
 - JVM/Robolectric tests are under `app/src/test/java`; fixtures sit in `app/tests/fixtures`; bash hook tests live in `app/src/test/bash/`; Room schemas are exported to `app/schemas`.
 - Docs: checklists (`docs/DEVELOPMENT_CHECKLIST.md`), CI/PR rules (`docs/CI_AND_PR_RULES.md`), ADRs (`docs/adr/**`), templates (`docs/templates/**`); automation lives in `scripts/`.
 - Fast navigation: `rg -n "<term>" app/src` for code and `rg -n "<term>" docs` for policy; module-specific guidance lives in `app/AGENTS.md`.
