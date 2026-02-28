@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -179,7 +178,8 @@ fun Zone5SessionScreen(
                             PainRegion.entries
                                 .filter { it != PainRegion.NONE }
                                 .forEach { region ->
-                                    AssistChip(
+                                    FilterChip(
+                                        selected = state.painRegion == region,
                                         onClick = { onPainRegionSelected(region) },
                                         label = {
                                             SevenText(
