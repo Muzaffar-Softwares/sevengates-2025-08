@@ -13,6 +13,10 @@ import com.sevengates.domain.WeightValidator
 import com.sevengates.domain.logger.SetAdvice
 import com.sevengates.domain.logger.SetLogHistoryEntry
 import com.sevengates.domain.logger.UnilateralSide
+import com.sevengates.domain.microdose.EffortBucket
+import com.sevengates.domain.microdose.EnergyLevel
+import com.sevengates.domain.microdose.PainLevel
+import com.sevengates.domain.microdose.PainRegion
 import kotlinx.parcelize.Parcelize
 import java.util.UUID
 
@@ -155,6 +159,30 @@ data class ReadinessSignal(
     val explanation: String,
 )
 
+data class MicrodoseReadinessUiState(
+    val painLevel: PainLevel = PainLevel.NONE,
+    val painRegion: PainRegion? = null,
+    val energy: EnergyLevel = EnergyLevel.OK,
+    val submittedForToday: Boolean = false,
+)
+
+data class MicrodoseRecommendationUiState(
+    val sessionTypeLabel: String,
+    val durationMinutes: Int,
+    val reasonText: String,
+)
+
+data class RollingTargetsUiState(
+    val strengthDone: Int,
+    val strengthTarget: Int,
+    val zone2Done: Int,
+    val zone2Target: Int,
+    val mobilityDone: Int,
+    val mobilityTarget: Int,
+    val zone5Done: Int,
+    val zone5Target: Int,
+)
+
 data class TodayUiState(
     val readiness: ReadinessSummary,
     val sessionPreview: SessionPlanPreview,
@@ -166,6 +194,9 @@ data class TodayUiState(
     val foundationState: FoundationUiState? = null,
     val snackTimelineItems: List<SnackTimelineItem> = emptyList(),
     val snacksCardExpanded: Boolean = false,
+    val microdoseReadiness: MicrodoseReadinessUiState = MicrodoseReadinessUiState(),
+    val microdoseRecommendation: MicrodoseRecommendationUiState? = null,
+    val rollingTargets: RollingTargetsUiState? = null,
 )
 
 data class WeekSummary(
@@ -349,6 +380,19 @@ data class SessionSummaryUi(
     val accomplishments: List<String>,
 )
 
+data class Zone5SessionUiState(
+    val templateId: String,
+    val hardSeconds: Int,
+    val easySeconds: Int,
+    val reps: Int,
+    val totalDurationMinutes: Int,
+    val modalityOptions: List<String>,
+    val selectedModality: String,
+    val effortBucket: EffortBucket? = null,
+    val painLevel: PainLevel = PainLevel.NONE,
+    val painRegion: PainRegion? = null,
+)
+
 sealed interface AppRoute {
     object Loading : AppRoute
 
@@ -357,6 +401,8 @@ sealed interface AppRoute {
     data class Tab(val tab: AppTab) : AppRoute
 
     object LogSession : AppRoute
+
+    object Zone5Session : AppRoute
 
     object SessionSummary : AppRoute
 }
@@ -371,6 +417,7 @@ data class AppUiState(
     val progress: ProgressUiState? = null,
     val learn: LearnUiState? = null,
     val sessionDraft: SessionLogDraft? = null,
+    val zone5Session: Zone5SessionUiState? = null,
     val summary: SessionSummaryUi? = null,
     val featureFlags: Map<String, String> = emptyMap(),
 )

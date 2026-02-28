@@ -93,6 +93,7 @@ Why: These foundations keep you training consistently and safely for decades. Th
 -   **Centenarian Decathlon Goals:** Set personalized longevity goals based on functional tasks you want to perform at 100 (hiking, playing with great-grandchildren, traveling independently, volunteering).
 -   **Baseline Fitness Assessment:** Self-reported VO2 proxy, balance, grip strength, and floor-rise capability to personalize your starting point.
 -   **Readiness Check:** A pre-session check (sleep, soreness, HRV) that modifies or stops a session to prevent overuse and injury.
+-   **Config-Driven Today Loop:** Daily microdose readiness capture and deterministic recommendation persistence (including Zone 5 eligibility/caps/spacing).
 -   **The Seven Gates:** Prescribes a balanced mix of Strength, Hypertrophy, Power, Zone 2, Zone 5 (VO₂max), Max Speed, and Speed Endurance.
 -   **Undulating Periodization:** Uses a proven, evidence-based template for structuring weekly training.
 -   **Plyometric Progressions:** Safely builds power with a five-level progression system.

@@ -27,7 +27,12 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sevengates.data.EquipmentInventory
 import com.sevengates.data.PreferencesRepository
+import com.sevengates.data.microdose.MicrodoseRulesLoader
 import com.sevengates.db.DatabaseProvider
+import com.sevengates.domain.microdose.EffortBucket
+import com.sevengates.domain.microdose.EnergyLevel
+import com.sevengates.domain.microdose.PainLevel
+import com.sevengates.domain.microdose.PainRegion
 import com.sevengates.health.StubHealthConnectAdapter
 import com.sevengates.metrics.RoomEventLogger
 import com.sevengates.progress.ProgressRepository
@@ -54,6 +59,7 @@ import com.sevengates.ui.ProfileScreenCallbacks
 import com.sevengates.ui.SessionSummaryScreen
 import com.sevengates.ui.SnackScheduleInfo
 import com.sevengates.ui.UserProfile
+import com.sevengates.ui.Zone5SessionScreen
 import com.sevengates.ui.components.BackTopAppBar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -86,6 +92,7 @@ class MainActivity : ComponentActivity() {
                 adapter = healthAdapter,
                 eventLogger = eventLogger,
             )
+        val microdoseRulesConfig = MicrodoseRulesLoader().loadFromAssets(this)
         val viewModelDependencies =
             AppViewModelDependencies(
                 preferencesRepository = preferencesRepository,
@@ -99,6 +106,11 @@ class MainActivity : ComponentActivity() {
                 healthIntegrationRepository = healthIntegrationRepository,
                 balanceLogDao = db.balanceLogDao(),
                 carryLogDao = db.carryLogDao(),
+                sessionDao = db.sessionDao(),
+                microdoseReadinessDao = db.microdoseReadinessDao(),
+                microdoseRecommendationDao = db.microdoseRecommendationDao(),
+                zone5SessionLogDao = db.zone5SessionLogDao(),
+                microdoseRulesConfig = microdoseRulesConfig,
                 snackWorkController = AndroidMovementSnackWorkController(applicationContext),
             )
 
@@ -166,6 +178,9 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                         onDailyLogChange = { viewModel.onDailyLogChange(it) },
+                        onMicrodoseReadinessSubmitted = { painLevel, painRegion, energy ->
+                            viewModel.onMicrodoseReadinessSubmitted(painLevel, painRegion, energy)
+                        },
                         onSaveSession = {
                             viewModel.saveSession(
                                 onSnacksPaused = { pausedSnacks ->
@@ -197,6 +212,12 @@ class MainActivity : ComponentActivity() {
                         profileCallbacks = profileCallbacks,
                         onNavigateBack = { onBackPressedDispatcher.onBackPressed() },
                         onCancelSession = { viewModel.cancelSession() },
+                        onZone5ModalitySelected = { viewModel.onZone5ModalitySelected(it) },
+                        onZone5EffortSelected = { viewModel.onZone5EffortSelected(it) },
+                        onZone5PainLevelSelected = { viewModel.onZone5PainLevelSelected(it) },
+                        onZone5PainRegionSelected = { viewModel.onZone5PainRegionSelected(it) },
+                        onCompleteZone5Session = { viewModel.completeZone5Session() },
+                        onCancelZone5Session = { viewModel.cancelZone5Session() },
                         onFoundationDrillClick = { viewModel.onFoundationDrillClick(it) },
                         onFoundationComplete = { viewModel.onFoundationComplete() },
                         onFoundationBalanceLog = { left, right ->
@@ -258,7 +279,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "LongMethod")
 @Composable
 private fun renderAppState(
     uiState: AppUiState,
@@ -268,6 +289,7 @@ private fun renderAppState(
     onToggleAdvancedEquipment: (Boolean) -> Unit,
     onStartSession: () -> Unit,
     onDailyLogChange: (DailyLogEntry) -> Unit,
+    onMicrodoseReadinessSubmitted: (PainLevel, PainRegion?, EnergyLevel) -> Unit,
     onSaveSession: () -> Unit,
     onDismissSummary: () -> Unit,
     onScheduleSnack: () -> Unit,
@@ -283,6 +305,12 @@ private fun renderAppState(
     profileCallbacks: ProfileScreenCallbacks,
     onNavigateBack: () -> Unit,
     onCancelSession: () -> Unit,
+    onZone5ModalitySelected: (String) -> Unit,
+    onZone5EffortSelected: (EffortBucket?) -> Unit,
+    onZone5PainLevelSelected: (PainLevel) -> Unit,
+    onZone5PainRegionSelected: (PainRegion?) -> Unit,
+    onCompleteZone5Session: () -> Unit,
+    onCancelZone5Session: () -> Unit,
     onFoundationDrillClick: (com.sevengates.data.FoundationDrill) -> Unit = {},
     onFoundationComplete: () -> Unit = {},
     onFoundationBalanceLog: (Int, Int) -> Unit = { _, _ -> },
@@ -305,6 +333,7 @@ private fun renderAppState(
                 currentTab = route.tab,
                 onSelectTab = onSelectTab,
                 onDailyLogChange = onDailyLogChange,
+                onMicrodoseReadinessSubmitted = onMicrodoseReadinessSubmitted,
                 onStartSession = onStartSession,
                 onScheduleSnack = onScheduleSnack,
                 onCompleteLesson = onCompleteLesson,
@@ -335,6 +364,16 @@ private fun renderAppState(
                 onFoundationBalanceLog = onFoundationBalanceLog,
                 onFoundationCarryLog = onFoundationCarryLog,
                 onFoundationRegress = onFoundationRegress,
+            )
+        AppRoute.Zone5Session ->
+            Zone5SessionRoute(
+                uiState = uiState,
+                onModalitySelected = onZone5ModalitySelected,
+                onEffortSelected = onZone5EffortSelected,
+                onPainLevelSelected = onZone5PainLevelSelected,
+                onPainRegionSelected = onZone5PainRegionSelected,
+                onComplete = onCompleteZone5Session,
+                onBack = onCancelZone5Session,
             )
         AppRoute.SessionSummary ->
             SessionSummaryRoute(
@@ -429,6 +468,7 @@ private fun TabRoute(
     currentTab: AppTab,
     onSelectTab: (AppTab) -> Unit,
     onDailyLogChange: (DailyLogEntry) -> Unit,
+    onMicrodoseReadinessSubmitted: (PainLevel, PainRegion?, EnergyLevel) -> Unit,
     onStartSession: () -> Unit,
     onScheduleSnack: () -> Unit,
     onCompleteLesson: (String) -> Unit,
@@ -446,6 +486,7 @@ private fun TabRoute(
         currentTab = currentTab,
         onSelectTab = onSelectTab,
         onDailyLogChange = onDailyLogChange,
+        onMicrodoseReadinessSubmitted = onMicrodoseReadinessSubmitted,
         onStartSession = onStartSession,
         onScheduleSnack = onScheduleSnack,
         onCompleteLesson = onCompleteLesson,
@@ -458,6 +499,31 @@ private fun TabRoute(
         onFoundationRegress = onFoundationRegress,
         onToggleSnacksExpanded = onToggleSnacksExpanded,
     )
+}
+
+@Suppress("LongParameterList", "FunctionName")
+@Composable
+private fun Zone5SessionRoute(
+    uiState: AppUiState,
+    onModalitySelected: (String) -> Unit,
+    onEffortSelected: (EffortBucket?) -> Unit,
+    onPainLevelSelected: (PainLevel) -> Unit,
+    onPainRegionSelected: (PainRegion?) -> Unit,
+    onComplete: () -> Unit,
+    onBack: () -> Unit,
+) {
+    BackHandler(onBack = onBack)
+    uiState.zone5Session?.let { zone5State ->
+        Zone5SessionScreen(
+            state = zone5State,
+            onModalitySelected = onModalitySelected,
+            onEffortSelected = onEffortSelected,
+            onPainLevelSelected = onPainLevelSelected,
+            onPainRegionSelected = onPainRegionSelected,
+            onComplete = onComplete,
+            onBack = onBack,
+        )
+    } ?: loadingScreen()
 }
 
 @Suppress("LongParameterList", "FunctionName")
@@ -524,6 +590,7 @@ private fun MainScaffold(
     currentTab: AppTab,
     onSelectTab: (AppTab) -> Unit,
     onDailyLogChange: (DailyLogEntry) -> Unit,
+    onMicrodoseReadinessSubmitted: (PainLevel, PainRegion?, EnergyLevel) -> Unit,
     onStartSession: () -> Unit,
     onScheduleSnack: () -> Unit,
     onCompleteLesson: (String) -> Unit,
@@ -555,6 +622,7 @@ private fun MainScaffold(
                     DailyTabContent(
                         uiState = uiState,
                         onDailyLogChange = onDailyLogChange,
+                        onMicrodoseReadinessSubmitted = onMicrodoseReadinessSubmitted,
                         onStartSession = onStartSession,
                         onScheduleSnack = onScheduleSnack,
                         onToggleSnacksExpanded = onToggleSnacksExpanded,
