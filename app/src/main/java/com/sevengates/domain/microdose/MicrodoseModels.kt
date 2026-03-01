@@ -76,6 +76,7 @@ data class MicrodoseDecisionInput(
     val dateEpochDay: Long,
     val readinessCheck: MicrodoseReadinessCheck,
     val rollingDone: RollingDoneCounts,
+    val zone5DoneRolling7d: Int = rollingDone.zone5Done,
     val targets: RollingTargetCounts,
     val lastStrengthEpochDay: Long?,
     val lastZone5EpochDay: Long?,

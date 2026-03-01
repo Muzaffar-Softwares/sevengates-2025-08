@@ -110,7 +110,7 @@ class MicrodoseEngine(
         if (!zone5Needed) return null
 
         // Caps: do not recommend past the rolling cap.
-        if (input.rollingDone.zone5Done >= config.zone5.caps.maxSessionsPerRolling7d) return null
+        if (input.zone5DoneRolling7d >= config.zone5.caps.maxSessionsPerRolling7d) return null
 
         val eligibility = config.zone5.eligibility
         if (readinessState != eligibility.requireReadinessState) return null
