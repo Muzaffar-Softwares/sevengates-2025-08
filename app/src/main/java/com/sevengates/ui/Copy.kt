@@ -68,7 +68,7 @@ object Copy {
         /** Hero screen copy for value proposition and time commitment. */
         object Hero {
             const val valueProposition: String =
-                "Most fitness apps train you for now. SevenGates trains you for the next several decades. " +
+                "Most fitness apps train you for now. SevenDomains trains you for the next several decades. " +
                     "Imagine yourself at 100 - hiking with great-grandchildren, volunteering in your community, " +
                     "rising from the floor with ease. Every session you do today is an investment in that future."
             const val timeCommitment: String =

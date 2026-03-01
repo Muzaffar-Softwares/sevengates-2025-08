@@ -301,19 +301,19 @@ class AppViewModel(
         viewModelScope.launch {
             preferencesRepository.microdoseTrainingAgeFlow.collectLatest { trainingAge ->
                 lastMicrodoseTrainingAge = trainingAge
-                refreshTodayForCurrentProfile()
+                refreshTodayForCurrentProfile(forceRecomputeRecommendation = true)
             }
         }
         viewModelScope.launch {
             preferencesRepository.symptomFlagsAnyFlow.collectLatest { symptomFlagsAny ->
                 lastSymptomFlagsAny = symptomFlagsAny
-                refreshTodayForCurrentProfile()
+                refreshTodayForCurrentProfile(forceRecomputeRecommendation = true)
             }
         }
         viewModelScope.launch {
             preferencesRepository.zone5PausedUntilEpochDayFlow.collectLatest { pausedUntil ->
                 lastZone5PausedUntilEpochDay = pausedUntil
-                refreshTodayForCurrentProfile()
+                refreshTodayForCurrentProfile(forceRecomputeRecommendation = true)
             }
         }
     }
@@ -392,9 +392,15 @@ class AppViewModel(
         }
     }
 
-    private fun refreshTodayForCurrentProfile() {
+    private fun refreshTodayForCurrentProfile(forceRecomputeRecommendation: Boolean = false) {
         val profile = _uiState.value.profile ?: return
         val foundationProgress = _uiState.value.today?.foundationState?.progress
+        if (forceRecomputeRecommendation) {
+            ensureTodayMicrodoseRecommendation(
+                dateEpochDay = LocalDate.now(clock).toEpochDay(),
+                forceRecompute = true,
+            )
+        }
         _uiState.update { state ->
             state.copy(today = buildTodayState(profile, foundationProgress = foundationProgress))
         }
