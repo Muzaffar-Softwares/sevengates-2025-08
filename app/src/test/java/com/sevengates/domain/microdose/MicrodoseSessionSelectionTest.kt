@@ -66,6 +66,7 @@ class MicrodoseSessionSelectionTest {
         readiness: MicrodoseReadinessCheck,
         done: RollingDoneCounts,
         targets: RollingTargetCounts,
+        zone5DoneRolling7d: Int = done.zone5Done,
         lastStrengthEpochDay: Long? = null,
         lastZone5EpochDay: Long? = null,
         zone2Total: Int = 10,
@@ -78,6 +79,7 @@ class MicrodoseSessionSelectionTest {
             dateEpochDay = 10_000L,
             readinessCheck = readiness,
             rollingDone = done,
+            zone5DoneRolling7d = zone5DoneRolling7d,
             targets = targets,
             lastStrengthEpochDay = lastStrengthEpochDay,
             lastZone5EpochDay = lastZone5EpochDay,
@@ -189,6 +191,39 @@ class MicrodoseSessionSelectionTest {
 
         assertEquals(MicrodoseSessionType.ZONE5, decision.sessionType)
         assertEquals("green_zone5_needed", decision.reasonKey)
+    }
+
+    @Test
+    fun `GREEN + zone5 cap uses rolling 7 day count`() {
+        val engine = engine()
+        val decision =
+            engine.decide(
+                baseInput(
+                    readiness =
+                        MicrodoseReadinessCheck(
+                            painLevel = PainLevel.NONE,
+                            painRegion = PainRegion.NONE,
+                            energy = EnergyLevel.OK,
+                        ),
+                    done =
+                        RollingDoneCounts(
+                            strengthDone = 2,
+                            zone2Done = 1,
+                            mobilityDone = 0,
+                            zone5Done = 0,
+                        ),
+                    targets =
+                        RollingTargetCounts(
+                            strengthTarget = 2,
+                            zone2Target = 2,
+                            mobilityTarget = 1,
+                            zone5Target = 1,
+                        ),
+                    zone5DoneRolling7d = 2,
+                ),
+            )
+
+        assertEquals(MicrodoseSessionType.ZONE2, decision.sessionType)
     }
 
     @Test
