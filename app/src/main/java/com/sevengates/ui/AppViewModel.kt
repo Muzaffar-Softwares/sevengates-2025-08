@@ -2000,6 +2000,7 @@ class AppViewModel(
         readinessEntity: MicrodoseReadinessCheckEntity,
     ): MicrodoseDecisionInput {
         val rollingDone = rollingDoneCounts(dateEpochDay)
+        val zone5DoneRolling7d = zone5DoneRolling7d(dateEpochDay)
         val targets = targetCountsFor(lastMicrodoseTrainingAge)
         val sessionsInRollingWindow = sessionDao.findSince(rollingWindowStartEpochDay(dateEpochDay))
         return MicrodoseDecisionInput(
@@ -2011,6 +2012,7 @@ class AppViewModel(
                     energy = parseEnergyLevel(readinessEntity.energy),
                 ),
             rollingDone = rollingDone,
+            zone5DoneRolling7d = zone5DoneRolling7d,
             targets = targets,
             lastStrengthEpochDay = sessionDao.latestSessionDateEpochDayByType(SessionType.STRENGTH),
             lastZone5EpochDay = sessionDao.latestSessionDateEpochDayByType(SessionType.ZONE5),
@@ -2033,6 +2035,11 @@ class AppViewModel(
             mobilityDone = sessions.count { it.type == SessionType.MOBILITY },
             zone5Done = sessions.count { it.type == SessionType.ZONE5 },
         )
+    }
+
+    private fun zone5DoneRolling7d(dateEpochDay: Long): Int {
+        val sessions = sessionDao.findSince(dateEpochDay - 6L)
+        return sessions.count { it.type == SessionType.ZONE5 }
     }
 
     private fun rollingWindowStartEpochDay(dateEpochDay: Long): Long {
