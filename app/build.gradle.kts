@@ -70,6 +70,11 @@ android {
             it.useJUnitPlatform()
             // Fail fast on runaway tests
             it.systemProperty("junit.jupiter.execution.timeout.default", "30s")
+            if (System.getenv("CI") == "true") {
+                // Work around intermittent Temurin 17 C2 SIGSEGV in GitHub Actions test JVMs.
+                it.jvmArgs("-XX:TieredStopAtLevel=1")
+                it.maxParallelForks = 1
+            }
         }
     }
 
