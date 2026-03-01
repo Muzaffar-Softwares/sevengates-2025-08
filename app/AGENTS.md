@@ -1,7 +1,7 @@
 # App Module Agent Guide
 
 ## Package Identity
-- Single Android app module using Kotlin + Jetpack Compose with the SevenGates design system.
+- Single Android app module using Kotlin + Jetpack Compose with the SevenDomains design system.
 - Domain stays pure Kotlin (no Android deps); UI uses `com.sevengates.designsystem` components and tokens.
 
 ## Setup & Run
