@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package com.sevengates
 
 import android.Manifest
@@ -52,13 +54,19 @@ import com.sevengates.ui.AppViewModel
 import com.sevengates.ui.AppViewModelDependencies
 import com.sevengates.ui.AppViewModelFactory
 import com.sevengates.ui.DailyLogEntry
+import com.sevengates.ui.HistoryDetailScreen
+import com.sevengates.ui.HistoryScreen
 import com.sevengates.ui.LogSessionScreen
+import com.sevengates.ui.MobilitySessionScreen
 import com.sevengates.ui.OnboardingScreen
 import com.sevengates.ui.OnboardingUiState
+import com.sevengates.ui.PowerPrimerScreen
 import com.sevengates.ui.ProfileScreenCallbacks
 import com.sevengates.ui.SessionSummaryScreen
 import com.sevengates.ui.SnackScheduleInfo
 import com.sevengates.ui.UserProfile
+import com.sevengates.ui.WeekTargetsScreen
+import com.sevengates.ui.Zone2SessionScreen
 import com.sevengates.ui.Zone5SessionScreen
 import com.sevengates.ui.components.BackTopAppBar
 import kotlinx.coroutines.CoroutineScope
@@ -149,6 +157,11 @@ class MainActivity : ComponentActivity() {
                             },
                             onSelectSnackSound = { viewModel.onMovementSnackSoundSelected(it) },
                             onSelectAlarmMode = { viewModel.onMovementSnackAlarmModeSelected(it) },
+                            onSelectPlanEquipment = { viewModel.onPlanEquipmentSelected(it) },
+                            onToggleConstraintRegion = { viewModel.onConstraintRegionToggled(it) },
+                            onToggleAdvancedLogging = { viewModel.onAdvancedLoggingToggled(it) },
+                            onToggleAdvancedMode = { viewModel.onAdvancedModeToggled(it) },
+                            onResetPlan = { viewModel.onResetPlanRequested() },
                         )
 
                     renderAppState(
@@ -208,6 +221,11 @@ class MainActivity : ComponentActivity() {
                         onAddSet = { exercise -> viewModel.addSet(exercise) },
                         onCompleteExercise = { exercise -> viewModel.completeExercise(exercise) },
                         onSelectTab = { viewModel.selectTab(it) },
+                        onOpenHistory = { viewModel.openHistory() },
+                        onOpenHistoryDetail = { viewModel.openHistoryDetail(it) },
+                        onDismissHistory = { viewModel.dismissHistory() },
+                        onDismissHistoryDetail = { viewModel.dismissHistoryDetail() },
+                        onViewWeek = { viewModel.openWeekTargets() },
                         onCompleteLesson = { viewModel.completeLesson(it) },
                         profileCallbacks = profileCallbacks,
                         onNavigateBack = { onBackPressedDispatcher.onBackPressed() },
@@ -218,6 +236,20 @@ class MainActivity : ComponentActivity() {
                         onZone5PainRegionSelected = { viewModel.onZone5PainRegionSelected(it) },
                         onCompleteZone5Session = { viewModel.completeZone5Session() },
                         onCancelZone5Session = { viewModel.cancelZone5Session() },
+                        onZone2MinutesLoggedChanged = { viewModel.onZone2MinutesLoggedChanged(it) },
+                        onCompleteZone2Session = { viewModel.completeZone2Session() },
+                        onCancelZone2Session = { viewModel.cancelZone2Session() },
+                        onMobilityMinutesLoggedChanged = { viewModel.onMobilityMinutesLoggedChanged(it) },
+                        onCompleteMobilitySession = { viewModel.completeMobilitySession() },
+                        onCancelMobilitySession = { viewModel.cancelMobilitySession() },
+                        onPowerPrimerCompletedChanged = { viewModel.onPowerPrimerCompletedChanged(it) },
+                        onPowerPrimerQuietLandingsChanged = { viewModel.onPowerPrimerQuietLandingsChanged(it) },
+                        onPowerPrimerPainLevelChanged = { viewModel.onPowerPrimerPainLevelChanged(it) },
+                        onPowerPrimerPainRegionChanged = { viewModel.onPowerPrimerPainRegionChanged(it) },
+                        onContinueFromPowerPrimer = { viewModel.completePowerPrimerAndStartStrength() },
+                        onSkipPowerPrimer = { viewModel.skipPowerPrimerAndStartStrength() },
+                        onCancelPowerPrimer = { viewModel.cancelPowerPrimer() },
+                        onDismissWeekTargets = { viewModel.dismissWeekTargets() },
                         onFoundationDrillClick = { viewModel.onFoundationDrillClick(it) },
                         onFoundationComplete = { viewModel.onFoundationComplete() },
                         onFoundationBalanceLog = { left, right ->
@@ -301,6 +333,11 @@ private fun renderAppState(
     onAddSet: (String) -> Unit,
     onCompleteExercise: (String) -> Unit,
     onSelectTab: (AppTab) -> Unit,
+    onOpenHistory: () -> Unit,
+    onOpenHistoryDetail: (Long) -> Unit,
+    onDismissHistory: () -> Unit,
+    onDismissHistoryDetail: () -> Unit,
+    onViewWeek: () -> Unit,
     onCompleteLesson: (String) -> Unit,
     profileCallbacks: ProfileScreenCallbacks,
     onNavigateBack: () -> Unit,
@@ -311,6 +348,20 @@ private fun renderAppState(
     onZone5PainRegionSelected: (PainRegion?) -> Unit,
     onCompleteZone5Session: () -> Unit,
     onCancelZone5Session: () -> Unit,
+    onZone2MinutesLoggedChanged: (Int?) -> Unit,
+    onCompleteZone2Session: () -> Unit,
+    onCancelZone2Session: () -> Unit,
+    onMobilityMinutesLoggedChanged: (Int?) -> Unit,
+    onCompleteMobilitySession: () -> Unit,
+    onCancelMobilitySession: () -> Unit,
+    onPowerPrimerCompletedChanged: (Boolean) -> Unit,
+    onPowerPrimerQuietLandingsChanged: (Boolean) -> Unit,
+    onPowerPrimerPainLevelChanged: (PainLevel) -> Unit,
+    onPowerPrimerPainRegionChanged: (PainRegion?) -> Unit,
+    onContinueFromPowerPrimer: () -> Unit,
+    onSkipPowerPrimer: () -> Unit,
+    onCancelPowerPrimer: () -> Unit,
+    onDismissWeekTargets: () -> Unit,
     onFoundationDrillClick: (com.sevengates.data.FoundationDrill) -> Unit = {},
     onFoundationComplete: () -> Unit = {},
     onFoundationBalanceLog: (Int, Int) -> Unit = { _, _ -> },
@@ -332,9 +383,11 @@ private fun renderAppState(
                 uiState = uiState,
                 currentTab = route.tab,
                 onSelectTab = onSelectTab,
+                onOpenHistory = onOpenHistory,
                 onDailyLogChange = onDailyLogChange,
                 onMicrodoseReadinessSubmitted = onMicrodoseReadinessSubmitted,
                 onStartSession = onStartSession,
+                onViewWeek = onViewWeek,
                 onScheduleSnack = onScheduleSnack,
                 onCompleteLesson = onCompleteLesson,
                 profileCallbacks = profileCallbacks,
@@ -374,6 +427,47 @@ private fun renderAppState(
                 onPainRegionSelected = onZone5PainRegionSelected,
                 onComplete = onCompleteZone5Session,
                 onBack = onCancelZone5Session,
+            )
+        AppRoute.Zone2Session ->
+            Zone2SessionRoute(
+                uiState = uiState,
+                onMinutesLoggedChanged = onZone2MinutesLoggedChanged,
+                onComplete = onCompleteZone2Session,
+                onBack = onCancelZone2Session,
+            )
+        AppRoute.MobilitySession ->
+            MobilitySessionRoute(
+                uiState = uiState,
+                onMinutesLoggedChanged = onMobilityMinutesLoggedChanged,
+                onComplete = onCompleteMobilitySession,
+                onBack = onCancelMobilitySession,
+            )
+        AppRoute.PowerPrimer ->
+            PowerPrimerRoute(
+                uiState = uiState,
+                onCompletedChanged = onPowerPrimerCompletedChanged,
+                onQuietLandingsChanged = onPowerPrimerQuietLandingsChanged,
+                onPainLevelChanged = onPowerPrimerPainLevelChanged,
+                onPainRegionChanged = onPowerPrimerPainRegionChanged,
+                onContinue = onContinueFromPowerPrimer,
+                onSkip = onSkipPowerPrimer,
+                onBack = onCancelPowerPrimer,
+            )
+        AppRoute.WeekTargets ->
+            WeekTargetsRoute(
+                uiState = uiState,
+                onBack = onDismissWeekTargets,
+            )
+        AppRoute.History ->
+            HistoryRoute(
+                uiState = uiState,
+                onOpenSession = onOpenHistoryDetail,
+                onBack = onDismissHistory,
+            )
+        AppRoute.HistoryDetail ->
+            HistoryDetailRoute(
+                uiState = uiState,
+                onBack = onDismissHistoryDetail,
             )
         AppRoute.SessionSummary ->
             SessionSummaryRoute(
@@ -467,9 +561,11 @@ private fun TabRoute(
     uiState: AppUiState,
     currentTab: AppTab,
     onSelectTab: (AppTab) -> Unit,
+    onOpenHistory: () -> Unit,
     onDailyLogChange: (DailyLogEntry) -> Unit,
     onMicrodoseReadinessSubmitted: (PainLevel, PainRegion?, EnergyLevel) -> Unit,
     onStartSession: () -> Unit,
+    onViewWeek: () -> Unit,
     onScheduleSnack: () -> Unit,
     onCompleteLesson: (String) -> Unit,
     profileCallbacks: ProfileScreenCallbacks,
@@ -485,9 +581,11 @@ private fun TabRoute(
         uiState = uiState,
         currentTab = currentTab,
         onSelectTab = onSelectTab,
+        onOpenHistory = onOpenHistory,
         onDailyLogChange = onDailyLogChange,
         onMicrodoseReadinessSubmitted = onMicrodoseReadinessSubmitted,
         onStartSession = onStartSession,
+        onViewWeek = onViewWeek,
         onScheduleSnack = onScheduleSnack,
         onCompleteLesson = onCompleteLesson,
         profileCallbacks = profileCallbacks,
@@ -499,6 +597,71 @@ private fun TabRoute(
         onFoundationRegress = onFoundationRegress,
         onToggleSnacksExpanded = onToggleSnacksExpanded,
     )
+}
+
+@Suppress("LongParameterList", "FunctionName")
+@Composable
+private fun Zone2SessionRoute(
+    uiState: AppUiState,
+    onMinutesLoggedChanged: (Int?) -> Unit,
+    onComplete: () -> Unit,
+    onBack: () -> Unit,
+) {
+    BackHandler(onBack = onBack)
+    uiState.zone2Session?.let { zone2State ->
+        Zone2SessionScreen(
+            state = zone2State,
+            onMinutesLoggedChanged = onMinutesLoggedChanged,
+            onComplete = onComplete,
+            onBack = onBack,
+        )
+    } ?: loadingScreen()
+}
+
+@Suppress("LongParameterList", "FunctionName")
+@Composable
+private fun MobilitySessionRoute(
+    uiState: AppUiState,
+    onMinutesLoggedChanged: (Int?) -> Unit,
+    onComplete: () -> Unit,
+    onBack: () -> Unit,
+) {
+    BackHandler(onBack = onBack)
+    uiState.mobilitySession?.let { mobilityState ->
+        MobilitySessionScreen(
+            state = mobilityState,
+            onMinutesLoggedChanged = onMinutesLoggedChanged,
+            onComplete = onComplete,
+            onBack = onBack,
+        )
+    } ?: loadingScreen()
+}
+
+@Suppress("LongParameterList", "FunctionName")
+@Composable
+private fun PowerPrimerRoute(
+    uiState: AppUiState,
+    onCompletedChanged: (Boolean) -> Unit,
+    onQuietLandingsChanged: (Boolean) -> Unit,
+    onPainLevelChanged: (PainLevel) -> Unit,
+    onPainRegionChanged: (PainRegion?) -> Unit,
+    onContinue: () -> Unit,
+    onSkip: () -> Unit,
+    onBack: () -> Unit,
+) {
+    BackHandler(onBack = onBack)
+    uiState.powerPrimerSession?.let { primerState ->
+        PowerPrimerScreen(
+            state = primerState,
+            onCompletedChanged = onCompletedChanged,
+            onQuietLandingsChanged = onQuietLandingsChanged,
+            onPainLevelChanged = onPainLevelChanged,
+            onPainRegionChanged = onPainRegionChanged,
+            onContinueToStrength = onContinue,
+            onSkip = onSkip,
+            onBack = onBack,
+        )
+    } ?: loadingScreen()
 }
 
 @Suppress("LongParameterList", "FunctionName")
@@ -589,9 +752,11 @@ private fun MainScaffold(
     uiState: AppUiState,
     currentTab: AppTab,
     onSelectTab: (AppTab) -> Unit,
+    onOpenHistory: () -> Unit,
     onDailyLogChange: (DailyLogEntry) -> Unit,
     onMicrodoseReadinessSubmitted: (PainLevel, PainRegion?, EnergyLevel) -> Unit,
     onStartSession: () -> Unit,
+    onViewWeek: () -> Unit,
     onScheduleSnack: () -> Unit,
     onCompleteLesson: (String) -> Unit,
     profileCallbacks: ProfileScreenCallbacks,
@@ -624,6 +789,8 @@ private fun MainScaffold(
                         onDailyLogChange = onDailyLogChange,
                         onMicrodoseReadinessSubmitted = onMicrodoseReadinessSubmitted,
                         onStartSession = onStartSession,
+                        onViewSession = onOpenHistory,
+                        onViewWeek = onViewWeek,
                         onScheduleSnack = onScheduleSnack,
                         onToggleSnacksExpanded = onToggleSnacksExpanded,
                         onFoundationDrillClick = onFoundationDrillClick,
@@ -639,4 +806,43 @@ private fun MainScaffold(
             }
         }
     }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun WeekTargetsRoute(
+    uiState: AppUiState,
+    onBack: () -> Unit,
+) {
+    BackHandler(onBack = onBack)
+    uiState.weekTargets?.let { state ->
+        WeekTargetsScreen(state = state, onBack = onBack)
+    } ?: loadingScreen()
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun HistoryRoute(
+    uiState: AppUiState,
+    onOpenSession: (Long) -> Unit,
+    onBack: () -> Unit,
+) {
+    BackHandler(onBack = onBack)
+    HistoryScreen(
+        items = uiState.historyItems,
+        onOpenSession = onOpenSession,
+        onBack = onBack,
+    )
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun HistoryDetailRoute(
+    uiState: AppUiState,
+    onBack: () -> Unit,
+) {
+    BackHandler(onBack = onBack)
+    uiState.historyDetail?.let { detail ->
+        HistoryDetailScreen(detail = detail, onBack = onBack)
+    } ?: loadingScreen()
 }

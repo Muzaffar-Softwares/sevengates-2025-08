@@ -30,6 +30,7 @@ data class WeeklyTargetsConfig(
     val zone5Defaults: Map<MicrodoseTrainingAge, Int>,
     val zone5MaxPerWeek: Int,
     val rollingWindowDays: Int,
+    val minStrengthFloor: Int = 0,
 )
 
 data class BaseTargets(

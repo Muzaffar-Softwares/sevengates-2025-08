@@ -56,6 +56,11 @@ data class SettingsUiState(
     val autoStartRest: Boolean,
     val healthIntegration: HealthIntegrationUi,
     val movementSnackConfig: com.sevengates.data.MovementSnackConfig,
+    val selectedEquipment: EquipmentOption,
+    val equipmentOptions: List<EquipmentOption>,
+    val constraintRegions: Set<PainRegion>,
+    val advancedLoggingEnabled: Boolean,
+    val advancedModeEnabled: Boolean,
 )
 
 data class HealthIntegrationUi(
@@ -358,10 +363,17 @@ data class SetLogDraft(
     val completedSeconds: Int? = null,
 )
 
+enum class StrengthSessionMode {
+    PLANNED,
+    MODIFIED,
+}
+
 data class SessionLogDraft(
     val draftId: String,
     val sets: List<SetLogDraft>,
     val durationMinutes: Int,
+    val mode: StrengthSessionMode = StrengthSessionMode.PLANNED,
+    val modeReason: String? = null,
     val activeToast: CoachToastUi? = null,
     val missingRirSetIds: Set<String> = emptySet(),
     val foundationState: FoundationUiState? = null,
@@ -393,6 +405,45 @@ data class Zone5SessionUiState(
     val painRegion: PainRegion? = null,
 )
 
+data class Zone2SessionUiState(
+    val targetDurationMinutes: Int,
+    val cue: String,
+    val optionalMinutesLogged: Int? = null,
+)
+
+data class MobilitySessionUiState(
+    val targetDurationMinutes: Int,
+    val recipe: String,
+    val optionalMinutesLogged: Int? = null,
+)
+
+data class WeekTargetsUiState(
+    val rollingTargets: RollingTargetsUiState,
+    val nextBestSessionLabel: String,
+    val note: String = "No overdue sessions; focus on hitting rolling targets.",
+)
+
+data class HistoryItemUi(
+    val sessionId: Long,
+    val dateLabel: String,
+    val sessionTypeLabel: String,
+    val durationLabel: String,
+)
+
+data class HistoryDetailUi(
+    val sessionId: Long,
+    val headline: String,
+    val details: List<String>,
+)
+
+data class PowerPrimerUiState(
+    val targetDurationMinutes: Int = 3,
+    val completed: Boolean = true,
+    val quietLandings: Boolean = true,
+    val painLevel: PainLevel = PainLevel.NONE,
+    val painRegion: PainRegion? = null,
+)
+
 sealed interface AppRoute {
     object Loading : AppRoute
 
@@ -403,6 +454,18 @@ sealed interface AppRoute {
     object LogSession : AppRoute
 
     object Zone5Session : AppRoute
+
+    object Zone2Session : AppRoute
+
+    object MobilitySession : AppRoute
+
+    object PowerPrimer : AppRoute
+
+    object WeekTargets : AppRoute
+
+    object History : AppRoute
+
+    object HistoryDetail : AppRoute
 
     object SessionSummary : AppRoute
 }
@@ -418,6 +481,12 @@ data class AppUiState(
     val learn: LearnUiState? = null,
     val sessionDraft: SessionLogDraft? = null,
     val zone5Session: Zone5SessionUiState? = null,
+    val zone2Session: Zone2SessionUiState? = null,
+    val mobilitySession: MobilitySessionUiState? = null,
+    val powerPrimerSession: PowerPrimerUiState? = null,
+    val weekTargets: WeekTargetsUiState? = null,
+    val historyItems: List<HistoryItemUi> = emptyList(),
+    val historyDetail: HistoryDetailUi? = null,
     val summary: SessionSummaryUi? = null,
     val featureFlags: Map<String, String> = emptyMap(),
 )

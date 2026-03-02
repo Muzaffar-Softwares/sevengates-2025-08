@@ -1,3 +1,5 @@
+@file:Suppress("MaxLineLength")
+
 package com.sevengates.domain.microdose
 
 /**
@@ -30,7 +32,10 @@ class MicrodoseEngine(
                 true
             } else {
                 input.lastStrengthEpochDay == null ||
-                    (input.dateEpochDay - input.lastStrengthEpochDay) >= 2L
+                    (input.dateEpochDay - input.lastStrengthEpochDay) >=
+                    minDaysForHours(
+                        config.sessionSelection.spacingRules.minHoursBetweenStrength,
+                    )
             }
 
         return when (readinessState) {
@@ -42,7 +47,7 @@ class MicrodoseEngine(
                 )
 
             ReadinessState.YELLOW ->
-                if (strengthNeeded) {
+                if (strengthNeeded && strengthSpacingOk) {
                     decision(
                         sessionType = MicrodoseSessionType.STRENGTH_MODIFIED,
                         readinessState = readinessState,
@@ -125,12 +130,16 @@ class MicrodoseEngine(
 
         val spacingOk =
             input.lastZone5EpochDay == null ||
-                (input.dateEpochDay - input.lastZone5EpochDay) >= 2L
+                (input.dateEpochDay - input.lastZone5EpochDay) >=
+                minDaysForHours(
+                    config.zone5.caps.minHoursBetweenZone5,
+                )
         if (!spacingOk) return null
 
         // Stacking blocks: enforce via explicit logged state when available.
-        if (input.sameDayHasStrengthLogged) return null
-        if (input.sameDayHasPlyometricsPrimerLogged) return null
+        val stackingBlocks = config.zone5.stackingBlocks.blockIfSameDayHas
+        if ("STRENGTH_PLANNED" in stackingBlocks && input.sameDayHasStrengthLogged) return null
+        if ("PLYOMETRICS_PRIMER" in stackingBlocks && input.sameDayHasPlyometricsPrimerLogged) return null
 
         return decision(
             sessionType = MicrodoseSessionType.ZONE5,
@@ -163,5 +172,10 @@ class MicrodoseEngine(
             "energy" -> check.energy.name.equals(condition.equals, ignoreCase = true)
             else -> false
         }
+    }
+
+    private fun minDaysForHours(hours: Int): Long {
+        val normalizedHours = hours.coerceAtLeast(1)
+        return ((normalizedHours + 23) / 24).toLong()
     }
 }

@@ -134,6 +134,9 @@ private fun LogSessionContent(
                 onRegress = onFoundationRegress,
             )
         }
+        if (draft.mode == StrengthSessionMode.MODIFIED) {
+            ModifiedStrengthBanner(reason = draft.modeReason)
+        }
         draft.activeToast?.let { CoachToastCard(it) }
         LogSessionExercises(
             groupedSets = groupedSets,
@@ -153,6 +156,36 @@ private fun LogSessionContent(
             onSave = onSave,
             onScheduleSnack = onScheduleSnack,
         )
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun ModifiedStrengthBanner(reason: String?) {
+    SevenCard(
+        modifier = Modifier.fillMaxWidth().testTag("LogSession-ModifiedBanner"),
+        border = BorderStroke(1.dp, SevenTheme.colors.tertiary),
+    ) {
+        Column(
+            modifier = Modifier.padding(SevenTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+        ) {
+            SevenText(
+                text = "Modified for recovery",
+                sevenStyle = SevenTextStyle.TitleSmall,
+                color = SevenTheme.colors.tertiary,
+            )
+            SevenText(
+                text = reason ?: "Lower volume/intensity today to protect recovery.",
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+            SevenText(
+                text = "Keep effort submaximal and avoid pushing grinders.",
+                sevenStyle = SevenTextStyle.BodySmall,
+                color = SevenTheme.colors.onSurfaceVariant,
+            )
+        }
     }
 }
 

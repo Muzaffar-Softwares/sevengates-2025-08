@@ -104,6 +104,7 @@ class MicrodoseRulesLoader {
             zone5Defaults = zone5Defaults,
             zone5MaxPerWeek = obj.getInt("zone5_max_per_week"),
             rollingWindowDays = obj.getInt("rolling_window_days"),
+            minStrengthFloor = obj.optInt("min_strength_floor", 0),
         )
     }
 
