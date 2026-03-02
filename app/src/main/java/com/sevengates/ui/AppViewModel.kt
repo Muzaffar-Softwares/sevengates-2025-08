@@ -699,7 +699,9 @@ class AppViewModel(
                 mode = mode,
                 modeReason = modeReason,
             )
-            onSnacksPaused(pausedSnacks)
+            withContext(Dispatchers.Main) {
+                onSnacksPaused(pausedSnacks)
+            }
         }
     }
 
@@ -742,7 +744,13 @@ class AppViewModel(
         val recentReadiness = microdoseReadinessDao.findSince(sinceEpochDay)
         val redCount =
             recentReadiness.count { entity ->
-                parsePainLevel(entity.painLevel) == PainLevel.SIGNIFICANT
+                microdoseEngine.readinessStateFor(
+                    MicrodoseReadinessCheck(
+                        painLevel = parsePainLevel(entity.painLevel),
+                        painRegion = parsePainRegion(entity.painRegion) ?: PainRegion.NONE,
+                        energy = parseEnergyLevel(entity.energy),
+                    ),
+                ) == ReadinessState.RED
             }
         val hasSignificantPain = recentReadiness.any { parsePainLevel(it.painLevel) == PainLevel.SIGNIFICANT }
         return redCount >= 2 || hasSignificantPain
@@ -887,9 +895,10 @@ class AppViewModel(
         }
         val limitedExercises = draft.sets.map { it.exercise }.distinct().take(4).toSet()
         val limitedSets = draft.sets.filter { it.exercise in limitedExercises }
-        val missing = computeMissingRir(limitedSets)
+        val recalculatedSets = recomputeAdvice(limitedSets, mode = StrengthSessionMode.MODIFIED)
+        val missing = computeMissingRir(recalculatedSets)
         return draft.copy(
-            sets = limitedSets,
+            sets = recalculatedSets,
             mode = StrengthSessionMode.MODIFIED,
             modeReason = reason ?: "Reduced volume to support recovery.",
             missingRirSetIds = missing,
@@ -1488,10 +1497,14 @@ class AppViewModel(
 
     fun dismissHistory() {
         _uiState.update { state ->
-            state.copy(
-                route = AppRoute.Tab(state.currentTab),
-                historyDetail = null,
-            )
+            if (state.route != AppRoute.History) {
+                state
+            } else {
+                state.copy(
+                    route = AppRoute.Tab(state.currentTab),
+                    historyDetail = null,
+                )
+            }
         }
     }
 
