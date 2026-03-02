@@ -572,19 +572,19 @@ class AppViewModel(
     fun startSession(onSnacksPaused: (List<SnackScheduleInfo>) -> Unit = {}) {
         val profile = _uiState.value.profile ?: return
         val today = _uiState.value.today ?: return
-        val todayEpochDay = LocalDate.now(clock).toEpochDay()
-        val recommendation = microdoseRecommendationDao.getByDate(todayEpochDay)
-        val recommendedType =
-            parseSessionType(
-                recommendation?.sessionType ?: MicrodoseSessionType.STRENGTH_PLANNED.name,
-            )
-        val forceModifiedStrength = shouldForceModifiedStrength(todayEpochDay)
-        when (recommendedType) {
-            MicrodoseSessionType.ZONE5 -> {
-                viewModelScope.launch(ioDispatcher) {
+        viewModelScope.launch(ioDispatcher) {
+            val todayEpochDay = LocalDate.now(clock).toEpochDay()
+            val recommendation = microdoseRecommendationDao.getByDate(todayEpochDay)
+            val recommendedType =
+                parseSessionType(
+                    recommendation?.sessionType ?: MicrodoseSessionType.STRENGTH_PLANNED.name,
+                )
+            when (recommendedType) {
+                MicrodoseSessionType.ZONE5 -> {
                     val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
                     val pausedSnacks = pauseMovementSnacks(pauseUntil)
                     val zone5State = buildZone5SessionState()
+                    val snackCount = loadSnackCount()
                     withContext(Dispatchers.Main) {
                         _uiState.value =
                             _uiState.value.copy(
@@ -593,20 +593,19 @@ class AppViewModel(
                                 mobilitySession = null,
                                 powerPrimerSession = null,
                                 route = AppRoute.Zone5Session,
-                                today = today.copy(snackDueCount = loadSnackCount()),
+                                today = today.copy(snackDueCount = snackCount),
                                 sessionDraft = null,
                                 summary = null,
                             )
                         onSnacksPaused(pausedSnacks)
                     }
+                    return@launch
                 }
-                return
-            }
 
-            MicrodoseSessionType.ZONE2 -> {
-                viewModelScope.launch(ioDispatcher) {
+                MicrodoseSessionType.ZONE2 -> {
                     val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
                     val pausedSnacks = pauseMovementSnacks(pauseUntil)
+                    val snackCount = loadSnackCount()
                     withContext(Dispatchers.Main) {
                         _uiState.value =
                             _uiState.value.copy(
@@ -615,23 +614,22 @@ class AppViewModel(
                                 mobilitySession = null,
                                 powerPrimerSession = null,
                                 route = AppRoute.Zone2Session,
-                                today = today.copy(snackDueCount = loadSnackCount()),
+                                today = today.copy(snackDueCount = snackCount),
                                 sessionDraft = null,
                                 summary = null,
                             )
                         onSnacksPaused(pausedSnacks)
                     }
+                    return@launch
                 }
-                return
-            }
 
-            MicrodoseSessionType.ZONE2_OR_MOBILITY,
-            MicrodoseSessionType.MOBILITY_RECOVERY,
-            MicrodoseSessionType.REST,
-            -> {
-                viewModelScope.launch(ioDispatcher) {
+                MicrodoseSessionType.ZONE2_OR_MOBILITY,
+                MicrodoseSessionType.MOBILITY_RECOVERY,
+                MicrodoseSessionType.REST,
+                -> {
                     val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
                     val pausedSnacks = pauseMovementSnacks(pauseUntil)
+                    val snackCount = loadSnackCount()
                     withContext(Dispatchers.Main) {
                         _uiState.value =
                             _uiState.value.copy(
@@ -640,23 +638,22 @@ class AppViewModel(
                                 zone2Session = null,
                                 powerPrimerSession = null,
                                 route = AppRoute.MobilitySession,
-                                today = today.copy(snackDueCount = loadSnackCount()),
+                                today = today.copy(snackDueCount = snackCount),
                                 sessionDraft = null,
                                 summary = null,
                             )
                         onSnacksPaused(pausedSnacks)
                     }
+                    return@launch
                 }
-                return
+
+                MicrodoseSessionType.STRENGTH_PLANNED,
+                MicrodoseSessionType.STRENGTH_MODIFIED,
+                -> Unit
             }
 
-            MicrodoseSessionType.STRENGTH_PLANNED,
-            MicrodoseSessionType.STRENGTH_MODIFIED,
-            -> Unit
-        }
-
-        if (!forceModifiedStrength && shouldStartPowerPrimer(todayEpochDay, recommendedType)) {
-            viewModelScope.launch(ioDispatcher) {
+            val forceModifiedStrength = shouldForceModifiedStrength(todayEpochDay)
+            if (!forceModifiedStrength && shouldStartPowerPrimer(todayEpochDay, recommendedType)) {
                 val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
                 val pausedSnacks = pauseMovementSnacks(pauseUntil)
                 val snackCount = loadSnackCount()
@@ -674,11 +671,9 @@ class AppViewModel(
                         )
                     onSnacksPaused(pausedSnacks)
                 }
+                return@launch
             }
-            return
-        }
 
-        viewModelScope.launch(ioDispatcher) {
             val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
             val pausedSnacks = pauseMovementSnacks(pauseUntil)
             val mode =
@@ -804,7 +799,8 @@ class AppViewModel(
                     ),
                 )
             }
-            if (primer.painLevel == PainLevel.SIGNIFICANT) {
+            val significantPainReported = primer.painLevel == PainLevel.SIGNIFICANT
+            if (significantPainReported) {
                 val pauseUntil = todayEpochDay + 7L
                 preferencesRepository.setPlyoPausedUntilEpochDay(pauseUntil)
                 lastPlyoPausedUntilEpochDay = pauseUntil
@@ -812,8 +808,13 @@ class AppViewModel(
             openStrengthDraft(
                 profile = profile,
                 today = today,
-                mode = StrengthSessionMode.PLANNED,
-                modeReason = "Power primer complete. Continue with planned strength.",
+                mode = if (significantPainReported) StrengthSessionMode.MODIFIED else StrengthSessionMode.PLANNED,
+                modeReason =
+                    if (significantPainReported) {
+                        "Significant pain reported during power primer; reduced volume for recovery."
+                    } else {
+                        "Power primer complete. Continue with planned strength."
+                    },
             )
         }
     }
@@ -853,6 +854,7 @@ class AppViewModel(
         val draftId = resolveDraftId()
         val existing = _uiState.value.sessionDraft
         if (existing != null && existing.draftId == draftId) {
+            val updatedDraft = applyStrengthMode(existing, mode = mode, reason = modeReason)
             withContext(Dispatchers.Main) {
                 _uiState.value =
                     _uiState.value.copy(
@@ -860,7 +862,7 @@ class AppViewModel(
                         zone5Session = null,
                         zone2Session = null,
                         mobilitySession = null,
-                        sessionDraft = existing.copy(mode = mode, modeReason = modeReason),
+                        sessionDraft = updatedDraft,
                         route = AppRoute.LogSession,
                     )
             }
