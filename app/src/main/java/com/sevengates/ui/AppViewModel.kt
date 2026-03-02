@@ -316,19 +316,19 @@ class AppViewModel(
         viewModelScope.launch {
             preferencesRepository.microdoseTrainingAgeFlow.collectLatest { trainingAge ->
                 lastMicrodoseTrainingAge = trainingAge
-                refreshTodayForCurrentProfile()
+                refreshTodayForCurrentProfile(forceRecomputeRecommendation = true)
             }
         }
         viewModelScope.launch {
             preferencesRepository.symptomFlagsAnyFlow.collectLatest { symptomFlagsAny ->
                 lastSymptomFlagsAny = symptomFlagsAny
-                refreshTodayForCurrentProfile()
+                refreshTodayForCurrentProfile(forceRecomputeRecommendation = true)
             }
         }
         viewModelScope.launch {
             preferencesRepository.zone5PausedUntilEpochDayFlow.collectLatest { pausedUntil ->
                 lastZone5PausedUntilEpochDay = pausedUntil
-                refreshTodayForCurrentProfile()
+                refreshTodayForCurrentProfile(forceRecomputeRecommendation = true)
             }
         }
         viewModelScope.launch {
@@ -431,9 +431,15 @@ class AppViewModel(
         }
     }
 
-    private fun refreshTodayForCurrentProfile() {
+    private fun refreshTodayForCurrentProfile(forceRecomputeRecommendation: Boolean = false) {
         val profile = _uiState.value.profile ?: return
         val foundationProgress = _uiState.value.today?.foundationState?.progress
+        if (forceRecomputeRecommendation) {
+            ensureTodayMicrodoseRecommendation(
+                dateEpochDay = LocalDate.now(clock).toEpochDay(),
+                forceRecompute = true,
+            )
+        }
         _uiState.update { state ->
             state.copy(today = buildTodayState(profile, foundationProgress = foundationProgress))
         }
@@ -653,12 +659,13 @@ class AppViewModel(
             viewModelScope.launch(ioDispatcher) {
                 val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
                 val pausedSnacks = pauseMovementSnacks(pauseUntil)
+                val snackCount = loadSnackCount()
                 withContext(Dispatchers.Main) {
                     _uiState.value =
                         _uiState.value.copy(
                             powerPrimerSession = PowerPrimerUiState(),
                             route = AppRoute.PowerPrimer,
-                            today = today.copy(snackDueCount = loadSnackCount()),
+                            today = today.copy(snackDueCount = snackCount),
                             sessionDraft = null,
                             zone5Session = null,
                             zone2Session = null,
@@ -2641,10 +2648,10 @@ class AppViewModel(
         dateEpochDay: Long,
         readinessEntity: MicrodoseReadinessCheckEntity,
     ): MicrodoseDecisionInput {
-        val rollingDone = rollingDoneCounts(dateEpochDay)
+        val sessionsInRollingWindow = sessionDao.findSince(rollingWindowStartEpochDay(dateEpochDay))
+        val rollingDone = rollingDoneCounts(sessionsInRollingWindow)
+        val zone5DoneRolling7d = zone5DoneRolling7d(dateEpochDay)
         val targets = targetCountsFor(lastMicrodoseTrainingAge)
-        val windowStart = dateEpochDay - (microdoseRulesConfig.weeklyTargets.rollingWindowDays - 1L)
-        val sessionsInWindow = sessionDao.findSince(windowStart)
         return MicrodoseDecisionInput(
             dateEpochDay = dateEpochDay,
             readinessCheck =
@@ -2654,6 +2661,7 @@ class AppViewModel(
                     energy = parseEnergyLevel(readinessEntity.energy),
                 ),
             rollingDone = rollingDone,
+            zone5DoneRolling7d = zone5DoneRolling7d,
             targets = targets,
             lastStrengthEpochDay = sessionDao.latestSessionDateEpochDayByType(SessionType.STRENGTH),
             lastZone5EpochDay = sessionDao.latestSessionDateEpochDayByType(SessionType.ZONE5),
@@ -2661,25 +2669,38 @@ class AppViewModel(
             symptomFlagsAny = lastSymptomFlagsAny,
             zone5PausedUntilEpochDay = lastZone5PausedUntilEpochDay,
             sameDayHasStrengthLogged =
-                sessionsInWindow.any { session ->
+                sessionsInRollingWindow.any { session ->
                     session.type == SessionType.STRENGTH && session.date.toEpochDay() == dateEpochDay
                 },
             sameDayHasPlyometricsPrimerLogged =
-                sessionsInWindow.any { session ->
+                sessionsInRollingWindow.any { session ->
                     session.type == SessionType.OTHER && session.date.toEpochDay() == dateEpochDay
                 },
         )
     }
 
     private fun rollingDoneCounts(dateEpochDay: Long): RollingDoneCounts {
-        val windowStart = dateEpochDay - (microdoseRulesConfig.weeklyTargets.rollingWindowDays - 1L)
-        val sessions = sessionDao.findSince(windowStart)
+        val sessions = sessionDao.findSince(rollingWindowStartEpochDay(dateEpochDay))
+        return rollingDoneCounts(sessions)
+    }
+
+    private fun rollingDoneCounts(sessions: List<Session>): RollingDoneCounts {
         return RollingDoneCounts(
             strengthDone = sessions.count { it.type == SessionType.STRENGTH },
             zone2Done = sessions.count { it.type == SessionType.CARDIO },
             mobilityDone = sessions.count { it.type == SessionType.MOBILITY },
             zone5Done = sessions.count { it.type == SessionType.ZONE5 },
         )
+    }
+
+    private fun zone5DoneRolling7d(dateEpochDay: Long): Int {
+        val sessions = sessionDao.findSince(dateEpochDay - 6L)
+        return sessions.count { it.type == SessionType.ZONE5 }
+    }
+
+    private fun rollingWindowStartEpochDay(dateEpochDay: Long): Long {
+        val rollingWindowDays = microdoseRulesConfig.weeklyTargets.rollingWindowDays.coerceAtLeast(1)
+        return dateEpochDay - (rollingWindowDays - 1).toLong()
     }
 
     private fun targetCountsFor(trainingAge: MicrodoseTrainingAge): RollingTargetCounts {

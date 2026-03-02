@@ -31,11 +31,12 @@ class MicrodoseEngine(
             if (!config.sessionSelection.spacingRules.avoidConsecutiveStrength) {
                 true
             } else {
+                val minStrengthSpacingDays =
+                    config.sessionSelection.spacingRules
+                        .minHoursBetweenStrength
+                        .toMinDaySpacing()
                 input.lastStrengthEpochDay == null ||
-                    (input.dateEpochDay - input.lastStrengthEpochDay) >=
-                    minDaysForHours(
-                        config.sessionSelection.spacingRules.minHoursBetweenStrength,
-                    )
+                    (input.dateEpochDay - input.lastStrengthEpochDay) >= minStrengthSpacingDays
             }
 
         return when (readinessState) {
@@ -111,7 +112,7 @@ class MicrodoseEngine(
         if (!zone5Needed) return null
 
         // Caps: do not recommend past the rolling cap.
-        if (input.rollingDone.zone5Done >= config.zone5.caps.maxSessionsPerRolling7d) return null
+        if (input.zone5DoneRolling7d >= config.zone5.caps.maxSessionsPerRolling7d) return null
 
         val eligibility = config.zone5.eligibility
         if (readinessState != eligibility.requireReadinessState) return null
@@ -128,18 +129,13 @@ class MicrodoseEngine(
 
         if (input.zone2SessionsCompletedTotal < eligibility.minZone2SessionsCompleted) return null
 
+        val minZone5SpacingDays = config.zone5.caps.minHoursBetweenZone5.toMinDaySpacing()
         val spacingOk =
             input.lastZone5EpochDay == null ||
-                (input.dateEpochDay - input.lastZone5EpochDay) >=
-                minDaysForHours(
-                    config.zone5.caps.minHoursBetweenZone5,
-                )
+                (input.dateEpochDay - input.lastZone5EpochDay) >= minZone5SpacingDays
         if (!spacingOk) return null
 
-        // Stacking blocks: enforce via explicit logged state when available.
-        val stackingBlocks = config.zone5.stackingBlocks.blockIfSameDayHas
-        if ("STRENGTH_PLANNED" in stackingBlocks && input.sameDayHasStrengthLogged) return null
-        if ("PLYOMETRICS_PRIMER" in stackingBlocks && input.sameDayHasPlyometricsPrimerLogged) return null
+        if (isZone5BlockedByStacking(input)) return null
 
         return decision(
             sessionType = MicrodoseSessionType.ZONE5,
@@ -174,8 +170,36 @@ class MicrodoseEngine(
         }
     }
 
-    private fun minDaysForHours(hours: Int): Long {
-        val normalizedHours = hours.coerceAtLeast(1)
-        return ((normalizedHours + 23) / 24).toLong()
+    private fun Int.toMinDaySpacing(): Long {
+        if (this <= 0) return 0L
+        // We store history at epoch-day precision, so round hours up to full days.
+        return (this + HOURS_PER_DAY - 1).toLong() / HOURS_PER_DAY
+    }
+
+    private fun isZone5BlockedByStacking(input: MicrodoseDecisionInput): Boolean {
+        val stackingBlocks =
+            config.zone5.stackingBlocks.blockIfSameDayHas
+                .map { block -> block.trim().uppercase() }
+                .toSet()
+
+        val strengthBlocked =
+            input.sameDayHasStrengthLogged &&
+                stackingBlocks.any { it in STRENGTH_STACKING_BLOCKERS }
+        val plyometricsBlocked =
+            input.sameDayHasPlyometricsPrimerLogged &&
+                STACKING_BLOCKER_PLYOMETRICS_PRIMER in stackingBlocks
+
+        return strengthBlocked || plyometricsBlocked
+    }
+
+    private companion object {
+        private const val HOURS_PER_DAY = 24
+        private const val STACKING_BLOCKER_PLYOMETRICS_PRIMER = "PLYOMETRICS_PRIMER"
+        private val STRENGTH_STACKING_BLOCKERS =
+            setOf(
+                "STRENGTH",
+                "STRENGTH_PLANNED",
+                "STRENGTH_MODIFIED",
+            )
     }
 }

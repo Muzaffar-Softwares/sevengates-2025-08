@@ -119,6 +119,10 @@ fun TodayScreen(
             RollingTargetsCard(rollingTargets)
         }
 
+        state.weekSummary?.let { weekSummary ->
+            WeekAtAGlanceCard(weekSummary = weekSummary)
+        }
+
         ReadinessCard(state)
         SessionPreviewCard(
             preview = state.sessionPreview,

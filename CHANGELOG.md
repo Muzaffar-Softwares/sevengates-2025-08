@@ -38,6 +38,10 @@ The format is based on Keep a Changelog.
   - Updated AGENTS.md Quick-Start Checklist, Development Workflow, and Testing Principles to incorporate spec phase for non-trivial features
 
 ### Fixed
+- TASK-UX-016: Restored WeekAtAGlanceCard to TodayScreen after microdose insertion regression
+  - Card was accidentally removed when MicrodoseReadinessCard and related cards were added
+  - weekSummary computation was still running with no consumer (wasteful)
+  - Card now displays after microdose cards and before ReadinessCard
 - TASK-UX-013: InlineHelpIcon now meets accessibility requirements
   - Tap target increased from 24dp to 48dp via minimumInteractiveComponentSize()
   - Added meaningful contentDescription "Help for {term}" for TalkBack users

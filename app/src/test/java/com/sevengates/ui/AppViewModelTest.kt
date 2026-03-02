@@ -476,6 +476,62 @@ class AppViewModelTest {
         }
 
     @Test
+    fun microdosePreferenceChangesForceRecommendationRecomputeForCurrentConfigVersion() =
+        runTest {
+            val todayEpochDay = LocalDate.now(clock).toEpochDay()
+            val readinessDao = mockk<MicrodoseReadinessDao>()
+            val recommendationDao = mockk<MicrodoseRecommendationDao>(relaxed = true)
+            val zone5LogDao = mockk<Zone5SessionLogDao>(relaxed = true)
+            val upserts = mutableListOf<MicrodoseDailyRecommendationEntity>()
+
+            every { readinessDao.getByDate(todayEpochDay) } returns
+                MicrodoseReadinessCheckEntity(
+                    dateEpochDay = todayEpochDay,
+                    painLevel = PainLevel.NONE.name,
+                    painRegion = null,
+                    energy = EnergyLevel.OK.name,
+                    createdAtEpochMillis = 1_000L,
+                    updatedAtEpochMillis = 1_000L,
+                )
+            var recommendationEntity =
+                MicrodoseDailyRecommendationEntity(
+                    dateEpochDay = todayEpochDay,
+                    readinessState = "GREEN",
+                    sessionType = MicrodoseSessionType.ZONE5.name,
+                    reasonKey = "green_zone5_needed",
+                    reasonText = "Zone 5 is due today.",
+                    configVersion = microdoseRulesConfig.appVersion,
+                    computedAtEpochMillis = 1_000L,
+                )
+            every { recommendationDao.getByDate(todayEpochDay) } answers { recommendationEntity }
+            every { recommendationDao.upsert(any()) } answers {
+                recommendationEntity = firstArg()
+                upserts += recommendationEntity
+                Unit
+            }
+
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            buildViewModel(
+                microdoseReadinessDao = readinessDao,
+                microdoseRecommendationDao = recommendationDao,
+                zone5SessionLogDao = zone5LogDao,
+                sessionDao = FakeInMemorySessionDao(),
+            )
+            drainPendingTasks()
+            val upsertsBeforePreferenceChange = upserts.size
+
+            microdoseTrainingAgeFlow.value = MicrodoseTrainingAge.BEGINNER
+            drainPendingTasks()
+
+            assertTrue(upserts.size > upsertsBeforePreferenceChange)
+        }
+
+    @Test
     fun saveSessionPersistsAndShowsSummary() =
         runTest {
             val todayEpochDay = LocalDate.now(clock).toEpochDay()
