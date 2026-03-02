@@ -1225,7 +1225,8 @@ class AppViewModel(
             } else {
                 rirValue.coerceIn(0, 5)
             }
-        val finalRir = if (target.rir == clamped) null else clamped
+        val isToggleOff = target.rir != null && rirValue == target.rir
+        val finalRir = if (isToggleOff) null else clamped
         val walValue = finalRir?.toString() ?: NONE_TOKEN
         applySetUpdate(
             setId = setId,
@@ -1504,6 +1505,7 @@ class AppViewModel(
             } else {
                 state.copy(
                     route = AppRoute.Tab(state.currentTab),
+                    historyItems = emptyList(),
                     historyDetail = null,
                 )
             }

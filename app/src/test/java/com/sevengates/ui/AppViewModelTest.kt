@@ -1008,6 +1008,65 @@ class AppViewModelTest {
         }
 
     @Test
+    fun updateSetRirInModifiedModeKeepsFloorWhenDecrementingBelowOne() =
+        runTest {
+            val todayEpochDay = LocalDate.now(clock).toEpochDay()
+            val readinessDao = mockk<MicrodoseReadinessDao>()
+            val recommendationDao = mockk<MicrodoseRecommendationDao>(relaxed = true)
+            val zone5LogDao = mockk<Zone5SessionLogDao>(relaxed = true)
+
+            every { readinessDao.getByDate(todayEpochDay) } returns
+                MicrodoseReadinessCheckEntity(
+                    dateEpochDay = todayEpochDay,
+                    painLevel = "NONE",
+                    painRegion = null,
+                    energy = "OK",
+                    createdAtEpochMillis = 1_000L,
+                    updatedAtEpochMillis = 1_000L,
+                )
+            every { readinessDao.findSince(any()) } returns emptyList()
+            every { recommendationDao.getByDate(todayEpochDay) } returns
+                MicrodoseDailyRecommendationEntity(
+                    dateEpochDay = todayEpochDay,
+                    readinessState = "YELLOW",
+                    sessionType = MicrodoseSessionType.STRENGTH_MODIFIED.name,
+                    reasonKey = "yellow_strength_modified",
+                    reasonText = "Use modified strength today.",
+                    configVersion = microdoseRulesConfig.appVersion,
+                    computedAtEpochMillis = 1_000L,
+                )
+
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 45,
+                    caution = false,
+                    equipment = EquipmentOption.FULL_GYM,
+                )
+            val viewModel =
+                buildViewModel(
+                    microdoseReadinessDao = readinessDao,
+                    microdoseRecommendationDao = recommendationDao,
+                    zone5SessionLogDao = zone5LogDao,
+                    sessionDao = FakeInMemorySessionDao(),
+                )
+            drainPendingTasks()
+
+            viewModel.startSession()
+            drainPendingTasks()
+            val draft = requireNotNull(viewModel.uiState.value.sessionDraft)
+            assertEquals(StrengthSessionMode.MODIFIED, draft.mode)
+            val targetSet = draft.sets.first { it.rirRequired }
+
+            viewModel.updateSetRir(targetSet.id, 1)
+            viewModel.updateSetRir(targetSet.id, 0)
+            drainPendingTasks()
+
+            val updated = requireNotNull(viewModel.uiState.value.sessionDraft).sets.first { it.id == targetSet.id }
+            assertEquals(1, updated.rir)
+            assertFalse(requireNotNull(viewModel.uiState.value.sessionDraft).missingRirSetIds.contains(targetSet.id))
+        }
+
+    @Test
     fun saveSessionNoOpWhenRirMissing() =
         runTest {
             profileFlow.value =
@@ -1080,6 +1139,42 @@ class AppViewModelTest {
             assertEquals(AppTab.Train, uiState.currentTab)
             assertEquals(initialLogs.size + 1, eventLogger.tabViews.size)
             assertTrue(eventLogger.tabViews.contains("train"))
+        }
+
+    @Test
+    fun dismissHistoryClearsLoadedHistoryItems() =
+        runTest {
+            val sessionDao =
+                FakeInMemorySessionDao().apply {
+                    insert(
+                        Session(
+                            date = LocalDate.now(clock),
+                            type = SessionType.STRENGTH,
+                            durationMinutes = 30,
+                        ),
+                    )
+                }
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModel(sessionDao = sessionDao)
+            drainPendingTasks()
+
+            viewModel.openHistory()
+            drainPendingTasks()
+            assertTrue(viewModel.uiState.value.historyItems.isNotEmpty())
+            assertEquals(AppRoute.History, viewModel.uiState.value.route)
+
+            viewModel.dismissHistory()
+            drainPendingTasks()
+
+            val updatedState = viewModel.uiState.value
+            assertEquals(AppRoute.Tab(updatedState.currentTab), updatedState.route)
+            assertTrue(updatedState.historyItems.isEmpty())
+            assertNull(updatedState.historyDetail)
         }
 
     @Test
