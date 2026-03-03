@@ -84,8 +84,8 @@ internal fun SettingsToggleRow(
                     enabled = enabled,
                 )
                 .heightIn(min = SevenTheme.spacing.xxl + SevenTheme.spacing.lg)
-                .padding(vertical = SevenTheme.spacing.sm),
-        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                .padding(vertical = SevenTheme.spacing.md),
+        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SevenText(

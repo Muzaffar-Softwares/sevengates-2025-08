@@ -68,7 +68,7 @@ fun tendonPlanCard(
                     state.gatingChips.forEach { chipLabel ->
                         SevenChip(
                             text = chipLabel,
-                            state = SevenChipState(selected = false, enabled = false),
+                            state = SevenChipState(selected = false),
                             onClick = {},
                             modifier = Modifier.testTag("TendonPlan-Chip-$chipLabel"),
                         )
