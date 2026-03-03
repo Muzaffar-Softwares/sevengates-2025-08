@@ -35,7 +35,7 @@ val MIGRATION_3_4 =
             val hasMovementSnacks = database.hasTable("movement_snacks")
             val hasMissedColumn =
                 hasMovementSnacks && database.tableColumns("movement_snacks").contains("missedAtEpochMillis")
-            if (!hasMissedColumn) {
+            if (hasMovementSnacks && !hasMissedColumn) {
                 database.execSQL(
                     """
                     ALTER TABLE movement_snacks ADD COLUMN missedAtEpochMillis INTEGER
