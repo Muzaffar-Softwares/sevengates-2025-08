@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -72,6 +74,10 @@ fun ProfileScreen(
 
             item {
                 RestSettingsSection(settings = settings, callbacks = callbacks)
+            }
+
+            item {
+                ProgramSettingsSection(settings = settings, callbacks = callbacks)
             }
         }
     }
@@ -600,6 +606,85 @@ private fun RestSettingsSection(
     }
 }
 
+@Suppress("FunctionName", "LongMethod")
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ProgramSettingsSection(
+    settings: SettingsUiState,
+    callbacks: ProfileScreenCallbacks,
+) {
+    SettingsSection(title = "Program settings") {
+        Text(
+            text = "Equipment",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            settings.equipmentOptions.forEach { option ->
+                FilterChip(
+                    selected = option == settings.selectedEquipment,
+                    onClick = { callbacks.onSelectPlanEquipment(option) },
+                    label = { Text(option.name.lowercase()) },
+                    modifier = Modifier.testTag("ProfileSettings-PlanEquipment-${option.storageValue}"),
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = "Constraints / injuries",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium,
+        )
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            com.sevengates.domain.microdose.PainRegion.entries
+                .filter { it != com.sevengates.domain.microdose.PainRegion.NONE }
+                .forEach { region ->
+                    val selected = region in settings.constraintRegions
+                    FilterChip(
+                        selected = selected,
+                        onClick = { callbacks.onToggleConstraintRegion(region) },
+                        label = { Text(region.name.lowercase()) },
+                        modifier = Modifier.testTag("ProfileSettings-Constraint-${region.name}"),
+                    )
+                }
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        SettingsToggleRow(
+            metadata =
+                SettingsRowMetadata(
+                    label = "Advanced logging (numeric RPE)",
+                    description = "Enable additional effort logging fields.",
+                    testTag = "ProfileSettings-AdvancedLogging",
+                ),
+            checked = settings.advancedLoggingEnabled,
+            onCheckedChange = callbacks.onToggleAdvancedLogging,
+        )
+        SettingsToggleRow(
+            metadata =
+                SettingsRowMetadata(
+                    label = "Advanced mode",
+                    description = "Opt in to advanced recommendations within safety limits.",
+                    testTag = "ProfileSettings-AdvancedMode",
+                ),
+            checked = settings.advancedModeEnabled,
+            onCheckedChange = callbacks.onToggleAdvancedMode,
+        )
+        OutlinedButton(
+            onClick = callbacks.onResetPlan,
+            modifier = Modifier.fillMaxWidth().testTag("ProfileSettings-ResetPlan"),
+        ) {
+            Text("Reset / regenerate plan")
+        }
+    }
+}
+
 data class ProfileScreenCallbacks(
     val onSelectUnitSystem: (UnitSystem) -> Unit,
     val onSelectTheme: (ThemePreference) -> Unit,
@@ -618,6 +703,11 @@ data class ProfileScreenCallbacks(
     val onSelectSnackWindow: (Int, Int) -> Unit,
     val onSelectSnackSound: (String?) -> Unit,
     val onSelectAlarmMode: (com.sevengates.data.AlarmMode) -> Unit,
+    val onSelectPlanEquipment: (EquipmentOption) -> Unit,
+    val onToggleConstraintRegion: (com.sevengates.domain.microdose.PainRegion) -> Unit,
+    val onToggleAdvancedLogging: (Boolean) -> Unit,
+    val onToggleAdvancedMode: (Boolean) -> Unit,
+    val onResetPlan: () -> Unit,
 )
 
 @Suppress("FunctionName")

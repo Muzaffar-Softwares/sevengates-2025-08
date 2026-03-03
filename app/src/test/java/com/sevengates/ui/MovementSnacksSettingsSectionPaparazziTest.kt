@@ -4,6 +4,7 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.sevengates.data.MovementSnackConfig
 import com.sevengates.designsystem.SevenTheme
+import com.sevengates.domain.microdose.PainRegion
 import org.junit.Rule
 import org.junit.Test
 
@@ -70,6 +71,11 @@ class MovementSnacksSettingsSectionPaparazziTest {
                     startHour = 9,
                     endHour = 18,
                 ),
+            selectedEquipment = EquipmentOption.BODYWEIGHT,
+            equipmentOptions = EquipmentOption.entries.toList(),
+            constraintRegions = setOf(PainRegion.KNEE),
+            advancedLoggingEnabled = false,
+            advancedModeEnabled = false,
         )
 
     private fun sampleCallbacks(): ProfileScreenCallbacks =
@@ -91,5 +97,10 @@ class MovementSnacksSettingsSectionPaparazziTest {
             onSelectSnackWindow = { _, _ -> },
             onSelectSnackSound = {},
             onSelectAlarmMode = {},
+            onSelectPlanEquipment = {},
+            onToggleConstraintRegion = {},
+            onToggleAdvancedLogging = {},
+            onToggleAdvancedMode = {},
+            onResetPlan = {},
         )
 }

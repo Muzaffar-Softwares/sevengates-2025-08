@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.sevengates.domain.Persona
 import com.sevengates.domain.microdose.MicrodoseTrainingAge
+import com.sevengates.domain.microdose.PainRegion
 import com.sevengates.ui.EquipmentOption
 import com.sevengates.ui.UserProfile
 import kotlinx.coroutines.flow.Flow
@@ -178,6 +179,20 @@ class PreferencesRepository(
     val zone5PausedUntilEpochDayFlow: Flow<Long?> =
         dataStore.data.map { prefs -> prefs[KEY_ZONE5_PAUSED_UNTIL_EPOCH_DAY] }
 
+    val plyoPausedUntilEpochDayFlow: Flow<Long?> =
+        dataStore.data.map { prefs -> prefs[KEY_PLYO_PAUSED_UNTIL_EPOCH_DAY] }
+
+    val advancedLoggingEnabledFlow: Flow<Boolean> =
+        dataStore.data.map { prefs -> prefs[KEY_ADVANCED_LOGGING_ENABLED] ?: false }
+
+    val advancedModeEnabledFlow: Flow<Boolean> =
+        dataStore.data.map { prefs -> prefs[KEY_ADVANCED_MODE_ENABLED] ?: false }
+
+    val constraintRegionsFlow: Flow<Set<PainRegion>> =
+        dataStore.data.map { prefs ->
+            parseConstraintRegions(prefs[KEY_CONSTRAINT_REGIONS])
+        }
+
     // Personal details for personalized recommendations
     @Suppress("ComplexCondition")
     val personalDetailsFlow: Flow<PersonalDetails?> =
@@ -343,6 +358,30 @@ class PreferencesRepository(
         }
     }
 
+    suspend fun setPlyoPausedUntilEpochDay(epochDay: Long?) {
+        dataStore.edit { prefs ->
+            if (epochDay == null) {
+                prefs.remove(KEY_PLYO_PAUSED_UNTIL_EPOCH_DAY)
+            } else {
+                prefs[KEY_PLYO_PAUSED_UNTIL_EPOCH_DAY] = epochDay
+            }
+        }
+    }
+
+    suspend fun setAdvancedLoggingEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[KEY_ADVANCED_LOGGING_ENABLED] = enabled }
+    }
+
+    suspend fun setAdvancedModeEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[KEY_ADVANCED_MODE_ENABLED] = enabled }
+    }
+
+    suspend fun setConstraintRegions(regions: Set<PainRegion>) {
+        dataStore.edit { prefs ->
+            prefs[KEY_CONSTRAINT_REGIONS] = regions.joinToString(",") { it.name }
+        }
+    }
+
     suspend fun savePersona(persona: Persona) {
         dataStore.edit { prefs ->
             prefs[KEY_PERSONA] = persona.name
@@ -489,6 +528,15 @@ class PreferencesRepository(
         }
     }
 
+    private fun parseConstraintRegions(raw: String?): Set<PainRegion> {
+        if (raw.isNullOrBlank()) return emptySet()
+        return raw
+            .split(",")
+            .mapNotNull { token -> runCatching { PainRegion.valueOf(token) }.getOrNull() }
+            .filter { it != PainRegion.NONE }
+            .toSet()
+    }
+
     companion object {
         private val KEY_ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
         private val KEY_RISK_FLAG = booleanPreferencesKey("risk_flag")
@@ -523,6 +571,10 @@ class PreferencesRepository(
         private val KEY_SYMPTOM_NEW_SEVERE_BREATHLESSNESS =
             booleanPreferencesKey("symptom_new_severe_breathlessness")
         private val KEY_ZONE5_PAUSED_UNTIL_EPOCH_DAY = longPreferencesKey("zone5_paused_until_epoch_day")
+        private val KEY_PLYO_PAUSED_UNTIL_EPOCH_DAY = longPreferencesKey("plyo_paused_until_epoch_day")
+        private val KEY_ADVANCED_LOGGING_ENABLED = booleanPreferencesKey("advanced_logging_enabled")
+        private val KEY_ADVANCED_MODE_ENABLED = booleanPreferencesKey("advanced_mode_enabled")
+        private val KEY_CONSTRAINT_REGIONS = stringPreferencesKey("constraint_regions")
 
         private val KEY_PERSONA = stringPreferencesKey("persona")
 

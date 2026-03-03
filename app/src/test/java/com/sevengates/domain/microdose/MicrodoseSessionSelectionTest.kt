@@ -458,6 +458,72 @@ class MicrodoseSessionSelectionTest {
     }
 
     @Test
+    fun `YELLOW with strength needed but spacing blocked selects zone2 or mobility`() {
+        val engine = engine()
+        val decision =
+            engine.decide(
+                baseInput(
+                    readiness =
+                        MicrodoseReadinessCheck(
+                            painLevel = PainLevel.NONE,
+                            painRegion = PainRegion.NONE,
+                            energy = EnergyLevel.LOW,
+                        ),
+                    done =
+                        RollingDoneCounts(
+                            strengthDone = 0,
+                            zone2Done = 0,
+                            mobilityDone = 0,
+                            zone5Done = 0,
+                        ),
+                    targets =
+                        RollingTargetCounts(
+                            strengthTarget = 2,
+                            zone2Target = 2,
+                            mobilityTarget = 1,
+                            zone5Target = 1,
+                        ),
+                    lastStrengthEpochDay = 9_999L,
+                ),
+            )
+
+        assertEquals(MicrodoseSessionType.ZONE2_OR_MOBILITY, decision.sessionType)
+    }
+
+    @Test
+    fun `GREEN zone5 blocked when primer logged same day falls back to zone2`() {
+        val engine = engine()
+        val decision =
+            engine.decide(
+                baseInput(
+                    readiness =
+                        MicrodoseReadinessCheck(
+                            painLevel = PainLevel.NONE,
+                            painRegion = PainRegion.NONE,
+                            energy = EnergyLevel.HIGH,
+                        ),
+                    done =
+                        RollingDoneCounts(
+                            strengthDone = 2,
+                            zone2Done = 0,
+                            mobilityDone = 0,
+                            zone5Done = 0,
+                        ),
+                    targets =
+                        RollingTargetCounts(
+                            strengthTarget = 2,
+                            zone2Target = 2,
+                            mobilityTarget = 1,
+                            zone5Target = 1,
+                        ),
+                    sameDayHasPlyometricsPrimerLogged = true,
+                ),
+            )
+
+        assertEquals(MicrodoseSessionType.ZONE2, decision.sessionType)
+    }
+
+    @Test
     fun `RED selects mobility recovery`() {
         val engine = engine()
         val decision =

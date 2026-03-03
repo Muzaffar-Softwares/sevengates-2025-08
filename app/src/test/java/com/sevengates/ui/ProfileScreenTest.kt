@@ -11,6 +11,7 @@ import com.sevengates.data.TextScalePreference
 import com.sevengates.data.ThemePreference
 import com.sevengates.data.UnitSystem
 import com.sevengates.designsystem.SevenTheme
+import com.sevengates.domain.microdose.PainRegion
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -101,6 +102,11 @@ class ProfileScreenTest {
                             startHour = 9,
                             endHour = 18,
                         ),
+                    selectedEquipment = EquipmentOption.BODYWEIGHT,
+                    equipmentOptions = EquipmentOption.entries.toList(),
+                    constraintRegions = setOf(PainRegion.KNEE),
+                    advancedLoggingEnabled = false,
+                    advancedModeEnabled = false,
                 ),
         )
 
@@ -123,6 +129,11 @@ class ProfileScreenTest {
             onSelectSnackWindow = { _, _ -> },
             onSelectSnackSound = {},
             onSelectAlarmMode = {},
+            onSelectPlanEquipment = {},
+            onToggleConstraintRegion = {},
+            onToggleAdvancedLogging = {},
+            onToggleAdvancedMode = {},
+            onResetPlan = {},
         )
 
     private fun SemanticsNodeInteraction.assertExists(): SemanticsNodeInteraction = apply { fetchSemanticsNode() }

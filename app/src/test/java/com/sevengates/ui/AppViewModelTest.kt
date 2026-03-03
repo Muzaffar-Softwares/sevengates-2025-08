@@ -108,6 +108,10 @@ class AppViewModelTest {
     private lateinit var microdoseTrainingAgeFlow: MutableStateFlow<MicrodoseTrainingAge>
     private lateinit var symptomFlagsAnyFlow: MutableStateFlow<Boolean>
     private lateinit var zone5PausedUntilEpochDayFlow: MutableStateFlow<Long?>
+    private lateinit var plyoPausedUntilEpochDayFlow: MutableStateFlow<Long?>
+    private lateinit var advancedLoggingEnabledFlow: MutableStateFlow<Boolean>
+    private lateinit var advancedModeEnabledFlow: MutableStateFlow<Boolean>
+    private lateinit var constraintRegionsFlow: MutableStateFlow<Set<PainRegion>>
     private val microdoseRulesConfig =
         MicrodoseRulesLoader().parse(
             FixtureLoader().loadText("microdose/mvp_rules_v2.json"),
@@ -115,6 +119,7 @@ class AppViewModelTest {
     private val clock = Clock.fixed(Instant.parse("2024-10-01T12:00:00Z"), ZoneOffset.UTC)
 
     @BeforeEach
+    @Suppress("LongMethod")
     fun setUp() {
         MockKAnnotations.init(this, relaxUnitFun = true)
 
@@ -150,6 +155,10 @@ class AppViewModelTest {
         microdoseTrainingAgeFlow = MutableStateFlow(MicrodoseTrainingAge.INTERMEDIATE)
         symptomFlagsAnyFlow = MutableStateFlow(false)
         zone5PausedUntilEpochDayFlow = MutableStateFlow(null)
+        plyoPausedUntilEpochDayFlow = MutableStateFlow(null)
+        advancedLoggingEnabledFlow = MutableStateFlow(false)
+        advancedModeEnabledFlow = MutableStateFlow(false)
+        constraintRegionsFlow = MutableStateFlow(emptySet())
         every { preferencesRepository.profileFlow } returns profileFlow
         every { preferencesRepository.settingsFlow } returns settingsFlow
         every { preferencesRepository.movementSnackConfigFlow } returns snackConfigFlow
@@ -157,6 +166,10 @@ class AppViewModelTest {
         every { preferencesRepository.microdoseTrainingAgeFlow } returns microdoseTrainingAgeFlow
         every { preferencesRepository.symptomFlagsAnyFlow } returns symptomFlagsAnyFlow
         every { preferencesRepository.zone5PausedUntilEpochDayFlow } returns zone5PausedUntilEpochDayFlow
+        every { preferencesRepository.plyoPausedUntilEpochDayFlow } returns plyoPausedUntilEpochDayFlow
+        every { preferencesRepository.advancedLoggingEnabledFlow } returns advancedLoggingEnabledFlow
+        every { preferencesRepository.advancedModeEnabledFlow } returns advancedModeEnabledFlow
+        every { preferencesRepository.constraintRegionsFlow } returns constraintRegionsFlow
         coEvery { preferencesRepository.saveProfile(any()) } coAnswers {
             profileFlow.value = arg(0)
             Unit
@@ -170,6 +183,10 @@ class AppViewModelTest {
         coEvery { preferencesRepository.updateRestPreset(any()) } returns Unit
         coEvery { preferencesRepository.setAutoStartRest(any()) } returns Unit
         coEvery { preferencesRepository.setZone5PausedUntilEpochDay(any()) } returns Unit
+        coEvery { preferencesRepository.setPlyoPausedUntilEpochDay(any()) } returns Unit
+        coEvery { preferencesRepository.setAdvancedLoggingEnabled(any()) } returns Unit
+        coEvery { preferencesRepository.setAdvancedModeEnabled(any()) } returns Unit
+        coEvery { preferencesRepository.setConstraintRegions(any()) } returns Unit
         every { sessionRepository.latestSetForExercise(any()) } returns null
         every { sessionRepository.pendingDraftEntries(any()) } returns emptyList()
     }
@@ -357,6 +374,7 @@ class AppViewModelTest {
                     createdAtEpochMillis = 1_000L,
                     updatedAtEpochMillis = 1_000L,
                 )
+            every { readinessDao.findSince(any()) } returns emptyList()
             every { recommendationDao.getByDate(todayEpochDay) } returns
                 MicrodoseDailyRecommendationEntity(
                     dateEpochDay = todayEpochDay,
@@ -389,6 +407,41 @@ class AppViewModelTest {
             val state = viewModel.uiState.value
             assertEquals(AppRoute.Zone5Session, state.route)
             assertNotNull(state.zone5Session)
+            assertNull(state.sessionDraft)
+        }
+
+    @Test
+    fun startSessionRoutesToZone2WhenRecommendationIsZone2OrMobility() =
+        runTest {
+            val todayEpochDay = LocalDate.now(clock).toEpochDay()
+            val recommendationDao = mockk<MicrodoseRecommendationDao>()
+            every { recommendationDao.getByDate(todayEpochDay) } returns
+                MicrodoseDailyRecommendationEntity(
+                    dateEpochDay = todayEpochDay,
+                    readinessState = "YELLOW",
+                    sessionType = MicrodoseSessionType.ZONE2_OR_MOBILITY.name,
+                    reasonKey = "yellow_readiness_targets_met",
+                    reasonText = "Low intensity day recommended because targets are on track.",
+                    configVersion = microdoseRulesConfig.appVersion,
+                    computedAtEpochMillis = 1_000L,
+                )
+
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModel(microdoseRecommendationDao = recommendationDao)
+            drainPendingTasks()
+
+            viewModel.startSession()
+            drainPendingTasks()
+
+            val state = viewModel.uiState.value
+            assertEquals(AppRoute.Zone2Session, state.route)
+            assertNotNull(state.zone2Session)
+            assertNull(state.mobilitySession)
             assertNull(state.sessionDraft)
         }
 
@@ -990,6 +1043,65 @@ class AppViewModelTest {
         }
 
     @Test
+    fun updateSetRirInModifiedModeKeepsFloorWhenDecrementingBelowOne() =
+        runTest {
+            val todayEpochDay = LocalDate.now(clock).toEpochDay()
+            val readinessDao = mockk<MicrodoseReadinessDao>()
+            val recommendationDao = mockk<MicrodoseRecommendationDao>(relaxed = true)
+            val zone5LogDao = mockk<Zone5SessionLogDao>(relaxed = true)
+
+            every { readinessDao.getByDate(todayEpochDay) } returns
+                MicrodoseReadinessCheckEntity(
+                    dateEpochDay = todayEpochDay,
+                    painLevel = "NONE",
+                    painRegion = null,
+                    energy = "OK",
+                    createdAtEpochMillis = 1_000L,
+                    updatedAtEpochMillis = 1_000L,
+                )
+            every { readinessDao.findSince(any()) } returns emptyList()
+            every { recommendationDao.getByDate(todayEpochDay) } returns
+                MicrodoseDailyRecommendationEntity(
+                    dateEpochDay = todayEpochDay,
+                    readinessState = "YELLOW",
+                    sessionType = MicrodoseSessionType.STRENGTH_MODIFIED.name,
+                    reasonKey = "yellow_strength_modified",
+                    reasonText = "Use modified strength today.",
+                    configVersion = microdoseRulesConfig.appVersion,
+                    computedAtEpochMillis = 1_000L,
+                )
+
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 45,
+                    caution = false,
+                    equipment = EquipmentOption.FULL_GYM,
+                )
+            val viewModel =
+                buildViewModel(
+                    microdoseReadinessDao = readinessDao,
+                    microdoseRecommendationDao = recommendationDao,
+                    zone5SessionLogDao = zone5LogDao,
+                    sessionDao = FakeInMemorySessionDao(),
+                )
+            drainPendingTasks()
+
+            viewModel.startSession()
+            drainPendingTasks()
+            val draft = requireNotNull(viewModel.uiState.value.sessionDraft)
+            assertEquals(StrengthSessionMode.MODIFIED, draft.mode)
+            val targetSet = draft.sets.first { it.rirRequired }
+
+            viewModel.updateSetRir(targetSet.id, 1)
+            viewModel.updateSetRir(targetSet.id, 0)
+            drainPendingTasks()
+
+            val updated = requireNotNull(viewModel.uiState.value.sessionDraft).sets.first { it.id == targetSet.id }
+            assertEquals(1, updated.rir)
+            assertFalse(requireNotNull(viewModel.uiState.value.sessionDraft).missingRirSetIds.contains(targetSet.id))
+        }
+
+    @Test
     fun saveSessionNoOpWhenRirMissing() =
         runTest {
             profileFlow.value =
@@ -1062,6 +1174,42 @@ class AppViewModelTest {
             assertEquals(AppTab.Train, uiState.currentTab)
             assertEquals(initialLogs.size + 1, eventLogger.tabViews.size)
             assertTrue(eventLogger.tabViews.contains("train"))
+        }
+
+    @Test
+    fun dismissHistoryClearsLoadedHistoryItems() =
+        runTest {
+            val sessionDao =
+                FakeInMemorySessionDao().apply {
+                    insert(
+                        Session(
+                            date = LocalDate.now(clock),
+                            type = SessionType.STRENGTH,
+                            durationMinutes = 30,
+                        ),
+                    )
+                }
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModel(sessionDao = sessionDao)
+            drainPendingTasks()
+
+            viewModel.openHistory()
+            drainPendingTasks()
+            assertTrue(viewModel.uiState.value.historyItems.isNotEmpty())
+            assertEquals(AppRoute.History, viewModel.uiState.value.route)
+
+            viewModel.dismissHistory()
+            drainPendingTasks()
+
+            val updatedState = viewModel.uiState.value
+            assertEquals(AppRoute.Tab(updatedState.currentTab), updatedState.route)
+            assertTrue(updatedState.historyItems.isEmpty())
+            assertNull(updatedState.historyDetail)
         }
 
     @Test
@@ -1199,8 +1347,8 @@ class AppViewModelTest {
         equipmentRepository: EquipmentRepository = EquipmentRepository(FakeEquipmentProfileDao()),
         customClock: Clock = clock,
         sessionDao: SessionDao = FakeInMemorySessionDao(),
-        microdoseReadinessDao: MicrodoseReadinessDao = mockk(relaxed = true),
-        microdoseRecommendationDao: MicrodoseRecommendationDao = mockk(relaxed = true),
+        microdoseReadinessDao: MicrodoseReadinessDao = FakeInMemoryMicrodoseReadinessDao(),
+        microdoseRecommendationDao: MicrodoseRecommendationDao = FakeInMemoryMicrodoseRecommendationDao(),
         zone5SessionLogDao: Zone5SessionLogDao = mockk(relaxed = true),
         drainAfterBuild: Boolean = true,
     ): AppViewModel {
@@ -1488,6 +1636,32 @@ private class FakeInMemorySessionDao : SessionDao {
             ?.date
 
     override fun latestSessionDateEpochDayByType(type: SessionType): Long? = latestDateByType(type)?.toEpochDay()
+}
+
+private class FakeInMemoryMicrodoseReadinessDao : MicrodoseReadinessDao {
+    private val entries = linkedMapOf<Long, MicrodoseReadinessCheckEntity>()
+
+    override fun upsert(entity: MicrodoseReadinessCheckEntity) {
+        entries[entity.dateEpochDay] = entity
+    }
+
+    override fun getByDate(dateEpochDay: Long): MicrodoseReadinessCheckEntity? = entries[dateEpochDay]
+
+    override fun findSince(sinceEpochDay: Long): List<MicrodoseReadinessCheckEntity> =
+        entries
+            .values
+            .filter { it.dateEpochDay >= sinceEpochDay }
+            .sortedByDescending { it.dateEpochDay }
+}
+
+private class FakeInMemoryMicrodoseRecommendationDao : MicrodoseRecommendationDao {
+    private val entries = linkedMapOf<Long, MicrodoseDailyRecommendationEntity>()
+
+    override fun upsert(entity: MicrodoseDailyRecommendationEntity) {
+        entries[entity.dateEpochDay] = entity
+    }
+
+    override fun getByDate(dateEpochDay: Long): MicrodoseDailyRecommendationEntity? = entries[dateEpochDay]
 }
 
 private class FakeProgressStrengthSetDao : StrengthSetDao {

@@ -88,6 +88,8 @@ class SessionRepository(
 
     fun latestSetForExercise(exercise: String) = setDao.latestForExercise(exercise)
 
+    fun setsForSession(sessionId: Long): List<StrengthSet> = setDao.getBySession(sessionId)
+
     private fun encodeHistory(history: List<SetLogHistoryEntry>): String? {
         if (history.isEmpty()) return null
         val array = JSONArray()

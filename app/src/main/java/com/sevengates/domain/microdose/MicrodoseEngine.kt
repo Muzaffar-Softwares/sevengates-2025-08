@@ -1,3 +1,5 @@
+@file:Suppress("MaxLineLength")
+
 package com.sevengates.domain.microdose
 
 /**
@@ -46,7 +48,7 @@ class MicrodoseEngine(
                 )
 
             ReadinessState.YELLOW ->
-                if (strengthNeeded) {
+                if (strengthNeeded && strengthSpacingOk) {
                     decision(
                         sessionType = MicrodoseSessionType.STRENGTH_MODIFIED,
                         readinessState = readinessState,
