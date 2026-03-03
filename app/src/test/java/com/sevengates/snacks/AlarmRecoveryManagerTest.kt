@@ -95,6 +95,29 @@ class AlarmRecoveryManagerTest {
         }
 
     @Test
+    fun `ensureAlarmScheduled falls back to inexact alarm when exact alarms are unavailable`() =
+        runBlocking {
+            prefs.updateMovementSnackConfig(
+                MovementSnackConfig(
+                    enabled = true,
+                    activeDaysBitmask = 0b1111111,
+                    startHour = 9,
+                    endHour = 17,
+                ),
+            )
+            MovementSnackAlarmScheduler.canScheduleExactAlarmsOverride = false
+
+            AlarmRecoveryManager.ensureAlarmScheduled(context)
+
+            val scheduledAlarms = shadowAlarmManager.scheduledAlarms
+            assertEquals("One fallback alarm should be scheduled", 1, scheduledAlarms.size)
+            assertNull(
+                "Fallback should not use AlarmClockInfo exact alarm API",
+                scheduledAlarms.single().alarmClockInfo,
+            )
+        }
+
+    @Test
     fun `ensureAlarmScheduled re-registers next pending alarm`() =
         runBlocking {
             // Given snacks are enabled
@@ -239,6 +262,7 @@ class AlarmRecoveryManagerTest {
     private fun resetState() {
         val db = DatabaseProvider.get(context)
         db.clearAllTables()
+        MovementSnackAlarmScheduler.canScheduleExactAlarmsOverride = null
         shadowAlarmManager.scheduledAlarms.clear()
     }
 

@@ -32,11 +32,16 @@ val MIGRATION_2_3 =
 val MIGRATION_3_4 =
     object : Migration(3, 4) {
         override fun migrate(database: SupportSQLiteDatabase) {
-            database.execSQL(
-                """
-                ALTER TABLE movement_snacks ADD COLUMN missedAtEpochMillis INTEGER
-                """.trimIndent(),
-            )
+            val hasMovementSnacks = database.hasTable("movement_snacks")
+            val hasMissedColumn =
+                hasMovementSnacks && database.tableColumns("movement_snacks").contains("missedAtEpochMillis")
+            if (hasMovementSnacks && !hasMissedColumn) {
+                database.execSQL(
+                    """
+                    ALTER TABLE movement_snacks ADD COLUMN missedAtEpochMillis INTEGER
+                    """.trimIndent(),
+                )
+            }
         }
     }
 
