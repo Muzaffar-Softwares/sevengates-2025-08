@@ -567,6 +567,92 @@ class AppViewModelTest {
         }
 
     @Test
+    fun completePowerPrimerUsesLandingFeedbackToReduceStrengthMode() =
+        runTest {
+            val todayEpochDay = LocalDate.now(clock).toEpochDay()
+            val readinessDao = mockk<MicrodoseReadinessDao>()
+            val recommendationDao = mockk<MicrodoseRecommendationDao>(relaxed = true)
+            val zone5LogDao = mockk<Zone5SessionLogDao>(relaxed = true)
+
+            every { readinessDao.getByDate(todayEpochDay) } returns
+                MicrodoseReadinessCheckEntity(
+                    dateEpochDay = todayEpochDay,
+                    painLevel = PainLevel.NONE.name,
+                    painRegion = null,
+                    energy = EnergyLevel.OK.name,
+                    createdAtEpochMillis = 1_000L,
+                    updatedAtEpochMillis = 1_000L,
+                )
+            every { readinessDao.findSince(any()) } returns emptyList()
+            every { recommendationDao.getByDate(todayEpochDay) } returns
+                MicrodoseDailyRecommendationEntity(
+                    dateEpochDay = todayEpochDay,
+                    readinessState = "GREEN",
+                    sessionType = MicrodoseSessionType.STRENGTH_PLANNED.name,
+                    reasonKey = "green_strength_planned",
+                    reasonText = "Strength planned today.",
+                    configVersion = microdoseRulesConfig.appVersion,
+                    computedAtEpochMillis = 1_000L,
+                )
+
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel =
+                buildViewModel(
+                    microdoseReadinessDao = readinessDao,
+                    microdoseRecommendationDao = recommendationDao,
+                    zone5SessionLogDao = zone5LogDao,
+                    sessionDao = FakeInMemorySessionDao(),
+                )
+            drainPendingTasks()
+
+            viewModel.startSession()
+            drainPendingTasks()
+            assertEquals(AppRoute.PowerPrimer, viewModel.uiState.value.route)
+
+            viewModel.onPowerPrimerQuietLandingsChanged(false)
+            viewModel.completePowerPrimerAndStartStrength()
+            drainPendingTasks()
+
+            val draft = requireNotNull(viewModel.uiState.value.sessionDraft)
+            assertEquals(AppRoute.LogSession, viewModel.uiState.value.route)
+            assertEquals(StrengthSessionMode.MODIFIED, draft.mode)
+            assertTrue(requireNotNull(draft.modeReason).contains("Landing quality"))
+        }
+
+    @Test
+    fun onConstraintRegionToggledPreservesRapidSequentialSelections() =
+        runTest {
+            val persisted = mutableListOf<Set<PainRegion>>()
+            coEvery { preferencesRepository.setConstraintRegions(any()) } coAnswers {
+                val updated = firstArg<Set<PainRegion>>()
+                persisted += updated
+                constraintRegionsFlow.value = updated
+                Unit
+            }
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+
+            viewModel.onConstraintRegionToggled(PainRegion.KNEE)
+            viewModel.onConstraintRegionToggled(PainRegion.ANKLE_FOOT)
+            drainPendingTasks()
+
+            assertEquals(2, persisted.size)
+            assertEquals(setOf(PainRegion.KNEE, PainRegion.ANKLE_FOOT), persisted.last())
+            assertEquals(setOf(PainRegion.KNEE, PainRegion.ANKLE_FOOT), constraintRegionsFlow.value)
+        }
+
+    @Test
     fun saveSessionPersistsAndShowsSummary() =
         runTest {
             val todayEpochDay = LocalDate.now(clock).toEpochDay()
