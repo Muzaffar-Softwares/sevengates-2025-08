@@ -90,6 +90,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.Clock
 import java.time.Instant
@@ -228,6 +230,7 @@ class AppViewModel(
     private var lastAdvancedLoggingEnabled: Boolean = false
     private var lastAdvancedModeEnabled: Boolean = false
     private var lastConstraintRegions: Set<PainRegion> = emptySet()
+    private val constraintRegionUpdateMutex = Mutex()
     private val syncStatusFormatter =
         DateTimeFormatter
             .ofPattern("MMM d, HH:mm")
@@ -801,6 +804,8 @@ class AppViewModel(
                 )
             }
             val significantPainReported = primer.painLevel == PainLevel.SIGNIFICANT
+            val landingQualityConcern = !primer.quietLandings
+            val useModifiedStrength = significantPainReported || landingQualityConcern
             if (significantPainReported) {
                 val pauseUntil = todayEpochDay + 7L
                 preferencesRepository.setPlyoPausedUntilEpochDay(pauseUntil)
@@ -809,10 +814,12 @@ class AppViewModel(
             openStrengthDraft(
                 profile = profile,
                 today = today,
-                mode = if (significantPainReported) StrengthSessionMode.MODIFIED else StrengthSessionMode.PLANNED,
+                mode = if (useModifiedStrength) StrengthSessionMode.MODIFIED else StrengthSessionMode.PLANNED,
                 modeReason =
                     if (significantPainReported) {
                         "Significant pain reported during power primer; reduced volume for recovery."
+                    } else if (landingQualityConcern) {
+                        "Landing quality dropped during power primer; reduced volume for control and recovery."
                     } else {
                         "Power primer complete. Continue with planned strength."
                     },
@@ -1606,17 +1613,20 @@ class AppViewModel(
 
     fun onConstraintRegionToggled(region: PainRegion) {
         viewModelScope.launch(ioDispatcher) {
-            val updated =
-                if (region in lastConstraintRegions) {
-                    lastConstraintRegions - region
-                } else {
-                    lastConstraintRegions + region
-                }
-            preferencesRepository.setConstraintRegions(updated)
-            eventLogger.logSettingsChanged(
-                "constraint_regions",
-                mapOf("count" to updated.size.toString()),
-            )
+            constraintRegionUpdateMutex.withLock {
+                val current = preferencesRepository.constraintRegionsFlow.first()
+                val updated =
+                    if (region in current) {
+                        current - region
+                    } else {
+                        current + region
+                    }
+                preferencesRepository.setConstraintRegions(updated)
+                eventLogger.logSettingsChanged(
+                    "constraint_regions",
+                    mapOf("count" to updated.size.toString()),
+                )
+            }
         }
     }
 
