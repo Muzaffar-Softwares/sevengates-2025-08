@@ -95,7 +95,7 @@ private fun HealthSyncStatusRow(
             Modifier
                 .fillMaxWidth()
                 .testTag("ProfileSettings-HealthSyncStatus")
-                .padding(vertical = SevenTheme.spacing.sm),
+                .padding(vertical = SevenTheme.spacing.md),
         verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
     ) {
         val statusColor =

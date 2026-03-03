@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import com.sevengates.designsystem.SevenTheme
 import com.sevengates.designsystem.components.SevenButton
 import com.sevengates.designsystem.components.SevenCard
@@ -70,6 +71,8 @@ fun tendonPlanCard(
                             text = chipLabel,
                             state = SevenChipState(selected = false),
                             onClick = {},
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.testTag("TendonPlan-Chip-$chipLabel"),
                         )
                     }
