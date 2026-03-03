@@ -249,7 +249,7 @@ class TodayScreenTest {
         }
 
         composeTestRule.onNodeWithTag("Today-ReadinessSection").assertIsDisplayed()
-        composeTestRule.onNodeWithText("🔋 Readiness Snapshot").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Readiness snapshot").assertIsDisplayed()
     }
 
     @Test

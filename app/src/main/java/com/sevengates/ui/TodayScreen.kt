@@ -18,8 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +35,7 @@ import com.sevengates.designsystem.components.SevenButton
 import com.sevengates.designsystem.components.SevenCard
 import com.sevengates.designsystem.components.SevenSection
 import com.sevengates.designsystem.components.SevenText
+import com.sevengates.designsystem.components.SevenTextButton
 import com.sevengates.designsystem.components.SevenTextStyle
 import com.sevengates.domain.microdose.EnergyLevel
 import com.sevengates.domain.microdose.PainLevel
@@ -227,14 +226,18 @@ private fun ReadinessCard(state: TodayUiState) {
                 }
             }
             if (details.size > 3) {
-                TextButton(
+                SevenTextButton(
                     onClick = { expanded = !expanded },
                     modifier =
                         Modifier
                             .align(Alignment.End)
                             .testTag("ReadinessCard-ExpandButton"),
                 ) {
-                    Text(text = if (expanded) "Show less" else "Show more")
+                    SevenText(
+                        text = if (expanded) "Show less" else "Show more",
+                        sevenStyle = SevenTextStyle.LabelLarge,
+                        color = SevenTheme.colors.primary,
+                    )
                 }
             }
         }

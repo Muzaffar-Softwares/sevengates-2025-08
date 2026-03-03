@@ -22,7 +22,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +42,7 @@ import com.sevengates.designsystem.SevenTheme
 import com.sevengates.designsystem.components.SevenButton
 import com.sevengates.designsystem.components.SevenCard
 import com.sevengates.designsystem.components.SevenText
+import com.sevengates.designsystem.components.SevenTextButton
 import com.sevengates.designsystem.components.SevenTextStyle
 
 @Suppress("FunctionName")
@@ -162,12 +162,21 @@ internal fun ExpandableReadinessSection(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SevenText(
-                    text = "🔋 Readiness Snapshot",
+                    text = "Readiness snapshot",
                     sevenStyle = SevenTextStyle.TitleMedium,
                 )
-                SevenText(
-                    text = if (expanded) "▲" else "▼",
-                    sevenStyle = SevenTextStyle.TitleMedium,
+                Icon(
+                    painter =
+                        painterResource(
+                            id =
+                                if (expanded) {
+                                    android.R.drawable.arrow_up_float
+                                } else {
+                                    android.R.drawable.arrow_down_float
+                                },
+                        ),
+                    contentDescription = if (expanded) "Collapse readiness section" else "Expand readiness section",
+                    tint = SevenTheme.colors.onSurfaceVariant,
                 )
             }
 
@@ -298,8 +307,12 @@ internal fun SessionPreviewActions(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
         ) {
-            TextButton(onClick = onSwapSession) {
-                Text(text = secondaryLabel)
+            SevenTextButton(onClick = onSwapSession) {
+                SevenText(
+                    text = secondaryLabel,
+                    sevenStyle = SevenTextStyle.LabelLarge,
+                    color = SevenTheme.colors.primary,
+                )
             }
         }
     }

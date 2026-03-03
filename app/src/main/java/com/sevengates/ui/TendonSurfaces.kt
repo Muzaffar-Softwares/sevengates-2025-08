@@ -8,19 +8,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.sevengates.designsystem.SevenTheme
+import com.sevengates.designsystem.components.SevenButton
+import com.sevengates.designsystem.components.SevenCard
+import com.sevengates.designsystem.components.SevenChip
+import com.sevengates.designsystem.components.SevenChipState
+import com.sevengates.designsystem.components.SevenText
+import com.sevengates.designsystem.components.SevenTextStyle
 
 /**
  * Tendon plan/log surfaces backed by TendonExposurePlanner outputs.
@@ -52,22 +53,23 @@ fun tendonPlanCard(
     state: TendonPlanUiState,
     onLogClick: () -> Unit = {},
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    SevenCard(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(SevenTheme.spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
         ) {
-            Text(text = state.weekLabel, style = MaterialTheme.typography.titleMedium)
-            Text(text = state.readinessLabel, style = MaterialTheme.typography.bodyMedium)
+            SevenText(text = state.weekLabel, sevenStyle = SevenTextStyle.TitleMedium)
+            SevenText(text = state.readinessLabel, sevenStyle = SevenTextStyle.BodyMedium)
             if (state.gatingChips.isNotEmpty()) {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
                 ) {
                     state.gatingChips.forEach { chipLabel ->
-                        AssistChip(
+                        SevenChip(
+                            text = chipLabel,
+                            state = SevenChipState(selected = false, enabled = false),
                             onClick = {},
-                            label = { Text(text = chipLabel, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             modifier = Modifier.testTag("TendonPlan-Chip-$chipLabel"),
                         )
                     }
@@ -80,25 +82,29 @@ fun tendonPlanCard(
                         Modifier
                             .fillMaxWidth()
                             .testTag("TendonPlan-Exposure-$index"),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
                 ) {
-                    Text(text = exposure.dateLabel, style = MaterialTheme.typography.labelMedium)
-                    Text(text = exposure.drillName, style = MaterialTheme.typography.titleSmall)
-                    Text(text = exposure.focus, style = MaterialTheme.typography.bodyMedium)
-                    Text(text = exposure.prescription, style = MaterialTheme.typography.bodySmall)
-                    Text(
+                    SevenText(text = exposure.dateLabel, sevenStyle = SevenTextStyle.LabelMedium)
+                    SevenText(text = exposure.drillName, sevenStyle = SevenTextStyle.TitleSmall)
+                    SevenText(text = exposure.focus, sevenStyle = SevenTextStyle.BodyMedium)
+                    SevenText(text = exposure.prescription, sevenStyle = SevenTextStyle.BodySmall)
+                    SevenText(
                         text = exposure.notes,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        sevenStyle = SevenTextStyle.BodySmall,
+                        color = SevenTheme.colors.onSurfaceVariant,
                     )
                 }
                 if (index < state.exposures.lastIndex) {
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                    HorizontalDivider(modifier = Modifier.padding(vertical = SevenTheme.spacing.sm))
                 }
             }
 
-            Button(onClick = onLogClick, modifier = Modifier.fillMaxWidth()) {
-                Text(text = "Log Exposure")
+            SevenButton(onClick = onLogClick, modifier = Modifier.fillMaxWidth()) {
+                SevenText(
+                    text = "Log Exposure",
+                    sevenStyle = SevenTextStyle.LabelLarge,
+                    color = SevenTheme.colors.onPrimary,
+                )
             }
         }
     }
@@ -111,16 +117,19 @@ fun tendonLogCard(
     onNotesChange: (String) -> Unit,
     onSubmit: () -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    SevenCard(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(SevenTheme.spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
         ) {
-            Text(text = "Log Tendon Exposure", style = MaterialTheme.typography.titleMedium)
-            Text(text = "Next: ${state.suggestedExposure}", style = MaterialTheme.typography.bodyMedium)
+            SevenText(text = "Log Tendon Exposure", sevenStyle = SevenTextStyle.TitleMedium)
+            SevenText(
+                text = "Next: ${state.suggestedExposure}",
+                sevenStyle = SevenTextStyle.BodyMedium,
+            )
 
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = "Pain (0-3)", style = MaterialTheme.typography.bodyMedium)
+            Column(verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                SevenText(text = "Pain (0-3)", sevenStyle = SevenTextStyle.BodyMedium)
                 Slider(
                     value = state.painScore.coerceIn(0f, 3f),
                     onValueChange = { onPainChange(it.coerceIn(0f, 3f)) },
@@ -140,9 +149,13 @@ fun tendonLogCard(
                 minLines = 3,
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
-            Button(onClick = onSubmit, modifier = Modifier.fillMaxWidth()) {
-                Text(text = "Save Log")
+            Spacer(modifier = Modifier.height(SevenTheme.spacing.sm))
+            SevenButton(onClick = onSubmit, modifier = Modifier.fillMaxWidth()) {
+                SevenText(
+                    text = "Save Log",
+                    sevenStyle = SevenTextStyle.LabelLarge,
+                    color = SevenTheme.colors.onPrimary,
+                )
             }
         }
     }

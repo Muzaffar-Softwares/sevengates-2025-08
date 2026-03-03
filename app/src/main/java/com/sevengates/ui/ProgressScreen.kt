@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,9 +70,9 @@ private fun MetricCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SevenText(text = metric.label, sevenStyle = SevenTextStyle.TitleSmall)
-                Text(
+                SevenText(
                     text = metric.targetLabel,
-                    style = MaterialTheme.typography.labelSmall,
+                    sevenStyle = SevenTextStyle.LabelSmall,
                     color = SevenTheme.colors.onSurfaceVariant,
                 )
             }
@@ -107,8 +105,8 @@ private fun RirDistributionCard(buckets: List<RirBucketUi>) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(text = "RIR ${bucket.label}")
-                        Text(text = "${bucket.count}")
+                        SevenText(text = "RIR ${bucket.label}", sevenStyle = SevenTextStyle.BodySmall)
+                        SevenText(text = "${bucket.count}", sevenStyle = SevenTextStyle.BodySmall)
                     }
                     val fraction = if (total == 0) 0f else bucket.count.toFloat() / total
                     LinearProgressIndicator(progress = { fraction })
@@ -129,7 +127,11 @@ private fun OneRmCard(estimates: List<OneRmEstimateUi>) {
         ) {
             SevenText(text = "Estimated 1RM", sevenStyle = SevenTextStyle.TitleSmall)
             if (estimates.isEmpty()) {
-                Text(text = "Log sessions to unlock estimates.", style = MaterialTheme.typography.bodySmall)
+                SevenText(
+                    text = "Log sessions to unlock estimates.",
+                    sevenStyle = SevenTextStyle.BodySmall,
+                    color = SevenTheme.colors.onSurfaceVariant,
+                )
             } else {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -143,8 +145,11 @@ private fun OneRmCard(estimates: List<OneRmEstimateUi>) {
                                     .testTag("OneRm-${estimate.exercise}"),
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Text(text = estimate.exercise)
-                            Text(text = estimate.estimateLabel)
+                            SevenText(text = estimate.exercise, sevenStyle = SevenTextStyle.BodyMedium)
+                            SevenText(
+                                text = estimate.estimateLabel,
+                                sevenStyle = SevenTextStyle.BodyMedium,
+                            )
                         }
                     }
                 }
