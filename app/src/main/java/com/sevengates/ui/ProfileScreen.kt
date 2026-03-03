@@ -25,18 +25,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.sevengates.data.TextScalePreference
 import com.sevengates.data.ThemePreference
 import com.sevengates.data.UnitSystem
+import com.sevengates.designsystem.SevenTheme
+import com.sevengates.designsystem.components.SevenText
+import com.sevengates.designsystem.components.SevenTextStyle
 import com.sevengates.ui.components.SettingsRadioRow
 import com.sevengates.ui.components.SettingsRowMetadata
 import com.sevengates.ui.components.SettingsToggleRow
@@ -53,8 +53,8 @@ fun ProfileScreen(
     Box(modifier = modifier.fillMaxSize().testTag("ProfileScreen")) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().testTag("ProfileSettingsList"),
-            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(32.dp),
+            contentPadding = PaddingValues(horizontal = SevenTheme.spacing.xl, vertical = SevenTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xxl),
         ) {
             item {
                 DisplaySettingsSection(settings = settings, callbacks = callbacks)
@@ -95,42 +95,40 @@ private fun HealthSyncStatusRow(
             Modifier
                 .fillMaxWidth()
                 .testTag("ProfileSettings-HealthSyncStatus")
-                .padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(vertical = SevenTheme.spacing.md),
+        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
     ) {
         val statusColor =
             if (status.isError) {
-                MaterialTheme.colorScheme.error
+                SevenTheme.colors.error
             } else {
-                MaterialTheme.colorScheme.onSurface
+                SevenTheme.colors.onSurface
             }
-        Text(
+        SevenText(
             text = status.label,
-            style = MaterialTheme.typography.bodyLarge,
+            sevenStyle = SevenTextStyle.BodyLarge,
             color = statusColor,
-            fontWeight = FontWeight.Medium,
         )
         status.detail?.let { detail ->
-            Text(
+            SevenText(
                 text = detail,
-                style = MaterialTheme.typography.bodySmall,
+                sevenStyle = SevenTextStyle.BodySmall,
                 color =
                     if (status.isError) {
-                        MaterialTheme.colorScheme.error
+                        SevenTheme.colors.error
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        SevenTheme.colors.onSurfaceVariant
                     },
             )
         }
         if (integration.manualSyncEnabled && !status.isSyncing) {
-            Text(
+            SevenText(
                 text = "Sync now",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Medium,
+                sevenStyle = SevenTextStyle.BodyMedium,
+                color = SevenTheme.colors.primary,
                 modifier =
                     Modifier
-                        .padding(top = 4.dp)
+                        .padding(top = SevenTheme.spacing.xs)
                         .clickable(onClick = onSyncNow)
                         .testTag("ProfileSettings-HealthSyncNow"),
             )
@@ -146,9 +144,9 @@ private fun DisplaySettingsSection(
 ) {
     SettingsSection(title = "Display & Units") {
         UnitSystemSection(settings = settings, callbacks = callbacks)
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(SevenTheme.spacing.lg))
         ThemeSection(settings = settings, callbacks = callbacks)
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(SevenTheme.spacing.lg))
         TextScaleSection(settings = settings, callbacks = callbacks)
     }
 }
@@ -159,7 +157,7 @@ private fun UnitSystemSection(
     settings: SettingsUiState,
     callbacks: ProfileScreenCallbacks,
 ) {
-    Text(text = "Units", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+    SevenText(text = "Units", sevenStyle = SevenTextStyle.TitleMedium)
     settings.unitOptions.forEach { option ->
         val unitLabel = if (option == UnitSystem.Metric) "Metric" else "Imperial"
         val unitDescription = if (option == UnitSystem.Metric) "Kilograms, centimeters" else "Pounds, inches"
@@ -182,7 +180,7 @@ private fun ThemeSection(
     settings: SettingsUiState,
     callbacks: ProfileScreenCallbacks,
 ) {
-    Text(text = "Theme", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+    SevenText(text = "Theme", sevenStyle = SevenTextStyle.TitleMedium)
     settings.themeOptions.forEach { option ->
         val themeLabel =
             when (option) {
@@ -208,7 +206,7 @@ private fun TextScaleSection(
     settings: SettingsUiState,
     callbacks: ProfileScreenCallbacks,
 ) {
-    Text(text = "Text size", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+    SevenText(text = "Text size", sevenStyle = SevenTextStyle.TitleMedium)
     settings.textScaleOptions.forEach { option ->
         val percent = (option.scaleMultiplier * 100f).roundToInt()
         val label =
@@ -350,18 +348,18 @@ internal fun MovementSnacksSettingsSection(
                 activeDaysBitmask = current.activeDaysBitmask,
                 onSelectSnackDaysMask = callbacks.onSelectSnackDaysMask,
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(SevenTheme.spacing.lg))
             MovementSnackActiveHours(
                 startHour = current.startHour,
                 endHour = current.endHour,
                 onSelectSnackWindow = callbacks.onSelectSnackWindow,
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(SevenTheme.spacing.lg))
             MovementSnackSoundPicker(
                 currentSoundUri = current.soundUri,
                 onSelectSnackSound = callbacks.onSelectSnackSound,
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(SevenTheme.spacing.lg))
             MovementSnackAlarmModeSelector(
                 currentAlarmMode = current.alarmMode,
                 onSelectAlarmMode = callbacks.onSelectAlarmMode,
@@ -394,10 +392,9 @@ private fun MovementSnackActiveDays(
     activeDaysBitmask: Int,
     onSelectSnackDaysMask: (Int) -> Unit,
 ) {
-    Text(
+    SevenText(
         text = "Active days",
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Medium,
+        sevenStyle = SevenTextStyle.TitleMedium,
     )
 
     Row(
@@ -435,15 +432,14 @@ private fun MovementSnackActiveHours(
 ) {
     val context = LocalContext.current
 
-    Text(
+    SevenText(
         text = "Active hours",
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Medium,
+        sevenStyle = SevenTextStyle.TitleMedium,
     )
 
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.lg),
     ) {
         OutlinedButton(
             onClick = {
@@ -493,10 +489,9 @@ private fun MovementSnackSoundPicker(
             }
         }
 
-    Text(
+    SevenText(
         text = "Alarm sound",
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Medium,
+        sevenStyle = SevenTextStyle.TitleMedium,
     )
 
     val soundName = if (currentSoundUri == null) "Default" else "Custom"
@@ -527,10 +522,9 @@ private fun MovementSnackAlarmModeSelector(
     currentAlarmMode: com.sevengates.data.AlarmMode,
     onSelectAlarmMode: (com.sevengates.data.AlarmMode) -> Unit,
 ) {
-    Text(
+    SevenText(
         text = "Alarm mode",
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Medium,
+        sevenStyle = SevenTextStyle.TitleMedium,
     )
 
     val alarmModes =
@@ -573,10 +567,9 @@ private fun RestSettingsSection(
     callbacks: ProfileScreenCallbacks,
 ) {
     SettingsSection(title = "Rest timers") {
-        Text(
+        SevenText(
             text = "Presets",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium,
+            sevenStyle = SevenTextStyle.TitleMedium,
         )
         settings.restPresetOptions.forEach { option ->
             SettingsRadioRow(
@@ -591,7 +584,7 @@ private fun RestSettingsSection(
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(SevenTheme.spacing.lg))
 
         SettingsToggleRow(
             metadata =
@@ -614,14 +607,13 @@ private fun ProgramSettingsSection(
     callbacks: ProfileScreenCallbacks,
 ) {
     SettingsSection(title = "Program settings") {
-        Text(
+        SevenText(
             text = "Equipment",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium,
+            sevenStyle = SevenTextStyle.TitleMedium,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
             settings.equipmentOptions.forEach { option ->
                 FilterChip(
@@ -632,16 +624,15 @@ private fun ProgramSettingsSection(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
+        Spacer(modifier = Modifier.height(SevenTheme.spacing.md))
+        SevenText(
             text = "Constraints / injuries",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium,
+            sevenStyle = SevenTextStyle.TitleMedium,
         )
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
             com.sevengates.domain.microdose.PainRegion.entries
                 .filter { it != com.sevengates.domain.microdose.PainRegion.NONE }
@@ -655,7 +646,7 @@ private fun ProgramSettingsSection(
                     )
                 }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(SevenTheme.spacing.md))
         SettingsToggleRow(
             metadata =
                 SettingsRowMetadata(
@@ -716,11 +707,10 @@ private fun SettingsSection(
     title: String,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(
+    Column(verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.lg)) {
+        SevenText(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+            sevenStyle = SevenTextStyle.TitleLarge,
             modifier = Modifier.testTag("ProfileSettings-Section-${title.replace(' ', '-')}"),
         )
         content()

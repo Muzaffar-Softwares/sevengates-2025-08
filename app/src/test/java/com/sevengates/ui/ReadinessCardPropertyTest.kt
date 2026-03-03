@@ -2,6 +2,7 @@ package com.sevengates.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.sevengates.designsystem.SevenTheme
@@ -65,10 +66,10 @@ class ReadinessCardPropertyTest {
             }
 
             // Initially, the section should be collapsed
-            composeTestRule.onNodeWithText("🔋 Readiness Snapshot").assertIsDisplayed()
+            composeTestRule.onNodeWithText("Readiness snapshot").assertIsDisplayed()
 
             // The expand indicator should show collapsed state
-            composeTestRule.onNodeWithText("▼").assertIsDisplayed()
+            composeTestRule.onNodeWithContentDescription("Expand readiness section").assertIsDisplayed()
 
             // Summary text should be visible (not individual signals)
             val summaryTexts = listOf("🟢 All signals green", "🔴 Recovery recommended", "🟡 Some signals cautionary")
@@ -117,10 +118,10 @@ class ReadinessCardPropertyTest {
             }
 
             // Click to expand
-            composeTestRule.onNodeWithText("🔋 Readiness Snapshot").performClick()
+            composeTestRule.onNodeWithText("Readiness snapshot").performClick()
 
             // After expansion, the indicator should show expanded state
-            composeTestRule.onNodeWithText("▲").assertIsDisplayed()
+            composeTestRule.onNodeWithContentDescription("Collapse readiness section").assertIsDisplayed()
 
             // All signal labels should be visible
             verifyAllSignalsDisplayed(sampleSignals)
@@ -221,7 +222,7 @@ class ReadinessCardPropertyTest {
             composeTestRule.onNodeWithText("🟢 All signals green").assertIsDisplayed()
 
             // Expand to see signals
-            composeTestRule.onNodeWithText("🔋 Readiness Snapshot").performClick()
+            composeTestRule.onNodeWithText("Readiness snapshot").performClick()
 
             // Verify signals are displayed
             allGreenSignals.forEach { signal ->

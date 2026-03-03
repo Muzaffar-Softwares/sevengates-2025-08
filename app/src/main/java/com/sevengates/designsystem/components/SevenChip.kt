@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sevengates.designsystem.SevenTheme
 
@@ -22,7 +23,7 @@ import com.sevengates.designsystem.SevenTheme
  * @param modifier Optional modifier for the chip
  * @param leadingIcon Optional composable for a leading icon
  */
-@Suppress("FunctionName")
+@Suppress("FunctionName", "LongParameterList")
 @Composable
 fun SevenChip(
     text: String,
@@ -30,6 +31,8 @@ fun SevenChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     leadingIcon: @Composable (() -> Unit)? = null,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
 ) {
     FilterChip(
         selected = state.selected,
@@ -45,6 +48,8 @@ fun SevenChip(
                 Text(
                     text = text,
                     style = SevenTheme.typography.labelLarge,
+                    maxLines = maxLines,
+                    overflow = overflow,
                 )
             }
         },
