@@ -23,7 +23,7 @@ import com.sevengates.designsystem.SevenTheme
  * @param modifier Optional modifier for the chip
  * @param leadingIcon Optional composable for a leading icon
  */
-@Suppress("FunctionName")
+@Suppress("FunctionName", "LongParameterList")
 @Composable
 fun SevenChip(
     text: String,
