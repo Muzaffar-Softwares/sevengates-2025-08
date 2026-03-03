@@ -411,6 +411,41 @@ class AppViewModelTest {
         }
 
     @Test
+    fun startSessionRoutesToZone2WhenRecommendationIsZone2OrMobility() =
+        runTest {
+            val todayEpochDay = LocalDate.now(clock).toEpochDay()
+            val recommendationDao = mockk<MicrodoseRecommendationDao>()
+            every { recommendationDao.getByDate(todayEpochDay) } returns
+                MicrodoseDailyRecommendationEntity(
+                    dateEpochDay = todayEpochDay,
+                    readinessState = "YELLOW",
+                    sessionType = MicrodoseSessionType.ZONE2_OR_MOBILITY.name,
+                    reasonKey = "yellow_readiness_targets_met",
+                    reasonText = "Low intensity day recommended because targets are on track.",
+                    configVersion = microdoseRulesConfig.appVersion,
+                    computedAtEpochMillis = 1_000L,
+                )
+
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            val viewModel = buildViewModel(microdoseRecommendationDao = recommendationDao)
+            drainPendingTasks()
+
+            viewModel.startSession()
+            drainPendingTasks()
+
+            val state = viewModel.uiState.value
+            assertEquals(AppRoute.Zone2Session, state.route)
+            assertNotNull(state.zone2Session)
+            assertNull(state.mobilitySession)
+            assertNull(state.sessionDraft)
+        }
+
+    @Test
     fun onMicrodoseReadinessSubmittedRecomputesRecommendationWhenReadinessChanges() =
         runTest {
             val todayEpochDay = LocalDate.now(clock).toEpochDay()
