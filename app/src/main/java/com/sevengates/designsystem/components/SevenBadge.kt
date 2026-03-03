@@ -46,18 +46,19 @@ fun SevenBadge(
     onClick: (() -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(16.dp)
+    val interactionModifier =
+        if (onClick != null) {
+            Modifier
+                .minimumInteractiveComponentSize()
+                .clickable(onClick = onClick)
+        } else {
+            Modifier
+        }
     val badgeModifier =
         modifier
             .clip(shape)
             .background(color.copy(alpha = 0.12f))
-            .minimumInteractiveComponentSize()
-            .then(
-                if (onClick != null) {
-                    Modifier.clickable(onClick = onClick)
-                } else {
-                    Modifier
-                },
-            )
+            .then(interactionModifier)
             .padding(
                 horizontal = SevenTheme.spacing.md,
                 vertical = SevenTheme.spacing.sm,

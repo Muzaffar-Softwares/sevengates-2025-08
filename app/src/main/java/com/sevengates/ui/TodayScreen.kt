@@ -570,11 +570,6 @@ private fun MicrodoseReadinessCard(
     }
 }
 
-private fun String.toReadableLabel(): String {
-    val normalized = lowercase().replace('_', ' ')
-    return normalized.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
-}
-
 @Composable
 private fun MicrodoseRecommendationCard(recommendation: MicrodoseRecommendationUiState) {
     SevenCard(

@@ -231,8 +231,3 @@ fun Zone5SessionScreen(
         }
     }
 }
-
-private fun String.toReadableLabel(): String {
-    val normalized = lowercase().replace('_', ' ')
-    return normalized.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
-}
