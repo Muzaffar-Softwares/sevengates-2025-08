@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -54,6 +55,7 @@ fun SevenAccordion(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .minimumInteractiveComponentSize()
                     .clickable { state.onExpandChange(!state.expanded) }
                     .padding(SevenTheme.spacing.sm),
             verticalAlignment = Alignment.CenterVertically,

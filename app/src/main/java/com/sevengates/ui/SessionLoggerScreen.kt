@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sevengates.designsystem.SevenTheme
 import com.sevengates.designsystem.components.SevenAccordion
@@ -265,6 +266,9 @@ private fun SessionLoggerSetRow(
             SevenText(
                 text = "Set ${set.setNumber}",
                 sevenStyle = SevenTextStyle.LabelMedium,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Row(
                 horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),

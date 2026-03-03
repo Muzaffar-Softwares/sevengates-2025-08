@@ -6,13 +6,18 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,6 +35,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.sevengates.designsystem.SevenTheme
 import com.sevengates.designsystem.components.SevenButton
 import com.sevengates.designsystem.components.SevenCard
@@ -64,90 +71,106 @@ fun TodayScreen(
     dailyLogOffsetProvider: ((Int) -> Unit)? = null,
 ) {
     var dailyLogOffset by rememberSaveable { mutableStateOf(0) }
-    SevenSection(
-        modifier = Modifier.verticalScroll(scrollState),
-        title = "Today",
-        titleStyle = SevenTextStyle.HeadlineMedium,
-        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
-    ) {
-        state.focusCard?.let { focusCard ->
-            val heroAction =
-                focusCard.resolvePrimaryAction(
-                    onStartSession = onStartSession,
-                    onViewSession = onViewSession,
-                    onStartTest = onStartTest,
-                    onScrollToLog = { dailyLogOffsetProvider?.invoke(dailyLogOffset) },
-                    onViewWeek = onViewWeek,
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val contentWidthModifier =
+            if (maxWidth >= 700.dp) {
+                Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 860.dp)
+            } else {
+                Modifier.fillMaxWidth()
+            }
+
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            SevenSection(
+                modifier = contentWidthModifier.verticalScroll(scrollState),
+                title = "Today",
+                titleStyle = SevenTextStyle.HeadlineMedium,
+                verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+            ) {
+                state.focusCard?.let { focusCard ->
+                    val heroAction =
+                        focusCard.resolvePrimaryAction(
+                            onStartSession = onStartSession,
+                            onViewSession = onViewSession,
+                            onStartTest = onStartTest,
+                            onScrollToLog = { dailyLogOffsetProvider?.invoke(dailyLogOffset) },
+                            onViewWeek = onViewWeek,
+                        )
+                    HeroFocusCard(
+                        focus = focusCard,
+                        onAction = heroAction,
+                    )
+                }
+
+                // Foundation block - displayed before other session content (Requirements: 1.1, 3.1, 8.1)
+                state.foundationState?.let { foundation ->
+                    FoundationBlock(
+                        drills = foundation.drills,
+                        progress = foundation.progress,
+                        tagline = foundation.tagline,
+                        isCompleted = foundation.isCompleted,
+                        expandedDrillId = foundation.expandedDrillId,
+                        onDrillClick = onFoundationDrillClick,
+                        onComplete = onFoundationComplete,
+                        onBalanceLog = onFoundationBalanceLog,
+                        onCarryLog = onFoundationCarryLog,
+                        onRegress = onFoundationRegress,
+                    )
+                }
+
+                if (state.readinessSignals.isNotEmpty()) {
+                    ExpandableReadinessSection(signals = state.readinessSignals)
+                }
+
+                MicrodoseReadinessCard(
+                    state = state.microdoseReadiness,
+                    onSubmit = onMicrodoseReadinessSubmitted,
                 )
-            HeroFocusCard(
-                focus = focusCard,
-                onAction = heroAction,
-            )
-        }
+                if (state.microdoseReadiness.submittedForToday) {
+                    state.microdoseRecommendation?.let { recommendation ->
+                        MicrodoseRecommendationCard(recommendation)
+                    }
+                }
+                state.rollingTargets?.let { rollingTargets ->
+                    RollingTargetsCard(rollingTargets)
+                }
 
-        // Foundation block - displayed before other session content (Requirements: 1.1, 3.1, 8.1)
-        state.foundationState?.let { foundation ->
-            FoundationBlock(
-                drills = foundation.drills,
-                progress = foundation.progress,
-                tagline = foundation.tagline,
-                isCompleted = foundation.isCompleted,
-                expandedDrillId = foundation.expandedDrillId,
-                onDrillClick = onFoundationDrillClick,
-                onComplete = onFoundationComplete,
-                onBalanceLog = onFoundationBalanceLog,
-                onCarryLog = onFoundationCarryLog,
-                onRegress = onFoundationRegress,
-            )
-        }
+                state.weekSummary?.let { weekSummary ->
+                    WeekAtAGlanceCard(weekSummary = weekSummary)
+                }
 
-        if (state.readinessSignals.isNotEmpty()) {
-            ExpandableReadinessSection(signals = state.readinessSignals)
-        }
-
-        MicrodoseReadinessCard(
-            state = state.microdoseReadiness,
-            onSubmit = onMicrodoseReadinessSubmitted,
-        )
-        if (state.microdoseReadiness.submittedForToday) {
-            state.microdoseRecommendation?.let { recommendation ->
-                MicrodoseRecommendationCard(recommendation)
+                ReadinessCard(state)
+                SessionPreviewCard(
+                    preview = state.sessionPreview,
+                    readiness = state.readiness,
+                    onStartSession = onStartSession,
+                    onSwapSession = onSwapSession,
+                )
+                CollapsibleSnacksCard(
+                    completedCount = state.snackTimelineItems.count { it.status == SnackStatus.COMPLETED },
+                    totalCount = state.snackTimelineItems.size,
+                    isExpanded = state.snacksCardExpanded,
+                    onToggleExpand = onToggleSnacksExpanded,
+                    content = {
+                        VerticalSnackTimeline(
+                            snacks = state.snackTimelineItems,
+                            startHour = 9,
+                            endHour = 18,
+                            currentTime = java.time.LocalTime.now(),
+                        )
+                    },
+                )
+                DailyLogCard(
+                    state = state.dailyLog,
+                    onDailyLogChange = onDailyLogChange,
+                    onPositioned = { offset -> dailyLogOffset = offset },
+                )
             }
         }
-        state.rollingTargets?.let { rollingTargets ->
-            RollingTargetsCard(rollingTargets)
-        }
-
-        state.weekSummary?.let { weekSummary ->
-            WeekAtAGlanceCard(weekSummary = weekSummary)
-        }
-
-        ReadinessCard(state)
-        SessionPreviewCard(
-            preview = state.sessionPreview,
-            readiness = state.readiness,
-            onStartSession = onStartSession,
-            onSwapSession = onSwapSession,
-        )
-        CollapsibleSnacksCard(
-            completedCount = state.snackTimelineItems.count { it.status == SnackStatus.COMPLETED },
-            totalCount = state.snackTimelineItems.size,
-            isExpanded = state.snacksCardExpanded,
-            onToggleExpand = onToggleSnacksExpanded,
-            content = {
-                VerticalSnackTimeline(
-                    snacks = state.snackTimelineItems,
-                    startHour = 9,
-                    endHour = 18,
-                    currentTime = java.time.LocalTime.now(),
-                )
-            },
-        )
-        DailyLogCard(
-            state = state.dailyLog,
-            onDailyLogChange = onDailyLogChange,
-            onPositioned = { offset -> dailyLogOffset = offset },
-        )
     }
 }
 
@@ -345,7 +368,13 @@ private fun DailyLogCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SevenText(text = "Daily log", sevenStyle = SevenTextStyle.TitleMedium)
+                SevenText(
+                    text = "Daily log",
+                    sevenStyle = SevenTextStyle.TitleMedium,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 if (state.weeklyStreak > 0) {
                     Row(
                         modifier =
@@ -436,6 +465,7 @@ private fun parseReadinessDetail(
 }
 
 @Suppress("LongMethod")
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MicrodoseReadinessCard(
     state: MicrodoseReadinessUiState,
@@ -470,7 +500,10 @@ private fun MicrodoseReadinessCard(
                 sevenStyle = SevenTextStyle.BodySmall,
                 color = SevenTheme.colors.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+            ) {
                 PainLevel.entries.forEach { level ->
                     FilterChip(
                         selected = painLevel == level,
@@ -480,7 +513,7 @@ private fun MicrodoseReadinessCard(
                                 painRegion = null
                             }
                         },
-                        label = { SevenText(level.name.lowercase(), sevenStyle = SevenTextStyle.LabelSmall) },
+                        label = { SevenText(level.name.toReadableLabel(), sevenStyle = SevenTextStyle.LabelSmall) },
                     )
                 }
             }
@@ -490,7 +523,10 @@ private fun MicrodoseReadinessCard(
                     sevenStyle = SevenTextStyle.BodySmall,
                     color = SevenTheme.colors.onSurfaceVariant,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                ) {
                     PainRegion.entries
                         .filter { it != PainRegion.NONE }
                         .forEach { region ->
@@ -499,7 +535,7 @@ private fun MicrodoseReadinessCard(
                                 onClick = { painRegion = region },
                                 label = {
                                     SevenText(
-                                        region.name.lowercase(),
+                                        region.name.toReadableLabel(),
                                         sevenStyle = SevenTextStyle.LabelSmall,
                                     )
                                 },
@@ -508,12 +544,15 @@ private fun MicrodoseReadinessCard(
                 }
             }
             SevenText("Energy", sevenStyle = SevenTextStyle.BodySmall, color = SevenTheme.colors.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+            ) {
                 EnergyLevel.entries.forEach { level ->
                     FilterChip(
                         selected = energy == level,
                         onClick = { energy = level },
-                        label = { SevenText(level.name.lowercase(), sevenStyle = SevenTextStyle.LabelSmall) },
+                        label = { SevenText(level.name.toReadableLabel(), sevenStyle = SevenTextStyle.LabelSmall) },
                     )
                 }
             }
@@ -529,6 +568,11 @@ private fun MicrodoseReadinessCard(
             }
         }
     }
+}
+
+private fun String.toReadableLabel(): String {
+    val normalized = lowercase().replace('_', ' ')
+    return normalized.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
 }
 
 @Composable

@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sevengates.data.BaselineAssessment
 import com.sevengates.data.DecathlonCategory
@@ -2046,10 +2047,16 @@ private fun PlanFocusItem(
             text = label,
             sevenStyle = SevenTextStyle.BodyMedium,
             color = SevenTheme.colors.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         SevenText(
             text = value,
             sevenStyle = SevenTextStyle.BodyMedium,
+            modifier = Modifier.padding(start = SevenTheme.spacing.sm),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -2092,7 +2099,11 @@ private fun EquipmentCategoryHeader(
     onToggle: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onToggle),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .minimumInteractiveComponentSize()
+                .clickable(onClick = onToggle),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {

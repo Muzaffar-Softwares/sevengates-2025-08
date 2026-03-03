@@ -3,6 +3,8 @@ package com.sevengates.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -161,18 +163,20 @@ private fun PrevBubbleRow(set: SetLogDraft) {
 }
 
 @Suppress("FunctionName")
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RirChipRow(
     set: SetLogDraft,
     onRirChange: (String, Int) -> Unit,
 ) {
     SevenText(text = "RIR", sevenStyle = SevenTextStyle.LabelSmall)
-    Row(
+    FlowRow(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .padding(top = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         for (rir in 0..5) {
             val selected = set.rir == rir

@@ -229,6 +229,8 @@ private fun SnackMarkerIndicator(
 ) {
     val density = LocalDensity.current
     val offsetX = with(density) { (layout.trackWidth.toPx() * position).toDp() }
+    val minTouchTarget = 48.dp
+    val centeredOffset = offsetX - ((minTouchTarget - layout.markerSize) / 2)
     val displayTime =
         if (snack.isCompleted && snack.completedTime != null) {
             snack.completedTime
@@ -258,22 +260,29 @@ private fun SnackMarkerIndicator(
         Box(
             modifier =
                 Modifier
-                    .offset(x = offsetX)
-                    .size(layout.markerSize)
-                    .clip(CircleShape)
-                    .then(
-                        if (snack.isCompleted) {
-                            Modifier.background(SevenTheme.colors.primary)
-                        } else {
-                            Modifier
-                                .background(SevenTheme.colors.surface)
-                                .border(2.dp, SevenTheme.colors.outline, CircleShape)
-                        },
-                    )
+                    .offset(x = centeredOffset)
+                    .size(minTouchTarget)
                     .clickable { onTap() }
                     .testTag(testTag)
                     .semantics { contentDescription = contentDesc },
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(layout.markerSize)
+                        .clip(CircleShape)
+                        .then(
+                            if (snack.isCompleted) {
+                                Modifier.background(SevenTheme.colors.primary)
+                            } else {
+                                Modifier
+                                    .background(SevenTheme.colors.surface)
+                                    .border(2.dp, SevenTheme.colors.outline, CircleShape)
+                            },
+                        ),
+            )
+        }
     }
 }
 

@@ -2,7 +2,8 @@ package com.sevengates.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilterChip
@@ -29,6 +30,7 @@ import com.sevengates.ui.components.BackTopAppBar
 import kotlinx.coroutines.delay
 
 @Suppress("FunctionName", "LongMethod", "LongParameterList")
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Zone5SessionScreen(
     state: Zone5SessionUiState,
@@ -119,12 +121,20 @@ fun Zone5SessionScreen(
                     verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
                 ) {
                     SevenText(text = "Modality", sevenStyle = SevenTextStyle.TitleSmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                    ) {
                         state.modalityOptions.forEach { modality ->
                             FilterChip(
                                 selected = modality == state.selectedModality,
                                 onClick = { onModalitySelected(modality) },
-                                label = { SevenText(modality, sevenStyle = SevenTextStyle.LabelMedium) },
+                                label = {
+                                    SevenText(
+                                        modality.toReadableLabel(),
+                                        sevenStyle = SevenTextStyle.LabelMedium,
+                                    )
+                                },
                             )
                         }
                     }
@@ -137,7 +147,10 @@ fun Zone5SessionScreen(
                     verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
                 ) {
                     SevenText(text = "Effort (optional)", sevenStyle = SevenTextStyle.TitleSmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                    ) {
                         EffortBucket.entries.forEach { effort ->
                             FilterChip(
                                 selected = state.effortBucket == effort,
@@ -148,7 +161,7 @@ fun Zone5SessionScreen(
                                 },
                                 label = {
                                     SevenText(
-                                        effort.name.lowercase(),
+                                        effort.name.toReadableLabel(),
                                         sevenStyle = SevenTextStyle.LabelMedium,
                                     )
                                 },
@@ -164,17 +177,28 @@ fun Zone5SessionScreen(
                     verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
                 ) {
                     SevenText(text = "Pain check", sevenStyle = SevenTextStyle.TitleSmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                    ) {
                         PainLevel.entries.forEach { level ->
                             FilterChip(
                                 selected = state.painLevel == level,
                                 onClick = { onPainLevelSelected(level) },
-                                label = { SevenText(level.name.lowercase(), sevenStyle = SevenTextStyle.LabelMedium) },
+                                label = {
+                                    SevenText(
+                                        level.name.toReadableLabel(),
+                                        sevenStyle = SevenTextStyle.LabelMedium,
+                                    )
+                                },
                             )
                         }
                     }
                     if (state.painLevel != PainLevel.NONE) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                        ) {
                             PainRegion.entries
                                 .filter { it != PainRegion.NONE }
                                 .forEach { region ->
@@ -183,7 +207,7 @@ fun Zone5SessionScreen(
                                         onClick = { onPainRegionSelected(region) },
                                         label = {
                                             SevenText(
-                                                region.name.lowercase(),
+                                                region.name.toReadableLabel(),
                                                 sevenStyle = SevenTextStyle.LabelSmall,
                                             )
                                         },
@@ -206,4 +230,9 @@ fun Zone5SessionScreen(
             }
         }
     }
+}
+
+private fun String.toReadableLabel(): String {
+    val normalized = lowercase().replace('_', ' ')
+    return normalized.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
 }

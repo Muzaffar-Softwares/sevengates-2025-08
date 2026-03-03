@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -129,6 +130,7 @@ private fun HealthSyncStatusRow(
                 modifier =
                     Modifier
                         .padding(top = SevenTheme.spacing.xs)
+                        .minimumInteractiveComponentSize()
                         .clickable(onClick = onSyncNow)
                         .testTag("ProfileSettings-HealthSyncNow"),
             )

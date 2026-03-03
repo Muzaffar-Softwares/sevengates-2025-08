@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
@@ -26,6 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sevengates.R
 import com.sevengates.designsystem.SevenTheme
@@ -248,7 +248,6 @@ private fun LogSessionActions(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .requiredHeight(48.dp)
                     .testTag("LogSession-Save"),
         ) {
             SevenText(
@@ -267,7 +266,6 @@ private fun LogSessionActions(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .requiredHeight(48.dp)
                     .testTag("LogSession-ScheduleSnack"),
             colors =
                 ButtonDefaults.buttonColors(
@@ -351,15 +349,28 @@ private fun ExerciseAccordionHeader(
                 .fillMaxWidth()
                 .clickable(role = Role.Button, onClick = onToggle),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SevenText(text = exercise, sevenStyle = SevenTextStyle.TitleMedium)
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            SevenText(
+                text = exercise,
+                sevenStyle = SevenTextStyle.TitleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             SevenText(
                 text = summary,
                 sevenStyle = SevenTextStyle.LabelSmall,
                 color = SevenTheme.colors.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(start = SevenTheme.spacing.sm),
+        ) {
             AssistChip(
                 onClick = onAddSet,
                 label = { Text("Add set") },
