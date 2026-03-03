@@ -45,7 +45,7 @@ internal fun SettingsRadioRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             RadioButton(selected = selected, onClick = null)
             Column(
-                modifier = Modifier.padding(start = SevenTheme.spacing.sm),
+                modifier = Modifier.padding(start = SevenTheme.spacing.md),
                 verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
             ) {
                 SevenText(
