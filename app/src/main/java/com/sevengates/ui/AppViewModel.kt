@@ -602,28 +602,9 @@ class AppViewModel(
                     return@launch
                 }
 
-                MicrodoseSessionType.ZONE2 -> {
-                    val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
-                    val pausedSnacks = pauseMovementSnacks(pauseUntil)
-                    val snackCount = loadSnackCount()
-                    withContext(Dispatchers.Main) {
-                        _uiState.value =
-                            _uiState.value.copy(
-                                zone2Session = buildZone2SessionState(),
-                                zone5Session = null,
-                                mobilitySession = null,
-                                powerPrimerSession = null,
-                                route = AppRoute.Zone2Session,
-                                today = today.copy(snackDueCount = snackCount),
-                                sessionDraft = null,
-                                summary = null,
-                            )
-                        onSnacksPaused(pausedSnacks)
-                    }
-                    return@launch
-                }
-
-                MicrodoseSessionType.ZONE2_OR_MOBILITY -> {
+                MicrodoseSessionType.ZONE2,
+                MicrodoseSessionType.ZONE2_OR_MOBILITY,
+                -> {
                     val pauseUntil = clock.instant().toEpochMilli() + NINETY_MINUTES_MILLIS
                     val pausedSnacks = pauseMovementSnacks(pauseUntil)
                     val snackCount = loadSnackCount()
@@ -1657,6 +1638,8 @@ class AppViewModel(
         viewModelScope.launch(ioDispatcher) {
             preferencesRepository.setZone5PausedUntilEpochDay(null)
             preferencesRepository.setPlyoPausedUntilEpochDay(null)
+            lastZone5PausedUntilEpochDay = null
+            lastPlyoPausedUntilEpochDay = null
             ensureTodayMicrodoseRecommendation(LocalDate.now(clock).toEpochDay(), forceRecompute = true)
             withContext(Dispatchers.Main) {
                 refreshTodayForCurrentProfile()
