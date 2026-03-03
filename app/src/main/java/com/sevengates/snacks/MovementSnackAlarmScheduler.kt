@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import androidx.annotation.VisibleForTesting
 import com.sevengates.data.PreferencesRepository
 import com.sevengates.db.AppDatabase
@@ -16,6 +17,9 @@ import java.time.ZoneId
 object MovementSnackAlarmScheduler {
     @VisibleForTesting
     internal var databaseOverride: AppDatabase? = null
+
+    @VisibleForTesting
+    internal var canScheduleExactAlarmsOverride: Boolean? = null
 
     private const val ACTION_ALARM = "com.sevengates.ACTION_MOVEMENT_SNACK_ALARM"
     private const val EXTRA_SNACK_ID = "snack_id"
@@ -50,15 +54,28 @@ object MovementSnackAlarmScheduler {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
 
-        // Use setAlarmClock to ensure alarm triggers even in Doze mode
-        // and shows in the system status bar
-        val alarmClockInfo =
-            AlarmManager.AlarmClockInfo(
-                triggerAtMillis,
-                pendingIntent, // Show intent when user taps the alarm icon
-            )
-
-        alarmManager.setAlarmClock(alarmClockInfo, pendingIntent)
+        val canScheduleExactAlarms =
+            canScheduleExactAlarmsOverride ?: canScheduleExactAlarms(alarmManager)
+        if (canScheduleExactAlarms) {
+            // Prefer exact alarm when allowed: more reliable under doze and visible in system UI.
+            val alarmClockInfo =
+                AlarmManager.AlarmClockInfo(
+                    triggerAtMillis,
+                    pendingIntent, // Show intent when user taps the alarm icon
+                )
+            try {
+                alarmManager.setAlarmClock(alarmClockInfo, pendingIntent)
+                return
+            } catch (_: SecurityException) {
+                // Devices/OS variants can still reject exact alarms at runtime.
+                // Fallback to inexact scheduling instead of crashing the app process.
+            }
+        }
+        scheduleInexactAlarm(
+            alarmManager = alarmManager,
+            triggerAtMillis = triggerAtMillis,
+            pendingIntent = pendingIntent,
+        )
     }
 
     /**
@@ -152,5 +169,32 @@ object MovementSnackAlarmScheduler {
 
         scheduleAlarm(context, snackId, nextAt)
         return snackId
+    }
+
+    private fun canScheduleExactAlarms(alarmManager: AlarmManager): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            alarmManager.canScheduleExactAlarms()
+        } else {
+            true
+        }
+
+    private fun scheduleInexactAlarm(
+        alarmManager: AlarmManager,
+        triggerAtMillis: Long,
+        pendingIntent: PendingIntent,
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerAtMillis,
+                pendingIntent,
+            )
+        } else {
+            alarmManager.set(
+                AlarmManager.RTC_WAKEUP,
+                triggerAtMillis,
+                pendingIntent,
+            )
+        }
     }
 }

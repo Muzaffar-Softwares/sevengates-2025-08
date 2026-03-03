@@ -86,6 +86,58 @@ class MigrationTest {
         helper.close()
     }
 
+    @Test
+    fun migrate3to4_skipsAddingMissedColumnWhenAlreadyPresent() {
+        val dbName = "room-migration-3-4-test-db"
+        context.deleteDatabase(dbName)
+
+        val helper =
+            FrameworkSQLiteOpenHelperFactory().create(
+                SupportSQLiteOpenHelper.Configuration.builder(context)
+                    .name(dbName)
+                    .callback(
+                        object : SupportSQLiteOpenHelper.Callback(3) {
+                            override fun onCreate(db: SupportSQLiteDatabase) {
+                                db.execSQL(
+                                    """
+                                    CREATE TABLE IF NOT EXISTS movement_snacks (
+                                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                                        scheduledAtEpochMillis INTEGER NOT NULL,
+                                        doneAtEpochMillis INTEGER,
+                                        missedAtEpochMillis INTEGER
+                                    )
+                                    """.trimIndent(),
+                                )
+                            }
+
+                            override fun onUpgrade(
+                                db: SupportSQLiteDatabase,
+                                oldVersion: Int,
+                                newVersion: Int,
+                            ) {
+                                // no-op for handcrafted fixture
+                            }
+                        },
+                    ).build(),
+            )
+
+        val db = helper.writableDatabase
+        MIGRATION_3_4.migrate(db)
+        db.execSQL("PRAGMA user_version = 4")
+
+        db.query("PRAGMA table_info(movement_snacks)").use { cursor ->
+            val nameIndex = cursor.getColumnIndexOrThrow("name")
+            val columns = mutableSetOf<String>()
+            while (cursor.moveToNext()) {
+                columns.add(cursor.getString(nameIndex))
+            }
+            assertTrue(columns.contains("missedAtEpochMillis"))
+        }
+
+        db.close()
+        helper.close()
+    }
+
     /**
      * Tests migration 15 to 16 for balance_log deduplication.
      *
