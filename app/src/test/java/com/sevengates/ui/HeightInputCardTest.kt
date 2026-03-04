@@ -1,15 +1,19 @@
 package com.sevengates.ui
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import com.sevengates.data.Sex
 import com.sevengates.data.UnitSystem
 import com.sevengates.designsystem.SevenTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,7 +54,7 @@ class HeightInputCardTest {
                     state =
                         OnboardingUiState(
                             currentStep = OnboardingStep.ABOUT_YOU,
-                            weightUnitSystem = UnitSystem.Imperial,
+                            heightUnitSystem = UnitSystem.Imperial,
                         ),
                     onHeightChanged = { capturedHeightCm = it },
                     onMinutesSelected = {},
@@ -67,6 +71,54 @@ class HeightInputCardTest {
 
         assert(capturedHeightCm != null && abs(capturedHeightCm!! - 182.88f) <= 0.01f) {
             "Expected 6 ft to convert to 182.88 cm, got $capturedHeightCm"
+        }
+    }
+
+    @Test
+    fun heightUnitToggle_updatesHeightUnitOnly() {
+        var selectedHeightUnit: UnitSystem? = null
+        var selectedWeightUnit: UnitSystem? = null
+
+        composeRule.setContent {
+            SevenTheme {
+                OnboardingScreen(
+                    state =
+                        OnboardingUiState(
+                            currentStep = OnboardingStep.ABOUT_YOU,
+                            age = 30,
+                            sex = Sex.MALE,
+                            heightCm = 180f,
+                            heightUnitSystem = UnitSystem.Metric,
+                            weightKg = 75f,
+                            weightUnitSystem = UnitSystem.Metric,
+                        ),
+                    onHeightUnitChanged = { selectedHeightUnit = it },
+                    onWeightUnitChanged = { selectedWeightUnit = it },
+                    onMinutesSelected = {},
+                    onCautionToggle = {},
+                    onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = {},
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
+                )
+            }
+        }
+
+        composeRule
+            .onNodeWithTag("Onboarding-Height-Unit-Ft")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+
+        composeRule.runOnIdle {
+            assertEquals(
+                "Height unit callback should receive the selected height unit",
+                UnitSystem.Imperial,
+                selectedHeightUnit,
+            )
+            assertNull(
+                "Weight unit callback should not fire when height unit changes",
+                selectedWeightUnit,
+            )
         }
     }
 

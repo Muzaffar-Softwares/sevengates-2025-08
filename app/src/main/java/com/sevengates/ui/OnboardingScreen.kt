@@ -87,6 +87,7 @@ fun OnboardingScreen(
     onAgeChanged: (Int?) -> Unit = {},
     onSexSelected: (Sex) -> Unit = {},
     onHeightChanged: (Float?) -> Unit = {},
+    onHeightUnitChanged: (UnitSystem) -> Unit = {},
     onWeightChanged: (Float?) -> Unit = {},
     onWeightUnitChanged: (UnitSystem) -> Unit = {},
     onDecathlonGoalsChanged: (UserDecathlonGoals) -> Unit = {},
@@ -112,6 +113,7 @@ fun OnboardingScreen(
                 onAgeChanged = onAgeChanged,
                 onSexSelected = onSexSelected,
                 onHeightChanged = onHeightChanged,
+                onHeightUnitChanged = onHeightUnitChanged,
                 onWeightChanged = onWeightChanged,
                 onWeightUnitChanged = onWeightUnitChanged,
                 onContinue = { onAdvanceStep(OnboardingStep.DECATHLON) },
@@ -283,6 +285,7 @@ private fun OnboardingAboutYouScreen(
     onAgeChanged: (Int?) -> Unit,
     onSexSelected: (Sex) -> Unit,
     onHeightChanged: (Float?) -> Unit,
+    onHeightUnitChanged: (UnitSystem) -> Unit,
     onWeightChanged: (Float?) -> Unit,
     onWeightUnitChanged: (UnitSystem) -> Unit,
     onContinue: () -> Unit,
@@ -328,9 +331,9 @@ private fun OnboardingAboutYouScreen(
             )
             HeightInputCard(
                 heightCm = state.heightCm,
-                unitSystem = state.weightUnitSystem,
+                unitSystem = state.heightUnitSystem,
                 onHeightChanged = onHeightChanged,
-                onUnitChanged = onWeightUnitChanged,
+                onUnitChanged = onHeightUnitChanged,
             )
             WeightInputCard(
                 weightKg = state.weightKg,

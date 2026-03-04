@@ -497,6 +497,9 @@ private fun OnboardingRoute(
         onHeightChanged = { height ->
             onUpdateOnboarding(onboardingState.copy(heightCm = height))
         },
+        onHeightUnitChanged = { unitSystem ->
+            onUpdateOnboarding(onboardingState.copy(heightUnitSystem = unitSystem))
+        },
         onWeightChanged = { weight ->
             onUpdateOnboarding(onboardingState.copy(weightKg = weight))
         },
