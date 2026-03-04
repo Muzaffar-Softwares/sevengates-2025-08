@@ -1,11 +1,18 @@
 package com.sevengates.designsystem.components
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import com.sevengates.designsystem.SevenTheme
 import org.junit.Rule
 import org.junit.Test
@@ -234,5 +241,64 @@ class SnackTimelineTest {
 
         composeTestRule.onNodeWithTag("snack_marker_unfilled_0").performClick()
         assert(tappedSnack == snack) { "onSnackTap callback should be invoked with the tapped snack" }
+    }
+
+    @Test
+    fun `tap in overlapping marker touch targets can select earlier snack`() {
+        val firstSnack = SnackMarker(LocalTime.of(10, 0), null, false)
+        val secondSnack = SnackMarker(LocalTime.of(10, 40), null, false)
+        var tappedSnack: SnackMarker? = null
+        val timelineWidth = 300.dp
+        val markerSize = 16.dp
+        val minTouchTarget = 48.dp
+        val trackWidth = timelineWidth - markerSize
+        val wakeMinutes = LocalTime.of(7, 0).toSecondOfDay() / 60
+        val totalMinutes = (LocalTime.of(22, 0).toSecondOfDay() / 60) - wakeMinutes
+        val firstPosition =
+            ((firstSnack.scheduledTime.toSecondOfDay() / 60) - wakeMinutes).toFloat() / totalMinutes
+        val secondPosition =
+            ((secondSnack.scheduledTime.toSecondOfDay() / 60) - wakeMinutes).toFloat() / totalMinutes
+        val firstPlacement =
+            calculateMarkerPlacement(
+                position = firstPosition,
+                trackWidth = trackWidth,
+                markerSize = markerSize,
+                minTouchTarget = minTouchTarget,
+            )
+        val secondPlacement =
+            calculateMarkerPlacement(
+                position = secondPosition,
+                trackWidth = trackWidth,
+                markerSize = markerSize,
+                minTouchTarget = minTouchTarget,
+            )
+        val firstCenter = firstPlacement.touchTargetOffset + (minTouchTarget / 2)
+        val secondCenter = secondPlacement.touchTargetOffset + (minTouchTarget / 2)
+        val overlapTapX = (firstCenter + secondCenter) / 2
+
+        composeTestRule.setContent {
+            SevenTheme {
+                Box(modifier = Modifier.width(timelineWidth)) {
+                    SnackTimeline(
+                        config = createConfig(snacks = listOf(firstSnack, secondSnack)),
+                        onSnackTap = { tappedSnack = it },
+                    )
+                }
+            }
+        }
+
+        composeTestRule.onNodeWithTag("snack_timeline_track").performTouchInput {
+            click(
+                position =
+                    Offset(
+                        x = with(composeTestRule.density) { overlapTapX.toPx() },
+                        y = center.y,
+                    ),
+            )
+        }
+
+        assert(tappedSnack == firstSnack) {
+            "Tap in overlap should resolve to the earlier marker instead of being shadowed by the later marker"
+        }
     }
 }

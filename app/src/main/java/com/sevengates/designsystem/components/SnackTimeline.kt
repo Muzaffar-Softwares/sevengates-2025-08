@@ -3,6 +3,7 @@ package com.sevengates.designsystem.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -22,6 +23,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -31,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.sevengates.designsystem.SevenTheme
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import kotlin.math.abs
 
 /**
  * Data class representing a movement snack marker on the timeline.
@@ -68,6 +71,12 @@ private data class MarkerLayout(
 internal data class MarkerPlacement(
     val touchTargetOffset: Dp,
     val markerOffsetInTouchTarget: Dp,
+)
+
+@Immutable
+private data class SnackTapTarget(
+    val snack: SnackMarker,
+    val centerOffset: Dp,
 )
 
 /**
@@ -208,6 +217,25 @@ private fun BoxScope.SnackMarkers(
     layout: MarkerLayout,
     onSnackTap: (SnackMarker) -> Unit,
 ) {
+    val minTouchTarget = 48.dp
+    val density = LocalDensity.current
+    val tapTargets =
+        snacks.map { snack ->
+            val markerTime = snack.completedTime?.takeIf { snack.isCompleted } ?: snack.scheduledTime
+            val position = timeCalc.calculatePosition(markerTime)
+            val markerPlacement =
+                calculateMarkerPlacement(
+                    position = position,
+                    trackWidth = layout.trackWidth,
+                    markerSize = layout.markerSize,
+                    minTouchTarget = minTouchTarget,
+                )
+            SnackTapTarget(
+                snack = snack,
+                centerOffset = markerPlacement.touchTargetOffset + (minTouchTarget / 2),
+            )
+        }
+
     snacks.forEachIndexed { index, snack ->
         val markerTime = snack.completedTime?.takeIf { snack.isCompleted } ?: snack.scheduledTime
         val position = timeCalc.calculatePosition(markerTime)
@@ -218,6 +246,29 @@ private fun BoxScope.SnackMarkers(
             layout = layout,
             onTap = { onSnackTap(snack) },
             modifier = Modifier.align(Alignment.CenterStart),
+        )
+    }
+
+    if (tapTargets.isNotEmpty()) {
+        Box(
+            modifier =
+                Modifier
+                    .align(Alignment.CenterStart)
+                    .fillMaxWidth()
+                    .height(minTouchTarget)
+                    .pointerInput(tapTargets) {
+                        detectTapGestures { tapOffset ->
+                            val nearestTarget =
+                                tapTargets.minByOrNull { target ->
+                                    abs(tapOffset.x - with(density) { target.centerOffset.toPx() })
+                                } ?: return@detectTapGestures
+                            val nearestCenterPx = with(density) { nearestTarget.centerOffset.toPx() }
+                            val touchRadiusPx = with(density) { (minTouchTarget / 2).toPx() }
+                            if (abs(tapOffset.x - nearestCenterPx) <= touchRadiusPx) {
+                                onSnackTap(nearestTarget.snack)
+                            }
+                        }
+                    },
         )
     }
 }
