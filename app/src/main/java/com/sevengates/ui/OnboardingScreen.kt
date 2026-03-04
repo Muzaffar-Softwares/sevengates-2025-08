@@ -79,6 +79,7 @@ import com.sevengates.domain.WeightValidator
 import com.sevengates.ui.components.BackTopAppBar
 import com.sevengates.ui.components.UnitToggle
 import java.util.Locale
+import kotlin.math.roundToInt
 
 @Suppress("FunctionName", "LongParameterList", "LongMethod")
 @Composable
@@ -557,7 +558,7 @@ private fun formatHeightDisplay(
     unitSystem: UnitSystem,
 ): String =
     when (unitSystem) {
-        UnitSystem.Metric -> value.toInt().toString()
+        UnitSystem.Metric -> value.roundToInt().toString()
         UnitSystem.Imperial -> formatDecimalDisplay(value)
     }
 
