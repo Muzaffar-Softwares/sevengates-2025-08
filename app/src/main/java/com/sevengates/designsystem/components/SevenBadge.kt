@@ -56,9 +56,9 @@ fun SevenBadge(
         }
     val badgeModifier =
         modifier
+            .then(interactionModifier)
             .clip(shape)
             .background(color.copy(alpha = 0.12f))
-            .then(interactionModifier)
             .padding(
                 horizontal = SevenTheme.spacing.md,
                 vertical = SevenTheme.spacing.sm,

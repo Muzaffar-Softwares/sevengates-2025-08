@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.sevengates.designsystem.SevenTheme
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -217,7 +218,11 @@ private fun BoxScope.SnackMarkers(
             position = position,
             layout = layout,
             onTap = { onSnackTap(snack) },
-            modifier = Modifier.align(Alignment.CenterStart),
+            modifier =
+                Modifier
+                    .align(Alignment.CenterStart)
+                    // Keep earlier markers on top when enlarged touch targets overlap.
+                    .zIndex((snacks.size - index).toFloat()),
         )
     }
 }
