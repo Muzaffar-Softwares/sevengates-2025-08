@@ -72,6 +72,8 @@ import com.sevengates.designsystem.components.SevenCard
 import com.sevengates.designsystem.components.SevenSection
 import com.sevengates.designsystem.components.SevenText
 import com.sevengates.designsystem.components.SevenTextStyle
+import com.sevengates.domain.HeightConverter
+import com.sevengates.domain.HeightValidator
 import com.sevengates.domain.WeightConverter
 import com.sevengates.domain.WeightValidator
 import com.sevengates.ui.components.BackTopAppBar
@@ -326,7 +328,9 @@ private fun OnboardingAboutYouScreen(
             )
             HeightInputCard(
                 heightCm = state.heightCm,
+                unitSystem = state.weightUnitSystem,
                 onHeightChanged = onHeightChanged,
+                onUnitChanged = onWeightUnitChanged,
             )
             WeightInputCard(
                 weightKg = state.weightKg,
@@ -426,8 +430,30 @@ private fun SexSelectionCard(
 @Composable
 private fun HeightInputCard(
     heightCm: Float?,
+    unitSystem: UnitSystem,
     onHeightChanged: (Float?) -> Unit,
+    onUnitChanged: (UnitSystem) -> Unit,
 ) {
+    val displayValue =
+        remember(heightCm, unitSystem) {
+            heightCm?.let { cm ->
+                when (unitSystem) {
+                    UnitSystem.Metric -> cm
+                    UnitSystem.Imperial -> HeightConverter.cmToFeet(cm)
+                }
+            }
+        }
+    var textValue by
+        remember(displayValue, unitSystem) {
+            mutableStateOf(
+                displayValue?.let { formatHeightDisplay(it, unitSystem) } ?: "",
+            )
+        }
+    val validationError =
+        remember(heightCm, unitSystem) {
+            heightCm?.let { HeightValidator.getValidationError(it, unitSystem) }
+        }
+
     SevenCard(
         modifier =
             Modifier
@@ -439,22 +465,125 @@ private fun HeightInputCard(
             verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
         ) {
             SevenText(text = "Height", sevenStyle = SevenTextStyle.TitleMedium)
-            OutlinedTextField(
-                value = heightCm?.toInt()?.toString() ?: "",
-                onValueChange = { value ->
-                    val parsed = value.filter { it.isDigit() }.take(3).toIntOrNull()?.toFloat()
-                    onHeightChanged(parsed)
+            HeightUnitToggle(
+                unitSystem = unitSystem,
+                onUnitChanged = onUnitChanged,
+            )
+            HeightTextField(
+                textValue = textValue,
+                onTextValueChange = { newValue ->
+                    textValue = newValue
+                    handleHeightChange(newValue, unitSystem, onHeightChanged)
                 },
-                label = { Text("cm") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .testTag("Onboarding-Height-Input"),
+                unitSystem = unitSystem,
+                validationError = validationError,
             )
         }
     }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun HeightUnitToggle(
+    unitSystem: UnitSystem,
+    onUnitChanged: (UnitSystem) -> Unit,
+) {
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        SegmentedButton(
+            selected = unitSystem == UnitSystem.Metric,
+            onClick = { onUnitChanged(UnitSystem.Metric) },
+            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+            modifier = Modifier.testTag("Onboarding-Height-Unit-Cm"),
+            label = { Text("cm") },
+        )
+        SegmentedButton(
+            selected = unitSystem == UnitSystem.Imperial,
+            onClick = { onUnitChanged(UnitSystem.Imperial) },
+            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+            modifier = Modifier.testTag("Onboarding-Height-Unit-Ft"),
+            label = { Text("ft") },
+        )
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun HeightTextField(
+    textValue: String,
+    onTextValueChange: (String) -> Unit,
+    unitSystem: UnitSystem,
+    validationError: String?,
+) {
+    OutlinedTextField(
+        value = textValue,
+        onValueChange = { value ->
+            val filtered = filterHeightInput(value, unitSystem)
+            onTextValueChange(filtered)
+        },
+        label = {
+            Text(
+                when (unitSystem) {
+                    UnitSystem.Metric -> "cm"
+                    UnitSystem.Imperial -> "ft"
+                },
+            )
+        },
+        keyboardOptions =
+            KeyboardOptions(
+                keyboardType =
+                    when (unitSystem) {
+                        UnitSystem.Metric -> KeyboardType.Number
+                        UnitSystem.Imperial -> KeyboardType.Decimal
+                    },
+            ),
+        singleLine = true,
+        isError = validationError != null,
+        supportingText =
+            validationError?.let {
+                { Text(it) }
+            },
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("Onboarding-Height-Input"),
+    )
+}
+
+private fun formatHeightDisplay(
+    value: Float,
+    unitSystem: UnitSystem,
+): String =
+    when (unitSystem) {
+        UnitSystem.Metric -> value.toInt().toString()
+        UnitSystem.Imperial -> formatWeightDisplay(value)
+    }
+
+private fun filterHeightInput(
+    value: String,
+    unitSystem: UnitSystem,
+): String =
+    when (unitSystem) {
+        UnitSystem.Metric -> value.filter { it.isDigit() }.take(3)
+        UnitSystem.Imperial ->
+            value.filter { it.isDigit() || it == '.' }
+                .let { ensureSingleDecimalPoint(it) }
+                .let { limitDecimalPlaces(it) }
+    }
+
+private fun handleHeightChange(
+    textValue: String,
+    unitSystem: UnitSystem,
+    onHeightChanged: (Float?) -> Unit,
+) {
+    val parsed = textValue.toFloatOrNull()
+    val heightInCm =
+        parsed?.let { displayHeight ->
+            when (unitSystem) {
+                UnitSystem.Metric -> displayHeight
+                UnitSystem.Imperial -> HeightConverter.feetToCm(displayHeight)
+            }
+        }
+    onHeightChanged(heightInCm)
 }
 
 @Suppress("FunctionName")

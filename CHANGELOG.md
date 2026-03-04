@@ -15,6 +15,12 @@ The format is based on Keep a Changelog.
   - Requirements: 1.1, 1.2, 2.1, 2.2, 2.3, 2.4, 2.5
 
 ### Added
+- TASK-SEV-023: Onboarding height input now supports centimeters and feet with range validation
+  - Added `HeightConverter` utility for cm/ft conversions at onboarding UI boundaries
+  - Added `HeightValidator` for accepted range validation (100-250 cm / 3.3-8.2 ft)
+  - Enhanced onboarding Height card with a cm/ft segmented control and imperial conversion
+  - Added validation messaging on invalid height input and enforced valid-height gating for About You continue CTA
+  - Added domain and UI tests for conversion, bounds validation, and onboarding behavior
 - TASK-ONBOARD-002: Onboarding weight input with decimal precision and unit selection
   - Added WeightConverter utility for kg/lbs conversion with two decimal precision
   - Added WeightValidator for weight range validation (20-300 kg / 45-661 lbs)
