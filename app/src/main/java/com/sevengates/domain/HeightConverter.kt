@@ -1,7 +1,5 @@
 package com.sevengates.domain
 
-import kotlin.math.roundToInt
-
 /**
  * Pure Kotlin utility for height conversion between centimeters and feet.
  *
@@ -14,5 +12,5 @@ object HeightConverter {
 
     fun feetToCm(feet: Float): Float = roundToTwoDecimals(feet * CM_PER_FOOT)
 
-    fun roundToTwoDecimals(value: Float): Float = (value * 100).roundToInt() / 100f
+    fun roundToTwoDecimals(value: Float): Float = roundToTwoDecimalPlaces(value)
 }

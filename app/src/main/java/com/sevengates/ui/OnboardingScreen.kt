@@ -558,7 +558,7 @@ private fun formatHeightDisplay(
 ): String =
     when (unitSystem) {
         UnitSystem.Metric -> value.toInt().toString()
-        UnitSystem.Imperial -> formatWeightDisplay(value)
+        UnitSystem.Imperial -> formatDecimalDisplay(value)
     }
 
 private fun filterHeightInput(
@@ -653,7 +653,9 @@ private fun rememberTextValue(displayValue: Float?): MutableState<String> =
         )
     }
 
-private fun formatWeightDisplay(value: Float): String =
+private fun formatWeightDisplay(value: Float): String = formatDecimalDisplay(value)
+
+private fun formatDecimalDisplay(value: Float): String =
     if (value % 1 == 0f) {
         value.toInt().toString()
     } else {

@@ -1,7 +1,5 @@
 package com.sevengates.domain
 
-import kotlin.math.roundToInt
-
 /**
  * Pure Kotlin utility for weight unit conversion between kilograms and pounds.
  *
@@ -43,5 +41,5 @@ object WeightConverter {
      * @param value The value to round
      * @return The value rounded to two decimal places
      */
-    fun roundToTwoDecimals(value: Float): Float = (value * 100).roundToInt() / 100f
+    fun roundToTwoDecimals(value: Float): Float = roundToTwoDecimalPlaces(value)
 }
