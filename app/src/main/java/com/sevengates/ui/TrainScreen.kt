@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -67,48 +68,7 @@ fun TrainScreen(
                 titleStyle = SevenTextStyle.HeadlineMedium,
                 verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
             ) {
-                if (isWide) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
-                        verticalAlignment = Alignment.Top,
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
-                        ) {
-                            state.programBuilder?.let {
-                                ProgramBuilderCard(
-                                    state = it,
-                                    onSplitChange = {},
-                                    onGoalChange = {},
-                                    onDurationChange = {},
-                                    onEquipmentChange = {},
-                                )
-                            }
-                            PlannerCard(planner = state.planner)
-                        }
-
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
-                        ) {
-                            WeekScorecard(
-                                states = state.gateStates,
-                                safetyFlags = state.safetyFlags,
-                                plyoBudget = state.plyoBudget,
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .testTag("Train-WeekScorecard"),
-                                scrollable = false,
-                            )
-                            state.lessonTeaser?.let {
-                                LessonTeaserCard(teaser = it, onOpenLesson = onOpenLesson)
-                            }
-                        }
-                    }
-                } else {
+                val leftColumnCards: @Composable ColumnScope.() -> Unit = {
                     state.programBuilder?.let {
                         ProgramBuilderCard(
                             state = it,
@@ -119,6 +79,8 @@ fun TrainScreen(
                         )
                     }
                     PlannerCard(planner = state.planner)
+                }
+                val rightColumnCards: @Composable ColumnScope.() -> Unit = {
                     WeekScorecard(
                         states = state.gateStates,
                         safetyFlags = state.safetyFlags,
@@ -132,6 +94,30 @@ fun TrainScreen(
                     state.lessonTeaser?.let {
                         LessonTeaserCard(teaser = it, onOpenLesson = onOpenLesson)
                     }
+                }
+                if (isWide) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+                        ) {
+                            leftColumnCards()
+                        }
+
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+                        ) {
+                            rightColumnCards()
+                        }
+                    }
+                } else {
+                    leftColumnCards()
+                    rightColumnCards()
                 }
             }
         }

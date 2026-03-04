@@ -64,6 +64,12 @@ private data class MarkerLayout(
     val markerSize: Dp,
 )
 
+@Immutable
+internal data class MarkerPlacement(
+    val touchTargetOffset: Dp,
+    val markerOffsetInTouchTarget: Dp,
+)
+
 /**
  * SnackTimeline displays a horizontal timeline representing the user's waking hours
  * with markers for scheduled and completed movement snacks.
@@ -123,6 +129,28 @@ private data class TimelineCalculation(
         val minutes = time.toSecondOfDay() / 60
         return ((minutes - wakeMinutes).toFloat() / totalMinutes).coerceIn(0f, 1f)
     }
+}
+
+internal fun calculateMarkerPlacement(
+    position: Float,
+    trackWidth: Dp,
+    markerSize: Dp,
+    minTouchTarget: Dp,
+): MarkerPlacement {
+    val clampedPosition = position.coerceIn(0f, 1f)
+    val markerOffset = trackWidth * clampedPosition
+    val timelineWidth = trackWidth + markerSize
+    val markerCenter = markerOffset + (markerSize / 2)
+    val maxTouchTargetOffset = (timelineWidth - minTouchTarget).coerceAtLeast(0.dp)
+    val touchTargetOffset = (markerCenter - (minTouchTarget / 2)).coerceIn(0.dp, maxTouchTargetOffset)
+    val maxMarkerOffsetInTouchTarget = (minTouchTarget - markerSize).coerceAtLeast(0.dp)
+    val markerOffsetInTouchTarget =
+        (markerCenter - touchTargetOffset - (markerSize / 2)).coerceIn(0.dp, maxMarkerOffsetInTouchTarget)
+
+    return MarkerPlacement(
+        touchTargetOffset = touchTargetOffset,
+        markerOffsetInTouchTarget = markerOffsetInTouchTarget,
+    )
 }
 
 @Suppress("FunctionName")
@@ -227,10 +255,14 @@ private fun SnackMarkerIndicator(
     onTap: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val density = LocalDensity.current
-    val offsetX = with(density) { (layout.trackWidth.toPx() * position).toDp() }
     val minTouchTarget = 48.dp
-    val centeredOffset = offsetX - ((minTouchTarget - layout.markerSize) / 2)
+    val markerPlacement =
+        calculateMarkerPlacement(
+            position = position,
+            trackWidth = layout.trackWidth,
+            markerSize = layout.markerSize,
+            minTouchTarget = minTouchTarget,
+        )
     val displayTime =
         if (snack.isCompleted && snack.completedTime != null) {
             snack.completedTime
@@ -254,35 +286,29 @@ private fun SnackMarkerIndicator(
     Box(
         modifier =
             modifier
-                .fillMaxWidth()
-                .padding(horizontal = layout.markerSize / 2),
+                .offset(x = markerPlacement.touchTargetOffset)
+                .size(minTouchTarget)
+                .clickable { onTap() }
+                .testTag(testTag)
+                .semantics { contentDescription = contentDesc },
+        contentAlignment = Alignment.CenterStart,
     ) {
         Box(
             modifier =
                 Modifier
-                    .offset(x = centeredOffset)
-                    .size(minTouchTarget)
-                    .clickable { onTap() }
-                    .testTag(testTag)
-                    .semantics { contentDescription = contentDesc },
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(layout.markerSize)
-                        .clip(CircleShape)
-                        .then(
-                            if (snack.isCompleted) {
-                                Modifier.background(SevenTheme.colors.primary)
-                            } else {
-                                Modifier
-                                    .background(SevenTheme.colors.surface)
-                                    .border(2.dp, SevenTheme.colors.outline, CircleShape)
-                            },
-                        ),
-            )
-        }
+                    .offset(x = markerPlacement.markerOffsetInTouchTarget)
+                    .size(layout.markerSize)
+                    .clip(CircleShape)
+                    .then(
+                        if (snack.isCompleted) {
+                            Modifier.background(SevenTheme.colors.primary)
+                        } else {
+                            Modifier
+                                .background(SevenTheme.colors.surface)
+                                .border(2.dp, SevenTheme.colors.outline, CircleShape)
+                        },
+                    ),
+        )
     }
 }
 

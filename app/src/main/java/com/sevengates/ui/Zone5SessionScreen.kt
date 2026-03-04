@@ -131,7 +131,7 @@ fun Zone5SessionScreen(
                                 onClick = { onModalitySelected(modality) },
                                 label = {
                                     SevenText(
-                                        modality.toReadableLabel(),
+                                        modality,
                                         sevenStyle = SevenTextStyle.LabelMedium,
                                     )
                                 },
