@@ -3,7 +3,9 @@ package com.sevengates.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -39,38 +42,103 @@ fun TrainScreen(
     onOpenLesson: () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
-    SevenSection(
+    BoxWithConstraints(
         modifier =
             modifier
                 .fillMaxSize()
-                .testTag("TrainScreen")
-                .verticalScroll(scrollState),
-        title = "Train",
-        titleStyle = SevenTextStyle.HeadlineMedium,
+                .testTag("TrainScreen"),
     ) {
-        state.programBuilder?.let {
-            ProgramBuilderCard(
-                state = it,
-                onSplitChange = {},
-                onGoalChange = {},
-                onDurationChange = {},
-                onEquipmentChange = {},
-            )
-        }
-        PlannerCard(planner = state.planner)
-        WeekScorecard(
-            states = state.gateStates,
-            safetyFlags = state.safetyFlags,
-            plyoBudget = state.plyoBudget,
-            modifier =
+        val isWide = maxWidth >= 700.dp
+        val contentWidthModifier =
+            if (isWide) {
                 Modifier
                     .fillMaxWidth()
-                    .testTag("Train-WeekScorecard"),
-            scrollable = false,
-        )
-        state.lessonTeaser?.let {
-            LessonTeaserCard(teaser = it, onOpenLesson = onOpenLesson)
+                    .widthIn(max = 960.dp)
+            } else {
+                Modifier.fillMaxWidth()
+            }
+
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            SevenSection(
+                modifier = contentWidthModifier.verticalScroll(scrollState),
+                title = "Train",
+                titleStyle = SevenTextStyle.HeadlineMedium,
+                verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+            ) {
+                if (isWide) {
+                    TrainWideCards(state = state, onOpenLesson = onOpenLesson)
+                } else {
+                    TrainPrimaryCards(state = state)
+                    TrainSecondaryCards(state = state, onOpenLesson = onOpenLesson)
+                }
+            }
         }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun ColumnScope.TrainWideCards(
+    state: TrainUiState,
+    onOpenLesson: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+        ) {
+            TrainPrimaryCards(state = state)
+        }
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
+        ) {
+            TrainSecondaryCards(state = state, onOpenLesson = onOpenLesson)
+        }
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun ColumnScope.TrainPrimaryCards(state: TrainUiState) {
+    state.programBuilder?.let {
+        ProgramBuilderCard(
+            state = it,
+            onSplitChange = {},
+            onGoalChange = {},
+            onDurationChange = {},
+            onEquipmentChange = {},
+        )
+    }
+    PlannerCard(planner = state.planner)
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun ColumnScope.TrainSecondaryCards(
+    state: TrainUiState,
+    onOpenLesson: () -> Unit,
+) {
+    WeekScorecard(
+        states = state.gateStates,
+        safetyFlags = state.safetyFlags,
+        plyoBudget = state.plyoBudget,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("Train-WeekScorecard"),
+        scrollable = false,
+    )
+    state.lessonTeaser?.let {
+        LessonTeaserCard(teaser = it, onOpenLesson = onOpenLesson)
     }
 }
 

@@ -4,11 +4,13 @@ package com.sevengates.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.AssistChip
@@ -21,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.sevengates.designsystem.SevenTheme
 import com.sevengates.designsystem.components.SevenCard
-import com.sevengates.designsystem.components.SevenSection
 import com.sevengates.designsystem.components.SevenText
 import com.sevengates.designsystem.components.SevenTextButton
 import com.sevengates.designsystem.components.SevenTextStyle
@@ -32,17 +33,18 @@ fun LearnScreen(
     modifier: Modifier = Modifier,
     onCompleteLesson: (String) -> Unit = {},
 ) {
-    val scrollState = rememberScrollState()
-    SevenSection(
+    LazyColumn(
         modifier =
             modifier
-                .verticalScroll(scrollState)
+                .fillMaxSize()
                 .testTag("LearnScreen"),
-        title = "Learn",
-        titleStyle = SevenTextStyle.HeadlineMedium,
+        contentPadding = PaddingValues(SevenTheme.spacing.lg),
         verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.md),
     ) {
-        state.tracks.forEach { track ->
+        item {
+            SevenText(text = "Learn", sevenStyle = SevenTextStyle.HeadlineMedium)
+        }
+        items(state.tracks, key = { it.title }) { track ->
             LearnTrackCard(track = track, onCompleteLesson = onCompleteLesson)
         }
     }

@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,6 +38,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sevengates.R
 import com.sevengates.designsystem.SevenTheme
@@ -319,13 +322,14 @@ internal fun SessionPreviewActions(
 }
 
 @Suppress("FunctionName")
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SwapFilterChips(filters: List<SwapFilterUi>) {
     if (filters.isEmpty()) return
-    Row(
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
     ) {
         filters.forEach { filter ->
             AssistChip(
@@ -429,11 +433,20 @@ fun WeekAtAGlanceCard(weekSummary: WeekSummary) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SevenText(text = "Week at a glance", sevenStyle = SevenTextStyle.TitleMedium)
+                SevenText(
+                    text = "Week at a glance",
+                    sevenStyle = SevenTextStyle.TitleMedium,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 SevenText(
                     text = weekSummary.weekLabel,
                     sevenStyle = SevenTextStyle.BodySmall,
                     color = SevenTheme.colors.onSurfaceVariant,
+                    modifier = Modifier.padding(start = SevenTheme.spacing.sm),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Row(

@@ -2,7 +2,8 @@ package com.sevengates.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilterChip
@@ -21,6 +22,7 @@ import com.sevengates.domain.microdose.PainRegion
 import com.sevengates.ui.components.BackTopAppBar
 
 @Suppress("FunctionName", "LongMethod", "LongParameterList")
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PowerPrimerScreen(
     state: PowerPrimerUiState,
@@ -69,7 +71,10 @@ fun PowerPrimerScreen(
                     verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
                 ) {
                     SevenText("Completed?", sevenStyle = SevenTextStyle.TitleSmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                    ) {
                         FilterChip(
                             selected = state.completed,
                             onClick = { onCompletedChanged(true) },
@@ -82,7 +87,10 @@ fun PowerPrimerScreen(
                         )
                     }
                     SevenText("Landings quiet & controlled?", sevenStyle = SevenTextStyle.TitleSmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                    ) {
                         FilterChip(
                             selected = state.quietLandings,
                             onClick = { onQuietLandingsChanged(true) },
@@ -95,17 +103,28 @@ fun PowerPrimerScreen(
                         )
                     }
                     SevenText("Pain during primer", sevenStyle = SevenTextStyle.TitleSmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                    ) {
                         PainLevel.entries.forEach { level ->
                             FilterChip(
                                 selected = state.painLevel == level,
                                 onClick = { onPainLevelChanged(level) },
-                                label = { SevenText(level.name.lowercase(), sevenStyle = SevenTextStyle.LabelMedium) },
+                                label = {
+                                    SevenText(
+                                        level.name.toReadableLabel(),
+                                        sevenStyle = SevenTextStyle.LabelMedium,
+                                    )
+                                },
                             )
                         }
                     }
                     if (state.painLevel != PainLevel.NONE) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                            verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                        ) {
                             PainRegion.entries
                                 .filter { it != PainRegion.NONE }
                                 .forEach { region ->
@@ -114,7 +133,7 @@ fun PowerPrimerScreen(
                                         onClick = { onPainRegionChanged(region) },
                                         label = {
                                             SevenText(
-                                                region.name.lowercase(),
+                                                region.name.toReadableLabel(),
                                                 sevenStyle = SevenTextStyle.LabelSmall,
                                             )
                                         },

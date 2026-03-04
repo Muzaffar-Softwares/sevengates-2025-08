@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.sevengates.designsystem.SevenTheme
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -62,6 +63,12 @@ private val TIME_FORMATTER = DateTimeFormatter.ofPattern("h:mm a")
 private data class MarkerLayout(
     val trackWidth: Dp,
     val markerSize: Dp,
+)
+
+@Immutable
+internal data class MarkerPlacement(
+    val touchTargetOffset: Dp,
+    val markerOffsetInTouchTarget: Dp,
 )
 
 /**
@@ -123,6 +130,28 @@ private data class TimelineCalculation(
         val minutes = time.toSecondOfDay() / 60
         return ((minutes - wakeMinutes).toFloat() / totalMinutes).coerceIn(0f, 1f)
     }
+}
+
+internal fun calculateMarkerPlacement(
+    position: Float,
+    trackWidth: Dp,
+    markerSize: Dp,
+    minTouchTarget: Dp,
+): MarkerPlacement {
+    val clampedPosition = position.coerceIn(0f, 1f)
+    val markerOffset = trackWidth * clampedPosition
+    val timelineWidth = trackWidth + markerSize
+    val markerCenter = markerOffset + (markerSize / 2)
+    val maxTouchTargetOffset = (timelineWidth - minTouchTarget).coerceAtLeast(0.dp)
+    val touchTargetOffset = (markerCenter - (minTouchTarget / 2)).coerceIn(0.dp, maxTouchTargetOffset)
+    val maxMarkerOffsetInTouchTarget = (minTouchTarget - markerSize).coerceAtLeast(0.dp)
+    val markerOffsetInTouchTarget =
+        (markerCenter - touchTargetOffset - (markerSize / 2)).coerceIn(0.dp, maxMarkerOffsetInTouchTarget)
+
+    return MarkerPlacement(
+        touchTargetOffset = touchTargetOffset,
+        markerOffsetInTouchTarget = markerOffsetInTouchTarget,
+    )
 }
 
 @Suppress("FunctionName")
@@ -189,7 +218,11 @@ private fun BoxScope.SnackMarkers(
             position = position,
             layout = layout,
             onTap = { onSnackTap(snack) },
-            modifier = Modifier.align(Alignment.CenterStart),
+            modifier =
+                Modifier
+                    .align(Alignment.CenterStart)
+                    // Keep earlier markers on top when enlarged touch targets overlap.
+                    .zIndex((snacks.size - index).toFloat()),
         )
     }
 }
@@ -227,8 +260,14 @@ private fun SnackMarkerIndicator(
     onTap: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val density = LocalDensity.current
-    val offsetX = with(density) { (layout.trackWidth.toPx() * position).toDp() }
+    val minTouchTarget = 48.dp
+    val markerPlacement =
+        calculateMarkerPlacement(
+            position = position,
+            trackWidth = layout.trackWidth,
+            markerSize = layout.markerSize,
+            minTouchTarget = minTouchTarget,
+        )
     val displayTime =
         if (snack.isCompleted && snack.completedTime != null) {
             snack.completedTime
@@ -252,13 +291,17 @@ private fun SnackMarkerIndicator(
     Box(
         modifier =
             modifier
-                .fillMaxWidth()
-                .padding(horizontal = layout.markerSize / 2),
+                .offset(x = markerPlacement.touchTargetOffset)
+                .size(minTouchTarget)
+                .clickable { onTap() }
+                .testTag(testTag)
+                .semantics { contentDescription = contentDesc },
+        contentAlignment = Alignment.CenterStart,
     ) {
         Box(
             modifier =
                 Modifier
-                    .offset(x = offsetX)
+                    .offset(x = markerPlacement.markerOffsetInTouchTarget)
                     .size(layout.markerSize)
                     .clip(CircleShape)
                     .then(
@@ -269,10 +312,7 @@ private fun SnackMarkerIndicator(
                                 .background(SevenTheme.colors.surface)
                                 .border(2.dp, SevenTheme.colors.outline, CircleShape)
                         },
-                    )
-                    .clickable { onTap() }
-                    .testTag(testTag)
-                    .semantics { contentDescription = contentDesc },
+                    ),
         )
     }
 }

@@ -4,7 +4,8 @@ package com.sevengates.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilterChip
@@ -21,6 +22,7 @@ import com.sevengates.designsystem.components.SevenTextStyle
 import com.sevengates.ui.components.BackTopAppBar
 
 @Suppress("FunctionName", "LongMethod", "LongParameterList")
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Zone2SessionScreen(
     state: Zone2SessionUiState,
@@ -70,7 +72,10 @@ fun Zone2SessionScreen(
                         text = "Optional minutes logged",
                         sevenStyle = SevenTextStyle.TitleSmall,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(SevenTheme.spacing.xs),
+                    ) {
                         minuteChoices.forEach { value ->
                             FilterChip(
                                 selected = state.optionalMinutesLogged == value,
