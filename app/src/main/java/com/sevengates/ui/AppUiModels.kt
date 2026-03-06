@@ -9,6 +9,7 @@ import com.sevengates.data.TextScalePreference
 import com.sevengates.data.ThemePreference
 import com.sevengates.data.UnitSystem
 import com.sevengates.data.UserDecathlonGoals
+import com.sevengates.domain.HeightValidator
 import com.sevengates.domain.WeightValidator
 import com.sevengates.domain.logger.SetAdvice
 import com.sevengates.domain.logger.SetLogHistoryEntry
@@ -526,6 +527,7 @@ data class OnboardingUiState(
     val age: Int? = null,
     val sex: Sex? = null,
     val heightCm: Float? = null,
+    val heightUnitSystem: UnitSystem = UnitSystem.Metric,
     val weightKg: Float? = null,
     val weightUnitSystem: UnitSystem = UnitSystem.Metric,
     // Step 3: Decathlon goals
@@ -544,6 +546,9 @@ data class OnboardingUiState(
     // UI state
     val showAdvancedEquipment: Boolean = false,
 ) : Parcelable {
+    val isHeightValid: Boolean
+        get() = heightCm?.let { HeightValidator.isValid(it) } == true
+
     val isWeightValid: Boolean
         get() = weightKg?.let { WeightValidator.isValid(it) } == true
 
@@ -552,6 +557,7 @@ data class OnboardingUiState(
             age != null &&
                 sex != null &&
                 heightCm != null &&
+                isHeightValid &&
                 weightKg != null &&
                 isWeightValid
 
