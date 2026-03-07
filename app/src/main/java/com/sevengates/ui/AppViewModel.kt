@@ -69,7 +69,6 @@ import com.sevengates.recommendation.RecommendationService
 import com.sevengates.recommendation.TimeBoxedSessionPlanner
 import com.sevengates.recommendation.WarmupLadderGenerator
 import com.sevengates.recommendation.WarmupSet
-import com.sevengates.repository.EquipmentProfile
 import com.sevengates.repository.EquipmentRepository
 import com.sevengates.repository.EquipmentTag
 import com.sevengates.repository.HealthIntegrationRepository
@@ -87,7 +86,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -147,7 +145,6 @@ class AppViewModel(
     private val warmupGenerator = WarmupLadderGenerator()
     private val deloadHeuristic = DeloadHeuristic()
     private val microdoseEngine = MicrodoseEngine(microdoseRulesConfig)
-    private val equipmentProfiles = MutableStateFlow<List<EquipmentProfile>>(emptyList())
     private val lessonProgress = MutableStateFlow<List<LessonWithProgress>>(emptyList())
     private val foundationProgressService =
         FoundationProgressService(
@@ -249,7 +246,6 @@ class AppViewModel(
         observeSettings()
         observeSnackConfig()
         observeEquipmentInventory()
-        observeEquipmentProfiles()
         observeLessons()
         observeHealthIntegration()
         observeMicrodosePreferences()
@@ -383,30 +379,6 @@ class AppViewModel(
                     _uiState.value.copy(
                         today = buildTodayState(profile, foundationProgress = progress),
                     )
-            }
-        }
-    }
-
-    private fun observeEquipmentProfiles() {
-        viewModelScope.launch(ioDispatcher) {
-            seedEquipmentProfilesIfEmpty()
-            equipmentRepository.observeAll().collectLatest { profiles ->
-                equipmentProfiles.value = profiles
-                withContext(Dispatchers.Main) {
-                    val current = _uiState.value
-                    val profile = current.profile
-                    if (profile != null && current.today != null) {
-                        val existingFoundationProgress = current.today?.foundationState?.progress
-                        _uiState.value =
-                            current.copy(
-                                today =
-                                    buildTodayState(
-                                        profile,
-                                        foundationProgress = existingFoundationProgress,
-                                    ),
-                            )
-                    }
-                }
             }
         }
     }
@@ -3518,33 +3490,6 @@ class AppViewModel(
             )
         }
     }
-
-    private suspend fun seedEquipmentProfilesIfEmpty() {
-        val existing = equipmentRepository.observeAll().firstOrNull() ?: emptyList()
-        if (existing.isNotEmpty()) return
-        equipmentRepository.templates().forEach { template ->
-            equipmentRepository.upsert(
-                EquipmentProfile(
-                    name = template.name,
-                    location = defaultLocationFor(template.id),
-                    items = template.items,
-                    dumbbellMaxKg = template.dumbbellMaxKg,
-                    platesKg = template.platesKg,
-                ),
-            )
-        }
-    }
-
-    private fun defaultLocationFor(templateId: String): String? =
-        when (templateId) {
-            "full_gym" -> "Gym A"
-            "limited_gym" -> "Gym B"
-            "home_gym" -> "Home"
-            "dumbbells_only" -> "Home"
-            "bands_only" -> "Travel"
-            "bodyweight" -> "Travel"
-            else -> null
-        }
 
     private data class RestPresetBlueprint(
         val id: String,

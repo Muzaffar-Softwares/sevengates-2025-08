@@ -137,8 +137,6 @@ private val DUMBBELL_ITEMS =
     setOf(
         EquipmentItem.DUMBBELLS_FIXED,
         EquipmentItem.DUMBBELLS_ADJUSTABLE,
-        EquipmentItem.KETTLEBELLS,
-        EquipmentItem.MEDICINE_BALLS,
     )
 
 private val CABLE_ITEMS =

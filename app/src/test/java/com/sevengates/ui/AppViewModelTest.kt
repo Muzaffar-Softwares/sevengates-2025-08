@@ -1460,14 +1460,14 @@ class AppViewModelTest {
         }
 
     @Test
-    fun equipmentProfilesSeedWhenFlowDoesNotEmit() =
+    fun buildingViewModelDoesNotSeedUnusedEquipmentProfiles() =
         runTest {
             val dao = NonEmittingEquipmentProfileDao()
             val equipmentRepository = EquipmentRepository(dao, clock)
             buildViewModel(equipmentRepository = equipmentRepository)
             drainPendingTasks()
 
-            assertEquals(equipmentRepository.templates().size, dao.upserts.size)
+            assertTrue(dao.upserts.isEmpty())
         }
 
     @Suppress("LongParameterList")
