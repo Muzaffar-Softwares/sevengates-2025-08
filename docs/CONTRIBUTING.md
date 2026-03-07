@@ -51,7 +51,7 @@ Capture command output for the PR Test Plan.
 3. Update `CHANGELOG.md` under **Unreleased** for any behaviour or schema change.
 4. Refresh relevant docs: module README, roadmap, policies, or fixtures.
 5. Ensure the PR title or body includes `TASK-[A-Z]+-[0-9]+` unless the change is docs-only.
-6. Run `scripts/sync-roadmap.mjs` weekly (Mon 06:00 UTC), after merges, and on non-docs pushes to `main`.
+6. Run `scripts/sync-roadmap.mjs` manually when you need to reconcile `docs/DEVELOPMENT_ROADMAP.md` with merged or closed task IDs.
 
 ## Reviews & Merges
 - Provide context on trade-offs and follow-up work in the PR description.
