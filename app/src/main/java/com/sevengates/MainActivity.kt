@@ -69,6 +69,7 @@ import com.sevengates.ui.WeekTargetsScreen
 import com.sevengates.ui.Zone2SessionScreen
 import com.sevengates.ui.Zone5SessionScreen
 import com.sevengates.ui.components.BackTopAppBar
+import com.sevengates.ui.derivedEquipmentOption
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -177,6 +178,7 @@ class MainActivity : ComponentActivity() {
                                         equipment = onboardingState.equipment,
                                     ),
                                 unitSystem = onboardingState.weightUnitSystem,
+                                equipmentInventory = onboardingState.equipmentInventory,
                             )
                         },
                         onToggleAdvancedEquipment = { expanded ->
@@ -530,6 +532,8 @@ private fun OnboardingRoute(
             onUpdateOnboarding(
                 onboardingState.copy(
                     equipment = option,
+                    equipmentInventory = EquipmentInventory.BODYWEIGHT_ONLY,
+                    showAdvancedEquipment = false,
                 ),
             )
         },
@@ -544,6 +548,8 @@ private fun OnboardingRoute(
             onUpdateOnboarding(
                 onboardingState.copy(
                     equipmentInventory = EquipmentInventory(selectedItems = newItems),
+                    equipment = EquipmentInventory(selectedItems = newItems).derivedEquipmentOption(),
+                    showAdvancedEquipment = true,
                 ),
             )
         },

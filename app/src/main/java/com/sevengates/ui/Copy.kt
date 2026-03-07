@@ -115,6 +115,12 @@ object Copy {
             const val equipmentHeader: String = "Available equipment"
             const val equipmentTip: String =
                 "Select all equipment you have access to. We'll recommend exercises based on your gear."
+            const val customOptionLabel: String = "Custom setup"
+            const val customOptionDescription: String =
+                "Pick the exact gear you have so recommendations match your setup."
+            const val customSelectionSummary: String = "%d items selected"
+            const val customSelectionCta: String = "Choose specific equipment"
+            const val customSelectionHide: String = "Hide custom equipment"
             const val fullGymOption: String = "I have access to a full commercial gym"
             const val ctaContinue: String = "Continue"
         }
