@@ -12,6 +12,10 @@ internal fun EquipmentInventory.derivedEquipmentOption(): EquipmentOption {
         selectedItems.any { item ->
             item == EquipmentItem.BARBELL_PLATES || item == EquipmentItem.TRAP_HEX_BAR
         }
+    val hasDumbbells =
+        selectedItems.any { item ->
+            item in DUMBBELL_ITEMS
+        }
     val hasMachineAccess =
         selectedItems.any { item ->
             item in CABLE_ITEMS || item in MACHINE_ITEMS
@@ -20,7 +24,7 @@ internal fun EquipmentInventory.derivedEquipmentOption(): EquipmentOption {
     return when {
         hasFullGym || (hasBarbellSetup && hasMachineAccess) -> EquipmentOption.FULL_GYM
         hasBarbellSetup -> EquipmentOption.BARBELLS
-        hasFreeWeights -> EquipmentOption.DUMBBELLS
+        hasDumbbells -> EquipmentOption.DUMBBELLS
         else -> EquipmentOption.BODYWEIGHT
     }
 }

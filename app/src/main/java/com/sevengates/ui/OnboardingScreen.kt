@@ -1680,7 +1680,7 @@ private fun BaselineYesNoCard(
 // Equipment & Session Length Screen
 // ============================================================================
 
-@Suppress("FunctionName", "LongMethod", "LongParameterList", "UNUSED_PARAMETER")
+@Suppress("FunctionName", "LongMethod", "LongParameterList")
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
 private fun OnboardingEquipmentScreen(
@@ -1688,7 +1688,7 @@ private fun OnboardingEquipmentScreen(
     onMinutesSelected: (Int) -> Unit,
     onEquipmentSelected: (EquipmentOption) -> Unit,
     onEquipmentItemToggled: (EquipmentItem, Boolean) -> Unit,
-    @Suppress("unused") onToggleAdvancedEquipment: (Boolean) -> Unit,
+    onToggleAdvancedEquipment: (Boolean) -> Unit,
     onContinue: () -> Unit,
     onBack: () -> Unit,
 ) {
