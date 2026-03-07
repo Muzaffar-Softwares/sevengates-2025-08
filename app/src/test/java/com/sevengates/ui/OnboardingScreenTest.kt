@@ -1,5 +1,8 @@
 package com.sevengates.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -286,6 +289,32 @@ class OnboardingScreenTest {
 
         // Weekly time commitment should be displayed (30 min × 3-4 sessions = 90-120 min/week)
         composeRule.onNodeWithText("per week", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun equipmentStep_exposesCustomOptionAndDetailedInventory() {
+        var onboardingState by mutableStateOf(OnboardingUiState(currentStep = OnboardingStep.EQUIPMENT))
+
+        composeRule.setContent {
+            SevenTheme {
+                OnboardingScreen(
+                    state = onboardingState,
+                    onMinutesSelected = {},
+                    onCautionToggle = {},
+                    onEquipmentSelected = {},
+                    onToggleAdvancedEquipment = { expanded ->
+                        onboardingState = onboardingState.copy(showAdvancedEquipment = expanded)
+                    },
+                    onAdvanceStep = {},
+                    onCompleteOnboarding = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("Onboarding-Equipment-Custom").performScrollTo()
+        composeRule.onNodeWithText("Custom setup").assertIsDisplayed()
+        composeRule.onNodeWithTag("Onboarding-Equipment-Custom").performClick()
+        composeRule.onNodeWithText("Bodyweight & Minimal").performScrollTo().assertIsDisplayed()
     }
 
     @Test

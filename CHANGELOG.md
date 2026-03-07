@@ -41,6 +41,13 @@ The format is based on Keep a Changelog.
   - Room database migrated to version 15 with balance_logs table
   - Requirements: 1.1, 1.2, 1.3, 3.3, 4.1, 4.2, 6.2
 
+### Fixed
+- SEV-37: Wired onboarding equipment selection into recommendations and added a Custom setup path
+  - Added a visible Custom setup option that expands the detailed equipment inventory during onboarding
+  - Persisted the selected inventory at onboarding completion instead of dropping it after the UI flow
+  - Derived recommendation filters and session draft exercises from saved custom equipment selections
+  - Added onboarding UI and ViewModel tests covering the Custom path and equipment-aware exercise drafting
+
 ### Changed
 - TASK-PROCESS-001: Adopted hybrid spec-TDD development workflow
   - Added ADR-0002 documenting the decision to combine spec-driven planning with TDD execution

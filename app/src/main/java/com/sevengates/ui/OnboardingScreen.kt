@@ -1680,7 +1680,7 @@ private fun BaselineYesNoCard(
 // Equipment & Session Length Screen
 // ============================================================================
 
-@Suppress("FunctionName", "LongMethod", "LongParameterList", "UNUSED_PARAMETER")
+@Suppress("FunctionName", "LongMethod", "LongParameterList")
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
 private fun OnboardingEquipmentScreen(
@@ -1688,13 +1688,12 @@ private fun OnboardingEquipmentScreen(
     onMinutesSelected: (Int) -> Unit,
     onEquipmentSelected: (EquipmentOption) -> Unit,
     onEquipmentItemToggled: (EquipmentItem, Boolean) -> Unit,
-    @Suppress("unused") onToggleAdvancedEquipment: (Boolean) -> Unit,
+    onToggleAdvancedEquipment: (Boolean) -> Unit,
     onContinue: () -> Unit,
     onBack: () -> Unit,
 ) {
     val scrollState = rememberScrollState()
     val sessionOptions = listOf(20, 30, 45, 60)
-    var showDetailedEquipment by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -1820,13 +1819,19 @@ private fun OnboardingEquipmentScreen(
                                 Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(8.dp))
-                                    .clickable { onEquipmentSelected(option) }
+                                    .clickable {
+                                        onEquipmentSelected(option)
+                                        onToggleAdvancedEquipment(false)
+                                    }
                                     .padding(vertical = SevenTheme.spacing.xs),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             RadioButton(
-                                selected = state.equipment == option,
-                                onClick = { onEquipmentSelected(option) },
+                                selected = !state.showAdvancedEquipment && state.equipment == option,
+                                onClick = {
+                                    onEquipmentSelected(option)
+                                    onToggleAdvancedEquipment(false)
+                                },
                             )
                             SevenText(
                                 text = option.displayName(),
@@ -1835,16 +1840,55 @@ private fun OnboardingEquipmentScreen(
                             )
                         }
                     }
+                    val customSummary =
+                        if (state.equipmentInventory.hasAnyEquipment) {
+                            String.format(
+                                Locale.US,
+                                Copy.Onboarding.Equipment.customSelectionSummary,
+                                state.equipmentInventory.selectedItems.size,
+                            )
+                        } else {
+                            Copy.Onboarding.Equipment.customOptionDescription
+                        }
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { onToggleAdvancedEquipment(true) }
+                                .padding(vertical = SevenTheme.spacing.xs)
+                                .testTag("Onboarding-Equipment-Custom"),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = state.showAdvancedEquipment,
+                            onClick = { onToggleAdvancedEquipment(true) },
+                        )
+                        Column(
+                            modifier = Modifier.padding(start = SevenTheme.spacing.xs),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            SevenText(
+                                text = Copy.Onboarding.Equipment.customOptionLabel,
+                                sevenStyle = SevenTextStyle.BodyMedium,
+                            )
+                            SevenText(
+                                text = customSummary,
+                                sevenStyle = SevenTextStyle.BodySmall,
+                                color = SevenTheme.colors.onSurfaceVariant,
+                            )
+                        }
+                    }
                     TextButton(
-                        onClick = { showDetailedEquipment = !showDetailedEquipment },
+                        onClick = { onToggleAdvancedEquipment(!state.showAdvancedEquipment) },
                         modifier = Modifier.testTag("Onboarding-Equipment-DetailToggle"),
                     ) {
                         Text(
                             text =
-                                if (showDetailedEquipment) {
-                                    "Hide detailed equipment"
+                                if (state.showAdvancedEquipment) {
+                                    Copy.Onboarding.Equipment.customSelectionHide
                                 } else {
-                                    "Select specific equipment items"
+                                    Copy.Onboarding.Equipment.customSelectionCta
                                 },
                         )
                     }
@@ -1852,7 +1896,7 @@ private fun OnboardingEquipmentScreen(
             }
 
             // Detailed Equipment Inventory (expandable)
-            if (showDetailedEquipment) {
+            if (state.showAdvancedEquipment) {
                 EquipmentCategory.entries.forEach { category ->
                     DetailedEquipmentCategoryCard(
                         category = category,
