@@ -153,7 +153,7 @@ We follow a Test-Driven Development (TDD) approach. Keep pull requests small and
     -   **Unit Tests:** `./gradlew testDebugUnitTest`
     -   **Code Coverage:** `./gradlew jacocoTestCoverageVerification` (must be >= 70% for the domain layer)
     -   **Build:** `./gradlew assembleDebug`
-    -   **Instrumentation Tests:** `./gradlew connectedDebugAndroidTest` (same suite invoked by `connectedAndroidTest`; required on every PR and runs on CI)
+    -   **Instrumentation Tests:** `./gradlew connectedDebugAndroidTest` (same suite invoked by `connectedAndroidTest`; run locally for UI/platform changes, and CI runs it nightly plus on PRs that touch Android app or CI-relevant files)
 
 5.  **Commit Your Changes:**
     -   Use the Conventional Commits format (see section 5).
@@ -222,7 +222,8 @@ The project enforces quality through both local and remote checks.
     -   Jacoco code coverage verification (>= 70% for domain)
 
 -   **CI (GitHub Actions):**
-    -   Runs `ktlint`, `detekt`, all unit tests, and `connectedDebugAndroidTest` on an emulator for every PR (same instrumentation suite exposed by `connectedAndroidTest`).
+    -   Runs `ktlint`, `detekt`, and all unit tests on PRs to `main` plus a nightly schedule.
+    -   Runs `connectedDebugAndroidTest` on an emulator nightly and on PRs that touch Android app or CI-relevant files (same instrumentation suite exposed by `connectedAndroidTest`).
     -   Verifies code coverage.
 
 ### Debugging private GitHub Actions runs
@@ -261,7 +262,7 @@ Contributions are welcome! We follow a structured development process.
 
 ### Roadmap Sync
 
-Run `scripts/sync-roadmap.mjs` weekly (Mon 06:00 UTC), after merges, and on non-docs pushes to `main`.
+Run `scripts/sync-roadmap.mjs` manually when you need to reconcile `docs/DEVELOPMENT_ROADMAP.md` with merged or closed task IDs.
 
 ### Cursor Rules
 

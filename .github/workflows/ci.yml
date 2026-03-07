@@ -42,6 +42,10 @@ jobs:
               - 'build.gradle.kts'
               - 'settings.gradle.kts'
               - 'gradle/**'
+              - 'gradlew'
+              - 'gradle.properties'
+              - 'scripts/run-connected-tests.sh'
+              - '.github/workflows/ci.yml'
 
       - name: Set docs-only output
         id: docs_only
@@ -63,55 +67,37 @@ jobs:
     runs-on: ubuntu-22.04 # emulator runner more stable on 22.04; 24.04 timed out (run 18599642565)
     timeout-minutes: 120
     steps:
-      - name: Docs-only change detected
-        if: needs.detect-changes.outputs.docs_only == 'true'
-        run: |
-          echo "Docs-only changes detected; skipping Gradle checks." >> "$GITHUB_STEP_SUMMARY"
-
       - name: Checkout
-        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
       - name: Set up Gradle (use project wrapper)
-        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: gradle/actions/setup-gradle@v3
         with:
           cache-disabled: false
          
       - name: Cache Android build tools
-        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: android-actions/setup-android@v3
 
       - name: Accept Android SDK licenses
-        if: needs.detect-changes.outputs.docs_only != 'true'
         run: yes | sdkmanager --licenses
 
       - name: Install Android SDK Platform 34
-        if: needs.detect-changes.outputs.docs_only != 'true'
         run: sdkmanager "platforms;android-34" "platform-tools" "build-tools;34.0.0"
 
       - name: Ensure gradlew executable
-        if: needs.detect-changes.outputs.docs_only != 'true'
         run: chmod +x ./gradlew
 
       - name: Quality gates
-        if: needs.detect-changes.outputs.docs_only != 'true'
         run: ./gradlew check --stacktrace --no-daemon --max-workers=2 --console=plain --info
 
       - name: Assemble debug
-        if: needs.detect-changes.outputs.docs_only != 'true'
         run: ./gradlew assembleDebug --stacktrace --no-daemon --max-workers=2 --console=plain --info
-
-      - name: Coverage report
-        if: needs.detect-changes.outputs.docs_only != 'true'
-        run: ./gradlew jacocoTestReport --stacktrace --no-daemon --max-workers=2 --console=plain --info
 
   instrumented-tests:
     if: ${{ needs.detect-changes.outputs.docs_only != 'true' }}
@@ -121,29 +107,20 @@ jobs:
     runs-on: ubuntu-22.04 # keep emulator booting reliably
     timeout-minutes: 120
     steps:
-      - name: Docs-only change detected
-        if: needs.detect-changes.outputs.docs_only == 'true'
-        run: |
-          echo "Docs-only changes detected; skipping connected Android tests." >> "$GITHUB_STEP_SUMMARY"
-
       - name: Checkout
-        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
       - name: Set up Gradle (use project wrapper)
-        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: gradle/actions/setup-gradle@v3
         with:
           cache-disabled: false
       - name: Restore Android SDK cache
-        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: actions/cache@v4
         with:
           path: |
@@ -152,7 +129,6 @@ jobs:
           key: android-sdk-${{ runner.os }}-api34-google-apis
 
       - name: Set up Android SDK packages (emulator image)
-        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: android-actions/setup-android@v3
         with:
           packages: >
@@ -162,7 +138,6 @@ jobs:
 
       - name: Detect androidTest presence
         id: android_tests
-        if: needs.detect-changes.outputs.docs_only != 'true'
         shell: bash
         run: |
           has_tests=false

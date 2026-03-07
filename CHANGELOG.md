@@ -6,6 +6,10 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Changed
+- TASK-CI-016: Align CI workflow and contributor guidance with the current automation setup
+  - Expanded CI's Android-change filter to include workflow and connected-test runner updates
+  - Removed dead docs-only workflow steps and the unused JaCoCo report generation step
+  - Updated AGENTS, README, and contributing docs to reflect the single CI workflow and manual roadmap sync process
 - TASK-UX-017: Removed redundant Session RPE card from Log Strength Session screen
   - Removed RpeCard composable and SessionLoggerRpeCard from UI
   - Removed perceivedExertion field from Session entity and SessionLogDraft
@@ -36,6 +40,13 @@ The format is based on Keep a Changelog.
   - Added property-based tests for drill count invariant, category order, and level-matched drills
   - Room database migrated to version 15 with balance_logs table
   - Requirements: 1.1, 1.2, 1.3, 3.3, 4.1, 4.2, 6.2
+
+### Fixed
+- SEV-37: Wired onboarding equipment selection into recommendations and added a Custom setup path
+  - Added a visible Custom setup option that expands the detailed equipment inventory during onboarding
+  - Persisted the selected inventory at onboarding completion instead of dropping it after the UI flow
+  - Derived recommendation filters and session draft exercises from saved custom equipment selections
+  - Added onboarding UI and ViewModel tests covering the Custom path and equipment-aware exercise drafting
 
 ### Changed
 - TASK-PROCESS-001: Adopted hybrid spec-TDD development workflow

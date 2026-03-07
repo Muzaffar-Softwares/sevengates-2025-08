@@ -1,10 +1,11 @@
 ---
-description: GitHub Workflows — CI, PR validation, Auto‑PR, Roadmap
+description: GitHub Workflows — Current CI
 alwaysApply: false
 ---
 # GitHub Workflows Expectations
 
-## CI (pull_request to main)
+## CI
+- Current workflow inventory: `.github/workflows/ci.yml` only.
 - Toolchain: JDK 17, Gradle 8.9, Android SDK Platform 34, Build Tools 34.0.0.
 - Local must-pass tasks before PR:
 ```bash
@@ -14,21 +15,22 @@ alwaysApply: false
 ./gradlew jacocoTestCoverageVerification
 ./gradlew assembleDebug
 ```
-- CI ignores docs-only changes (`docs/**`, `**/*.md`).
+- CI runs on `pull_request` to `main` and on a nightly schedule.
+- Docs-only PRs skip Gradle jobs in CI.
 
-## PR validation (task ID)
+## PR policy (task ID)
 - PR title or body must include `TASK-[A-Z]+-[0-9]+` (e.g., `TASK-REC-002`).
-- Docs-only PRs are exempt from this validation.
+- Docs-only PRs are exempt from this requirement.
+- This is enforced by repository policy and the PR template, not by a separate workflow.
 
-## Branching & Auto‑PRs
+## Branching
 - Prefer `feature/<TASK-ID>-short-description` branch names.
-- Avoid “wip” in branch names to allow auto PR creation.
-- Pushes to `feature/**` auto-create/update a PR against `main` with labels `auto-pr`, `needs-review`.
+- Avoid `wip` branch names and keep PRs small.
 - When creating PRs manually, use `gh pr create --base main` and include the task token.
 
 ## Roadmap sync
-- Weekly (Mon 06:00 UTC), on non-docs pushes to `main`, and after merged PRs: run `scripts/sync-roadmap.mjs`.
-- If `docs/DEVELOPMENT_ROADMAP.md` changes, a PR is opened automatically.
+- Run `scripts/sync-roadmap.mjs` manually when you need to reconcile `docs/DEVELOPMENT_ROADMAP.md` with merged or closed task IDs.
+- There is no separate GitHub Actions workflow that opens a roadmap sync PR automatically.
 
 ## Agent behavior guardrails
 - Enforce the CI task set locally before marking work done.
