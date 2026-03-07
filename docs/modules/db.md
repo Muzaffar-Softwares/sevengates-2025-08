@@ -1,38 +1,86 @@
 # Database Module (`com.sevengates.db`)
 
-The database module owns all persistence for SevenDomains. It exposes a Room database (`AppDatabase`) with DAOs for sessions, day logs, movement snacks, strength sets, sharpness metrics, and analytics events.
+The database module owns all Room persistence for SevenDomains. It is the source of truth for training history, microdose decisions, movement snacks, and supporting profile signals used by `AppViewModel`.
 
-## Entities & Tables
-- `DayLog` / `day_logs`: nutrition + sleep fields (`proteinMet`, `creatineTaken`, `sleepHours`).
-- `Session` / `sessions`: training sessions with readiness/meta data.
-- `MovementSnack` / `movement_snacks`: scheduled 30-minute movement prompts.
-- `StrengthSet` / `strength_sets`: strength set logging keyed to sessions (FK cascade).
-- `SharpnessEntry` / `sharpness`: balance/reaction testing history.
-- `AnalyticsEventEntity` / `analytics_events`: local analytics payloads for activation, session completion, “Green Week”, etc.
+## Current schema snapshot
 
-Entities live under `app/src/main/java/com/sevengates/db/**`. Room schema exports are committed in `app/schemas/` and must be refreshed whenever the version changes.
+- `AppDatabase` version: **19** (`app/src/main/java/com/sevengates/db/AppDatabase.kt`)
+- Schema exports: `app/schemas/com.sevengates.db.AppDatabase/*.json`
+- Migration registry: `AppDatabase.allMigrations()`
 
-## Migrations & Versioning
-- `AppDatabase` is currently **version 8**.
-- Migration objects live in `Migrations.kt` and are registered through `AppDatabase.ALL_MIGRATIONS`.
-- We never run destructive migrations. On version bumps:
-  1. Add a `Migration_x_y` entry with explicit SQL (no implicit `DROP TABLE`).
-  2. Update fixtures/DAOs/tests alongside the schema change.
-  3. Export the schema (`./gradlew :app:generateSafeArgs` is not needed—use Room export) and commit JSON snapshots.
-  4. Add a migration test covering both forward migration and data backfill.
+### Tables/entities in version 19
 
-## Access Patterns
-- All DAO methods should be `suspend` or return `Flow` as per `AGENTS.md`. Several DAOs (e.g., `MovementSnackDao`) already follow this pattern; new methods must do the same.
-- `DatabaseProvider` wires a singleton Room instance. It currently calls `allowMainThreadQueries()` to simplify agent usage—production should move to `Dispatchers.IO` before shipping.
-- Consumers live under `repository/` or domain services; keep Android dependencies out of the domain layer.
+- Core training:
+  - `sessions`, `strength_sets`, `day_logs`, `set_log_wal`
+- Snack and engagement:
+  - `movement_snacks`, `analytics_events`, `lesson_progress`
+- Planning/profile:
+  - `equipment_profiles`, `persona_profiles`
+- Health/foundation:
+  - `health_snapshots`, `balance_log`, `carry_log`, `sharpness`
+- Microdose:
+  - `microdose_readiness_checks`
+  - `microdose_daily_recommendations`
+  - `zone5_session_logs`
 
-## Testing & Tooling
-- Unit tests belong in `app/src/test/java/com/sevengates/db/` with Robolectric as needed.
-- Migration tests should assert both schema shape and data transformation (fixtures in `app/tests/fixtures/db/**`).
-- Every PR touching the DB must run: `ktlintCheck`, `detekt`, `testDebugUnitTest`, `jacocoTestCoverageVerification`, and refresh `app/schemas`.
-- When adding new tables/columns, update the [Data Retention & Deletion guide](../policies/data-retention.md).
+## Public interfaces and ownership
 
-## Open Questions / TODOs
-- Replace `allowMainThreadQueries()` with dispatcher-aware builders before public beta.
-- Add automated purging of `analytics_events` (target ≤ 30 days retained) once sync is enabled.
-- Document the planned export format for user-requested data.
+- Database entry point: `DatabaseProvider.get(context)`
+- Room DB contract: `AppDatabase` DAO getters (`sessionDao`, `microdoseRecommendationDao`, etc.)
+- Migration implementation: `app/src/main/java/com/sevengates/db/Migrations.kt`
+
+`DatabaseProvider` currently uses `allowMainThreadQueries()`. This keeps local/dev flows simple, but any new call sites should still prefer IO dispatchers for real app paths.
+
+## Migration workflow (runbook)
+
+When changing schema:
+
+1. Update entities/DAOs in `app/src/main/java/com/sevengates/db/**`.
+2. Bump `@Database(version = X)` in `AppDatabase.kt`.
+3. Add explicit migration SQL in `Migrations.kt`.
+4. Register the migration in `AppDatabase.allMigrations()`.
+5. Run unit + migration tests:
+   - `./gradlew testDebugUnitTest`
+6. Commit updated Room schema JSON under `app/schemas/...`.
+
+## Troubleshooting and known pitfalls
+
+### 1) Startup crash during migration around `movement_snacks`
+
+Recent hardening in `MIGRATION_3_4` checks table/column existence before `ALTER TABLE`. This protects against legacy/dev databases where `movement_snacks` shape differs.
+
+If a regression appears here, inspect:
+
+- `MIGRATION_3_4` guards (`hasTable`, `tableColumns`)
+- `app/src/test/java/com/sevengates/db/MigrationTest.kt`
+
+### 2) Legacy `set_log_wal` shape mismatch
+
+`ensureSetLogWalTable()` rebuilds the table if columns do not match the expected schema. If WAL-related migration failures happen, verify this helper is still called from migrations 8->9 and 9->10.
+
+Primary tests:
+
+- `app/src/test/java/com/sevengates/db/SetLogWalMigrationTest.kt`
+
+### 3) Microdose tables missing in migrated installs
+
+Microdose persistence is introduced in migration 18->19. If installs upgraded from older DBs cannot read/write daily recommendations, validate:
+
+- `MIGRATION_18_19` creation SQL
+- `app/src/test/java/com/sevengates/db/Migration18To19MicrodoseAndZone5Test.kt`
+
+### 4) Movement snack alarms appear "lost" after restart/reboot
+
+This is not only a DB issue: alarms are recovered from DB state on startup and boot.
+
+- App startup recovery: `MainActivity.ensureAlarmRecovery()`
+- Boot recovery: `snacks/BootCompletedReceiver`
+- Scheduler/recovery logic: `snacks/AlarmRecoveryManager`, `snacks/MovementSnackAlarmScheduler`
+
+If alarms do not return, inspect the `movement_snacks` records first (`done/missed/dismissed` flags), then recovery code paths.
+
+## Testing references
+
+- General migration coverage: `MigrationTest.kt`, `AnalyticsEventMigrationTest.kt`, `PersonaProfileMigrationTest.kt`
+- Microdose migration coverage: `Migration18To19MicrodoseAndZone5Test.kt`
+- WAL migration coverage: `SetLogWalMigrationTest.kt`
