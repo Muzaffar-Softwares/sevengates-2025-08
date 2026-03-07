@@ -1,5 +1,7 @@
 package com.sevengates.ui
 
+import com.sevengates.data.EquipmentInventory
+import com.sevengates.data.EquipmentItem
 import com.sevengates.data.MovementSnackConfig
 import com.sevengates.data.PreferencesRepository
 import com.sevengates.data.RestPreset
@@ -105,6 +107,7 @@ class AppViewModelTest {
     private lateinit var settingsFlow: MutableStateFlow<UserSettings>
     private lateinit var snackConfigFlow: MutableStateFlow<MovementSnackConfig>
     private lateinit var snackPauseUntilFlow: MutableStateFlow<Long?>
+    private lateinit var equipmentInventoryFlow: MutableStateFlow<EquipmentInventory>
     private lateinit var microdoseTrainingAgeFlow: MutableStateFlow<MicrodoseTrainingAge>
     private lateinit var symptomFlagsAnyFlow: MutableStateFlow<Boolean>
     private lateinit var zone5PausedUntilEpochDayFlow: MutableStateFlow<Long?>
@@ -152,6 +155,7 @@ class AppViewModelTest {
                 ),
             )
         snackPauseUntilFlow = MutableStateFlow(null)
+        equipmentInventoryFlow = MutableStateFlow(EquipmentInventory.BODYWEIGHT_ONLY)
         microdoseTrainingAgeFlow = MutableStateFlow(MicrodoseTrainingAge.INTERMEDIATE)
         symptomFlagsAnyFlow = MutableStateFlow(false)
         zone5PausedUntilEpochDayFlow = MutableStateFlow(null)
@@ -163,6 +167,7 @@ class AppViewModelTest {
         every { preferencesRepository.settingsFlow } returns settingsFlow
         every { preferencesRepository.movementSnackConfigFlow } returns snackConfigFlow
         every { preferencesRepository.movementSnackPauseUntilFlow } returns snackPauseUntilFlow
+        every { preferencesRepository.equipmentInventoryFlow } returns equipmentInventoryFlow
         every { preferencesRepository.microdoseTrainingAgeFlow } returns microdoseTrainingAgeFlow
         every { preferencesRepository.symptomFlagsAnyFlow } returns symptomFlagsAnyFlow
         every { preferencesRepository.zone5PausedUntilEpochDayFlow } returns zone5PausedUntilEpochDayFlow
@@ -172,6 +177,10 @@ class AppViewModelTest {
         every { preferencesRepository.constraintRegionsFlow } returns constraintRegionsFlow
         coEvery { preferencesRepository.saveProfile(any()) } coAnswers {
             profileFlow.value = arg(0)
+            Unit
+        }
+        coEvery { preferencesRepository.saveEquipmentInventory(any()) } coAnswers {
+            equipmentInventoryFlow.value = arg(0)
             Unit
         }
         coEvery { preferencesRepository.updateUnitSystem(any()) } returns Unit
@@ -355,6 +364,30 @@ class AppViewModelTest {
             // For bodyweight equipment, exercises should be bodyweight-appropriate
             val exercises = draft.sets.map { it.exercise }.distinct()
             assertTrue(exercises.isNotEmpty())
+        }
+
+    @Test
+    fun startSessionUsesSavedEquipmentInventoryForExerciseSelection() =
+        runTest {
+            profileFlow.value =
+                UserProfile(
+                    sessionMinutes = 30,
+                    caution = false,
+                    equipment = EquipmentOption.BODYWEIGHT,
+                )
+            equipmentInventoryFlow.value =
+                EquipmentInventory(
+                    selectedItems = setOf(EquipmentItem.DUMBBELLS_ADJUSTABLE),
+                )
+            val viewModel = buildViewModel()
+            drainPendingTasks()
+
+            viewModel.startSession()
+            drainPendingTasks()
+
+            val exercises = requireNotNull(viewModel.uiState.value.sessionDraft).sets.map { it.exercise }.distinct()
+            assertTrue(exercises.contains("Incline DB Press"))
+            assertFalse(exercises.contains("Push-up"))
         }
 
     @Test
@@ -973,7 +1006,7 @@ class AppViewModelTest {
         }
 
     @Test
-    fun completeOnboardingSavesProfileAndNavigatesToDaily() =
+    fun completeOnboardingSavesProfileInventoryAndNavigatesToDaily() =
         runTest {
             val viewModel = buildViewModel()
             drainPendingTasks()
@@ -983,10 +1016,19 @@ class AppViewModelTest {
                     caution = false,
                     equipment = EquipmentOption.DUMBBELLS,
                 )
+            val onboardingInventory =
+                EquipmentInventory(
+                    selectedItems = setOf(EquipmentItem.DUMBBELLS_ADJUSTABLE),
+                )
 
-            viewModel.completeOnboarding(onboardingProfile, UnitSystem.Metric)
+            viewModel.completeOnboarding(
+                onboardingProfile,
+                UnitSystem.Metric,
+                onboardingInventory,
+            )
             drainPendingTasks()
 
+            coVerify(exactly = 1) { preferencesRepository.saveEquipmentInventory(onboardingInventory) }
             coVerify(exactly = 1) { preferencesRepository.saveProfile(onboardingProfile) }
             coVerify(exactly = 1) { preferencesRepository.updateUnitSystem(UnitSystem.Metric) }
             val uiState = viewModel.uiState.value

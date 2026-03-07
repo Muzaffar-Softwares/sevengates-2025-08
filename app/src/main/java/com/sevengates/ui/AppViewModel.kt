@@ -2,6 +2,7 @@ package com.sevengates.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sevengates.data.EquipmentInventory
 import com.sevengates.data.FoundationDrill
 import com.sevengates.data.FoundationDrillSelector
 import com.sevengates.data.FoundationProgress
@@ -63,7 +64,6 @@ import com.sevengates.metrics.SetLogEvent
 import com.sevengates.progress.ProgressDashboardData
 import com.sevengates.progress.ProgressRepository
 import com.sevengates.recommendation.Block
-import com.sevengates.recommendation.EquipmentConfig
 import com.sevengates.recommendation.RecommendationContext
 import com.sevengates.recommendation.RecommendationService
 import com.sevengates.recommendation.TimeBoxedSessionPlanner
@@ -223,6 +223,7 @@ class AppViewModel(
     private var lastUserSettings: UserSettings? = null
     private var lastHealthIntegration: HealthIntegrationState = HealthIntegrationState()
     private var lastSnackConfig: com.sevengates.data.MovementSnackConfig? = null
+    private var lastEquipmentInventory: EquipmentInventory = EquipmentInventory.BODYWEIGHT_ONLY
     private var lastMicrodoseTrainingAge: MicrodoseTrainingAge = MicrodoseTrainingAge.INTERMEDIATE
     private var lastSymptomFlagsAny: Boolean = false
     private var lastZone5PausedUntilEpochDay: Long? = null
@@ -247,6 +248,7 @@ class AppViewModel(
         observeProfile()
         observeSettings()
         observeSnackConfig()
+        observeEquipmentInventory()
         observeEquipmentProfiles()
         observeLessons()
         observeHealthIntegration()
@@ -311,6 +313,15 @@ class AppViewModel(
             preferencesRepository.movementSnackConfigFlow.collectLatest { config ->
                 lastSnackConfig = config
                 updateProfileUi()
+            }
+        }
+    }
+
+    private fun observeEquipmentInventory() {
+        viewModelScope.launch {
+            preferencesRepository.equipmentInventoryFlow.collectLatest { inventory ->
+                lastEquipmentInventory = inventory
+                refreshTodayForCurrentProfile()
             }
         }
     }
@@ -451,8 +462,10 @@ class AppViewModel(
     fun completeOnboarding(
         profile: UserProfile,
         unitSystem: UnitSystem,
+        equipmentInventory: EquipmentInventory,
     ) {
         viewModelScope.launch {
+            preferencesRepository.saveEquipmentInventory(equipmentInventory)
             preferencesRepository.saveProfile(profile)
             preferencesRepository.updateUnitSystem(unitSystem)
         }
@@ -1844,7 +1857,7 @@ class AppViewModel(
         profile: UserProfile,
         draftId: String,
     ): SessionLogDraft {
-        val equipmentConfig = profile.equipment.toEquipmentConfig()
+        val equipmentConfig = lastEquipmentInventory.toRecommendationConfig(profile.equipment)
         val recommendation =
             recommendationService.suggest(
                 context = RecommendationContext(acwrWindow28 = List(28) { 0.8 }),
@@ -1996,29 +2009,6 @@ class AppViewModel(
             else -> 0f
         }
     }
-
-    private fun EquipmentOption.toEquipmentConfig(): EquipmentConfig =
-        when (this) {
-            EquipmentOption.BODYWEIGHT -> EquipmentConfig.noEquipment()
-            EquipmentOption.DUMBBELLS ->
-                EquipmentConfig(
-                    hasBarbell = false,
-                    hasDumbbells = true,
-                    hasPulldownOrPullup = true,
-                )
-            EquipmentOption.BARBELLS ->
-                EquipmentConfig(
-                    hasBarbell = true,
-                    hasDumbbells = true,
-                    hasPulldownOrPullup = true,
-                )
-            EquipmentOption.FULL_GYM ->
-                EquipmentConfig(
-                    hasBarbell = true,
-                    hasDumbbells = true,
-                    hasPulldownOrPullup = true,
-                )
-        }
 
     private fun applySetUpdate(
         setId: String,
@@ -3258,15 +3248,22 @@ class AppViewModel(
 
     private fun buildEquipmentBullet(profile: UserProfile): String {
         val tags = activeEquipmentTags(profile)
-        if (tags.isEmpty() || tags.all { it == EquipmentTag.BODYWEIGHT }) {
-            return "No equipment needed"
-        }
-        val equipmentNames =
-            tags
-                .filter { it != EquipmentTag.BODYWEIGHT }
+        val customSelection =
+            lastEquipmentInventory.selectedItems
                 .map { it.displayName }
                 .sorted()
-        return equipmentNames.joinToString(", ")
+                .joinToString(", ")
+        val presetSelection =
+            if (tags.isEmpty() || tags.all { it == EquipmentTag.BODYWEIGHT }) {
+                "No equipment needed"
+            } else {
+                tags
+                    .filter { it != EquipmentTag.BODYWEIGHT }
+                    .map { it.displayName }
+                    .sorted()
+                    .joinToString(", ")
+            }
+        return if (lastEquipmentInventory.hasAnyEquipment) customSelection else presetSelection
     }
 
     private fun swapFiltersFor(profile: UserProfile): List<SwapFilterUi> {
@@ -3283,29 +3280,11 @@ class AppViewModel(
     }
 
     private fun activeEquipmentTags(profile: UserProfile): Set<EquipmentTag> {
-        val fromProfile = activeEquipmentProfile(profile.equipment)?.items
-        if (fromProfile != null && fromProfile.isNotEmpty()) return fromProfile
+        if (lastEquipmentInventory.hasAnyEquipment) {
+            return lastEquipmentInventory.toEquipmentTags()
+        }
         return defaultTagsFor(profile.equipment)
     }
-
-    private fun activeEquipmentProfile(option: EquipmentOption): EquipmentProfile? {
-        val location = preferredLocationFor(option)
-        val profiles = equipmentProfiles.value
-        if (profiles.isEmpty()) return null
-        return profiles.firstOrNull { profile ->
-            location != null && profile.location.equals(location, ignoreCase = true)
-        } ?: profiles.firstOrNull()
-    }
-
-    private fun preferredLocationFor(option: EquipmentOption): String? =
-        when (option) {
-            EquipmentOption.BODYWEIGHT,
-            EquipmentOption.DUMBBELLS,
-            -> "Home"
-            EquipmentOption.BARBELLS,
-            -> "Gym B"
-            EquipmentOption.FULL_GYM -> "Gym A"
-        }
 
     private fun defaultTagsFor(option: EquipmentOption): Set<EquipmentTag> {
         val templateId =
