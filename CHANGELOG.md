@@ -6,6 +6,10 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Changed
+- TASK-CI-016: Align CI workflow and contributor guidance with the current automation setup
+  - Expanded CI's Android-change filter to include workflow and connected-test runner updates
+  - Removed dead docs-only workflow steps and the unused JaCoCo report generation step
+  - Updated AGENTS, README, and contributing docs to reflect the single CI workflow and manual roadmap sync process
 - TASK-UX-017: Removed redundant Session RPE card from Log Strength Session screen
   - Removed RpeCard composable and SessionLoggerRpeCard from UI
   - Removed perceivedExertion field from Session entity and SessionLogDraft

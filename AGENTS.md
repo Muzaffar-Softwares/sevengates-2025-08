@@ -138,7 +138,7 @@ The `-lc` flag makes bash act as a login shell, sourcing `~/.profile` where the 
 6. **Run the full local gate** before committing:
    - `./gradlew check` (runs ktlint, detekt, unit tests, Jacoco coverage verification, and Paparazzi)
    - `./gradlew assembleDebug`
-   - `./gradlew connectedDebugAndroidTest` (run locally when device or Android platform behaviour changes; CI runs it on every PR)
+   - `./gradlew connectedDebugAndroidTest` (run locally when device or Android platform behaviour changes; CI runs it nightly and on PRs that touch Android app or CI-relevant files)
    - The pre-commit hook automatically runs ktlint, detekt, unit tests, and the coverage gate for code changes while skipping docs-only commits.
 7. **Commit with Conventional Commits** using the task token rules below.
 8. **Open a PR** with changelog/doc updates, a test plan, and any required screenshots, ensuring CI is green.
@@ -188,7 +188,7 @@ The `-lc` flag makes bash act as a login shell, sourcing `~/.profile` where the 
 - Docs-only commits (`docs/**`, `**/*.md` changes only) omit the task token, e.g., `docs(roadmap): clarify M6 dependencies`. Mixed changes (code + docs/`CHANGELOG.md`) require the token, e.g., `feat(gates): add deload -- TASK-GATE-006`.
 - Update `CHANGELOG.md` ("Unreleased") and any affected docs alongside code changes.
 - PRs require the `TASK-[A-Z]+-[0-9]+` token in the title or body (docs-only PRs are exempt), a concise summary, a test plan, and screenshots for UI updates. Push only after lint, detekt, tests, coverage, and `assembleDebug` pass.
-- Run `scripts/sync-roadmap.mjs` (keeps `docs/DEVELOPMENT_ROADMAP.md` in sync with merged/closed TASK IDs) weekly on Mondays at 06:00 UTC, after merges, and on non-docs pushes to `main`.
+- Run `scripts/sync-roadmap.mjs` manually when you need to reconcile `docs/DEVELOPMENT_ROADMAP.md` with merged or closed TASK IDs.
 
 ## Database (Room) Conventions
 - Use explicit table names; stable primary keys; dates as `epochDay` (UTC) for logs.
@@ -196,7 +196,7 @@ The `-lc` flag makes bash act as a login shell, sourcing `~/.profile` where the 
 - No destructive migrations in production; bump `version`, export schema, and add explicit `Migration` objects. Add migration tests on version change.
 
 ## CI Expectations
-- CI runs ktlint, detekt, unit tests (including Robolectric as configured), Paparazzi, the coverage gate (domain >=70%), and `connectedDebugAndroidTest` on an emulator. Fail fast on violations and never merge on red.
+- CI runs ktlint, detekt, unit tests (including Robolectric as configured), Paparazzi, the coverage gate (domain >=70%), and `connectedDebugAndroidTest` on an emulator for nightly builds and for PRs that touch Android app or CI-relevant files. Fail fast on violations and never merge on red.
 
 ## Architecture Decision Records (ADRs)
 - Document significant architectural decisions in `docs/adr/NNNN-title.md` using the [MADR format](https://adr.github.io/madr/).
