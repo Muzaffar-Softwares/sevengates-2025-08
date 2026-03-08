@@ -6,6 +6,10 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Changed
+- TASK-REC-009: Centralized the app's shared exercise metadata
+  - Added a single exercise catalog for canonical exercise names, equipment requirements, and swap tags
+  - Rewired recommendation templates, swap filter summaries, and Today preview strength recipes to consume the shared catalog
+  - Added spec and regression tests to keep the exercise surfaces aligned as the catalog grows
 - TASK-CI-016: Align CI workflow and contributor guidance with the current automation setup
   - Expanded CI's Android-change filter to include workflow and connected-test runner updates
   - Removed dead docs-only workflow steps and the unused JaCoCo report generation step

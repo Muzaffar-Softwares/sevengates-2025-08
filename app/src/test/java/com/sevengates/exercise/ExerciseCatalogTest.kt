@@ -1,0 +1,63 @@
+package com.sevengates.exercise
+
+import com.sevengates.repository.EquipmentTag
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ExerciseCatalogTest {
+    @Test
+    fun `strength recommendation template uses canonical exercise names`() {
+        val template = ExerciseCatalog.strengthRecommendationTemplate()
+        val birdDog = ExerciseCatalog.definition("bird_dog")
+
+        assertTrue(template.any { it.startsWith("${birdDog.name} ") })
+        assertTrue(
+            template.any {
+                it.startsWith("${ExerciseCatalog.definition("back_squat").name} ")
+            },
+        )
+    }
+
+    @Test
+    fun `preview strength recipes keep stable exercise ordering`() {
+        val names =
+            ExerciseCatalog
+                .previewStrengthRecipes()
+                .map { recipe -> ExerciseCatalog.definition(recipe.exerciseId).name }
+
+        assertEquals(
+            listOf(
+                "Trap-bar Deadlift",
+                "Tempo Push-up",
+                "Single-leg RDL",
+                "Split Squat ISO",
+                "Dead Bug",
+            ),
+            names,
+        )
+    }
+
+    @Test
+    fun `swap exercise definitions retain bodyweight entries and equipment tags`() {
+        val swapExercises = ExerciseCatalog.swapExercises()
+        val bodyweightIds =
+            swapExercises
+                .filter { "bodyweight" in it.swapFilterIds }
+                .map { it.id }
+                .toSet()
+
+        assertEquals(setOf("push_up", "glute_bridge", "bird_dog"), bodyweightIds)
+        assertTrue(
+            swapExercises.any { exercise ->
+                exercise.id == "back_squat" &&
+                    exercise.requiredEquipment ==
+                    setOf(
+                        EquipmentTag.BARBELL,
+                        EquipmentTag.POWER_RACK,
+                        EquipmentTag.ADJUSTABLE_BENCH,
+                    )
+            },
+        )
+    }
+}
