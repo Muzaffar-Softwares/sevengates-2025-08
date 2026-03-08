@@ -39,6 +39,22 @@ class ExerciseCatalogTest {
     }
 
     @Test
+    fun `preview strength recipes preserve user facing block labels`() {
+        val labels = ExerciseCatalog.previewStrengthRecipes().map { recipe -> recipe.block.name }
+
+        assertEquals(
+            listOf(
+                "Trap-bar deadlift 3×5",
+                "Tempo push-up 3×8",
+                "Single-leg RDL 3×8/side",
+                "Split squat iso 2×30s",
+                "Dead bug 2×10",
+            ),
+            labels,
+        )
+    }
+
+    @Test
     fun `swap exercise definitions retain bodyweight entries and equipment tags`() {
         val swapExercises = ExerciseCatalog.swapExercises()
         val bodyweightIds =

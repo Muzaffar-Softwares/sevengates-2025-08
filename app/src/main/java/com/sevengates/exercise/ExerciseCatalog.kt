@@ -212,28 +212,28 @@ object ExerciseCatalog {
         listOf(
             PreviewExerciseRecipe(
                 exerciseId = "trap_bar_deadlift",
-                block = Block.primary("Trap-bar deadlift 3x5"),
+                block = Block.primary("Trap-bar deadlift 3×5"),
                 sets = 3,
                 repRange = 5..8,
                 defaultWeightKg = 60f,
             ),
             PreviewExerciseRecipe(
                 exerciseId = "tempo_push_up",
-                block = Block.secondary("Tempo push-up 3x8"),
+                block = Block.secondary("Tempo push-up 3×8"),
                 sets = 3,
                 repRange = 8..12,
                 defaultWeightKg = 0f,
             ),
             PreviewExerciseRecipe(
                 exerciseId = "single_leg_rdl",
-                block = Block.secondary("Single-leg RDL 3x8/side"),
+                block = Block.secondary("Single-leg RDL 3×8/side"),
                 sets = 3,
                 repRange = 8..12,
                 defaultWeightKg = 16f,
             ),
             PreviewExerciseRecipe(
                 exerciseId = "split_squat_iso",
-                block = Block.accessory("Split squat iso 2x30s"),
+                block = Block.accessory("Split squat iso 2×30s"),
                 sets = 2,
                 repRange = null,
                 defaultWeightKg = 0f,
@@ -243,7 +243,7 @@ object ExerciseCatalog {
             ),
             PreviewExerciseRecipe(
                 exerciseId = "dead_bug",
-                block = Block.accessory("Dead bug 2x10"),
+                block = Block.accessory("Dead bug 2×10"),
                 sets = 2,
                 repRange = 10..15,
                 defaultWeightKg = 0f,
