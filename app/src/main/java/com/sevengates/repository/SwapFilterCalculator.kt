@@ -112,6 +112,12 @@ class SwapFilterCalculator {
                     filterIds = setOf("bodyweight"),
                 ),
                 SwapExercise(
+                    id = "bird_dog",
+                    name = "Bird Dog",
+                    requiredEquipment = setOf(EquipmentTag.BODYWEIGHT),
+                    filterIds = setOf("bodyweight"),
+                ),
+                SwapExercise(
                     id = "band_row",
                     name = "Band Row",
                     requiredEquipment = setOf(EquipmentTag.BANDS),

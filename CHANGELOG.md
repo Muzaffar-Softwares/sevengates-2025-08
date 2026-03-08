@@ -19,6 +19,10 @@ The format is based on Keep a Changelog.
   - Requirements: 1.1, 1.2, 2.1, 2.2, 2.3, 2.4, 2.5
 
 ### Added
+- TASK-REC-008: Added Bird Dog to the app's exercise catalog
+  - Added Bird Dog to strength and hypertrophy recommendation templates so it appears in generated sessions
+  - Added Bird Dog to the bodyweight swap library so equipment-aware filter counts reflect the new option
+  - Added regression tests covering recommendation output and swap filter counts
 - TASK-SEV-023: Onboarding height input now supports centimeters and feet with range validation
   - Added `HeightConverter` utility for cm/ft conversions at onboarding UI boundaries
   - Added `HeightValidator` for accepted range validation (100-250 cm / 3.3-8.2 ft)

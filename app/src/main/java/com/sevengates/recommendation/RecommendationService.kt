@@ -222,6 +222,7 @@ private object Templates {
             "Back Squat 5x5 @ RPE7",
             "Bench Press 5x5 @ RPE7",
             "Barbell Row 5x5 @ RPE7",
+            "Bird Dog 3x8",
             "Plank 3x60s",
         )
     val hypertrophyTemplate =
@@ -230,6 +231,7 @@ private object Templates {
             "Incline DB Press 4x12",
             "Lat Pulldown 4x12",
             "Walking Lunge 3x16 steps",
+            "Bird Dog 3x8",
             "Side Plank 3x45s",
         )
     val vo2Template =
