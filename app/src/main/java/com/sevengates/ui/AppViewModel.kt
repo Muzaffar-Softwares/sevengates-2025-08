@@ -54,6 +54,7 @@ import com.sevengates.domain.progression.ReadinessGate
 import com.sevengates.domain.progression.SetPerformance
 import com.sevengates.domain.progression.WeightedProgressionInput
 import com.sevengates.domain.progression.WeightedProgressionResult
+import com.sevengates.exercise.ExerciseCatalog
 import com.sevengates.experiments.FeatureToggleRegistry
 import com.sevengates.gates.GateTestEvent
 import com.sevengates.gates.GateTestTracker
@@ -174,48 +175,18 @@ class AppViewModel(
         )
 
     private val strengthTemplate: List<BlockRecipe> =
-        listOf(
+        ExerciseCatalog.previewStrengthRecipes().map { recipe ->
             BlockRecipe(
-                block = Block.primary("Trap-bar deadlift 3Ã—5"),
-                exercise = "Trap-bar Deadlift",
-                sets = 3,
-                repRange = 5..8,
-                defaultWeightKg = 60f,
-            ),
-            BlockRecipe(
-                block = Block.secondary("Tempo push-up 3Ã—8"),
-                exercise = "Tempo Push-up",
-                sets = 3,
-                repRange = 8..12,
-                defaultWeightKg = 0f,
-            ),
-            BlockRecipe(
-                block = Block.secondary("Single-leg RDL 3Ã—8/side"),
-                exercise = "Single-leg RDL",
-                sets = 3,
-                repRange = 8..12,
-                defaultWeightKg = 16f,
-                rirRequired = true,
-            ),
-            BlockRecipe(
-                block = Block.accessory("Split squat iso 2Ã—30s"),
-                exercise = "Split Squat ISO",
-                sets = 2,
-                repRange = null,
-                defaultWeightKg = 0f,
-                rirRequired = false,
-                isTimed = true,
-                targetSeconds = 30,
-            ),
-            BlockRecipe(
-                block = Block.accessory("Dead bug 2Ã—10"),
-                exercise = "Dead Bug",
-                sets = 2,
-                repRange = 10..15,
-                defaultWeightKg = 0f,
-                rirRequired = false,
-            ),
-        )
+                block = recipe.block,
+                exercise = ExerciseCatalog.definition(recipe.exerciseId).name,
+                sets = recipe.sets,
+                repRange = recipe.repRange,
+                defaultWeightKg = recipe.defaultWeightKg,
+                rirRequired = recipe.rirRequired,
+                isTimed = recipe.isTimed,
+                targetSeconds = recipe.targetSeconds,
+            )
+        }
 
     private var lastUserSettings: UserSettings? = null
     private var lastHealthIntegration: HealthIntegrationState = HealthIntegrationState()

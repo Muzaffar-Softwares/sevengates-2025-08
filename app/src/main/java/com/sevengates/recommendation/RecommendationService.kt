@@ -1,5 +1,6 @@
 package com.sevengates.recommendation
 
+import com.sevengates.exercise.ExerciseCatalog
 import com.sevengates.gates.AgeBand
 import com.sevengates.gates.BodyMassBand
 import com.sevengates.gates.GateEngine
@@ -102,7 +103,7 @@ class RecommendationService(
             Recommendation(
                 kind = RecSessionKind.VO2,
                 gates = gates,
-                exercises = Templates.vo2Template,
+                exercises = VO2_TEMPLATE,
                 budgets = personalization.budgets,
                 safetyFlags = personalization.flags,
             )
@@ -110,7 +111,7 @@ class RecommendationService(
             Recommendation(
                 kind = RecSessionKind.HYPERTROPHY,
                 gates = gates + "VO2_LOCKED",
-                exercises = mapByEquipment(Templates.hypertrophyTemplate, equipment),
+                exercises = mapByEquipment(ExerciseCatalog.hypertrophyRecommendationTemplate(), equipment),
                 budgets = personalization.budgets,
                 safetyFlags = personalization.flags,
             )
@@ -118,7 +119,7 @@ class RecommendationService(
             Recommendation(
                 kind = RecSessionKind.STRENGTH,
                 gates = gates,
-                exercises = mapByEquipment(Templates.strengthTemplate, equipment),
+                exercises = mapByEquipment(ExerciseCatalog.strengthRecommendationTemplate(), equipment),
                 budgets = personalization.budgets,
                 safetyFlags = personalization.flags,
             )
@@ -216,26 +217,9 @@ class RecommendationService(
     }
 }
 
-private object Templates {
-    val strengthTemplate =
-        listOf(
-            "Back Squat 5x5 @ RPE7",
-            "Bench Press 5x5 @ RPE7",
-            "Barbell Row 5x5 @ RPE7",
-            "Plank 3x60s",
-        )
-    val hypertrophyTemplate =
-        listOf(
-            "Goblet Squat 4x12",
-            "Incline DB Press 4x12",
-            "Lat Pulldown 4x12",
-            "Walking Lunge 3x16 steps",
-            "Side Plank 3x45s",
-        )
-    val vo2Template =
-        listOf(
-            "10' Z2 warm-up",
-            "6 x (2' hard @ Z5, 2' easy)",
-            "10' Z2 cool-down",
-        )
-}
+private val VO2_TEMPLATE =
+    listOf(
+        "10' Z2 warm-up",
+        "6 x (2' hard @ Z5, 2' easy)",
+        "10' Z2 cool-down",
+    )

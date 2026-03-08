@@ -6,6 +6,14 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Changed
+- TASK-REC-010: Added a first longevity-focused exercise expansion to the shared catalog
+  - Added Chair Sit-to-Stand, Supported Step-Up, Half-Kneeling to Stand, Tandem Walk, Suitcase Carry, and Pallof Press
+  - Surfaced the new low-equipment longevity movements in recommendation templates while preserving Bird Dog coverage for no-equipment users
+  - Expanded swap filter coverage so the new bodyweight, band, and dumbbell options are reflected in equipment-aware counts
+- TASK-REC-009: Centralized the app's shared exercise metadata
+  - Added a single exercise catalog for canonical exercise names, equipment requirements, and swap tags
+  - Rewired recommendation templates, swap filter summaries, and Today preview strength recipes to consume the shared catalog
+  - Added spec and regression tests to keep the exercise surfaces aligned as the catalog grows
 - TASK-CI-016: Align CI workflow and contributor guidance with the current automation setup
   - Expanded CI's Android-change filter to include workflow and connected-test runner updates
   - Removed dead docs-only workflow steps and the unused JaCoCo report generation step
@@ -19,6 +27,10 @@ The format is based on Keep a Changelog.
   - Requirements: 1.1, 1.2, 2.1, 2.2, 2.3, 2.4, 2.5
 
 ### Added
+- TASK-REC-008: Added Bird Dog to the app's exercise catalog
+  - Added Bird Dog to strength and hypertrophy recommendation templates so it appears in generated sessions
+  - Added Bird Dog to the bodyweight swap library so equipment-aware filter counts reflect the new option
+  - Added regression tests covering recommendation output and swap filter counts
 - TASK-SEV-023: Onboarding height input now supports centimeters and feet with range validation
   - Added `HeightConverter` utility for cm/ft conversions at onboarding UI boundaries
   - Added `HeightValidator` for accepted range validation (100-250 cm / 3.3-8.2 ft)

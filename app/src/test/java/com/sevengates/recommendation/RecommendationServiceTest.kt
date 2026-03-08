@@ -32,6 +32,35 @@ class RecommendationServiceTest {
     }
 
     @Test
+    fun `strength recommendation includes bird dog accessory`() {
+        val service = RecommendationService()
+        val ctx =
+            RecommendationContext(
+                acwrWindow28 = List(21) { 60.0 } + List(7) { 120.0 },
+            )
+
+        val rec = service.suggest(ctx)
+
+        assertEquals(RecSessionKind.STRENGTH, rec.kind)
+        assertTrue(rec.exercises.any { it.contains("Bird Dog", ignoreCase = true) })
+    }
+
+    @Test
+    fun `strength recommendation includes longevity movement staples`() {
+        val service = RecommendationService()
+        val ctx =
+            RecommendationContext(
+                acwrWindow28 = List(21) { 60.0 } + List(7) { 120.0 },
+            )
+
+        val rec = service.suggest(ctx)
+
+        assertEquals(RecSessionKind.STRENGTH, rec.kind)
+        assertTrue(rec.exercises.any { it.contains("Supported Step-Up", ignoreCase = true) })
+        assertTrue(rec.exercises.any { it.contains("Half-Kneeling to Stand", ignoreCase = true) })
+    }
+
+    @Test
     fun `uses UserProfileProvider and returns computed budgets and flags`() {
         val provider =
             object : UserProfileProvider {
