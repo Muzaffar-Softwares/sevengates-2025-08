@@ -6,6 +6,10 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Changed
+- TASK-REC-010: Added a first longevity-focused exercise expansion to the shared catalog
+  - Added Chair Sit-to-Stand, Supported Step-Up, Half-Kneeling to Stand, Tandem Walk, Suitcase Carry, and Pallof Press
+  - Surfaced the new low-equipment longevity movements in recommendation templates while preserving Bird Dog coverage for no-equipment users
+  - Expanded swap filter coverage so the new bodyweight, band, and dumbbell options are reflected in equipment-aware counts
 - TASK-REC-009: Centralized the app's shared exercise metadata
   - Added a single exercise catalog for canonical exercise names, equipment requirements, and swap tags
   - Rewired recommendation templates, swap filter summaries, and Today preview strength recipes to consume the shared catalog

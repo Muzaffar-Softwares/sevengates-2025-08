@@ -63,7 +63,18 @@ class ExerciseCatalogTest {
                 .map { it.id }
                 .toSet()
 
-        assertEquals(setOf("push_up", "glute_bridge", "bird_dog"), bodyweightIds)
+        assertEquals(
+            setOf(
+                "push_up",
+                "glute_bridge",
+                "bird_dog",
+                "chair_sit_to_stand",
+                "supported_step_up",
+                "half_kneeling_to_stand",
+                "tandem_walk",
+            ),
+            bodyweightIds,
+        )
         assertTrue(
             swapExercises.any { exercise ->
                 exercise.id == "back_squat" &&
@@ -73,6 +84,18 @@ class ExerciseCatalogTest {
                         EquipmentTag.POWER_RACK,
                         EquipmentTag.ADJUSTABLE_BENCH,
                     )
+            },
+        )
+        assertTrue(
+            swapExercises.any { exercise ->
+                exercise.id == "suitcase_carry" &&
+                    exercise.requiredEquipment == setOf(EquipmentTag.DUMBBELLS)
+            },
+        )
+        assertTrue(
+            swapExercises.any { exercise ->
+                exercise.id == "pallof_press" &&
+                    exercise.requiredEquipment == setOf(EquipmentTag.BANDS)
             },
         )
     }

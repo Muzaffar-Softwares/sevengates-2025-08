@@ -55,6 +55,12 @@ object ExerciseCatalog {
                 swapFilterIds = setOf("bodyweight"),
             ),
             ExerciseDefinition(
+                id = "chair_sit_to_stand",
+                name = "Chair Sit-to-Stand",
+                requiredEquipment = setOf(EquipmentTag.BODYWEIGHT),
+                swapFilterIds = setOf("bodyweight"),
+            ),
+            ExerciseDefinition(
                 id = "plank",
                 name = "Plank",
             ),
@@ -79,6 +85,12 @@ object ExerciseCatalog {
             ExerciseDefinition(
                 id = "side_plank",
                 name = "Side Plank",
+            ),
+            ExerciseDefinition(
+                id = "supported_step_up",
+                name = "Supported Step-Up",
+                requiredEquipment = setOf(EquipmentTag.BODYWEIGHT),
+                swapFilterIds = setOf("bodyweight"),
             ),
             ExerciseDefinition(
                 id = "front_squat",
@@ -127,10 +139,34 @@ object ExerciseCatalog {
                 swapFilterIds = setOf("bodyweight"),
             ),
             ExerciseDefinition(
+                id = "half_kneeling_to_stand",
+                name = "Half-Kneeling to Stand",
+                requiredEquipment = setOf(EquipmentTag.BODYWEIGHT),
+                swapFilterIds = setOf("bodyweight"),
+            ),
+            ExerciseDefinition(
                 id = "band_row",
                 name = "Band Row",
                 requiredEquipment = setOf(EquipmentTag.BANDS),
                 swapFilterIds = setOf("band"),
+            ),
+            ExerciseDefinition(
+                id = "pallof_press",
+                name = "Pallof Press",
+                requiredEquipment = setOf(EquipmentTag.BANDS),
+                swapFilterIds = setOf("band"),
+            ),
+            ExerciseDefinition(
+                id = "suitcase_carry",
+                name = "Suitcase Carry",
+                requiredEquipment = setOf(EquipmentTag.DUMBBELLS),
+                swapFilterIds = setOf("dumbbell"),
+            ),
+            ExerciseDefinition(
+                id = "tandem_walk",
+                name = "Tandem Walk",
+                requiredEquipment = setOf(EquipmentTag.BODYWEIGHT),
+                swapFilterIds = setOf("bodyweight"),
             ),
             ExerciseDefinition(
                 id = "trap_bar_deadlift",
@@ -171,6 +207,14 @@ object ExerciseCatalog {
                 line = "Barbell Row 5x5 @ RPE7",
             ),
             RecommendationExerciseTemplate(
+                exerciseId = "supported_step_up",
+                line = "Supported Step-Up 3x8 each side",
+            ),
+            RecommendationExerciseTemplate(
+                exerciseId = "half_kneeling_to_stand",
+                line = "Half-Kneeling to Stand 3x5 each side",
+            ),
+            RecommendationExerciseTemplate(
                 exerciseId = "bird_dog",
                 line = "Bird Dog 3x8",
             ),
@@ -195,12 +239,20 @@ object ExerciseCatalog {
                 line = "Lat Pulldown 4x12",
             ),
             RecommendationExerciseTemplate(
-                exerciseId = "walking_lunge",
-                line = "Walking Lunge 3x16 steps",
+                exerciseId = "chair_sit_to_stand",
+                line = "Chair Sit-to-Stand 3x12",
+            ),
+            RecommendationExerciseTemplate(
+                exerciseId = "supported_step_up",
+                line = "Supported Step-Up 3x10 each side",
             ),
             RecommendationExerciseTemplate(
                 exerciseId = "bird_dog",
                 line = "Bird Dog 3x8",
+            ),
+            RecommendationExerciseTemplate(
+                exerciseId = "tandem_walk",
+                line = "Tandem Walk 3x20 steps",
             ),
             RecommendationExerciseTemplate(
                 exerciseId = "side_plank",
