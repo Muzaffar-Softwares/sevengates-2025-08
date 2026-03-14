@@ -1,6 +1,7 @@
 package com.sevengates.foundation
 
 import com.sevengates.data.FoundationCategory
+import com.sevengates.data.FoundationPlanMode
 import com.sevengates.data.FoundationDrillSelector
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
@@ -13,7 +14,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * Property-based tests for FoundationDrillSelector.
+ * Property-based tests for FoundationDrillSelector primer modes.
  *
  * Tests Properties 1-3 from the foundation-stability design document.
  */
@@ -29,75 +30,75 @@ class FoundationDrillSelectorTest {
         }
 
     /**
-     * Property-based test for Drill Count Invariant.
+     * Property-based test for Daily Primer count and category selection.
      *
-     * **Feature: foundation-stability, Property 1: Drill Count Invariant**
-     * **Validates: Requirements 1.1**
+     * **Feature: foundation-stability-primer**
+     * **Validates: primer category prioritization**
      *
-     * *For any* valid levelByCategory map, the `selectDrillsForDay` function
-     * SHALL return exactly 7 drills (one per category).
+     * *For any* valid levelByCategory map, the daily primer
+     * SHALL return exactly 3 drills using the default prioritized categories.
      */
     @Test
-    fun `Property 1 - Drill Count Invariant - selectDrillsForDay returns exactly 7 drills`() =
+    fun `daily primer returns exactly 3 prioritized drills`() =
         runTest {
             checkAll(100, levelByCategoryArb) { levelByCategory ->
-                // When selecting drills for the day
-                val drills = FoundationDrillSelector.selectDrillsForDay(levelByCategory)
+                val drills =
+                    FoundationDrillSelector.selectDrillsForDay(
+                        levelByCategory = levelByCategory,
+                        mode = FoundationPlanMode.DAILY_PRIMER,
+                    )
 
-                // Then exactly 7 drills should be returned
-                drills.size shouldBe 7
-
-                // And each category should be represented exactly once
-                val categories = drills.map { it.category }.toSet()
-                categories.size shouldBe 7
-                categories shouldBe FoundationCategory.entries.toSet()
+                drills.size shouldBe 3
+                drills.map { it.category } shouldBe
+                    listOf(
+                        FoundationCategory.HIP_HINGE,
+                        FoundationCategory.BALANCE,
+                        FoundationCategory.SPINE,
+                    )
             }
         }
 
     /**
-     * Property-based test for Category Order.
+     * Property-based test for Recovery Support ordering.
      *
-     * **Feature: foundation-stability, Property 2: Category Order**
-     * **Validates: Requirements 1.2**
+     * **Feature: foundation-stability-primer**
+     * **Validates: recovery-support category prioritization**
      *
-     * *For any* valid levelByCategory map, the drills returned by `selectDrillsForDay`
-     * SHALL be in the order: BREATHING, BALANCE, FEET_TOES, SPINE, SCAPULAR, CARRIES, HIP_HINGE.
+     * *For any* valid levelByCategory map, the recovery-support routine
+     * SHALL use the recovery-focused category order.
      */
     @Test
-    fun `Property 2 - Category Order - drills are in fixed category order`() =
+    fun `recovery support returns breathing spine and balance in order`() =
         runTest {
             val expectedOrder =
                 listOf(
                     FoundationCategory.BREATHING,
-                    FoundationCategory.BALANCE,
-                    FoundationCategory.FEET_TOES,
                     FoundationCategory.SPINE,
-                    FoundationCategory.SCAPULAR,
-                    FoundationCategory.CARRIES,
-                    FoundationCategory.HIP_HINGE,
+                    FoundationCategory.BALANCE,
                 )
 
             checkAll(100, levelByCategoryArb) { levelByCategory ->
-                // When selecting drills for the day
-                val drills = FoundationDrillSelector.selectDrillsForDay(levelByCategory)
+                val drills =
+                    FoundationDrillSelector.selectDrillsForDay(
+                        levelByCategory = levelByCategory,
+                        mode = FoundationPlanMode.RECOVERY_SUPPORT,
+                    )
 
-                // Then drills should be in the expected category order
-                val actualOrder = drills.map { it.category }
-                actualOrder shouldBe expectedOrder
+                drills.map { it.category } shouldBe expectedOrder
             }
         }
 
     /**
-     * Property-based test for Level-Matched Drills.
+     * Property-based test for level matching in daily primer drills.
      *
-     * **Feature: foundation-stability, Property 3: Level-Matched Drills**
-     * **Validates: Requirements 1.3**
+     * **Feature: foundation-stability-primer**
+     * **Validates: level matching in selected primer categories**
      *
      * *For any* valid levelByCategory map, each drill returned by `selectDrillsForDay`
      * SHALL have a level matching the corresponding category's level in the input map.
      */
     @Test
-    fun `Property 3 - Level-Matched Drills - each drill matches user level for its category`() =
+    fun `daily primer drills match user level for each selected category`() =
         runTest {
             // Use a generator that creates maps with potentially different levels per category
             val mixedLevelArb =
@@ -106,10 +107,12 @@ class FoundationDrillSelectorTest {
                 }
 
             checkAll(100, mixedLevelArb) { levelByCategory ->
-                // When selecting drills for the day
-                val drills = FoundationDrillSelector.selectDrillsForDay(levelByCategory)
+                val drills =
+                    FoundationDrillSelector.selectDrillsForDay(
+                        levelByCategory = levelByCategory,
+                        mode = FoundationPlanMode.DAILY_PRIMER,
+                    )
 
-                // Then each drill's level should match the input level for its category
                 drills.forEach { drill ->
                     val expectedLevel = levelByCategory[drill.category] ?: 1
                     drill.level shouldBe expectedLevel
@@ -120,16 +123,18 @@ class FoundationDrillSelectorTest {
     /**
      * Additional test: Missing categories default to level 1.
      *
-     * **Feature: foundation-stability, Property 3: Level-Matched Drills**
-     * **Validates: Requirements 1.3**
+     * **Feature: foundation-stability-primer**
+     * **Validates: default level behavior in primer modes**
      */
     @Test
-    fun `Property 3 - Level-Matched Drills - missing categories default to level 1`() =
+    fun `missing categories default to level 1 in daily primer`() =
         runTest {
-            // Test with empty map
-            val drills = FoundationDrillSelector.selectDrillsForDay(emptyMap())
+            val drills =
+                FoundationDrillSelector.selectDrillsForDay(
+                    levelByCategory = emptyMap(),
+                    mode = FoundationPlanMode.DAILY_PRIMER,
+                )
 
-            // All drills should be at level 1
             drills.forEach { drill ->
                 drill.level shouldBe 1
             }

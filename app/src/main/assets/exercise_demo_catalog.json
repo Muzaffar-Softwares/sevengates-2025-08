@@ -1,0 +1,116 @@
+{
+  "foundation": [
+    {
+      "key": "hiphinge_l1",
+      "title": "Step-Down (2-sec Descent)",
+      "whatToNotice": "Keep the whole foot planted and control the descent from the hip."
+    },
+    {
+      "key": "hiphinge_l2",
+      "title": "Step-Down (3-sec Descent)",
+      "whatToNotice": "Stay tall through the torso and make the standing leg do the work."
+    },
+    {
+      "key": "hiphinge_l3",
+      "title": "Step-Down (3-sec, Light Weight)",
+      "whatToNotice": "Let the weights hang quietly while the hips and hamstrings control the step."
+    },
+    {
+      "key": "balance_l1",
+      "title": "Single-Leg Stance (Eyes Open)",
+      "whatToNotice": "Stand tall and keep the stance foot quiet instead of wobbling through the ankle."
+    },
+    {
+      "key": "balance_l2",
+      "title": "Single-Leg Stance (Eyes Closed)",
+      "whatToNotice": "Find pressure through the full foot before closing your eyes."
+    },
+    {
+      "key": "balance_l3",
+      "title": "Single-Leg Stance (Eyes Closed, Extended)",
+      "whatToNotice": "Reset calmly when balance breaks and rebuild the same stacked posture."
+    },
+    {
+      "key": "spine_l1",
+      "title": "Cat/Cow (Gross Movement)",
+      "whatToNotice": "Move from tailbone to head instead of cranking only the neck or low back."
+    },
+    {
+      "key": "spine_l2",
+      "title": "Segmental Cat/Cow (Slow)",
+      "whatToNotice": "Create a slow wave through the spine rather than one big bend."
+    },
+    {
+      "key": "spine_l3",
+      "title": "Segmental Cat/Cow (Feel Each Vertebra)",
+      "whatToNotice": "Pause where motion feels sticky and let the next segment follow."
+    },
+    {
+      "key": "scapular_l1",
+      "title": "Scapular CARs (Square Pattern)",
+      "whatToNotice": "Move the shoulder blade, not the ribcage."
+    },
+    {
+      "key": "breathing_l1",
+      "title": "360° Breathing (Supine)",
+      "whatToNotice": "Expand the ribs in all directions without shrugging the shoulders."
+    }
+  ],
+  "strength": [
+    {
+      "key": "back-squat",
+      "title": "Back Squat",
+      "whatToNotice": "Brace first, stay balanced through mid-foot, and finish by driving the floor away."
+    },
+    {
+      "key": "bench-press",
+      "title": "Bench Press",
+      "whatToNotice": "Pack the shoulders, keep wrists stacked, and lower with control."
+    },
+    {
+      "key": "barbell-row",
+      "title": "Barbell Row",
+      "whatToNotice": "Hold the hinge and pull elbows toward the hip rather than shrugging."
+    },
+    {
+      "key": "goblet-squat",
+      "title": "Goblet Squat",
+      "whatToNotice": "Keep the chest quiet, sit between the hips, and stay heavy through the whole foot."
+    },
+    {
+      "key": "incline-db-press",
+      "title": "Incline DB Press",
+      "whatToNotice": "Set the shoulders first, then press without losing upper-back tension."
+    },
+    {
+      "key": "lat-pulldown",
+      "title": "Lat Pulldown",
+      "whatToNotice": "Pull elbows down toward the ribs and avoid turning it into a torso swing."
+    },
+    {
+      "key": "walking-lunge",
+      "title": "Walking Lunge",
+      "whatToNotice": "Own each landing and push back to standing through the front leg."
+    },
+    {
+      "key": "trap-bar-deadlift",
+      "title": "Trap-bar Deadlift",
+      "whatToNotice": "Brace, push the floor away, and finish tall without leaning back."
+    },
+    {
+      "key": "air-squat",
+      "title": "Air Squat",
+      "whatToNotice": "Stay stacked over the whole foot and let the knees and hips bend together."
+    },
+    {
+      "key": "push-up",
+      "title": "Push-up",
+      "whatToNotice": "Keep the body rigid and lower the whole torso together."
+    },
+    {
+      "key": "bodyweight-row",
+      "title": "Bodyweight Row",
+      "whatToNotice": "Keep ribs down and pull the elbows toward the back pockets."
+    }
+  ]
+}

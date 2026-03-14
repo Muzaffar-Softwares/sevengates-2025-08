@@ -6,16 +6,16 @@ package com.sevengates.ui
 object Copy {
     /** Copy for the Foundation stability routine block. */
     object Foundation {
-        const val title: String = "THE FOUNDATION"
+        const val title: String = "TODAY'S PRIMER"
 
         val taglines: List<String> =
             listOf(
-                "The deeper the foundation, the loftier the building",
-                "Stability is the platform from which power is launched",
-                "Master the basics, and the advanced becomes possible",
-                "Every great structure begins with a solid foundation",
-                "Small daily improvements lead to stunning results",
-                "The body achieves what the mind believes",
+                "Three quick drills to help you move better today",
+                "Low-friction prep for steadier, safer training",
+                "Build confidence in the patterns that carry into real life",
+                "Small prep now makes the main session feel smoother",
+                "A little control work up front keeps training more sustainable",
+                "Move well first, then load it",
                 "Consistency beats intensity over time",
             )
 
@@ -25,7 +25,7 @@ object Copy {
          */
         fun taglineForDay(epochDay: Long): String = taglines[(epochDay % taglines.size).toInt()]
 
-        const val completeButton: String = "Complete Foundation"
+        const val completeButton: String = "Complete primer"
         const val streakLabel: String = "day streak"
         const val balancePromptTitle: String = "Log Balance Performance"
         const val balanceLeftLabel: String = "Left leg (seconds)"

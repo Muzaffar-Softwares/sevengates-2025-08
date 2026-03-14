@@ -716,7 +716,7 @@ private fun LogSessionRoute(
     uiState.sessionDraft?.let {
         LogSessionScreen(
             draft = it,
-            foundationState = uiState.today?.foundationState,
+            foundationState = it.foundationState ?: uiState.today?.foundationState,
             onRepsChange = onUpdateReps,
             onWeightChange = onUpdateWeight,
             onRirChange = onUpdateRir,
