@@ -2548,31 +2548,41 @@ class AppViewModel(
             snackTimelineItems = timelineItems,
             snacksCardExpanded = snacksExpanded,
             microdoseReadiness = microdoseReadinessUi(readinessEntity),
-            microdoseRecommendation =
-                recommendationEntity?.let { recommendation ->
-                    MicrodoseRecommendationUiState(
-                        sessionTypeLabel = recommendation.sessionType.toMicrodoseSessionTypeLabel(),
-                        durationMinutes =
-                            estimateDurationForRecommendation(
-                                recommendation.sessionType,
-                                profile,
-                            ),
-                        reasonText = recommendation.reasonText,
-                    )
-                },
-            rollingTargets =
-                RollingTargetsUiState(
-                    strengthDone = rollingDone.strengthDone,
-                    strengthTarget = rollingTargets.strengthTarget,
-                    zone2Done = rollingDone.zone2Done,
-                    zone2Target = rollingTargets.zone2Target,
-                    mobilityDone = rollingDone.mobilityDone,
-                    mobilityTarget = rollingTargets.mobilityTarget,
-                    zone5Done = rollingDone.zone5Done,
-                    zone5Target = rollingTargets.zone5Target,
-                ),
+            microdoseRecommendation = buildMicrodoseRecommendationUiState(recommendationEntity, profile),
+            rollingTargets = buildRollingTargetsUiState(rollingDone, rollingTargets),
         )
     }
+
+    private fun buildMicrodoseRecommendationUiState(
+        recommendationEntity: MicrodoseDailyRecommendationEntity?,
+        profile: UserProfile,
+    ): MicrodoseRecommendationUiState? =
+        recommendationEntity?.let { recommendation ->
+            MicrodoseRecommendationUiState(
+                sessionTypeLabel = recommendation.sessionType.toMicrodoseSessionTypeLabel(),
+                durationMinutes =
+                    estimateDurationForRecommendation(
+                        recommendation.sessionType,
+                        profile,
+                    ),
+                reasonText = recommendation.reasonText,
+            )
+        }
+
+    private fun buildRollingTargetsUiState(
+        rollingDone: RollingDoneCounts,
+        rollingTargets: RollingTargetCounts,
+    ): RollingTargetsUiState =
+        RollingTargetsUiState(
+            strengthDone = rollingDone.strengthDone,
+            strengthTarget = rollingTargets.strengthTarget,
+            zone2Done = rollingDone.zone2Done,
+            zone2Target = rollingTargets.zone2Target,
+            mobilityDone = rollingDone.mobilityDone,
+            mobilityTarget = rollingTargets.mobilityTarget,
+            zone5Done = rollingDone.zone5Done,
+            zone5Target = rollingTargets.zone5Target,
+        )
 
     private fun microdoseReadinessUi(entity: MicrodoseReadinessCheckEntity?): MicrodoseReadinessUiState {
         if (entity == null) {

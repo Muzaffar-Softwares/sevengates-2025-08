@@ -66,8 +66,6 @@ fun DrillCard(
     onLongClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val rotationAngle = if (isExpanded) 180f else 0f
-
     SevenCard(
         modifier =
             modifier
@@ -78,58 +76,84 @@ fun DrillCard(
                     onLongClick = onLongClick,
                 ),
     ) {
-        // Header row with drill name, level badge, and expand icon
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
-                ) {
-                    SevenText(
-                        text = drill.name,
-                        sevenStyle = SevenTextStyle.TitleMedium,
-                    )
-                    LevelBadge(level = drill.level)
-                }
-                Spacer(modifier = Modifier.height(SevenTheme.spacing.xs))
-                SevenText(
-                    text = drill.prescription,
-                    sevenStyle = SevenTextStyle.BodyMedium,
-                    color = SevenTheme.colors.onSurfaceVariant,
-                )
-            }
+        DrillCardHeader(
+            name = drill.name,
+            level = drill.level,
+            prescription = drill.prescription,
+            isExpanded = isExpanded,
+        )
+        DrillCardExpandedContent(
+            drill = drill,
+            isExpanded = isExpanded,
+        )
+    }
+}
 
-            Icon(
-                imageVector = Icons.Default.KeyboardArrowDown,
-                contentDescription = if (isExpanded) "Collapse" else "Expand",
-                tint = SevenTheme.colors.onSurfaceVariant,
-                modifier = Modifier.rotate(rotationAngle),
+@Suppress("FunctionName")
+@Composable
+private fun DrillCardHeader(
+    name: String,
+    level: Int,
+    prescription: String,
+    isExpanded: Boolean,
+) {
+    val rotationAngle = if (isExpanded) 180f else 0f
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+            ) {
+                SevenText(
+                    text = name,
+                    sevenStyle = SevenTextStyle.TitleMedium,
+                )
+                LevelBadge(level = level)
+            }
+            Spacer(modifier = Modifier.height(SevenTheme.spacing.xs))
+            SevenText(
+                text = prescription,
+                sevenStyle = SevenTextStyle.BodyMedium,
+                color = SevenTheme.colors.onSurfaceVariant,
             )
         }
 
-        // Expandable coaching cues
-        AnimatedVisibility(
-            visible = isExpanded,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut(),
+        Icon(
+            imageVector = Icons.Default.KeyboardArrowDown,
+            contentDescription = if (isExpanded) "Collapse" else "Expand",
+            tint = SevenTheme.colors.onSurfaceVariant,
+            modifier = Modifier.rotate(rotationAngle),
+        )
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun DrillCardExpandedContent(
+    drill: FoundationDrill,
+    isExpanded: Boolean,
+) {
+    AnimatedVisibility(
+        visible = isExpanded,
+        enter = expandVertically() + fadeIn(),
+        exit = shrinkVertically() + fadeOut(),
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = SevenTheme.spacing.md),
         ) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = SevenTheme.spacing.md),
-            ) {
-                drill.demo?.let { demo ->
-                    ExerciseDemoCard(
-                        demo = demo,
-                        modifier = Modifier.padding(bottom = SevenTheme.spacing.md),
-                    )
-                }
-                DrillCuesList(cues = drill.cues)
+            drill.demo?.let { demo ->
+                ExerciseDemoCard(
+                    demo = demo,
+                    modifier = Modifier.padding(bottom = SevenTheme.spacing.md),
+                )
             }
+            DrillCuesList(cues = drill.cues)
         }
     }
 }
