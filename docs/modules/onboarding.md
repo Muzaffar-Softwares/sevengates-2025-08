@@ -38,25 +38,43 @@ See `app/src/main/java/com/sevengates/ui/AppUiModels.kt`.
 
 When user completes onboarding, `MainActivity` calls:
 
-- `viewModel.completeOnboarding(profile, unitSystem)`
+- `viewModel.completeOnboarding(profile, unitSystem, equipmentInventory)`
 
 Current persisted values:
 
 - `UserProfile.sessionMinutes`
 - `UserProfile.caution`
 - `UserProfile.equipment`
+- `EquipmentInventory` selection (`equipment_inventory`)
 - Global settings `unitSystem`
 
 Persistence implementation:
 
 - `PreferencesRepository.saveProfile(...)`
+- `PreferencesRepository.saveEquipmentInventory(...)`
 - `PreferencesRepository.updateUnitSystem(...)`
 
 ### Important current limitation
 
-Personal detail fields collected in onboarding (age, sex, height, weight), plus decathlon goals/baseline/equipment inventory are **not currently saved during onboarding completion**.
+Personal detail fields collected in onboarding (age, sex, height, weight), plus decathlon goals and baseline are **not currently saved during onboarding completion**.
 
 `PreferencesRepository` exposes methods such as `savePersonalDetails`, `saveDecathlonGoals`, and `saveBaselineAssessment`, but onboarding flow does not invoke them at this time.
+
+Equipment inventory is persisted during onboarding completion via `AppViewModel.completeOnboarding(...) -> PreferencesRepository.saveEquipmentInventory(...)`.
+
+## Equipment inventory -> recommendation wiring
+
+This path is now part of onboarding's operational contract:
+
+1. `MainActivity.OnboardingRoute` keeps the draft `OnboardingUiState` in memory.
+2. Quick presets (`onEquipmentSelected`) set `equipment` and reset custom inventory to `EquipmentInventory.BODYWEIGHT_ONLY`.
+3. Advanced selection (`onEquipmentItemToggled`) updates `equipmentInventory` and derives a fallback `EquipmentOption` via `derivedEquipmentOption()`.
+4. On completion, `viewModel.completeOnboarding(profile, unitSystem, equipmentInventory)` persists all three values.
+5. `AppViewModel.observeEquipmentInventory()` updates `lastEquipmentInventory` and refreshes Today state.
+6. Session generation (`buildSessionDraft`) resolves `EquipmentConfig` from inventory first:
+   - `lastEquipmentInventory.toRecommendationConfig(profile.equipment)`
+   - then calls `RecommendationService.suggest(...)`.
+7. Today preview swap filters use inventory-derived `EquipmentTag`s when available (`toEquipmentTags()`), otherwise they fall back to preset profile tags.
 
 ## About You: units, conversion, and validation contract
 
@@ -127,7 +145,15 @@ See regression coverage in `HeightInputCardTest.heightUnitToggle_updatesHeightUn
 
 ### "User finished onboarding but personal details are missing later"
 
-This is expected with current implementation: onboarding completion persists profile + global unit only. Do not assume personal details are persisted unless onboarding completion logic is extended.
+This is expected with current implementation: onboarding completion persists profile + equipment inventory + global unit only. Do not assume personal details, goals, or baseline are persisted unless onboarding completion logic is extended.
+
+### "I selected custom equipment but still get mostly bodyweight recommendations"
+
+Check the equipment mapping contract in `EquipmentSelection.kt`:
+
+- Recommendation mapping currently depends on three booleans: `hasBarbell`, `hasDumbbells`, `hasPulldownOrPullup`.
+- Some selected items (for example kettlebells or medicine balls alone) intentionally do not flip those booleans, so fallback recommendations can remain bodyweight-leaning.
+- Verify custom selection was saved (`saveEquipmentInventory`) and emitted via `equipmentInventoryFlow` before triaging recommendation output.
 
 ### "Global unit setting seems unexpected after onboarding"
 

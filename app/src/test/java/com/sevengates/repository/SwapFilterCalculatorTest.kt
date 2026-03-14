@@ -25,10 +25,10 @@ class SwapFilterCalculatorTest {
         val ids = filters.map { it.id }.toSet()
         assertEquals(setOf("barbell", "dumbbell", "machine", "band", "bodyweight"), ids)
         assertEquals(2, filters.first { it.id == "barbell" }.availableCount)
-        assertEquals(2, filters.first { it.id == "dumbbell" }.availableCount)
+        assertEquals(3, filters.first { it.id == "dumbbell" }.availableCount)
         assertEquals(2, filters.first { it.id == "machine" }.availableCount)
-        assertEquals(2, filters.first { it.id == "band" }.availableCount)
-        assertEquals(2, filters.first { it.id == "bodyweight" }.availableCount)
+        assertEquals(3, filters.first { it.id == "band" }.availableCount)
+        assertEquals(7, filters.first { it.id == "bodyweight" }.availableCount)
     }
 
     @Test
@@ -43,7 +43,7 @@ class SwapFilterCalculatorTest {
 
         val ids = filters.map { it.id }.toSet()
         assertEquals(setOf("dumbbell", "bodyweight"), ids)
-        assertEquals(1, filters.first { it.id == "dumbbell" }.availableCount)
-        assertEquals(2, filters.first { it.id == "bodyweight" }.availableCount)
+        assertEquals(2, filters.first { it.id == "dumbbell" }.availableCount)
+        assertEquals(7, filters.first { it.id == "bodyweight" }.availableCount)
     }
 }

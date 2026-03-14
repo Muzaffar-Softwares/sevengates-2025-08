@@ -10,6 +10,18 @@ The format is based on Keep a Changelog.
   - Reduced the default Foundation surface from a fixed 7-drill routine to a prioritized primer flow
   - Prioritized hip hinge, balance, and spine drills for the main surfaced experience
   - Added recovery and session-aware Foundation selection modes for Today and strength logging flows
+- TASK-REC-010: Added a first longevity-focused exercise expansion to the shared catalog
+  - Added Chair Sit-to-Stand, Supported Step-Up, Half-Kneeling to Stand, Tandem Walk, Suitcase Carry, and Pallof Press
+  - Surfaced the new low-equipment longevity movements in recommendation templates while preserving Bird Dog coverage for no-equipment users
+  - Expanded swap filter coverage so the new bodyweight, band, and dumbbell options are reflected in equipment-aware counts
+- TASK-REC-009: Centralized the app's shared exercise metadata
+  - Added a single exercise catalog for canonical exercise names, equipment requirements, and swap tags
+  - Rewired recommendation templates, swap filter summaries, and Today preview strength recipes to consume the shared catalog
+  - Added spec and regression tests to keep the exercise surfaces aligned as the catalog grows
+- TASK-CI-016: Align CI workflow and contributor guidance with the current automation setup
+  - Expanded CI's Android-change filter to include workflow and connected-test runner updates
+  - Removed dead docs-only workflow steps and the unused JaCoCo report generation step
+  - Updated AGENTS, README, and contributing docs to reflect the single CI workflow and manual roadmap sync process
 - TASK-UX-017: Removed redundant Session RPE card from Log Strength Session screen
   - Removed RpeCard composable and SessionLoggerRpeCard from UI
   - Removed perceivedExertion field from Session entity and SessionLogDraft
@@ -23,6 +35,10 @@ The format is based on Keep a Changelog.
   - Added an asset-backed exercise demo manifest for Foundation and strength exercises
   - Added reusable demo card UI with video, poster, and metadata-only fallback states
   - Added recording and validation guidance for self-shot demo clips in `docs/EXERCISE_DEMO_GUIDELINES.md`
+- TASK-REC-008: Added Bird Dog to the app's exercise catalog
+  - Added Bird Dog to strength and hypertrophy recommendation templates so it appears in generated sessions
+  - Added Bird Dog to the bodyweight swap library so equipment-aware filter counts reflect the new option
+  - Added regression tests covering recommendation output and swap filter counts
 - TASK-SEV-023: Onboarding height input now supports centimeters and feet with range validation
   - Added `HeightConverter` utility for cm/ft conversions at onboarding UI boundaries
   - Added `HeightValidator` for accepted range validation (100-250 cm / 3.3-8.2 ft)
@@ -44,6 +60,13 @@ The format is based on Keep a Changelog.
   - Added property-based tests for drill count invariant, category order, and level-matched drills
   - Room database migrated to version 15 with balance_logs table
   - Requirements: 1.1, 1.2, 1.3, 3.3, 4.1, 4.2, 6.2
+
+### Fixed
+- SEV-37: Wired onboarding equipment selection into recommendations and added a Custom setup path
+  - Added a visible Custom setup option that expands the detailed equipment inventory during onboarding
+  - Persisted the selected inventory at onboarding completion instead of dropping it after the UI flow
+  - Derived recommendation filters and session draft exercises from saved custom equipment selections
+  - Added onboarding UI and ViewModel tests covering the Custom path and equipment-aware exercise drafting
 
 ### Changed
 - TASK-PROCESS-001: Adopted hybrid spec-TDD development workflow
