@@ -1,8 +1,8 @@
 package com.sevengates.foundation
 
 import com.sevengates.data.FoundationCategory
-import com.sevengates.data.FoundationPlanMode
 import com.sevengates.data.FoundationDrillSelector
+import com.sevengates.data.FoundationPlanMode
 import com.sevengates.data.FoundationProgress
 import com.sevengates.ui.Copy
 import com.sevengates.ui.FoundationUiState

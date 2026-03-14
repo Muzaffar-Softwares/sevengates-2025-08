@@ -38,7 +38,7 @@ object FoundationDrillSelector {
                 listOf(
                     FoundationCategory.HIP_HINGE,
                     FoundationCategory.BALANCE,
-                    FoundationCategory.SPINE,
+                    FoundationCategory.FEET_TOES,
                 ),
         )
 

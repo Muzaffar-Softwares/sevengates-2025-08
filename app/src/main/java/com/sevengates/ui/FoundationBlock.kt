@@ -57,7 +57,7 @@ import com.sevengates.designsystem.components.SevenTextStyle
  * Requirements: 2.1, 2.2, 2.3, 2.4, 3.1
  */
 @OptIn(ExperimentalFoundationApi::class)
-@Suppress("FunctionName")
+@Suppress("FunctionName", "LongMethod")
 @Composable
 fun DrillCard(
     drill: FoundationDrill,

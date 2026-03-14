@@ -138,6 +138,7 @@ private fun LogSessionContent(
                 onBalanceLog = onFoundationBalanceLog,
                 onCarryLog = onFoundationCarryLog,
                 onRegress = onFoundationRegress,
+                exerciseDemoCatalog = resolvedExerciseDemoCatalog,
             )
         }
         if (draft.mode == StrengthSessionMode.MODIFIED) {

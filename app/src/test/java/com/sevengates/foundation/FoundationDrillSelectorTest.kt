@@ -1,8 +1,8 @@
 package com.sevengates.foundation
 
 import com.sevengates.data.FoundationCategory
-import com.sevengates.data.FoundationPlanMode
 import com.sevengates.data.FoundationDrillSelector
+import com.sevengates.data.FoundationPlanMode
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.int
@@ -85,6 +85,25 @@ class FoundationDrillSelectorTest {
                     )
 
                 drills.map { it.category } shouldBe expectedOrder
+            }
+        }
+
+    @Test
+    fun `lower body primer swaps spine for feet and toes`() =
+        runTest {
+            checkAll(100, levelByCategoryArb) { levelByCategory ->
+                val drills =
+                    FoundationDrillSelector.selectDrillsForDay(
+                        levelByCategory = levelByCategory,
+                        mode = FoundationPlanMode.LOWER_BODY_PRIMER,
+                    )
+
+                drills.map { it.category } shouldBe
+                    listOf(
+                        FoundationCategory.HIP_HINGE,
+                        FoundationCategory.BALANCE,
+                        FoundationCategory.FEET_TOES,
+                    )
             }
         }
 
