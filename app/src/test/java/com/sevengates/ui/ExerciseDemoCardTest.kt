@@ -2,6 +2,9 @@ package com.sevengates.ui
 
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -69,6 +72,44 @@ class ExerciseDemoCardTest {
 
         val playerView = requireNotNull(hostView).findDescendant(PlayerView::class.java)
         assertNotNull(playerView)
+        assertEquals(Player.REPEAT_MODE_OFF, playerView?.player?.repeatMode)
+        assertTrue(playerView?.player?.playWhenReady == true)
+        assertTrue(playerView?.useController == true)
+    }
+
+    @Test
+    fun `video controls update when loop mode changes`() {
+        var hostView: View? = null
+        var demo by
+            mutableStateOf(
+                ExerciseDemoAsset(
+                    key = "hiphinge_l1",
+                    title = "Step-Down",
+                    videoAssetPath = "exercise_demos/foundation/hiphinge_l1.mp4",
+                    whatToNotice = "Control the descent through the stance leg.",
+                    loopByDefault = true,
+                ),
+            )
+
+        composeTestRule.setContent {
+            hostView = LocalView.current.rootView
+            SevenTheme {
+                ExerciseDemoCard(demo = demo)
+            }
+        }
+
+        composeTestRule.waitForIdle()
+
+        val playerView = requireNotNull(hostView).findDescendant(PlayerView::class.java)
+        assertNotNull(playerView)
+        assertTrue(playerView?.useController == false)
+
+        composeTestRule.runOnIdle {
+            demo = demo.copy(loopByDefault = false)
+        }
+
+        composeTestRule.waitForIdle()
+
         assertEquals(Player.REPEAT_MODE_OFF, playerView?.player?.repeatMode)
         assertTrue(playerView?.player?.playWhenReady == true)
         assertTrue(playerView?.useController == true)

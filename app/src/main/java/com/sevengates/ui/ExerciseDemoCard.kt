@@ -121,6 +121,7 @@ private fun ExerciseDemoVideo(demo: ExerciseDemoAsset) {
                 }
             },
             update = { view ->
+                view.useController = !demo.loopByDefault
                 view.player = player
             },
             modifier = Modifier.fillMaxWidth().height(180.dp),
