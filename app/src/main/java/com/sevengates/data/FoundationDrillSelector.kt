@@ -36,9 +36,9 @@ object FoundationDrillSelector {
                 ),
             FoundationPlanMode.LOWER_BODY_PRIMER to
                 listOf(
-                    FoundationCategory.HIP_HINGE,
-                    FoundationCategory.BALANCE,
                     FoundationCategory.FEET_TOES,
+                    FoundationCategory.BALANCE,
+                    FoundationCategory.CARRIES,
                 ),
         )
 

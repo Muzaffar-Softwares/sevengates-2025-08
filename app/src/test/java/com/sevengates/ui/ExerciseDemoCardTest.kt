@@ -12,7 +12,6 @@ import androidx.media3.ui.PlayerView
 import com.sevengates.data.ExerciseDemoAsset
 import com.sevengates.designsystem.SevenTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -47,7 +46,7 @@ class ExerciseDemoCardTest {
     }
 
     @Test
-    fun `non-looping videos still autoplay without controls`() {
+    fun `non-looping videos autoplay with replay controls`() {
         var hostView: View? = null
 
         composeTestRule.setContent {
@@ -72,7 +71,7 @@ class ExerciseDemoCardTest {
         assertNotNull(playerView)
         assertEquals(Player.REPEAT_MODE_OFF, playerView?.player?.repeatMode)
         assertTrue(playerView?.player?.playWhenReady == true)
-        assertFalse(playerView?.useController == true)
+        assertTrue(playerView?.useController == true)
     }
 
     @Test

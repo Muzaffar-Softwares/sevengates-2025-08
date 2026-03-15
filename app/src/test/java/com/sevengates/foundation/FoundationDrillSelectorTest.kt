@@ -89,7 +89,7 @@ class FoundationDrillSelectorTest {
         }
 
     @Test
-    fun `lower body primer swaps spine for feet and toes`() =
+    fun `lower body primer uses feet toes balance and carries`() =
         runTest {
             checkAll(100, levelByCategoryArb) { levelByCategory ->
                 val drills =
@@ -100,9 +100,9 @@ class FoundationDrillSelectorTest {
 
                 drills.map { it.category } shouldBe
                     listOf(
-                        FoundationCategory.HIP_HINGE,
-                        FoundationCategory.BALANCE,
                         FoundationCategory.FEET_TOES,
+                        FoundationCategory.BALANCE,
+                        FoundationCategory.CARRIES,
                     )
             }
         }

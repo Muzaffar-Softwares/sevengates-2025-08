@@ -116,7 +116,7 @@ private fun ExerciseDemoVideo(demo: ExerciseDemoAsset) {
         AndroidView(
             factory = { androidContext ->
                 PlayerView(androidContext).apply {
-                    useController = false
+                    useController = !demo.loopByDefault
                     this.player = player
                 }
             },
