@@ -14,6 +14,7 @@ This module produces deterministic session recommendations and converts them int
 - Canonical exercise catalog: `app/src/main/java/com/sevengates/exercise/ExerciseCatalog.kt`
 - Equipment mapping helpers: `app/src/main/java/com/sevengates/ui/EquipmentSelection.kt`
 - Session draft integration: `app/src/main/java/com/sevengates/ui/AppViewModel.kt` (`buildSessionDraft`, `parseRecommendedExercises`)
+- Preview template bootstrap: `app/src/main/java/com/sevengates/ui/AppViewModel.kt` (`strengthTemplate` from `ExerciseCatalog.previewStrengthRecipes()`)
 - Swap filter summaries: `app/src/main/java/com/sevengates/repository/SwapFilterCalculator.kt`
 
 ## Public interfaces
@@ -21,6 +22,8 @@ This module produces deterministic session recommendations and converts them int
 - `RecommendationService.suggest(context, equipment): Recommendation`
   - Chooses `VO2`, `HYPERTROPHY`, or `STRENGTH`.
   - Returns gate flags plus exercise lines.
+- `RecommendationService.speedBlocksFor(mode): List<String>`
+  - Returns deterministic speed block text for `LONGEVITY_BASE` vs `ATHLETE`.
 - `RecommendationService.recommendWeek(profile, mode): WeeklyPlan`
   - Deterministic weekly planning, including explicit no-gear mode behavior.
 - `ExerciseCatalog`
@@ -65,6 +68,39 @@ Important constraint: this mapping is text-driven, so template line wording matt
 - Recommended exercise lines are parsed into set recipes (`parseExerciseLine`) and then time-boxed with `TimeBoxedSessionPlanner`.
 - Today card swap chips are computed from `SwapFilterCalculator`, which reads canonical `ExerciseCatalog.swapExercises()` and available `EquipmentTag`s.
 
+### Recommendation line-format contract (easy to break)
+
+`AppViewModel.parseExerciseLine` uses regex parsing, so line shape is an operational contract:
+
+- `Name 4x12` -> parsed as fixed-rep sets.
+- `Name 3x60s` -> parsed as timed sets (`isTimed = true`, `targetSeconds = 60`).
+- `Name 4xAMRAP` -> parsed as rep range `8..20`.
+- Any non-matching line falls back to:
+  - `name = first token before first space`
+  - `sets = 3`
+  - `repRange = 8..12`
+
+Concrete implication: if you introduce a new template notation (for example `4x8-10`), it will not parse as intended until parser logic and tests are updated.
+
+## Maintaining `ExerciseCatalog` safely
+
+Use this checklist when adding or editing recommendation exercises:
+
+1. Add or update `ExerciseDefinition` (stable `id`, name, `requiredEquipment`, `swapFilterIds`).
+2. Add the same `exerciseId` to the appropriate recommendation template(s) and/or preview recipe list.
+3. Keep line text compatible with the parser contract above.
+4. Verify swap filter visibility impact (`SwapFilterCalculator`) when `requiredEquipment` or `swapFilterIds` change.
+5. Run/update tests:
+   - `ExerciseCatalogTest`
+   - `RecommendationServiceTest`
+   - `RecommendationServiceEquipmentTest`
+   - `SwapFilterCalculatorTest`
+
+Guardrails enforced in code:
+
+- `ExerciseCatalog` IDs must be unique (`require(definitionsById.size == definitions.size)`).
+- Template and preview references must point to known IDs (`definition(template.exerciseId)` checks in init).
+
 ## Troubleshooting runbook
 
 ### "Inventory changed but recommendations did not"
@@ -83,9 +119,17 @@ Important constraint: this mapping is text-driven, so template line wording matt
 - Check `ExerciseCatalog` `requiredEquipment` and `swapFilterIds` for each exercise.
 - Check `SwapFilterCalculator.summaries(...)` filtering (`availableEquipment.containsAll(requiredEquipment)`).
 
+### "Crash or error after adding a new template exercise"
+
+- Check for unknown or misspelled `exerciseId` in templates/preview recipes.
+- `ExerciseCatalog` validates references at startup and throws on unknown IDs.
+- Ensure IDs are unique and mapped to `ExerciseDefinition` entries.
+
 ## Test coverage references
 
 - Recommendation behavior: `app/src/test/java/com/sevengates/recommendation/RecommendationServiceTest.kt`
 - Equipment substitution coverage: `app/src/test/java/com/sevengates/recommendation/RecommendationServiceEquipmentTest.kt`
+- Catalog integrity coverage: `app/src/test/java/com/sevengates/exercise/ExerciseCatalogTest.kt`
 - Inventory mapping regressions: `app/src/test/java/com/sevengates/ui/EquipmentSelectionTest.kt`
+- Swap filter coverage: `app/src/test/java/com/sevengates/repository/SwapFilterCalculatorTest.kt`
 - Draft integration behavior: `app/src/test/java/com/sevengates/ui/AppViewModelTest.kt`
