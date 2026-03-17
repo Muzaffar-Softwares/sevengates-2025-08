@@ -6,6 +6,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.sevengates.data.FoundationCategory
+import com.sevengates.data.FoundationDrill
+import com.sevengates.data.FoundationProgress
+import com.sevengates.data.ProgressionType
 import com.sevengates.designsystem.SevenTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -117,6 +121,58 @@ class TodayScreenTest {
         composeTestRule.onNodeWithTag("Today-HeroCard").assertIsDisplayed()
         composeTestRule.onNodeWithText("You're primed for training").assertIsDisplayed()
         composeTestRule.onNodeWithText("Let's build on last week's gains").assertIsDisplayed()
+    }
+
+    @Test
+    fun `today foundation block does not render exercise demos by default`() {
+        val foundationDrill =
+            FoundationDrill(
+                id = "hiphinge_l1",
+                category = FoundationCategory.HIP_HINGE,
+                level = 1,
+                name = "Hip Hinge Drill",
+                prescription = "2 reps",
+                progressionType = ProgressionType.ECCENTRIC,
+                cues = listOf("Stay long through the spine"),
+            )
+        val state =
+            TodayUiState(
+                readiness = ReadinessSummary(headline = "Ready", details = emptyList()),
+                sessionPreview =
+                    SessionPlanPreview(
+                        headline = "Strength",
+                        bulletPoints = emptyList(),
+                        primaryActionLabel = "Start",
+                    ),
+                snackDueCount = 0,
+                dailyLog = DailyLogEntry(),
+                foundationState =
+                    FoundationUiState(
+                        drills = listOf(foundationDrill),
+                        progress =
+                            FoundationProgress(
+                                levelByCategory = FoundationCategory.entries.associateWith { 1 },
+                                streakDays = 0,
+                                lastCompletedDate = null,
+                            ),
+                        tagline = "Test tagline",
+                        isCompleted = false,
+                        expandedDrillId = foundationDrill.id,
+                    ),
+            )
+
+        composeTestRule.setContent {
+            SevenTheme {
+                TodayScreen(
+                    state = state,
+                    onDailyLogChange = {},
+                    onStartSession = {},
+                    onScheduleSnack = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("ExerciseDemoCard-${foundationDrill.id}").assertDoesNotExist()
     }
 
     @Test

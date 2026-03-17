@@ -2799,14 +2799,6 @@ class AppViewModel(
 
     private fun midpoint(range: IntRange): Int = (range.first + range.last) / 2
 
-    /**
-     * Builds the Foundation UI state from progress data.
-     * Requirements: 1.1, 4.1
-     */
-    private fun buildFoundationState(progress: FoundationProgress?): FoundationUiState? {
-        return buildFoundationState(progress = progress, mode = FoundationPlanMode.DAILY_PRIMER)
-    }
-
     private fun buildFoundationState(
         progress: FoundationProgress?,
         mode: FoundationPlanMode,
@@ -2851,7 +2843,7 @@ class AppViewModel(
             }
         return when {
             hasUpperBodyWork && !hasLowerBodyWork -> FoundationPlanMode.UPPER_BODY_PRIMER
-            hasLowerBodyWork -> FoundationPlanMode.LOWER_BODY_PRIMER
+            hasLowerBodyWork && !hasUpperBodyWork -> FoundationPlanMode.LOWER_BODY_PRIMER
             else -> FoundationPlanMode.DAILY_PRIMER
         }
     }

@@ -37,6 +37,7 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.sevengates.data.ExerciseDemoCatalog
 import com.sevengates.designsystem.SevenTheme
 import com.sevengates.designsystem.components.SevenButton
 import com.sevengates.designsystem.components.SevenCard
@@ -114,6 +115,7 @@ fun TodayScreen(
                         tagline = foundation.tagline,
                         isCompleted = foundation.isCompleted,
                         expandedDrillId = foundation.expandedDrillId,
+                        exerciseDemoCatalog = ExerciseDemoCatalog.Empty,
                         onDrillClick = onFoundationDrillClick,
                         onComplete = onFoundationComplete,
                         onBalanceLog = onFoundationBalanceLog,

@@ -2,6 +2,7 @@ package com.sevengates.ui
 
 import com.sevengates.data.EquipmentInventory
 import com.sevengates.data.EquipmentItem
+import com.sevengates.data.FoundationPlanMode
 import com.sevengates.data.MovementSnackConfig
 import com.sevengates.data.PreferencesRepository
 import com.sevengates.data.RestPreset
@@ -364,6 +365,19 @@ class AppViewModelTest {
             // For bodyweight equipment, exercises should be bodyweight-appropriate
             val exercises = draft.sets.map { it.exercise }.distinct()
             assertTrue(exercises.isNotEmpty())
+        }
+
+    @Test
+    fun foundationModeForExercisesUsesDailyPrimerForFullBodySessions() =
+        runTest {
+            val viewModel = buildViewModel()
+
+            val mode =
+                viewModel.foundationModeForExercisesForTest(
+                    exercises = listOf("Back Squat", "Bench Press", "Barbell Row"),
+                )
+
+            assertEquals(FoundationPlanMode.DAILY_PRIMER, mode)
         }
 
     @Test
@@ -1895,4 +1909,14 @@ private class FakeMovementSnackDao : MovementSnackDao {
                     it.scheduledAtEpochMillis < endOfDayMillis
             }
             .sortedBy { it.scheduledAtEpochMillis }
+}
+
+private fun AppViewModel.foundationModeForExercisesForTest(exercises: List<String>): FoundationPlanMode {
+    val method =
+        AppViewModel::class.java.getDeclaredMethod(
+            "foundationModeForExercises",
+            List::class.java,
+        )
+    method.isAccessible = true
+    return method.invoke(this, exercises) as FoundationPlanMode
 }

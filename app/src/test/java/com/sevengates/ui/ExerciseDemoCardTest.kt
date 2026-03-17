@@ -49,7 +49,7 @@ class ExerciseDemoCardTest {
     }
 
     @Test
-    fun `non-looping videos autoplay with replay controls`() {
+    fun `non-looping videos stay paused while keeping replay controls`() {
         var hostView: View? = null
 
         composeTestRule.setContent {
@@ -73,7 +73,7 @@ class ExerciseDemoCardTest {
         val playerView = requireNotNull(hostView).findDescendant(PlayerView::class.java)
         assertNotNull(playerView)
         assertEquals(Player.REPEAT_MODE_OFF, playerView?.player?.repeatMode)
-        assertTrue(playerView?.player?.playWhenReady == true)
+        assertTrue(playerView?.player?.playWhenReady == false)
         assertTrue(playerView?.useController == true)
     }
 
@@ -111,7 +111,7 @@ class ExerciseDemoCardTest {
         composeTestRule.waitForIdle()
 
         assertEquals(Player.REPEAT_MODE_OFF, playerView?.player?.repeatMode)
-        assertTrue(playerView?.player?.playWhenReady == true)
+        assertTrue(playerView?.player?.playWhenReady == false)
         assertTrue(playerView?.useController == true)
     }
 
