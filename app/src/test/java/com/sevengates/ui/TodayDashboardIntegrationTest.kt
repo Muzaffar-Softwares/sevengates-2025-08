@@ -11,8 +11,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.sevengates.data.FoundationCategory
-import com.sevengates.data.FoundationPlanMode
 import com.sevengates.data.FoundationDrillSelector
+import com.sevengates.data.FoundationPlanMode
 import com.sevengates.data.FoundationProgress
 import com.sevengates.designsystem.SevenTheme
 import org.junit.Assert.assertTrue

@@ -1,3 +1,5 @@
+@file:Suppress("FunctionName")
+
 package com.sevengates.ui
 
 import android.content.Context
@@ -93,7 +95,7 @@ private fun ExerciseDemoVideo(demo: ExerciseDemoAsset) {
             ExoPlayer.Builder(context).build().apply {
                 setMediaItem(MediaItem.fromUri("asset:///${demo.videoAssetPath}"))
                 repeatMode = if (demo.loopByDefault) Player.REPEAT_MODE_ALL else Player.REPEAT_MODE_OFF
-                playWhenReady = demo.loopByDefault
+                playWhenReady = true
                 prepare()
             }
         }
@@ -114,11 +116,12 @@ private fun ExerciseDemoVideo(demo: ExerciseDemoAsset) {
         AndroidView(
             factory = { androidContext ->
                 PlayerView(androidContext).apply {
-                    useController = false
+                    useController = !demo.loopByDefault
                     this.player = player
                 }
             },
             update = { view ->
+                view.useController = !demo.loopByDefault
                 view.player = player
             },
             modifier = Modifier.fillMaxWidth().height(180.dp),

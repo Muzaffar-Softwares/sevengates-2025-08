@@ -10,6 +10,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.sevengates.data.ExerciseDemoAsset
 import com.sevengates.data.ExerciseDemoCatalog
+import com.sevengates.data.FoundationCategory
+import com.sevengates.data.FoundationDrill
+import com.sevengates.data.FoundationProgress
+import com.sevengates.data.ProgressionType
 import com.sevengates.designsystem.SevenTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -294,6 +298,82 @@ class LogSessionScreenTest {
             .assertIsDisplayed()
         composeTestRule.onNodeWithText("Brace, push the floor away, finish tall.").assertIsDisplayed()
     }
+
+    @Test
+    fun `forwards injected demo catalog to FoundationBlock`() {
+        val foundationDrillId = "test-foundation-drill"
+
+        composeTestRule.setContent {
+            SevenTheme {
+                LogSessionScreen(
+                    draft = emptySessionLogDraft(),
+                    foundationState = foundationState(drillId = foundationDrillId),
+                    exerciseDemoCatalog = foundationDemoCatalog(drillId = foundationDrillId),
+                    onRepsChange = { _, _ -> },
+                    onWeightChange = { _, _ -> },
+                    onRirChange = { _, _ -> },
+                    onSecondsChange = { _, _ -> },
+                    onToggleSide = {},
+                    onAddSet = {},
+                    onCompleteExercise = {},
+                    onSave = {},
+                    onScheduleSnack = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        composeTestRule
+            .onNodeWithTag("ExerciseDemoCard-$foundationDrillId", useUnmergedTree = true)
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Drive through the whole foot.").assertIsDisplayed()
+    }
+
+    private fun emptySessionLogDraft() =
+        SessionLogDraft(
+            draftId = "strength-2025-01-01",
+            sets = emptyList(),
+            durationMinutes = 30,
+        )
+
+    private fun foundationState(drillId: String) =
+        FoundationUiState(
+            drills =
+                listOf(
+                    FoundationDrill(
+                        id = drillId,
+                        category = FoundationCategory.HIP_HINGE,
+                        level = 1,
+                        name = "Test Foundation Drill",
+                        prescription = "2 reps",
+                        progressionType = ProgressionType.ECCENTRIC,
+                        cues = listOf("Stay tall"),
+                    ),
+                ),
+            progress =
+                FoundationProgress(
+                    levelByCategory = FoundationCategory.entries.associateWith { 1 },
+                    streakDays = 0,
+                    lastCompletedDate = null,
+                ),
+            tagline = "Test tagline",
+            isCompleted = false,
+            expandedDrillId = drillId,
+        )
+
+    private fun foundationDemoCatalog(drillId: String) =
+        ExerciseDemoCatalog(
+            foundationById =
+                mapOf(
+                    drillId to
+                        ExerciseDemoAsset(
+                            key = drillId,
+                            title = "Test Foundation Demo",
+                            whatToNotice = "Drive through the whole foot.",
+                        ),
+                ),
+            strengthBySlug = emptyMap(),
+        )
 
     private fun SemanticsNodeInteraction.assertExists(): SemanticsNodeInteraction = apply { fetchSemanticsNode() }
 }

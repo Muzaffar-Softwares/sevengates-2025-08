@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sevengates.data.EquipmentInventory
 import com.sevengates.data.FoundationDrill
-import com.sevengates.data.FoundationPlanMode
 import com.sevengates.data.FoundationDrillSelector
+import com.sevengates.data.FoundationPlanMode
 import com.sevengates.data.FoundationProgress
 import com.sevengates.data.FoundationProgressService
 import com.sevengates.data.MovementSnackConfig
@@ -88,6 +88,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -2509,6 +2510,7 @@ class AppViewModel(
             else -> emptyList()
         }
 
+    @Suppress("LongMethod")
     private fun buildTodayState(
         profile: UserProfile,
         dailyLogEntry: DailyLogEntry? = null,
