@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.sevengates.data.EquipmentInventory
 import com.sevengates.data.FoundationDrill
 import com.sevengates.data.FoundationDrillSelector
+import com.sevengates.data.FoundationPlanMode
 import com.sevengates.data.FoundationProgress
 import com.sevengates.data.FoundationProgressService
 import com.sevengates.data.MovementSnackConfig
@@ -87,6 +88,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -1853,12 +1855,21 @@ class AppViewModel(
         val mergedSets = applyWalEntries(baseSets, walEntries)
         val recalculatedSets = recomputeAdvice(mergedSets, mode = StrengthSessionMode.PLANNED)
         val missingRir = computeMissingRir(recalculatedSets)
+        val foundationProgress =
+            _uiState.value.today?.foundationState?.progress
+                ?: foundationProgressService.progressFlow.firstOrNull()
+        val foundationState =
+            buildFoundationState(
+                progress = foundationProgress,
+                mode = foundationModeForExercises(finalRecipes.map { it.exercise }),
+            )
         return SessionLogDraft(
             draftId = draftId,
             sets = recalculatedSets,
             durationMinutes = profile.sessionMinutes,
             activeToast = null,
             missingRirSetIds = missingRir,
+            foundationState = foundationState,
         )
     }
 
@@ -2499,6 +2510,7 @@ class AppViewModel(
             else -> emptyList()
         }
 
+    @Suppress("LongMethod")
     private fun buildTodayState(
         profile: UserProfile,
         dailyLogEntry: DailyLogEntry? = null,
@@ -2519,7 +2531,11 @@ class AppViewModel(
         val focusCard = calculateHeroFocus(log, profile)
         val signals = prioritizeReadinessSignals(log)
         val weekSummary = calculateWeekSummary()
-        val foundationState = buildFoundationState(foundationProgress)
+        val foundationState =
+            buildFoundationState(
+                progress = foundationProgress,
+                mode = foundationModeForToday(focusCard.type),
+            )
         val timelineItems = loadSnackTimelineItems()
         val snacksExpanded = _uiState.value.today?.snacksCardExpanded ?: false
         return TodayUiState(
@@ -2788,9 +2804,20 @@ class AppViewModel(
      * Requirements: 1.1, 4.1
      */
     private fun buildFoundationState(progress: FoundationProgress?): FoundationUiState? {
+        return buildFoundationState(progress = progress, mode = FoundationPlanMode.DAILY_PRIMER)
+    }
+
+    private fun buildFoundationState(
+        progress: FoundationProgress?,
+        mode: FoundationPlanMode,
+    ): FoundationUiState? {
         val foundationProgress = progress ?: return null
         val epochDay = LocalDate.now(clock).toEpochDay()
-        val drills = FoundationDrillSelector.selectDrillsForDay(foundationProgress.levelByCategory)
+        val drills =
+            FoundationDrillSelector.selectDrillsForDay(
+                levelByCategory = foundationProgress.levelByCategory,
+                mode = mode,
+            )
         val tagline = Copy.Foundation.taglineForDay(epochDay)
         val isCompleted = foundationProgress.lastCompletedDate == epochDay
         return FoundationUiState(
@@ -2800,6 +2827,33 @@ class AppViewModel(
             isCompleted = isCompleted,
             expandedDrillId = expandedFoundationDrillId,
         )
+    }
+
+    private fun foundationModeForToday(focusType: FocusType): FoundationPlanMode =
+        when (focusType) {
+            FocusType.RECOVERY_FOCUS -> FoundationPlanMode.RECOVERY_SUPPORT
+            else -> FoundationPlanMode.DAILY_PRIMER
+        }
+
+    private fun foundationModeForExercises(exercises: List<String>): FoundationPlanMode {
+        val normalizedExercises = exercises.map { it.lowercase(Locale.US) }
+        val hasLowerBodyWork =
+            normalizedExercises.any { exercise ->
+                listOf("squat", "deadlift", "hinge", "lunge", "step", "leg").any { keyword ->
+                    exercise.contains(keyword)
+                }
+            }
+        val hasUpperBodyWork =
+            normalizedExercises.any { exercise ->
+                listOf("press", "row", "pull", "bench", "pulldown", "shoulder").any { keyword ->
+                    exercise.contains(keyword)
+                }
+            }
+        return when {
+            hasUpperBodyWork && !hasLowerBodyWork -> FoundationPlanMode.UPPER_BODY_PRIMER
+            hasLowerBodyWork -> FoundationPlanMode.LOWER_BODY_PRIMER
+            else -> FoundationPlanMode.DAILY_PRIMER
+        }
     }
 
     private fun buildProfileUi(

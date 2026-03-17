@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.sevengates.data.FoundationCategory
 import com.sevengates.data.FoundationDrillSelector
+import com.sevengates.data.FoundationPlanMode
 import com.sevengates.data.FoundationProgress
 import com.sevengates.designsystem.SevenTheme
 import org.junit.Assert.assertTrue
@@ -469,12 +470,12 @@ class TodayDashboardIntegrationTest {
     // ============================================================================
 
     /**
-     * Requirement 1.1: Foundation block displays exactly 7 drills
+     * Requirement 1.1: Foundation block displays the default primer drills
      * Verifies that when Foundation state is provided, the FoundationBlock
-     * displays all 7 drills (one per category).
+     * displays the prioritized primer trio.
      */
     @Test
-    fun `FoundationBlock displays 7 drills when Foundation state is provided`() {
+    fun `FoundationBlock displays prioritized primer drills when Foundation state is provided`() {
         val state = createTodayStateWithFoundation()
 
         composeTestRule.setContent {
@@ -491,20 +492,16 @@ class TodayDashboardIntegrationTest {
         // Verify FoundationBlock is displayed
         composeTestRule.onNodeWithTag("FoundationBlock").performScrollTo().assertIsDisplayed()
 
-        // Verify all 7 drill cards are displayed (one per category)
-        // DrillCard test tags use the drill ID format: DrillCard-{drill_id}
-        composeTestRule.onNodeWithTag("DrillCard-breathing_l1").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("DrillCard-balance_l1").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("DrillCard-feet_l1").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("DrillCard-spine_l1").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("DrillCard-scapular_l1").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("DrillCard-carries_l1").performScrollTo().assertIsDisplayed()
+        // Verify the prioritized primer trio is displayed.
         composeTestRule.onNodeWithTag("DrillCard-hiphinge_l1").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DrillCard-balance_l1").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DrillCard-spine_l1").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("DrillCard-breathing_l1").assertDoesNotExist()
     }
 
     /**
      * Requirement 4.1: Foundation completion flow works
-     * Verifies that the Complete Foundation button is displayed and enabled
+     * Verifies that the primer completion button is displayed and enabled
      * when Foundation is not yet completed.
      */
     @Test
@@ -522,14 +519,14 @@ class TodayDashboardIntegrationTest {
             }
         }
 
-        // Verify Complete Foundation button is displayed and enabled
+        // Verify the primer completion button is displayed and enabled.
         composeTestRule.onNodeWithTag("FoundationBlock-CompleteButton").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("Complete Foundation").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Complete primer").performScrollTo().assertIsDisplayed()
     }
 
     /**
      * Requirement 4.1: Foundation completion callback is triggered
-     * Verifies that clicking Complete Foundation triggers the callback.
+     * Verifies that clicking Complete primer triggers the callback.
      */
     @Test
     fun `FoundationBlock triggers completion callback when Complete button is clicked`() {
@@ -548,7 +545,7 @@ class TodayDashboardIntegrationTest {
             }
         }
 
-        // Click the Complete Foundation button
+        // Click the primer completion button.
         composeTestRule.onNodeWithTag("FoundationBlock-CompleteButton").performScrollTo().performClick()
 
         // Verify callback was triggered
@@ -729,7 +726,11 @@ class TodayDashboardIntegrationTest {
                 streakDays = streakDays,
                 lastCompletedDate = if (isCompleted) java.time.LocalDate.now().toEpochDay() else null,
             )
-        val drills = FoundationDrillSelector.selectDrillsForDay(levelByCategory)
+        val drills =
+            FoundationDrillSelector.selectDrillsForDay(
+                levelByCategory = levelByCategory,
+                mode = FoundationPlanMode.DAILY_PRIMER,
+            )
         val foundationState =
             FoundationUiState(
                 drills = drills,

@@ -81,7 +81,7 @@ class FoundationBlockTest {
             }
         }
 
-        composeTestRule.onNodeWithText("THE FOUNDATION").assertIsDisplayed()
+        composeTestRule.onNodeWithText("TODAY'S PRIMER").assertIsDisplayed()
         composeTestRule.onNodeWithText("Test tagline").assertIsDisplayed()
     }
 
@@ -264,7 +264,7 @@ class FoundationBlockTest {
         }
 
         composeTestRule.onNodeWithTag("FoundationBlock-CompleteButton").assertIsEnabled()
-        composeTestRule.onNodeWithText("Complete Foundation").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Complete primer").assertIsDisplayed()
     }
 
     @Test

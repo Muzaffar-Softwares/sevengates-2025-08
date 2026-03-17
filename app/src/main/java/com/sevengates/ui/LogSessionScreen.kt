@@ -28,6 +28,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sevengates.R
+import com.sevengates.data.ExerciseDemoAsset
+import com.sevengates.data.ExerciseDemoCatalog
 import com.sevengates.designsystem.SevenTheme
 import com.sevengates.designsystem.components.SevenButton
 import com.sevengates.designsystem.components.SevenCard
@@ -42,6 +44,7 @@ import com.sevengates.ui.components.BackTopAppBar
 fun LogSessionScreen(
     draft: SessionLogDraft,
     foundationState: FoundationUiState? = null,
+    exerciseDemoCatalog: ExerciseDemoCatalog? = null,
     onRepsChange: (String, Int) -> Unit,
     onWeightChange: (String, Float) -> Unit,
     onRirChange: (String, Int) -> Unit,
@@ -70,6 +73,7 @@ fun LogSessionScreen(
         LogSessionContent(
             draft = draft,
             foundationState = foundationState,
+            exerciseDemoCatalog = exerciseDemoCatalog,
             paddingValues = paddingValues,
             onRepsChange = onRepsChange,
             onWeightChange = onWeightChange,
@@ -94,6 +98,7 @@ fun LogSessionScreen(
 private fun LogSessionContent(
     draft: SessionLogDraft,
     foundationState: FoundationUiState?,
+    exerciseDemoCatalog: ExerciseDemoCatalog?,
     paddingValues: PaddingValues,
     onRepsChange: (String, Int) -> Unit,
     onWeightChange: (String, Float) -> Unit,
@@ -113,6 +118,7 @@ private fun LogSessionContent(
     val groupedSets = draft.sets.groupBy { it.exercise }
     val expansionState = remember { mutableStateMapOf<String, Boolean>() }
     val scrollState = rememberScrollState()
+    val resolvedExerciseDemoCatalog = exerciseDemoCatalog ?: rememberExerciseDemoCatalog()
 
     SevenSection(
         title = null,
@@ -132,6 +138,7 @@ private fun LogSessionContent(
                 onBalanceLog = onFoundationBalanceLog,
                 onCarryLog = onFoundationCarryLog,
                 onRegress = onFoundationRegress,
+                exerciseDemoCatalog = resolvedExerciseDemoCatalog,
             )
         }
         if (draft.mode == StrengthSessionMode.MODIFIED) {
@@ -140,6 +147,7 @@ private fun LogSessionContent(
         draft.activeToast?.let { CoachToastCard(it) }
         LogSessionExercises(
             groupedSets = groupedSets,
+            exerciseDemoCatalog = resolvedExerciseDemoCatalog,
             expansionState = expansionState,
             missingRirIds = draft.missingRirSetIds,
             onRepsChange = onRepsChange,
@@ -193,6 +201,7 @@ private fun ModifiedStrengthBanner(reason: String?) {
 @Composable
 private fun LogSessionExercises(
     groupedSets: Map<String, List<SetLogDraft>>,
+    exerciseDemoCatalog: ExerciseDemoCatalog,
     expansionState: MutableMap<String, Boolean>,
     missingRirIds: Set<String>,
     onRepsChange: (String, Int) -> Unit,
@@ -207,6 +216,7 @@ private fun LogSessionExercises(
         val isExpanded = expansionState.getOrPut(exercise) { true }
         ExerciseAccordion(
             exercise = exercise,
+            demo = exerciseDemoCatalog.demoForExerciseName(exercise),
             sets = sets,
             missingRirIds = missingRirIds,
             isExpanded = isExpanded,
@@ -286,6 +296,7 @@ private fun LogSessionActions(
 @Composable
 private fun ExerciseAccordion(
     exercise: String,
+    demo: ExerciseDemoAsset? = null,
     sets: List<SetLogDraft>,
     missingRirIds: Set<String>,
     isExpanded: Boolean,
@@ -318,6 +329,11 @@ private fun ExerciseAccordion(
                 onAddSet = { onAddSet(exercise) },
                 onCompleteExercise = { onCompleteExercise(exercise) },
             )
+            if (isExpanded) {
+                demo?.let {
+                    ExerciseDemoCard(demo = it)
+                }
+            }
             ExerciseSetList(
                 isExpanded = isExpanded,
                 sets = sets,

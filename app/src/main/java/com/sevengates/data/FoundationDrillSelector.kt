@@ -1,40 +1,62 @@
 package com.sevengates.data
 
 /**
- * Selects the daily Foundation drills based on user's current level per category.
- *
- * The Foundation routine consists of exactly 7 drills (one per category) in a fixed order:
- * BREATHING, BALANCE, FEET_TOES, SPINE, SCAPULAR, CARRIES, HIP_HINGE
+ * Selects Foundation drills based on the user's current level per category and context.
  */
+enum class FoundationPlanMode {
+    DAILY_PRIMER,
+    RECOVERY_SUPPORT,
+    UPPER_BODY_PRIMER,
+    LOWER_BODY_PRIMER,
+}
+
 object FoundationDrillSelector {
     /**
-     * Fixed order of categories for the daily Foundation routine.
-     * This order is based on the natural flow of a stability routine:
-     * - Start with breathing to center and activate
-     * - Balance and feet work while fresh
-     * - Spine and scapular mobility
-     * - Carries and hip-hinge as finishing strength work
+     * Prioritized category order for each Foundation mode.
      */
-    val CATEGORY_ORDER: List<FoundationCategory> =
-        listOf(
-            FoundationCategory.BREATHING,
-            FoundationCategory.BALANCE,
-            FoundationCategory.FEET_TOES,
-            FoundationCategory.SPINE,
-            FoundationCategory.SCAPULAR,
-            FoundationCategory.CARRIES,
-            FoundationCategory.HIP_HINGE,
+    private val categoryOrderByMode: Map<FoundationPlanMode, List<FoundationCategory>> =
+        mapOf(
+            FoundationPlanMode.DAILY_PRIMER to
+                listOf(
+                    FoundationCategory.HIP_HINGE,
+                    FoundationCategory.BALANCE,
+                    FoundationCategory.SPINE,
+                ),
+            FoundationPlanMode.RECOVERY_SUPPORT to
+                listOf(
+                    FoundationCategory.BREATHING,
+                    FoundationCategory.SPINE,
+                    FoundationCategory.BALANCE,
+                ),
+            FoundationPlanMode.UPPER_BODY_PRIMER to
+                listOf(
+                    FoundationCategory.SCAPULAR,
+                    FoundationCategory.SPINE,
+                    FoundationCategory.BALANCE,
+                ),
+            FoundationPlanMode.LOWER_BODY_PRIMER to
+                listOf(
+                    FoundationCategory.FEET_TOES,
+                    FoundationCategory.BALANCE,
+                    FoundationCategory.CARRIES,
+                ),
         )
 
     /**
-     * Selects the drills for a day based on user's current level per category.
+     * Selects the Foundation drills for the requested context.
      *
      * @param levelByCategory Map of category to user's current level (1-3).
      *                        Missing categories default to level 1.
-     * @return List of exactly 7 drills in CATEGORY_ORDER, each at the user's level for that category.
+     * @param mode Controls whether the user sees the default primer, recovery support,
+     *             or a more session-specific upper/lower emphasis.
+     * @return List of prioritized drills for the requested mode.
      */
-    fun selectDrillsForDay(levelByCategory: Map<FoundationCategory, Int>): List<FoundationDrill> {
-        return CATEGORY_ORDER.map { category ->
+    fun selectDrillsForDay(
+        levelByCategory: Map<FoundationCategory, Int>,
+        mode: FoundationPlanMode = FoundationPlanMode.DAILY_PRIMER,
+    ): List<FoundationDrill> {
+        val categoryOrder = categoryOrderByMode.getValue(mode)
+        return categoryOrder.map { category ->
             val level = levelByCategory[category] ?: 1
             FoundationDrillLibrary.getDrillsForLevel(category, level)
         }
