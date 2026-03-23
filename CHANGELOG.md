@@ -6,6 +6,9 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Changed
+- docs(modules): added a microdose Today-loop module runbook
+  - Documented config loading, deterministic decision flow, and Today session-routing behavior
+  - Added troubleshooting steps for recommendation caching, Zone 5 blockers, and readiness prerequisites
 - TASK-REC-010: Added a first longevity-focused exercise expansion to the shared catalog
   - Added Chair Sit-to-Stand, Supported Step-Up, Half-Kneeling to Stand, Tandem Walk, Suitcase Carry, and Pallof Press
   - Surfaced the new low-equipment longevity movements in recommendation templates while preserving Bird Dog coverage for no-equipment users
