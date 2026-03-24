@@ -2,6 +2,7 @@ package com.sevengates.foundation
 
 import com.sevengates.data.FoundationCategory
 import com.sevengates.data.FoundationDrillSelector
+import com.sevengates.data.FoundationPlanMode
 import com.sevengates.data.FoundationProgress
 import com.sevengates.ui.Copy
 import com.sevengates.ui.FoundationUiState
@@ -58,7 +59,11 @@ class SessionDrillConsistencyPropertyTest {
         epochDay: Long,
         expandedDrillId: String? = null,
     ): FoundationUiState {
-        val drills = FoundationDrillSelector.selectDrillsForDay(progress.levelByCategory)
+        val drills =
+            FoundationDrillSelector.selectDrillsForDay(
+                levelByCategory = progress.levelByCategory,
+                mode = FoundationPlanMode.DAILY_PRIMER,
+            )
         val tagline = Copy.Foundation.taglineForDay(epochDay)
         val isCompleted = progress.lastCompletedDate == epochDay
         return FoundationUiState(
@@ -131,9 +136,21 @@ class SessionDrillConsistencyPropertyTest {
         runTest {
             checkAll(100, mixedLevelArb) { levelByCategory ->
                 // When selecting drills multiple times with the same input
-                val firstSelection = FoundationDrillSelector.selectDrillsForDay(levelByCategory)
-                val secondSelection = FoundationDrillSelector.selectDrillsForDay(levelByCategory)
-                val thirdSelection = FoundationDrillSelector.selectDrillsForDay(levelByCategory)
+                val firstSelection =
+                    FoundationDrillSelector.selectDrillsForDay(
+                        levelByCategory = levelByCategory,
+                        mode = FoundationPlanMode.DAILY_PRIMER,
+                    )
+                val secondSelection =
+                    FoundationDrillSelector.selectDrillsForDay(
+                        levelByCategory = levelByCategory,
+                        mode = FoundationPlanMode.DAILY_PRIMER,
+                    )
+                val thirdSelection =
+                    FoundationDrillSelector.selectDrillsForDay(
+                        levelByCategory = levelByCategory,
+                        mode = FoundationPlanMode.DAILY_PRIMER,
+                    )
 
                 // Then all selections should be identical
                 firstSelection shouldBe secondSelection

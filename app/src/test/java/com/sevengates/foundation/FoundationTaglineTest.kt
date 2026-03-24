@@ -115,7 +115,7 @@ class FoundationTaglineTest {
      * Verify that the title constant is correct.
      */
     @Test
-    fun `title constant is THE FOUNDATION`() {
-        Copy.Foundation.title shouldBe "THE FOUNDATION"
+    fun `title constant is TODAY'S PRIMER`() {
+        Copy.Foundation.title shouldBe "TODAY'S PRIMER"
     }
 }

@@ -35,6 +35,7 @@ data class FoundationDrill(
     val prescription: String,
     val progressionType: ProgressionType,
     val cues: List<String>,
+    val demo: ExerciseDemoAsset? = null,
 )
 
 /**

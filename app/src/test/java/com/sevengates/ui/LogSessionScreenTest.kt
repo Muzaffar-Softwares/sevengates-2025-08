@@ -8,6 +8,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.sevengates.data.ExerciseDemoAsset
+import com.sevengates.data.ExerciseDemoCatalog
 import com.sevengates.designsystem.SevenTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -233,6 +235,64 @@ class LogSessionScreenTest {
         composeTestRule
             .onNodeWithTag("LogSession-Back-Icon", useUnmergedTree = true)
             .assertExists()
+    }
+
+    @Test
+    fun `shows exercise demo callout when catalog has a matching exercise`() {
+        composeTestRule.setContent {
+            SevenTheme {
+                LogSessionScreen(
+                    draft =
+                        SessionLogDraft(
+                            draftId = "strength-2025-01-01",
+                            sets =
+                                listOf(
+                                    SetLogDraft(
+                                        id = "set-deadlift",
+                                        exercise = "Trap-bar Deadlift",
+                                        setNumber = 1,
+                                        targetRepsLow = 5,
+                                        targetRepsHigh = 8,
+                                        targetWeightKg = 40f,
+                                        completedReps = 5,
+                                        weightKg = 40f,
+                                        rir = 2,
+                                    ),
+                                ),
+                            durationMinutes = 30,
+                        ),
+                    exerciseDemoCatalog =
+                        ExerciseDemoCatalog(
+                            foundationById = emptyMap(),
+                            strengthBySlug =
+                                mapOf(
+                                    "trap-bar-deadlift" to
+                                        ExerciseDemoAsset(
+                                            key = "trap-bar-deadlift",
+                                            title = "Trap-bar Deadlift",
+                                            whatToNotice = "Brace, push the floor away, finish tall.",
+                                        ),
+                                ),
+                        ),
+                    onRepsChange = { _, _ -> },
+                    onWeightChange = { _, _ -> },
+                    onRirChange = { _, _ -> },
+                    onSecondsChange = { _, _ -> },
+                    onToggleSide = {},
+                    onAddSet = {},
+                    onCompleteExercise = {},
+                    onSave = {},
+                    onScheduleSnack = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        composeTestRule
+            .onNodeWithTag("ExerciseDemoCard-trap-bar-deadlift")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Brace, push the floor away, finish tall.").assertIsDisplayed()
     }
 
     private fun SemanticsNodeInteraction.assertExists(): SemanticsNodeInteraction = apply { fetchSemanticsNode() }

@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.sevengates.data.ExerciseDemoCatalog
 import com.sevengates.data.FoundationCategory
 import com.sevengates.data.FoundationDrill
 import com.sevengates.data.FoundationProgress
@@ -65,8 +66,6 @@ fun DrillCard(
     onLongClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val rotationAngle = if (isExpanded) 180f else 0f
-
     SevenCard(
         modifier =
             modifier
@@ -77,52 +76,84 @@ fun DrillCard(
                     onLongClick = onLongClick,
                 ),
     ) {
-        // Header row with drill name, level badge, and expand icon
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
-                ) {
-                    SevenText(
-                        text = drill.name,
-                        sevenStyle = SevenTextStyle.TitleMedium,
-                    )
-                    LevelBadge(level = drill.level)
-                }
-                Spacer(modifier = Modifier.height(SevenTheme.spacing.xs))
-                SevenText(
-                    text = drill.prescription,
-                    sevenStyle = SevenTextStyle.BodyMedium,
-                    color = SevenTheme.colors.onSurfaceVariant,
-                )
-            }
+        DrillCardHeader(
+            name = drill.name,
+            level = drill.level,
+            prescription = drill.prescription,
+            isExpanded = isExpanded,
+        )
+        DrillCardExpandedContent(
+            drill = drill,
+            isExpanded = isExpanded,
+        )
+    }
+}
 
-            Icon(
-                imageVector = Icons.Default.KeyboardArrowDown,
-                contentDescription = if (isExpanded) "Collapse" else "Expand",
-                tint = SevenTheme.colors.onSurfaceVariant,
-                modifier = Modifier.rotate(rotationAngle),
+@Suppress("FunctionName")
+@Composable
+private fun DrillCardHeader(
+    name: String,
+    level: Int,
+    prescription: String,
+    isExpanded: Boolean,
+) {
+    val rotationAngle = if (isExpanded) 180f else 0f
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SevenTheme.spacing.sm),
+            ) {
+                SevenText(
+                    text = name,
+                    sevenStyle = SevenTextStyle.TitleMedium,
+                )
+                LevelBadge(level = level)
+            }
+            Spacer(modifier = Modifier.height(SevenTheme.spacing.xs))
+            SevenText(
+                text = prescription,
+                sevenStyle = SevenTextStyle.BodyMedium,
+                color = SevenTheme.colors.onSurfaceVariant,
             )
         }
 
-        // Expandable coaching cues
-        AnimatedVisibility(
-            visible = isExpanded,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut(),
+        Icon(
+            imageVector = Icons.Default.KeyboardArrowDown,
+            contentDescription = if (isExpanded) "Collapse" else "Expand",
+            tint = SevenTheme.colors.onSurfaceVariant,
+            modifier = Modifier.rotate(rotationAngle),
+        )
+    }
+}
+
+@Suppress("FunctionName")
+@Composable
+private fun DrillCardExpandedContent(
+    drill: FoundationDrill,
+    isExpanded: Boolean,
+) {
+    AnimatedVisibility(
+        visible = isExpanded,
+        enter = expandVertically() + fadeIn(),
+        exit = shrinkVertically() + fadeOut(),
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = SevenTheme.spacing.md),
         ) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = SevenTheme.spacing.md),
-            ) {
-                DrillCuesList(cues = drill.cues)
+            drill.demo?.let { demo ->
+                ExerciseDemoCard(
+                    demo = demo,
+                    modifier = Modifier.padding(bottom = SevenTheme.spacing.md),
+                )
             }
+            DrillCuesList(cues = drill.cues)
         }
     }
 }
@@ -467,6 +498,7 @@ fun FoundationBlock(
     onBalanceLog: (leftSeconds: Int, rightSeconds: Int) -> Unit,
     onCarryLog: (weightLbs: Int) -> Unit,
     onRegress: (FoundationCategory) -> Unit = {},
+    exerciseDemoCatalog: ExerciseDemoCatalog? = null,
     modifier: Modifier = Modifier,
 ) {
     var showBalanceDialog by remember { mutableStateOf(false) }
@@ -484,6 +516,7 @@ fun FoundationBlock(
         onShowBalanceDialog = { showBalanceDialog = true },
         onShowCarryDialog = { showCarryDialog = true },
         onShowRegressDialog = { regressDrill = it },
+        exerciseDemoCatalog = exerciseDemoCatalog,
         modifier = modifier,
     )
 
@@ -516,8 +549,10 @@ private fun FoundationBlockContent(
     onShowBalanceDialog: () -> Unit,
     onShowCarryDialog: () -> Unit,
     onShowRegressDialog: (FoundationDrill) -> Unit,
+    exerciseDemoCatalog: ExerciseDemoCatalog? = null,
     modifier: Modifier = Modifier,
 ) {
+    val resolvedExerciseDemoCatalog = exerciseDemoCatalog ?: rememberExerciseDemoCatalog()
     Column(
         modifier =
             modifier
@@ -528,20 +563,26 @@ private fun FoundationBlockContent(
         FoundationHeader(tagline = tagline, streakDays = progress.streakDays)
 
         drills.forEach { drill ->
+            val enrichedDrill =
+                if (drill.demo != null) {
+                    drill
+                } else {
+                    drill.copy(demo = resolvedExerciseDemoCatalog.demoForDrill(drill.id))
+                }
             DrillCard(
-                drill = drill,
-                isExpanded = expandedDrillId == drill.id,
+                drill = enrichedDrill,
+                isExpanded = expandedDrillId == enrichedDrill.id,
                 onClick = {
-                    val willExpand = expandedDrillId != drill.id
-                    onDrillClick(drill)
-                    if (willExpand && drill.category == FoundationCategory.BALANCE) {
+                    val willExpand = expandedDrillId != enrichedDrill.id
+                    onDrillClick(enrichedDrill)
+                    if (willExpand && enrichedDrill.category == FoundationCategory.BALANCE) {
                         onShowBalanceDialog()
                     }
-                    if (willExpand && drill.category == FoundationCategory.CARRIES) {
+                    if (willExpand && enrichedDrill.category == FoundationCategory.CARRIES) {
                         onShowCarryDialog()
                     }
                 },
-                onLongClick = { onShowRegressDialog(drill) },
+                onLongClick = { onShowRegressDialog(enrichedDrill) },
             )
         }
 

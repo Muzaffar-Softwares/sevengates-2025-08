@@ -6,6 +6,10 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Changed
+- TASK-UX-018: Reframed Foundation as a lighter primer for busy adults
+  - Reduced the default Foundation surface from a fixed 7-drill routine to a prioritized primer flow
+  - Prioritized hip hinge, balance, and spine drills for the main surfaced experience
+  - Added recovery and session-aware Foundation selection modes for Today and strength logging flows
 - TASK-REC-010: Added a first longevity-focused exercise expansion to the shared catalog
   - Added Chair Sit-to-Stand, Supported Step-Up, Half-Kneeling to Stand, Tandem Walk, Suitcase Carry, and Pallof Press
   - Surfaced the new low-equipment longevity movements in recommendation templates while preserving Bird Dog coverage for no-equipment users
@@ -27,6 +31,10 @@ The format is based on Keep a Changelog.
   - Requirements: 1.1, 1.2, 2.1, 2.2, 2.3, 2.4, 2.5
 
 ### Added
+- TASK-UX-018: Added exercise demo catalog scaffolding and authoring guidance
+  - Added an asset-backed exercise demo manifest for Foundation and strength exercises
+  - Added reusable demo card UI with video, poster, and metadata-only fallback states
+  - Added recording and validation guidance for self-shot demo clips in `docs/EXERCISE_DEMO_GUIDELINES.md`
 - TASK-REC-008: Added Bird Dog to the app's exercise catalog
   - Added Bird Dog to strength and hypertrophy recommendation templates so it appears in generated sessions
   - Added Bird Dog to the bodyweight swap library so equipment-aware filter counts reflect the new option
