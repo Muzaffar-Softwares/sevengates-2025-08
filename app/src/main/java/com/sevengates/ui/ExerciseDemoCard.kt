@@ -1,3 +1,5 @@
+@file:Suppress("FunctionName")
+
 package com.sevengates.ui
 
 import android.content.Context
@@ -41,7 +43,6 @@ internal fun rememberExerciseDemoCatalog(): ExerciseDemoCatalog {
     return remember(context) { ExerciseDemoCatalogCache.get(context) }
 }
 
-@Suppress("FunctionName")
 @Composable
 internal fun ExerciseDemoCard(
     demo: ExerciseDemoAsset,
@@ -87,7 +88,7 @@ private fun ExerciseDemoVisual(demo: ExerciseDemoAsset) {
 
 @Composable
 private fun ExerciseDemoVideo(demo: ExerciseDemoAsset) {
-    val context = LocalContext.current
+    val context = LocalContext.current.applicationContext
     val player =
         remember(demo.key, demo.videoAssetPath, demo.loopByDefault) {
             ExoPlayer.Builder(context).build().apply {

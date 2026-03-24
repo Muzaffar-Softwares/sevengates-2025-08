@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sevengates.data.EquipmentInventory
 import com.sevengates.data.FoundationDrill
-import com.sevengates.data.FoundationPlanMode
 import com.sevengates.data.FoundationDrillSelector
+import com.sevengates.data.FoundationPlanMode
 import com.sevengates.data.FoundationProgress
 import com.sevengates.data.FoundationProgressService
 import com.sevengates.data.MovementSnackConfig

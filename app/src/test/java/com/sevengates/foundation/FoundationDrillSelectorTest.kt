@@ -1,8 +1,8 @@
 package com.sevengates.foundation
 
 import com.sevengates.data.FoundationCategory
-import com.sevengates.data.FoundationPlanMode
 import com.sevengates.data.FoundationDrillSelector
+import com.sevengates.data.FoundationPlanMode
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.int
