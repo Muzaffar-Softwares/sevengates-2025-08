@@ -4,7 +4,7 @@
 Accepted
 
 ## Context
-As SevenDomains grows in complexity (M8+), we need a lightweight way to document significant architectural decisions—especially when:
+As VitalArc grows in complexity (M8+), we need a lightweight way to document significant architectural decisions—especially when:
 - Guidelines in AGENTS.md or `.cursor/rules/*.mdc` conflict
 - Introducing new module boundaries or dependencies
 - Choosing between competing approaches for domain logic (e.g., ACWR calculation strategies, gate policies)

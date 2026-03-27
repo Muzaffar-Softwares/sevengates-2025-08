@@ -1,6 +1,6 @@
 # Exercise Demo Guidelines
 
-This document defines the recording, asset, and validation standards for short exercise demos used in SevenGates.
+This document defines the recording, asset, and validation standards for short exercise demos used in VitalArc.
 
 ## Purpose
 

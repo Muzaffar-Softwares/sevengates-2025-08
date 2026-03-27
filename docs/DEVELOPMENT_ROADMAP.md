@@ -1,6 +1,6 @@
-# SevenDomains — Development Roadmap Checklist (Chronological)
+# VitalArc — Development Roadmap Checklist (Chronological)
 
-Master checklist to complete SevenDomains from scaffold to 0.1 release. Each item follows TDD: write failing tests first, then implement until green. Keep PRs atomic (<300 LOC).
+Master checklist to complete VitalArc from scaffold to 0.1 release. Each item follows TDD: write failing tests first, then implement until green. Keep PRs atomic (<300 LOC).
 
 ## Milestone 0 — Foundation & CI
 - [x] Initialize git repo; set default branch `main`
@@ -194,7 +194,7 @@ Master checklist to complete SevenDomains from scaffold to 0.1 release. Each ite
   - [x] Add checklist including: Tokens only, No inline colors, 48dp targets, Contrast ≥ AA, Dark mode OK, RTL sanity
 
 - [x] TASK-DOCS-004: README Essentials + Tendon/Ligament guidance
-   - [x] Add Essentials (Stability + Tendon and Ligament Strengthening) after The Seven Gates
+   - [x] Add Essentials (Stability + Tendon and Ligament Strengthening) after the Seven Domains Framework section
    - [x] Anchor to comprehensive guide; deprecated the separate 6‑week layoff template
 
 ## Milestone 11 — 0.1.0 readiness

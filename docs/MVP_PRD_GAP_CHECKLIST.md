@@ -1,4 +1,4 @@
-# SevenGates MVP PRD Gap Checklist
+# VitalArc MVP PRD Gap Checklist
 
 This checklist maps the MVP PRD to current implementation status with direct file references.
 

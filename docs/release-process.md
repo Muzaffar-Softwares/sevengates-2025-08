@@ -1,6 +1,6 @@
 # Release Process
 
-Follow this checklist whenever we publish a new SevenDomains build. Keep this document and the changelog in sync—every release must reference the work captured under **Unreleased** in `CHANGELOG.md`.
+Follow this checklist whenever we publish a new VitalArc build. Keep this document and the changelog in sync—every release must reference the work captured under **Unreleased** in `CHANGELOG.md`.
 
 ## 1. Pre-release Checks
 - [ ] CI green on `main` (ktlint, detekt, unit tests, coverage ≥ 70%).

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SevenDomains</string>
+    <string name="app_name">VitalArc</string>
     
     <!-- Movement Snack Alarm -->
     <string name="movement_snack_alarm_title">Movement Snack</string>

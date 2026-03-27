@@ -1,7 +1,7 @@
-# SevenDomains – BWS‑inspired Feature Spec v0.1
+# VitalArc – BWS‑inspired Feature Spec v0.1
 
 Author: GPT-5 Thinking  
-Scope: Translate observations from Built With Science (BWS) app into concrete, implementable features for SevenDomains.  
+Scope: Translate observations from Built With Science (BWS) app into concrete, implementable features for VitalArc.  
 Audience: Mobile engineers, backend engineers, product, design, analytics.
 
 ---

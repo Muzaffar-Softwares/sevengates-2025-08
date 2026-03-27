@@ -4,7 +4,7 @@
 Accepted
 
 ## Context
-SevenDomains follows strict TDD: write a failing test first, confirm the failure, then implement the minimal fix. While TDD provides excellent regression safety and emergent design, it can lead to significant rework when:
+VitalArc follows strict TDD: write a failing test first, confirm the failure, then implement the minimal fix. While TDD provides excellent regression safety and emergent design, it can lead to significant rework when:
 
 - The feature scope is unclear or spans multiple components
 - Domain logic requires upfront design decisions (e.g., new gate policies, ACWR adjustments)

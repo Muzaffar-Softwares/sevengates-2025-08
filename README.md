@@ -1,15 +1,15 @@
-# SevenDomains
+# VitalArc
 
-SevenDomains is a longevity-first training app that plans, guides, and tracks seven training domains—so you can be strong, fast, and sharp at 100.
+VitalArc is a longevity-first training app that plans, guides, and tracks seven training domains—so you can be strong, fast, and sharp at 100.
 
 
 ## 1. Project Overview & Roadmap
 
-### What is SevenDomains?
+### What is VitalArc?
 
-SevenDomains is a longevity-first training app that plans, guides, and tracks seven training domains—so you can be strong, fast, and sharp at 100.
+VitalArc is a longevity-first training app that plans, guides, and tracks seven training domains—so you can be strong, fast, and sharp at 100.
 
-Most fitness apps chase short-term gains. SevenDomains optimizes for healthspan and lifespan. It models your last 24 weeks, runs a pre-session readiness check before every session, and prescribes the right mix of Stability, Zone 2 (aerobic base), Zone 5 (VO2max), Strength, Hypertrophy, Power, and Speed (with Max Speed and Speed Endurance subtypes)—plus movement-snack prompts.
+Most fitness apps chase short-term gains. VitalArc optimizes for healthspan and lifespan. Built on the Seven Domains Framework, it models your last 24 weeks, runs a pre-session readiness check before every session, and prescribes the right mix of Stability, Zone 2 (aerobic base), Zone 5 (VO2max), Strength, Hypertrophy, Power, and Speed (with Max Speed and Speed Endurance subtypes)—plus movement-snack prompts.
 
 It’s grounded in the science of longevity and modern athlete programming and plyometric progressions. The onboarding flow uses Peter Attia's "Centenarian Decathlon" framework—28 functional tasks you want to perform at age 100—to personalize your training goals. The result: you build mitochondrial health, VO₂max, muscle and power, and resilience—without burning out.
 
@@ -18,7 +18,7 @@ It’s grounded in the science of longevity and modern athlete programming and p
 -   Adults from beginner to advanced who want performance and longevity.
 -   Home or gym users (the app generates equipment-aware plans).
 
-### The Seven Domains
+### Seven Domains Framework
 
 1.  **Stability:** Foundational control for trunk, hips, knees, and shoulders to reduce fall/injury risk and improve efficiency.
 2.  **Zone 2:** Long, steady aerobic base for mitochondrial health and cognition.
@@ -70,7 +70,7 @@ Why: These foundations keep you training consistently and safely for decades. Th
 
 ### MVP Focus (Microdose Today Loop + Zone 5)
 
-The current MVP implementation focus is the config-driven "Today" loop documented in [docs/SevenDomains MVP Plan.md](docs/SevenGates%20MVP%20Plan.md).
+The current MVP implementation focus is the config-driven "Today" loop documented in [the MVP plan](docs/SevenGates%20MVP%20Plan.md).
 
 -   **Deterministic recommendations:** Daily session recommendations are computed from persisted logs + config + user preferences, with no hidden runtime state.
 -   **Persistence split by concern:** Readiness capture, daily recommendation, and Zone 5 completion details are persisted in dedicated tables rather than overloading generic logs.
@@ -103,7 +103,7 @@ The current MVP implementation focus is the config-driven "Today" loop documente
 -   **Baseline Fitness Assessment:** Self-reported VO2 proxy, balance, grip strength, and floor-rise capability to personalize your starting point.
 -   **Readiness Check:** A pre-session check (sleep, soreness, HRV) that modifies or stops a session to prevent overuse and injury.
 -   **Config-Driven Today Loop:** Daily readiness capture and deterministic recommendation persistence, including Zone 5 eligibility, spacing, and caps.
--   **The Seven Domains:** Prescribes a balanced mix of Stability, Zone 2, Zone 5 (VO2max), Strength, Hypertrophy, Power, and Speed (via Max Speed and Speed Endurance).
+-   **Seven Domains Framework:** Prescribes a balanced mix of Stability, Zone 2, Zone 5 (VO2max), Strength, Hypertrophy, Power, and Speed (via Max Speed and Speed Endurance).
 -   **Undulating Periodization:** Uses a proven, evidence-based template for structuring weekly training.
 -   **Plyometric Progressions:** Safely builds power with a five-level progression system.
 -   **Equipment-Aware:** Generates plans that adapt to the user's available equipment.

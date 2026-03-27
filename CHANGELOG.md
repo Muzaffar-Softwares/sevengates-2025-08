@@ -6,6 +6,10 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Changed
+- TASK-BRAND-001: Rebranded public-facing product copy from SevenDomains to VitalArc
+  - Updated the Android launcher label to `VitalArc`
+  - Rewrote onboarding hero messaging to use the VitalArc brand and the Seven Domains Framework wording
+  - Refreshed README and product-facing docs to remove old public brand references while keeping technical identifiers unchanged
 - TASK-UX-018: Reframed Foundation as a lighter primer for busy adults
   - Reduced the default Foundation surface from a fixed 7-drill routine to a prioritized primer flow
   - Prioritized hip hinge, balance, and spine drills for the main surfaced experience

@@ -10,6 +10,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.sevengates.designsystem.SevenTheme
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,6 +41,13 @@ class OnboardingScreenTest {
 
         composeRule.onNodeWithTag("Onboarding-Hero").assertIsDisplayed()
         composeRule.onNodeWithText(Copy.Onboarding.Hero.valueProposition, substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun heroCopy_usesVitalArcBrandAndFrameworkLanguage() {
+        assertTrue(Copy.Onboarding.Hero.valueProposition.contains("VitalArc"))
+        assertTrue(Copy.Onboarding.Hero.valueProposition.contains("Seven Domains Framework"))
+        assertFalse(Copy.Onboarding.Hero.valueProposition.contains("SevenDomains"))
     }
 
     @Test
