@@ -6,6 +6,10 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 ### Changed
+- docs(modules): clarified recommendation catalog maintenance and parser constraints
+  - Documented the `ExerciseCatalog` maintenance contract across templates, swap filters, and preview recipes
+  - Added a runbook for safely adding/editing exercises with verification targets
+  - Captured `AppViewModel` exercise-line parsing formats and fallback behavior to reduce silent regressions
 - TASK-REC-010: Added a first longevity-focused exercise expansion to the shared catalog
   - Added Chair Sit-to-Stand, Supported Step-Up, Half-Kneeling to Stand, Tandem Walk, Suitcase Carry, and Pallof Press
   - Surfaced the new low-equipment longevity movements in recommendation templates while preserving Bird Dog coverage for no-equipment users
