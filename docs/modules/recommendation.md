@@ -27,6 +27,11 @@ This module produces deterministic session recommendations and converts them int
   - Canonical exercise definitions (`id`, `requiredEquipment`, `swapFilterIds`).
   - Canonical recommendation templates for strength/hypertrophy.
   - Canonical preview recipes for strength logging flows.
+  - APIs used by other layers:
+    - `definition(id)` for lookup (throws on unknown IDs)
+    - `strengthRecommendationTemplate()` / `hypertrophyRecommendationTemplate()`
+    - `swapExercises()` for Today swap chip counts
+    - `previewStrengthRecipes()` for preview draft blocks in `AppViewModel`
 
 ## How recommendation selection works
 
@@ -58,12 +63,50 @@ Additional rule:
 
 Important constraint: this mapping is text-driven, so template line wording matters. If line formats/names change, update mapping tests and parsing expectations together.
 
+## Exercise line parsing contract (AppViewModel)
+
+Recommendation lines are parsed by `AppViewModel.parseExerciseLine(...)` and currently support only these deterministic formats:
+
+- `"<name> <sets>x<reps>"` (example: `Bird Dog 3x8`)
+- `"<name> <sets>x<seconds>s"` (example: `Plank 3x60s`)
+- `"<name> <sets>xAMRAP"` (example: `Push-up 4xAMRAP`)
+
+Important parser constraints:
+
+- The parser uses regex matching and accepts trailing suffixes after the numeric segment (for example `Back Squat 5x5 @ RPE7`).
+- If a line does not match any supported pattern, fallback behavior is permissive:
+  - exercise name defaults to the first word only
+  - defaults to `3x8-12`
+- Because of fallback behavior, malformed template lines can silently degrade recommendation quality instead of crashing.
+
 ## UI workflow integration
 
 - On session start, `AppViewModel.buildSessionDraft` gets inventory-aware config via:
   - `lastEquipmentInventory.toRecommendationConfig(profile.equipment)`
 - Recommended exercise lines are parsed into set recipes (`parseExerciseLine`) and then time-boxed with `TimeBoxedSessionPlanner`.
+- Block assignment is position-based in `parseRecommendedExercises(...)`:
+  - index `0` -> primary block
+  - indices `1..2` -> secondary blocks
+  - all remaining lines -> accessory blocks
 - Today card swap chips are computed from `SwapFilterCalculator`, which reads canonical `ExerciseCatalog.swapExercises()` and available `EquipmentTag`s.
+
+## Runbook: safely adding/editing catalog exercises
+
+When editing `ExerciseCatalog`, keep these surfaces aligned:
+
+1. **Definitions**
+   - Add/update `ExerciseDefinition` with unique `id`.
+   - Set `requiredEquipment` and `swapFilterIds` so swap chips are accurate.
+2. **Templates**
+   - Strength/hypertrophy lines should stay parseable by `parseExerciseLine(...)` formats above.
+   - Keep line wording compatible with keyword equipment fallbacks (`Squat`, `Press`, `Pulldown`, `Plank`) when expected.
+3. **Preview recipes**
+   - Ensure `previewStrengthRecipes()` references valid `exerciseId`s and user-facing block labels stay intentional.
+4. **Verification**
+   - `app/src/test/java/com/sevengates/exercise/ExerciseCatalogTest.kt`
+   - `app/src/test/java/com/sevengates/recommendation/RecommendationServiceTest.kt`
+   - `app/src/test/java/com/sevengates/recommendation/RecommendationServiceEquipmentTest.kt`
+   - `app/src/test/java/com/sevengates/repository/SwapFilterCalculatorTest.kt`
 
 ## Troubleshooting runbook
 
