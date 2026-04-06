@@ -1,7 +1,7 @@
 # Feature Spec: TASK-REC-009 Central Exercise Catalog
 
 ## Status
-Implemented
+Implemented (updated through TASK-REC-010)
 
 ## Problem Statement
 The app currently defines user-visible exercises in multiple disconnected places. Recommendation templates, swap filters, and the Today preview each hard-code their own exercise lists. That duplication makes it easy for exercise names, counts, and supported equipment to drift apart as the catalog grows.
@@ -87,13 +87,20 @@ object ExerciseCatalog
 - Adding the full expert-recommended new exercise shortlist to user-visible plans
 - Refactoring foundation drills, tendon exposure templates, or microdose config into the same catalog in this pass
 
+## Post-implementation updates
+
+Follow-on catalog changes now covered by this architecture:
+
+- TASK-REC-008: added `bird_dog` to recommendation templates and bodyweight swap coverage.
+- TASK-REC-010: added longevity-focused IDs (`chair_sit_to_stand`, `supported_step_up`, `half_kneeling_to_stand`, `tandem_walk`, `suitcase_carry`, `pallof_press`) plus expanded equipment-aware swap coverage.
+
 ## Test Scenarios
 Key test cases derived from this spec (to guide TDD):
-1. [ ] Catalog-backed recommendation templates preserve canonical exercise names.
-2. [ ] Catalog-backed preview recipes preserve the current Today strength exercise ordering.
-3. [ ] Catalog-backed swap summaries preserve current filter counts and equipment requirements.
+1. [x] Catalog-backed recommendation templates preserve canonical exercise names (`ExerciseCatalogTest`).
+2. [x] Catalog-backed preview recipes preserve the current Today strength exercise ordering (`ExerciseCatalogTest`).
+3. [x] Catalog-backed swap summaries preserve current filter counts and equipment requirements (`SwapFilterCalculatorTest`).
 
 ## References
 - Related ADRs: `docs/adr/0002-hybrid-spec-tdd-workflow.md`
-- Related PRs: -
+- Related follow-up tasks: `TASK-REC-008`, `TASK-REC-010`
 - Design mockups: -
