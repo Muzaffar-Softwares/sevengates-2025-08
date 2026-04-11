@@ -1,6 +1,6 @@
 # Data Retention & Deletion
 
-Current as of Milestone 10. VitalArc stores all data locally; there is no cloud sync or account system yet. This document tracks what we retain, for how long, and how to honor user deletion requests.
+Current as of Milestone 10. SevenDomains stores all data locally; there is no cloud sync or account system yet. This document tracks what we retain, for how long, and how to honor user deletion requests.
 
 ## Stored Data
 | Category | Storage | Notes |

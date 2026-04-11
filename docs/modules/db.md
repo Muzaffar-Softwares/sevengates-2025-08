@@ -1,6 +1,6 @@
 # Database Module (`com.sevengates.db`)
 
-The database module owns all Room persistence for VitalArc. It is the source of truth for training history, microdose decisions, movement snacks, and supporting profile signals used by `AppViewModel`.
+The database module owns all Room persistence for SevenDomains. It is the source of truth for training history, microdose decisions, movement snacks, and supporting profile signals used by `AppViewModel`.
 
 ## Current schema snapshot
 

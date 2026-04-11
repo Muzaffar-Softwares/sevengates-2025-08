@@ -1,6 +1,6 @@
 # Documentation Index
 
-Use this index to find the right reference while working on VitalArc. Each section links to living documents that must stay in sync with the roadmap and CI gates.
+Use this index to find the right reference while working on SevenDomains. Each section links to living documents that must stay in sync with the roadmap and CI gates.
 
 ## Start Here
 - [Project Overview (README)](../README.md)

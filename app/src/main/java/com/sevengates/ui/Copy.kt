@@ -68,10 +68,9 @@ object Copy {
         /** Hero screen copy for value proposition and time commitment. */
         object Hero {
             const val valueProposition: String =
-                "Most fitness apps train you for now. VitalArc trains you for the next several decades. " +
-                    "Built on the Seven Domains Framework, it helps you imagine yourself at 100 - hiking with " +
-                    "great-grandchildren, volunteering in your community, and rising from the floor with ease. " +
-                    "Every session you do today is an investment in that future."
+                "Most fitness apps train you for now. SevenDomains trains you for the next several decades. " +
+                    "Imagine yourself at 100 - hiking with great-grandchildren, volunteering in your community, " +
+                    "rising from the floor with ease. Every session you do today is an investment in that future."
             const val timeCommitment: String =
                 "Just 20-60 minutes, 3-4 times per week. That's less than 2% of your week " +
                     "invested in the next several decades of your life."
