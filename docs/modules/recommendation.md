@@ -28,6 +28,24 @@ This module produces deterministic session recommendations and converts them int
   - Canonical recommendation templates for strength/hypertrophy.
   - Canonical preview recipes for strength logging flows.
 
+## Exercise catalog contract (what must stay in sync)
+
+`ExerciseCatalog` is guarded by runtime checks in `init`:
+
+- Exercise IDs must be unique (`definitionsById.size == definitions.size`).
+- Every recommendation template entry must reference a known `exerciseId`.
+- Every preview recipe entry must reference a known `exerciseId`.
+
+Operationally this means template edits are not "string-only" changes; they are coupled to catalog IDs and tests.
+
+Current preview strength recipe order is intentionally stable (validated in `ExerciseCatalogTest`):
+
+1. Trap-bar Deadlift
+2. Tempo Push-up
+3. Single-leg RDL
+4. Split Squat ISO
+5. Dead Bug
+
 ## How recommendation selection works
 
 1. `GateEngine.evaluate(acwrWindow28)` determines unlocked gates.
@@ -58,12 +76,43 @@ Additional rule:
 
 Important constraint: this mapping is text-driven, so template line wording matters. If line formats/names change, update mapping tests and parsing expectations together.
 
+## Recommendation line format contract (AppViewModel parser)
+
+`AppViewModel.parseExerciseLine(...)` is the parser that converts recommendation lines into draft set recipes. It currently recognizes:
+
+- Reps format: `"<Exercise name> <sets>x<reps>"`
+  - Example: `Back Squat 5x5 @ RPE7` (trailing notes are tolerated because regex uses `containsMatchIn`)
+- Timed format: `"<Exercise name> <sets>x<seconds>s"`
+  - Example: `Plank 3x60s`
+- AMRAP format: `"<Exercise name> <sets>xAMRAP"`
+  - Example: `Push-up 4xAMRAP`
+
+Fallback behavior when no pattern matches:
+
+- Exercise name falls back to the text before the first space.
+- Sets default to `3`.
+- Rep range defaults to `8..12`.
+
+This fallback is lossy for multi-word exercise names, so recommendation templates should keep one of the supported explicit formats.
+
 ## UI workflow integration
 
 - On session start, `AppViewModel.buildSessionDraft` gets inventory-aware config via:
   - `lastEquipmentInventory.toRecommendationConfig(profile.equipment)`
 - Recommended exercise lines are parsed into set recipes (`parseExerciseLine`) and then time-boxed with `TimeBoxedSessionPlanner`.
 - Today card swap chips are computed from `SwapFilterCalculator`, which reads canonical `ExerciseCatalog.swapExercises()` and available `EquipmentTag`s.
+
+## Runbook: adding or editing recommendation exercises safely
+
+1. Update `ExerciseCatalog`:
+   - Add/update `ExerciseDefinition` (`id`, `requiredEquipment`, `swapFilterIds`) as needed.
+   - Keep `exerciseId` references valid in recommendation templates and preview recipes.
+2. Keep recommendation lines parseable by `AppViewModel.parseExerciseLine(...)` (`<sets>x<reps>`, `<sets>x<seconds>s`, or `<sets>xAMRAP`).
+3. Update tests together:
+   - `ExerciseCatalogTest` for ordering/labels/swap metadata.
+   - `RecommendationServiceTest` and `RecommendationServiceEquipmentTest` for recommendation output.
+   - `SwapFilterCalculatorTest` when `requiredEquipment` or `swapFilterIds` change.
+4. If time-boxing behavior changes due to new block labels/order, update `TimeBoxedPlanTest`.
 
 ## Troubleshooting runbook
 
@@ -82,6 +131,11 @@ Important constraint: this mapping is text-driven, so template line wording matt
 
 - Check `ExerciseCatalog` `requiredEquipment` and `swapFilterIds` for each exercise.
 - Check `SwapFilterCalculator.summaries(...)` filtering (`availableEquipment.containsAll(requiredEquipment)`).
+
+### "Exercise name looks truncated in draft logging"
+
+- Check whether a recommendation line fell through parser fallback in `parseExerciseLine(...)`.
+- Fallback uses only the text before the first space as the exercise name; lines should include explicit `NxM`, `Nxs`, or `NxAMRAP` notation.
 
 ## Test coverage references
 

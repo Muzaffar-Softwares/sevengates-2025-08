@@ -76,6 +76,22 @@ This path is now part of onboarding's operational contract:
    - then calls `RecommendationService.suggest(...)`.
 7. Today preview swap filters use inventory-derived `EquipmentTag`s when available (`toEquipmentTags()`), otherwise they fall back to preset profile tags.
 
+### Two equipment representations (important)
+
+Inventory currently feeds two different downstream contracts:
+
+- Recommendation substitution contract (`toRecommendationConfig`):
+  - `hasBarbell`
+  - `hasDumbbells`
+  - `hasPulldownOrPullup`
+- Swap-chip availability contract (`toEquipmentTags`):
+  - richer tags like `BANDS`, `KETTLEBELLS`, `CABLE_MACHINE`, `ADJUSTABLE_BENCH`, plus `BODYWEIGHT`
+
+This is intentional today and explains common "mismatch" reports:
+
+- Some items (for example kettlebells only) can contribute useful swap tags/chips while still leaving recommendation substitution booleans unchanged.
+- Recommendation templates can stay bodyweight-leaning even when swap chips expose non-bodyweight options.
+
 ## About You: units, conversion, and validation contract
 
 ### Internal units
@@ -154,6 +170,9 @@ Check the equipment mapping contract in `EquipmentSelection.kt`:
 - Recommendation mapping currently depends on three booleans: `hasBarbell`, `hasDumbbells`, `hasPulldownOrPullup`.
 - Some selected items (for example kettlebells or medicine balls alone) intentionally do not flip those booleans, so fallback recommendations can remain bodyweight-leaning.
 - Verify custom selection was saved (`saveEquipmentInventory`) and emitted via `equipmentInventoryFlow` before triaging recommendation output.
+- If swap chips look richer than recommendation lines, validate both paths:
+  - substitution path: `toRecommendationConfig(...)`
+  - swap path: `toEquipmentTags(...)`
 
 ### "Global unit setting seems unexpected after onboarding"
 
