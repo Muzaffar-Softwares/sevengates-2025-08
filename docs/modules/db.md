@@ -29,7 +29,7 @@ The database module owns all Room persistence for SevenDomains. It is the source
 - Room DB contract: `AppDatabase` DAO getters (`sessionDao`, `microdoseRecommendationDao`, etc.)
 - Migration implementation: `app/src/main/java/com/sevengates/db/Migrations.kt`
 
-`DatabaseProvider` currently uses `allowMainThreadQueries()`. This keeps local/dev flows simple, but any new call sites should still prefer IO dispatchers for real app paths.
+`DatabaseProvider` registers the explicit `AppDatabase.allMigrations()` list and does not enable destructive migration fallback. It currently uses `allowMainThreadQueries()`, which keeps local/dev flows simple, but any new call sites should still prefer IO dispatchers for real app paths.
 
 ## Migration workflow (runbook)
 
@@ -69,7 +69,19 @@ Microdose persistence is introduced in migration 18->19. If installs upgraded fr
 - `MIGRATION_18_19` creation SQL
 - `app/src/test/java/com/sevengates/db/Migration18To19MicrodoseAndZone5Test.kt`
 
-### 4) Movement snack alarms appear "lost" after restart/reboot
+### 4) Session rows fail around version 17->18
+
+Migration 17->18 removes the session-level `perceivedExertion` column. SQLite cannot drop a column directly in the supported path here, so `migration17To18()` rebuilds `sessions` as `sessions_new`, copies `id`, `date`, `type`, and `durationMinutes`, drops the old table, and renames the replacement.
+
+If upgraded installs crash or lose session history around this migration, inspect:
+
+- `migration17To18()` and `removePerceivedExertionFromSessions()` in `Migrations.kt`
+- `Session.kt`, which should only expose `id`, `date`, `type`, and `durationMinutes`
+- The version 17 and 18 Room schema JSON files under `app/schemas/...`
+
+Do not assume a destructive fallback is available in production app wiring; missing migrations should be fixed with explicit migration coverage.
+
+### 5) Movement snack alarms appear "lost" after restart/reboot
 
 This is not only a DB issue: alarms are recovered from DB state on startup and boot.
 
@@ -82,5 +94,6 @@ If alarms do not return, inspect the `movement_snacks` records first (`done/miss
 ## Testing references
 
 - General migration coverage: `MigrationTest.kt`, `AnalyticsEventMigrationTest.kt`, `PersonaProfileMigrationTest.kt`
+- Session persistence and DAO contracts: `SessionPersistenceTest.kt`, `SessionDaoContractTest.kt`
 - Microdose migration coverage: `Migration18To19MicrodoseAndZone5Test.kt`
 - WAL migration coverage: `SetLogWalMigrationTest.kt`
