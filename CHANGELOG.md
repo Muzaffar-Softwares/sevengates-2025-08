@@ -22,7 +22,7 @@ The format is based on Keep a Changelog.
   - Removed RpeCard composable and SessionLoggerRpeCard from UI
   - Removed perceivedExertion field from Session entity and SessionLogDraft
   - Removed updateSessionRpe function from AppViewModel
-  - Updated Room database schema to version 18 with destructive migration fallback
+  - Updated Room database schema to version 18 with an explicit sessions table rebuild migration
   - Updated all tests to remove RPE-related assertions and test data
   - Requirements: 1.1, 1.2, 2.1, 2.2, 2.3, 2.4, 2.5
 
