@@ -27,6 +27,8 @@ The format is based on Keep a Changelog.
   - Requirements: 1.1, 1.2, 2.1, 2.2, 2.3, 2.4, 2.5
 
 ### Added
+- Added a developer module guide for the config-driven microdose Today loop
+  - Documents the source/config boundaries, recommendation cache invalidation, Today routing, Zone 5 blockers, troubleshooting steps, and tests to update
 - TASK-REC-008: Added Bird Dog to the app's exercise catalog
   - Added Bird Dog to strength and hypertrophy recommendation templates so it appears in generated sessions
   - Added Bird Dog to the bodyweight swap library so equipment-aware filter counts reflect the new option

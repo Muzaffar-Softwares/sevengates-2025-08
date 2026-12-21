@@ -18,6 +18,7 @@ Use this index to find the right reference while working on SevenDomains. Each s
 - [Module README: Gates Engine](modules/gates.md)
 - [Module README: Sync](modules/sync.md)
 - [Module README: Health Signals](modules/health.md)
+- [Module README: Microdose Today Loop](modules/microdose.md)
 - [Module README: Onboarding Flow](modules/onboarding.md)
 - [Module README: Recommendation Engine](modules/recommendation.md)
 
