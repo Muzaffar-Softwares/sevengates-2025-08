@@ -28,6 +28,32 @@ This module produces deterministic session recommendations and converts them int
   - Canonical recommendation templates for strength/hypertrophy.
   - Canonical preview recipes for strength logging flows.
 
+## Exercise catalog change runbook
+
+Use this checklist when adding or changing entries in `ExerciseCatalog`:
+
+1. Add or update an `ExerciseDefinition`.
+   - Keep `id` stable and snake_case; templates and preview recipes reference it directly.
+   - The catalog initializer fails fast on duplicate IDs or template/recipe references to unknown IDs.
+   - Treat `name` as user-facing. Recommendation template tests assert that canonical names are used.
+2. Decide which surfaces should include the exercise:
+   - Recommendation output: add a `RecommendationExerciseTemplate` to the strength or hypertrophy list.
+   - Strength log preview: add a `PreviewExerciseRecipe`; `AppViewModel` converts these recipes into `BlockRecipe`s.
+   - Swap chips: set `swapFilterIds`; exercises without `swapFilterIds` are intentionally excluded from `ExerciseCatalog.swapExercises()`.
+3. Set `requiredEquipment` for swap filtering.
+   - `SwapFilterCalculator` only exposes a filter when the user's available tags contain every required tag for at least one exercise in that filter.
+   - Bodyweight swap options should explicitly include `EquipmentTag.BODYWEIGHT` so limited inventories still surface them.
+4. Preserve recommendation line formats unless parser coverage is updated.
+   - `AppViewModel.parseExerciseLine` consumes compact lines such as `Back Squat 5x5 @ RPE7`, `Plank 3x60s`, and `Supported Step-Up 3x8 each side`.
+   - `RecommendationService.mapByEquipment` also performs keyword substitutions on those lines (`Squat`, `Press`, `Pulldown`, `Plank`).
+5. Update focused tests:
+   - `ExerciseCatalogTest` for canonical names, preview recipe ordering/labels, and swap metadata.
+   - `RecommendationServiceEquipmentTest` for no-equipment substitutions.
+   - `SwapFilterCalculatorTest` when filter counts or required equipment change.
+   - `AppViewModelTest` if the recommendation line notation changes.
+
+Important constraint: `requiredEquipment` and `swapFilterIds` drive Today swap-chip availability, but recommendation substitutions still use the smaller `EquipmentConfig` booleans (`hasBarbell`, `hasDumbbells`, `hasPulldownOrPullup`).
+
 ## How recommendation selection works
 
 1. `GateEngine.evaluate(acwrWindow28)` determines unlocked gates.
