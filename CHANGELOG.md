@@ -27,6 +27,7 @@ The format is based on Keep a Changelog.
   - Requirements: 1.1, 1.2, 2.1, 2.2, 2.3, 2.4, 2.5
 
 ### Added
+- Added a UI and design-system module runbook covering Seven wrapper usage, token constraints, accessibility defaults, movement snack timeline behavior, and related test references.
 - TASK-REC-008: Added Bird Dog to the app's exercise catalog
   - Added Bird Dog to strength and hypertrophy recommendation templates so it appears in generated sessions
   - Added Bird Dog to the bodyweight swap library so equipment-aware filter counts reflect the new option
