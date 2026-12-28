@@ -20,6 +20,7 @@ Use this index to find the right reference while working on SevenDomains. Each s
 - [Module README: Health Signals](modules/health.md)
 - [Module README: Onboarding Flow](modules/onboarding.md)
 - [Module README: Recommendation Engine](modules/recommendation.md)
+- [Module README: UI and Design System](modules/ui-design-system.md)
 
 ## Releases & Operations
 - [Release Process](release-process.md)
