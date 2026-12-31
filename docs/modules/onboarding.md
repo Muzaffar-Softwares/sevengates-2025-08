@@ -76,6 +76,18 @@ This path is now part of onboarding's operational contract:
    - then calls `RecommendationService.suggest(...)`.
 7. Today preview swap filters use inventory-derived `EquipmentTag`s when available (`toEquipmentTags()`), otherwise they fall back to preset profile tags.
 
+### Preset vs custom inventory resolution
+
+`EquipmentInventory.BODYWEIGHT_ONLY` means "no custom inventory selected", not necessarily "force bodyweight forever".
+
+- If a user finishes onboarding from a quick preset, the saved `UserProfile.equipment` remains the source of truth for recommendation booleans and Today swap filters.
+- If a user opens advanced equipment and selects one or more items, that non-empty `EquipmentInventory` takes over:
+  - `toRecommendationConfig(...)` maps only barbell, dumbbell, and pull-up/cable access into recommendation booleans.
+  - `toEquipmentTags()` maps a wider tag set for Today preview swap filters.
+- These two mappings intentionally differ. For example, kettlebells appear in swap filter tags, but they do not enable dumbbell-specific recommendation templates. Medicine balls also do not enable dumbbells and currently fall back to bodyweight swap tags.
+
+When debugging equipment behavior, first determine whether the saved inventory is empty. Empty inventory means the app is using the preset fallback; non-empty inventory means the custom item mapping is active.
+
 ## About You: units, conversion, and validation contract
 
 ### Internal units
@@ -155,12 +167,18 @@ Check the equipment mapping contract in `EquipmentSelection.kt`:
 - Some selected items (for example kettlebells or medicine balls alone) intentionally do not flip those booleans, so fallback recommendations can remain bodyweight-leaning.
 - Verify custom selection was saved (`saveEquipmentInventory`) and emitted via `equipmentInventoryFlow` before triaging recommendation output.
 
+### "A quick preset saved BODYWEIGHT_ONLY as equipment inventory"
+
+This is expected. Quick presets persist the preset on `UserProfile.equipment`; the empty inventory sentinel lets `AppViewModel` fall back to that preset. Only advanced item selections should persist a non-empty `EquipmentInventory`.
+
 ### "Global unit setting seems unexpected after onboarding"
 
 Current completion passes `onboardingState.weightUnitSystem` to `completeOnboarding(...)`. Height unit selection is not used for global unit persistence.
 
 ## Tests to update when changing this flow
 
+- Completion persistence and route effects: `app/src/test/java/com/sevengates/ui/AppViewModelTest.kt`
+- Equipment mapping helpers: `app/src/test/java/com/sevengates/ui/EquipmentSelectionTest.kt`
 - UI behavior: `app/src/test/java/com/sevengates/ui/HeightInputCardTest.kt`
 - Domain conversion/validation:
   - `app/src/test/java/com/sevengates/domain/HeightConverterTest.kt`
